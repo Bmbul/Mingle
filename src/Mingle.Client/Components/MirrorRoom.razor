@@ -34,10 +34,11 @@
                         <span class="h2">@(mine ? T["Mirror_YourTurn"] : NameOf(subject))</span>
                     </span>
                 </div>
+                @* One end at the top left, the other at the bottom right, the arrow between: each end has room for a long phrase. *@
                 <div class="mirror-ends" aria-hidden="true">
-                    <span>@view.Left</span>
+                    <span class="mirror-end low">@view.Left</span>
                     <span class="mirror-arrow">⟷</span>
-                    <span>@view.Right</span>
+                    <span class="mirror-end high">@view.Right</span>
                 </div>
 
                 @if (view.Stage == MirrorStage.Placing)

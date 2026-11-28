@@ -58,6 +58,22 @@ public class StarterContentTests
     }
 
     [Fact]
+    public void Every_scale_has_two_different_ends_and_none_repeats()
+    {
+        // "How you see me": the text is one end (1), the single option the other (10).
+        var scales = FileNames().Select(Load).SelectMany(d => d.Cards).Where(c => c.KindId == CardKinds.MirrorScale.Id).ToList();
+        Assert.NotEmpty(scales);
+        foreach (var card in scales)
+            foreach (var (lang, text) in card.Texts)
+            {
+                Assert.True(text.Options.Length == 1, $"{card.Id} needs exactly one other end in {lang.Code()}");
+                Assert.NotEqual(text.Text.Trim(), text.Options[0].Trim(), StringComparer.OrdinalIgnoreCase);
+            }
+        var pairs = scales.Select(c => (c.TextFor(Lang.En).Text.ToLowerInvariant(), c.TextFor(Lang.En).Options[0].ToLowerInvariant())).ToList();
+        Assert.Equal(pairs.Count, pairs.Distinct().Count());
+    }
+
+    [Fact]
     public void Card_ids_are_unique_across_decks()
     {
         var ids = FileNames().SelectMany(f => Load(f).Cards).Select(c => c.Id).ToList();
