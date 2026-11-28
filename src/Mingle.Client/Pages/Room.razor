@@ -13,7 +13,8 @@
     <p class="banner-warn" role="status">@T["Online_Reconnecting"]</p>
 }
 
-@if (Rooms.View is not { } room)
+@* Only this page's room: never another room's screen, even for a moment while the seat is being taken back. *@
+@if (Rooms.View is not { } room || !string.Equals(room.Code, Code, StringComparison.OrdinalIgnoreCase))
 {
     <main class="main"><p class="muted center">@T["Online_Connecting"]</p></main>
 }

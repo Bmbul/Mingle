@@ -97,6 +97,27 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
     }
 
     [Fact]
+    public async Task A_new_room_never_hears_from_the_room_this_phone_was_in_before()
+    {
+        // Ani finishes a game with Arman and makes a new room without leaving the old one (no "Home" tap).
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var old = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.Hy, Settings);
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), old.RoomCode, "Arman", Lang.En);
+        await ani.WaitFor(v => v.Players.Length == 2);
+
+        var fresh = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.Hy, Settings);
+        await ani.WaitFor(v => v.Code == fresh.RoomCode);
+
+        // Something happens in the old room: Arman taps "Home" there.
+        await arman.Hub.InvokeAsync(nameof(IGameHub.Leave));
+        await Task.Delay(300);
+        Assert.Equal(fresh.RoomCode, ani.Latest!.Code);
+    }
+
+    [Fact]
     public async Task A_dropped_player_gets_their_seat_back_with_the_token()
     {
         await using var ani = new Player(app);

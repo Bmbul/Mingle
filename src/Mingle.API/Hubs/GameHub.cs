@@ -19,6 +19,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public async Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings)
     {
+        await LeavePreviousRoom();
         var room = rooms.Create();
         room.UseTopics(await topics.GetPickableTopicsAsync(Context.ConnectionAborted), Random.Shared.Next());
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId));
@@ -31,6 +32,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public async Task<JoinResult> JoinRoom(string code, string name, Lang lang)
     {
         var room = rooms.Find(code) ?? throw new HubException("Room not found.");
+        await LeavePreviousRoom(room);
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId));
         Bind(room, member.Id);
         await Broadcast(room);
@@ -40,7 +42,9 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public async Task<bool> Rejoin(string code, string playerId, string token)
     {
         var room = rooms.Find(code);
-        if (room is null || !room.Rejoin(playerId, token, Context.ConnectionId)) return false;
+        if (room is null) return false;
+        await LeavePreviousRoom(room);
+        if (!room.Rejoin(playerId, token, Context.ConnectionId)) return false;
         Bind(room, playerId);
         await Broadcast(room);
         return true;
@@ -188,6 +192,19 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         Context.Items.TryGetValue(PlayerKey, out var p) && p is string playerId
             ? (room, playerId)
             : throw new HubException("Join a room first.");
+
+    /// <summary>
+    /// This connection stops hearing from the room it was in before (a finished game nobody left with "Home"), so a
+    /// change there can never replace the new room on this phone. The old seat stays, as after a dropped connection.
+    /// </summary>
+    private async Task LeavePreviousRoom(Room? next = null)
+    {
+        if (!Context.Items.TryGetValue(RoomKey, out var value) || value is not Room previous || ReferenceEquals(previous, next)) return;
+        previous.Disconnect(Context.ConnectionId);
+        Context.Items.Remove(RoomKey);
+        Context.Items.Remove(PlayerKey);
+        await Broadcast(previous);
+    }
 
     private void Bind(Room room, string playerId)
     {

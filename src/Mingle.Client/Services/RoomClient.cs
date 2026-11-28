@@ -24,8 +24,12 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
 
     private HubConnection? hub;
     private string? currentCode;
+    /// <summary>The latest view of each room this connection heard from, by room code.</summary>
+    private readonly Dictionary<string, RoomView> views = [];
 
-    public RoomView? View { get; private set; }
+    /// <summary>The room this phone is in. Only that room's updates ever show: a late update from a room played
+    /// before (a finished game) can never replace it.</summary>
+    public RoomView? View => currentCode is { } code ? views.GetValueOrDefault(code) : null;
     public bool Reconnecting { get; private set; }
     public string? Error { get; private set; }
 
@@ -55,7 +59,12 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
         if (Seat.Parse(saved) is not { } seat) return false;
 
         var ok = await (await Hub()).InvokeAsync<bool>(nameof(IGameHub.Rejoin), code, seat.PlayerId, seat.Token);
-        if (ok) currentCode = code;
+        if (ok)
+        {
+            foreach (var other in views.Keys.Where(c => c != code).ToList()) views.Remove(other);
+            currentCode = code;
+            Changed?.Invoke();
+        }
         else await js.InvokeVoidAsync("mingle.remove", SeatKey(code));
         return ok;
     }
@@ -107,7 +116,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
             await js.InvokeVoidAsync("mingle.remove", SeatKey(code));
         }
         currentCode = null;
-        View = null;
+        views.Clear();
         Changed?.Invoke();
     }
 
@@ -150,8 +159,8 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
 
         hub.On<RoomView>(nameof(IGameClient.RoomUpdated), view =>
         {
-            View = view;
-            Changed?.Invoke();
+            views[view.Code] = view;
+            if (view.Code == currentCode) Changed?.Invoke();
         });
         hub.Reconnecting += _ =>
         {
@@ -165,7 +174,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
             // A new connection has no seat yet; claim it again with the saved token.
             if (currentCode is { } code)
             {
-                View = null;
+                views.Remove(code);
                 await RejoinSaved(code);
             }
             Changed?.Invoke();
@@ -177,7 +186,10 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
 
     private async Task Remember(JoinResult result)
     {
+        // The rooms played before are done with: forget their views.
+        foreach (var code in views.Keys.Where(c => c != result.RoomCode).ToList()) views.Remove(code);
         currentCode = result.RoomCode;
+        Changed?.Invoke();
         await js.InvokeVoidAsync("mingle.set", SeatKey(result.RoomCode), new Seat(result.PlayerId, result.Token).ToString());
     }
 
