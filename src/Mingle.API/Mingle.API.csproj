@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <PackageReference Include="Anthropic" Version="13.12.0" />
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
     <!-- Needed by `dotnet ef` when this project is the startup project for migrations. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">

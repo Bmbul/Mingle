@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Anthropic;
+using Mingle.API.Admin;
 using Mingle.API.Controllers;
 using Mingle.API.Ai;
 using Mingle.API.Hubs;
@@ -16,7 +17,11 @@ builder.Services.AddMingleDal(builder.Configuration.GetConnectionString("Mingle"
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddControllers();
-builder.Services.AddRateLimiter(DecksController.AddWriteLimit);
+builder.Services.AddRateLimiter(o =>
+{
+    DecksController.AddWriteLimit(o);
+    AdminController.AddLimit(o);
+});
 
 // AI card writing for the "Our topics" game. Without a key, games use library cards instead.
 builder.Services.Configure<AiOptions>(builder.Configuration.GetSection(AiOptions.Section));
@@ -27,11 +32,13 @@ if (!string.IsNullOrWhiteSpace(aiKey))
     builder.Services.AddSingleton(new AnthropicClient { ApiKey = aiKey });
     builder.Services.AddSingleton<ICardWriter, ClaudeCardWriter>();
     builder.Services.AddSingleton<IStoryWriter, ClaudeStoryWriter>();
+    builder.Services.AddSingleton<IDeckReviewer, ClaudeDeckReviewer>();
 }
 else
 {
     builder.Services.AddSingleton<ICardWriter, NoCardWriter>();
     builder.Services.AddSingleton<IStoryWriter, NoStoryWriter>();
+    builder.Services.AddSingleton<IDeckReviewer, NoDeckReviewer>();
 }
 builder.Services.AddHostedService<RoomCleanupService>();
 // Behind Azure Container Apps the app sees plain HTTP; the proxy's headers say the visitor used HTTPS.

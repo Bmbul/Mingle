@@ -1,0 +1,39 @@
+using Mingle.Engine;
+
+namespace Mingle.API.Admin;
+
+/// <summary>
+/// What each card kind is, in plain English: shown in the Excel template and given to the AI reviewer, so both
+/// the person writing cards and the reviewer judge a card by what its game needs.
+/// </summary>
+public static class KindGuide
+{
+    public sealed record Entry(string Kind, string Game, string What, string Options, string Example);
+
+    public static readonly IReadOnlyList<Entry> All =
+    [
+        new("open", "Questions", "An open question everyone or the turn player answers out loud.", "none", "What small thing always makes your day better?"),
+        new("finish", "Questions", "The start of a sentence the player finishes.", "none", "The best advice I ever ignored was…"),
+        new("wyr", "Questions", "Would you rather: a real dilemma between two things.", "exactly 2: the two choices", "Live by the sea | Live in the mountains"),
+        new("likely", "Questions", "Who is most likely to…: everyone votes for a player at the table.", "none", "Who is most likely to cook a huge dinner for no reason?"),
+        new("rate", "Questions", "Something to rate from 1 to 10.", "none", "How good are you at keeping secrets?"),
+        new("cringe", "Questions", "A situation everyone judges: cringe, or totally fine? The two answers come with the kind.", "none", "Texting your ex happy birthday"),
+        new("guess", "Guess the answer", "A question about the turn player, who is named with {@} (Armenian: {@ը} subject, {@ի} of, {@ին} to, {@ից}, {@ով}). The others guess the answer.", "none", "What would {@} order at a café?"),
+        new("rank", "Guess the answer", "The turn player puts four things in order; the others guess the order. Names the player with {@}.", "exactly 4: the things to rank", "Which would {@} give up first? | Coffee | Phone | Sweets | Sleep"),
+        new("word", "Blitz", "A word or short phrase; the player says the first word it brings to mind.", "none", "Summer"),
+        new("name3", "Blitz", "A challenge to name three things fast.", "none", "Name 3 Armenian dishes"),
+        new("letter", "Blitz", "A category; the app draws a letter each time (\"Fruit: K\").", "none", "Fruit"),
+        new("handoff", "Give it to…", "Who to give the phone to, written to follow \"Give the phone to…\".", "none", "the best cook here"),
+        new("fact", "Facts", "A prompt for a fact about yourself, for One truth and Whose fact?", "none", "Something about your childhood"),
+        new("odd", "Who got a different question?", "The question most players get. Its option is the different question one player gets, close enough that the answers could fit both.", "exactly 1: the different question", "Your favourite fruit? | Your favourite vegetable?"),
+        new("match", "Same wavelength", "A prompt everyone answers, hoping to write what the others write.", "none", "A red fruit"),
+        new("never", "Ես երբեք… (Never have I ever)", "A statement starting \"I have never…\" that people who have done it own up to.", "none", "I have never fallen asleep in a cinema"),
+        new("mirror", "How you see me", "A scale about the turn player: the text is the left end, the option the right end.", "exactly 1: the right end", "Morning person | Night owl"),
+        new("lot", "Life auction", "A good thing in life players bid on.", "none", "💍 A proposal everyone talks about for years"),
+    ];
+
+    public static Entry For(string kind) => All.FirstOrDefault(e => e.Kind == kind) ?? new(kind, "?", "?", "?", "");
+
+    /// <summary>Every kind the engine knows is described here.</summary>
+    public static bool CoversAllKinds => CardKinds.All.All(k => All.Any(e => e.Kind == k.Id));
+}

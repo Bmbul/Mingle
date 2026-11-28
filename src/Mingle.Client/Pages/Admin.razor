@@ -1,0 +1,507 @@
+@page "/admin"
+@using Microsoft.AspNetCore.Components.Forms
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* The admin panel: starter decks in and out as Excel, rule checks, AI review, publishing. English only. *@
+
+<PageTitle>Admin · Mingle</PageTitle>
+
+<div class="admin">
+    <header class="top spread">
+        <h1 class="h1">Admin · decks</h1>
+        @if (Api.SignedIn)
+        {
+            <button class="text-btn" @onclick="SignOut">Sign out</button>
+        }
+    </header>
+
+    <main class="main">
+        @if (error is not null)
+        {
+            <p class="error-inline" role="alert">@error</p>
+        }
+
+        @if (!ready)
+        {
+            <p class="muted center">Loading…</p>
+        }
+        else if (!Api.SignedIn)
+        {
+            <form class="stack admin-signin" @onsubmit="SignIn" @onsubmit:preventDefault>
+                <label class="label" for="admin-password">Admin password</label>
+                <input id="admin-password" class="field" type="password" autocomplete="current-password" @bind="password" />
+                <button class="btn" type="submit" disabled="@busy">Sign in</button>
+            </form>
+        }
+        else
+        {
+            <section class="admin-actions">
+                <label class="btn admin-upload">
+                    <Icon Name="plus" Size="18" />Import Excel file
+                    <InputFile OnChange="Import" accept=".xlsx" class="visually-hidden" disabled="@busy" />
+                </label>
+                <button class="btn2" @onclick="@(() => Download("api/admin/template", "mingle-deck-template.xlsx"))">Download template</button>
+                <button class="btn2" @onclick="@(() => Download("api/admin/export", "mingle-decks.xlsx"))">Export all decks</button>
+            </section>
+            <p class="muted small">
+                One sheet per deck. To change existing decks, export them, edit the file and import it again: cards keep their ids, so a
+                fixed question is fixed in every deck that holds it. Nothing goes into the game until you press Publish.
+            </p>
+
+            @if (busy)
+            {
+                <p class="muted">@busyText</p>
+            }
+
+            @foreach (var draft in drafts)
+            {
+                var d = draft;
+                var live = d.Live;
+                var errors = live.Sum(c => c.Issues.Count(i => i.IsError)) + d.Deck.Issues.Count(i => i.IsError);
+                var warnings = live.Sum(c => c.Issues.Count(i => !i.IsError)) + d.Deck.Issues.Count(i => !i.IsError);
+                var reviewed = live.Count(c => c.Review is not null);
+                <section class="admin-deck" @key="d">
+                    <div class="admin-deck-head">
+                        <div class="grow">
+                            <span class="row-title">@DeckName(d.Deck.Names) <span class="muted small">· sheet “@d.Deck.Sheet”</span></span>
+                            <span class="muted small">
+                                @(d.Deck.Id is null ? "New deck" : "Updates an existing deck") · @live.Count cards@(d.Dropped.Count > 0 ? $" ({d.Dropped.Count} dropped)" : "")
+                                · <span class="@(errors > 0 ? "admin-err" : "")">@errors errors</span> · @warnings warnings
+                                @if (reviewed > 0) { <text> · reviewed @reviewed/@live.Count</text> }
+                            </span>
+                        </div>
+                        @if (d.PublishedId is not null)
+                        {
+                            <span class="admin-badge good">Published</span>
+                        }
+                    </div>
+
+                    @if (d.PublishedId is null)
+                    {
+                        <div class="admin-names">
+                            @foreach (var lang in Langs)
+                            {
+                                var l = lang;
+                                <label class="admin-name">
+                                    <span class="lang-tag">@l</span>
+                                    <input class="field" value="@d.Deck.Names.GetValueOrDefault(l)" @onchange="@(e => SetName(d, l, (string?)e.Value))" />
+                                </label>
+                            }
+                        </div>
+
+                        @foreach (var issue in d.Deck.Issues)
+                        {
+                            <p class="admin-issue @(issue.IsError ? "err" : "warn")">@issue.Message</p>
+                        }
+
+                        <div class="admin-actions">
+                            <button class="btn2" disabled="@d.Working" @onclick="() => Review(d)">@(d.Working && d.WorkingText == Reviewing ? Reviewing : reviewed > 0 ? "AI review again" : "AI review")</button>
+                            @if (reviewed > 0)
+                            {
+                                <button class="btn2" disabled="@d.Working" @onclick="() => AcceptAll(d)">Use all AI suggestions</button>
+                            }
+                            <button class="btn" disabled="@(d.Working || errors > 0 || live.Count == 0)" @onclick="() => Publish(d)">Publish</button>
+                            <button class="text-btn" disabled="@d.Working" @onclick="() => drafts.Remove(d)">Discard</button>
+                        </div>
+                        @if (d.Working)
+                        {
+                            <p class="muted small">@d.WorkingText</p>
+                        }
+                        @if (d.Error is not null)
+                        {
+                            <p class="error-inline">@d.Error</p>
+                        }
+                        @if (errors > 0)
+                        {
+                            <p class="muted small">Fix the errors (edit the card, drop it, or fix the file and import it again) to publish.</p>
+                        }
+
+                        <div class="stack">
+                            @foreach (var card in d.Deck.Cards)
+                            {
+                                var c = card;
+                                var dropped = d.Dropped.Contains(c);
+                                <article class="admin-card @(dropped ? "dropped" : "")" @key="c">
+                                    <div class="admin-card-head">
+                                        <span class="admin-tag">@c.Kind</span>
+                                        <span class="muted small">depth @c.Depth@(c.Row > 0 ? $" · row {c.Row}" : "")@(c.Topics.Count > 0 ? " · " + string.Join(", ", c.Topics) : "")@(c.Id is null ? " · new" : "")</span>
+                                        @if (c.Review is { } r)
+                                        {
+                                            <span class="admin-badge @r.Verdict">@Verdict(r.Verdict)</span>
+                                        }
+                                        <span class="grow"></span>
+                                        @if (!dropped)
+                                        {
+                                            <button class="text-btn" @onclick="() => ToggleEdit(d, c)">@(d.Editing == c ? "Done" : "Edit")</button>
+                                            <button class="text-btn" @onclick="() => Drop(d, c)">Drop</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="text-btn" @onclick="() => Restore(d, c)">Restore</button>
+                                        }
+                                    </div>
+
+                                    @if (d.Editing == c)
+                                    {
+                                        <div class="admin-edit">
+                                            <div class="admin-edit-row">
+                                                <label>Kind <input class="field" value="@c.Kind" @onchange="@(e => c.Kind = ((string?)e.Value ?? "").Trim().ToLowerInvariant())" /></label>
+                                                <label>Depth
+                                                    <select class="field" value="@c.Depth" @onchange="@(e => c.Depth = int.Parse((string)e.Value!))">
+                                                        <option value="1">1 light</option>
+                                                        <option value="2">2 personal</option>
+                                                        <option value="3">3 deep</option>
+                                                    </select>
+                                                </label>
+                                                <label>Topics <input class="field" value="@string.Join(", ", c.Topics)" @onchange="@(e => c.Topics = SplitList((string?)e.Value, ','))" /></label>
+                                            </div>
+                                            @foreach (var lang in Langs)
+                                            {
+                                                var l = lang;
+                                                <label class="admin-edit-lang">
+                                                    <span class="lang-tag">@l</span>
+                                                    <textarea class="field" rows="2" value="@c.Text.GetValueOrDefault(l)" @onchange="@(e => SetText(c, l, (string?)e.Value))"></textarea>
+                                                    <input class="field" placeholder="options, separated by |" value="@string.Join(" | ", c.Options.GetValueOrDefault(l) ?? [])" @onchange="@(e => SetOptions(c, l, (string?)e.Value))" />
+                                                </label>
+                                            }
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="admin-texts">
+                                            @foreach (var lang in Langs)
+                                            {
+                                                <p class="admin-text">
+                                                    <span class="lang-tag">@lang</span>
+                                                    @if (c.Text.GetValueOrDefault(lang) is { Length: > 0 } t)
+                                                    {
+                                                        <span>@t@Options(c.Options.GetValueOrDefault(lang))</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="muted">missing</span>
+                                                    }
+                                                </p>
+                                            }
+                                        </div>
+                                    }
+
+                                    @foreach (var issue in c.Issues)
+                                    {
+                                        <p class="admin-issue @(issue.IsError ? "err" : "warn")">@(issue.Lang is null ? "" : issue.Lang + ": ")@issue.Message</p>
+                                    }
+
+                                    @if (c.Review is { } review && !dropped)
+                                    {
+                                        var changed = Changed(c, review);
+                                        <div class="admin-review">
+                                            @if (review.Note.Length > 0)
+                                            {
+                                                <p class="small">@review.Note</p>
+                                            }
+                                            @if (changed.Count > 0)
+                                            {
+                                                @foreach (var lang in changed)
+                                                {
+                                                    <p class="admin-text suggest">
+                                                        <span class="lang-tag">@lang</span>
+                                                        <span>@review.Text.GetValueOrDefault(lang)@Options(review.Options.GetValueOrDefault(lang))@(review.Translated.Contains(lang) ? " (translated)" : "")</span>
+                                                    </p>
+                                                }
+                                                <div class="admin-actions">
+                                                    <button class="btn2 small-btn" @onclick="() => Apply(d, c)">Use AI version</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </article>
+                            }
+                        </div>
+                    }
+                </section>
+            }
+
+            <h2 class="h2">Decks in the game</h2>
+            @if (decks is null)
+            {
+                <p class="muted">Loading…</p>
+            }
+            else
+            {
+                <div class="stack">
+                    @foreach (var deck in decks)
+                    {
+                        var dk = deck;
+                        <div class="admin-row">
+                            <span class="grow">
+                                <span class="row-title">@DeckName(dk.Names)</span>
+                                <span class="muted small">@dk.Game · @dk.Cards cards</span>
+                            </span>
+                            <button class="text-btn" @onclick="@(() => Download($"api/admin/export?id={dk.Id}", "deck.xlsx"))">Export</button>
+                            @if (confirmDelete == dk.Id)
+                            {
+                                <button class="text-btn admin-err" @onclick="() => Delete(dk)">Remove from game?</button>
+                                <button class="text-btn" @onclick="() => confirmDelete = null">Cancel</button>
+                            }
+                            else
+                            {
+                                <button class="text-btn" @onclick="() => confirmDelete = dk.Id">Remove</button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </main>
+</div>
+
+@code {
+    private const string Reviewing = "The AI is reading every card. A deck takes a minute or two…";
+    private static readonly string[] Langs = ["hy", "ru", "en"];
+
+    /// <summary>A deck from an imported file, while it is checked, reviewed and edited.</summary>
+    private sealed class Draft(AdminDeck deck)
+    {
+        public AdminDeck Deck { get; } = deck;
+        public HashSet<AdminCard> Dropped { get; } = [];
+        public List<AdminCard> Live => [.. Deck.Cards.Where(c => !Dropped.Contains(c))];
+        public AdminCard? Editing { get; set; }
+        public bool Working { get; set; }
+        public string WorkingText { get; set; } = "";
+        public string? Error { get; set; }
+        public string? PublishedId { get; set; }
+
+        /// <summary>The deck as it would be published: without dropped cards.</summary>
+        public AdminDeck Outgoing() => new() { Id = Deck.Id, Sheet = Deck.Sheet, Names = Deck.Names, Cards = Live };
+    }
+
+    private readonly List<Draft> drafts = [];
+    private List<AdminDeckSummary>? decks;
+    private bool ready, busy;
+    private string busyText = "";
+    private string password = "";
+    private string? error;
+    private string? confirmDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (await Api.TryRestoreAsync()) await LoadDecks();
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+        ready = true;
+    }
+
+    private async Task SignIn()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            if (await Api.SignInAsync(password)) await LoadDecks();
+            else error = "Wrong password.";
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+        password = "";
+        busy = false;
+    }
+
+    private async Task SignOut()
+    {
+        await Api.SignOutAsync();
+        drafts.Clear();
+        decks = null;
+    }
+
+    private async Task LoadDecks() => decks = await Api.ListAsync();
+
+    private async Task Run(string text, Func<Task> work)
+    {
+        error = null;
+        busy = true;
+        busyText = text;
+        try
+        {
+            await work();
+        }
+        catch (AdminApiException ex)
+        {
+            error = ex.Message;
+        }
+        busy = false;
+    }
+
+    private Task Download(string path, string name) => Run("Preparing the file…", () => Api.DownloadAsync(path, name));
+
+    private Task Import(InputFileChangeEventArgs e) => Run("Reading the file…", async () =>
+    {
+        const long max = 5 * 1024 * 1024;
+        if (e.File.Size > max) throw new AdminApiException("The file is too big (5 MB at most).");
+        await using var stream = e.File.OpenReadStream(max);
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy);
+        copy.Position = 0;
+        var result = await Api.ImportAsync(copy, e.File.Name);
+        if (result.Errors.Count > 0) throw new AdminApiException(string.Join(" ", result.Errors));
+        drafts.InsertRange(0, result.Decks.Select(d => new Draft(d)));
+    });
+
+    private async Task Work(Draft draft, string text, Func<Task> work)
+    {
+        draft.Error = null;
+        draft.Working = true;
+        draft.WorkingText = text;
+        StateHasChanged();
+        try
+        {
+            await work();
+        }
+        catch (AdminApiException ex)
+        {
+            draft.Error = ex.Message;
+        }
+        draft.Working = false;
+    }
+
+    /// <summary>Checks the deck again on the server and puts the fresh issues on the same card objects.</summary>
+    private Task Recheck(Draft draft) => Work(draft, "Checking…", () => RecheckNow(draft));
+
+    private async Task RecheckNow(Draft draft)
+    {
+        var sent = draft.Outgoing();
+        var result = await Api.CheckAsync(sent);
+        CopyIssues(draft, sent, result);
+    }
+
+    private static void CopyIssues(Draft draft, AdminDeck sent, AdminDeck result)
+    {
+        draft.Deck.Issues = result.Issues;
+        for (var i = 0; i < sent.Cards.Count && i < result.Cards.Count; i++) sent.Cards[i].Issues = result.Cards[i].Issues;
+        foreach (var dropped in draft.Dropped) dropped.Issues = [];
+    }
+
+    private Task Review(Draft draft) => Work(draft, Reviewing, async () =>
+    {
+        var sent = draft.Outgoing();
+        var result = await Api.ReviewAsync(sent);
+        for (var i = 0; i < sent.Cards.Count && i < result.Cards.Count; i++) sent.Cards[i].Review = result.Cards[i];
+    });
+
+    private async Task Apply(Draft draft, AdminCard card)
+    {
+        if (card.Review is not { } review) return;
+        card.Text = new(review.Text);
+        card.Options = review.Options.ToDictionary(o => o.Key, o => o.Value.ToList());
+        card.Review = new AdminReview { Verdict = "good", Note = "AI version used." };
+        await Recheck(draft);
+    }
+
+    private async Task AcceptAll(Draft draft)
+    {
+        foreach (var card in draft.Live)
+        {
+            if (card.Review is not { } review) continue;
+            if (review.Verdict == "drop") { draft.Dropped.Add(card); continue; }
+            if (Changed(card, review).Count == 0) continue;
+            card.Text = new(review.Text);
+            card.Options = review.Options.ToDictionary(o => o.Key, o => o.Value.ToList());
+            card.Review = new AdminReview { Verdict = "good", Note = "AI version used." };
+        }
+        await Recheck(draft);
+    }
+
+    private Task Publish(Draft draft) => Work(draft, "Publishing…", async () =>
+    {
+        var sent = draft.Outgoing();
+        var (published, rejected) = await Api.PublishAsync(sent);
+        if (rejected is not null)
+        {
+            CopyIssues(draft, sent, rejected);
+            draft.Error = "The server found errors; nothing was published.";
+            return;
+        }
+        draft.PublishedId = published!.Id;
+        await LoadDecks();
+    });
+
+    private Task Delete(AdminDeckSummary deck) => Run("Removing…", async () =>
+    {
+        await Api.DeleteAsync(deck.Id);
+        confirmDelete = null;
+        await LoadDecks();
+    });
+
+    private async Task ToggleEdit(Draft draft, AdminCard card)
+    {
+        if (draft.Editing == card)
+        {
+            draft.Editing = null;
+            await Recheck(draft);
+        }
+        else draft.Editing = card;
+    }
+
+    private async Task Drop(Draft draft, AdminCard card)
+    {
+        draft.Dropped.Add(card);
+        if (draft.Editing == card) draft.Editing = null;
+        await Recheck(draft);
+    }
+
+    private async Task Restore(Draft draft, AdminCard card)
+    {
+        draft.Dropped.Remove(card);
+        await Recheck(draft);
+    }
+
+    private async Task SetName(Draft draft, string lang, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) draft.Deck.Names.Remove(lang);
+        else draft.Deck.Names[lang] = value.Trim();
+        await Recheck(draft);
+    }
+
+    private static void SetText(AdminCard card, string lang, string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) card.Text.Remove(lang);
+        else card.Text[lang] = value.Trim();
+    }
+
+    private static void SetOptions(AdminCard card, string lang, string? value)
+    {
+        var options = SplitList(value, '|');
+        if (options.Count == 0) card.Options.Remove(lang);
+        else card.Options[lang] = options;
+    }
+
+    private static List<string> SplitList(string? value, char separator) =>
+        [.. (value ?? "").Split(separator, StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+
+    /// <summary>Languages where the AI's version differs from the card.</summary>
+    private static List<string> Changed(AdminCard card, AdminReview review) =>
+        [.. Langs.Where(l =>
+            review.Text.GetValueOrDefault(l) is { } text &&
+            (text != card.Text.GetValueOrDefault(l) ||
+             !(review.Options.GetValueOrDefault(l) ?? []).SequenceEqual(card.Options.GetValueOrDefault(l) ?? [])))];
+
+    private static string Options(List<string>? options) =>
+        options is { Count: > 0 } ? "  →  " + string.Join(" | ", options) : "";
+
+    private static string DeckName(Dictionary<string, string> names) =>
+        names.GetValueOrDefault("en") ?? names.GetValueOrDefault("hy") ?? names.Values.FirstOrDefault() ?? "Untitled deck";
+
+    private static string Verdict(string verdict) => verdict switch
+    {
+        "improve" => "Improve",
+        "drop" => "Drop",
+        _ => "Good",
+    };
+}

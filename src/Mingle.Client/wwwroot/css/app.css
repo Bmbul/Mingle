@@ -648,10 +648,11 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .deck-badge.mirror { background: rgba(170, 140, 255, 0.18); color: #c3b2ff; }
 .mirror-who { display: flex; gap: 12px; align-items: center; }
 .avatar.big { width: 48px; height: 48px; border-radius: 24px; font-size: 20px; }
-.mirror-ends { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 4px;
-    font-size: 22px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.mirror-ends span:last-child { text-align: right; }
-.mirror-arrow { flex: none; color: var(--accent); font-size: 26px; }
+.mirror-ends { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
+.mirror-end { max-width: 80%; font-size: 21px; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; word-break: normal; }
+.mirror-end.low { align-self: flex-start; text-align: left; }
+.mirror-end.high { align-self: flex-end; text-align: right; }
+.mirror-arrow { align-self: center; color: var(--accent); font-size: 28px; line-height: 1; }
 .mirror-scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .mirror-step {
     /* From the cool end (1) to the warm end (10), so the scale reads at a glance. */
@@ -709,4 +710,44 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .auction-row-bid { font-weight: 800; min-width: 2ch; text-align: right; }
 .auction-row-left { color: var(--muted); font-size: 14px; white-space: nowrap; }
 .auction-purse { align-items: flex-start; }
-.auction-won { font-size: 14px; color: var(--text-soft); overflow-wrap: anywhere; }
+.auction-won { font-size: 14px; color: var(--text-soft); overflow-wrap: break-word; }
+
+/* Admin panel (/admin): wider than the game, for reading whole decks. */
+.app:has(.admin) { max-width: 1100px; }
+.admin-signin { max-width: 360px; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.admin-actions .btn, .admin-actions .btn2 { min-height: 44px; font-size: 15px; }
+.admin-upload { position: relative; }
+.admin-deck { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.admin-deck-head { display: flex; gap: 12px; align-items: flex-start; }
+.admin-names { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.admin-name { display: flex; align-items: center; gap: 8px; }
+.admin-name .field, .admin-edit .field { min-height: 40px; padding: 8px 10px; font-size: 15px; }
+.admin-card { border: 1px solid var(--border-strong); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--bg); }
+.admin-card.dropped { opacity: .45; }
+.admin-card.dropped .admin-texts { text-decoration: line-through; }
+.admin-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.admin-card-head .text-btn { min-height: 32px; font-size: 14px; }
+.admin-tag { font-size: 12px; font-weight: 700; background: var(--surface-2); border-radius: 8px; padding: 3px 8px; }
+.admin-texts { display: flex; flex-direction: column; gap: 4px; }
+.admin-text { margin: 0; display: flex; gap: 8px; align-items: baseline; font-size: 15px; overflow-wrap: anywhere; }
+.admin-text .lang-tag { flex: none; }
+.admin-text.suggest { color: var(--accent-soft-text); }
+.admin-issue { margin: 0; font-size: 13px; padding: 4px 8px; border-radius: 8px; }
+.admin-issue.err { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.admin-issue.warn { color: #F2C66D; background: color-mix(in srgb, #F2C66D 10%, transparent); }
+.admin-err { color: var(--danger); }
+.admin-review { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 4px; }
+.admin-review .small { margin: 0; color: var(--text-soft); }
+.small-btn { min-height: 36px !important; font-size: 14px !important; padding: 0 12px; }
+.admin-badge { font-size: 12px; font-weight: 700; border-radius: 8px; padding: 3px 8px; }
+.admin-badge.good { background: #1E3A2A; color: #8FE0A8; }
+.admin-badge.improve { background: #3A3220; color: #F2C66D; }
+.admin-badge.drop { background: #3A2022; color: var(--danger); }
+.admin-edit { display: flex; flex-direction: column; gap: 8px; }
+.admin-edit-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.admin-edit-row label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.admin-edit-lang { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: start; }
+.admin-edit-lang .field:last-child { grid-column: 2; }
+.admin-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.admin-row .text-btn { min-height: 36px; font-size: 14px; }

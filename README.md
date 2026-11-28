@@ -28,8 +28,10 @@ dotnet run --project src/Mingle.API --launch-profile http
 Open http://localhost:5243. On start the API runs the migrations: the schema ones and the
 content ones (`ContentMigration` in `src/Mingle.DAL/Migrations`), which add the topics, stories
 and starter decks. Content rows have stable ids and the SQL is an upsert, so a later content
-migration that lists a card again updates it. To add or fix built-in cards, add a new content
-migration; never edit one that has been deployed.
+migration that lists a card again updates it. Built-in decks are now added and fixed in the admin
+panel (below); a content migration is still the way to ship content with the code. Never edit one
+that has been deployed, and note that a content migration listing a card again overwrites what the
+admin panel changed in it.
 
 Tests (the database tests start their own PostgreSQL container, so Docker must be running):
 
@@ -103,9 +105,39 @@ deck, add it to their list and play it, in pass-and-play or online rooms.
 - Editing a starter card inside your deck saves your own copy (`forked_from_id`); the starter card stays.
 - Clearing the browser's data loses the edit key; accounts can claim decks later.
 
+## Admin panel
+
+`/admin` is where built-in (starter) decks come in from Excel, get checked, and go into the game, with
+no deploy. It is English only and needs the admin password (setting `Admin:Password`, env
+`Admin__Password`); without one set, the admin API answers 404. Locally, the `mingle-admin` entry
+in `.claude/launch.json` runs the app on http://localhost:5250 with the password `local-admin`.
+
+1. **Excel.** One sheet per deck: the deck's id and names on top, then a header row
+   (`id, kind, depth, topics, text_hy, text_ru, text_en, options_hy, options_ru, options_en`) and a row
+   per card. Options go in one cell separated by ` | `. *Download template* gives a guide sheet (every
+   kind, with an example, and every topic) and an example deck. *Export* writes existing decks in the
+   same format with their ids, so fixing a card in the file and importing it again updates that card in
+   every deck that holds it, players' decks included.
+2. **Checks** (`Admin/DeckChecks.cs`). Errors block publishing: unknown kind or topic, wrong depth,
+   no text, wrong number of options, `{@}` where it does not belong (or missing on guess and rank cards),
+   the same card twice in a deck, a deck mixing games, an id that is not in the game. Warnings are for
+   you to judge: a missing language, a card already in the same game (or very close to one), a long
+   card, missing Armenian «՞» or a Latin "?" in Armenian.
+3. **AI review** (`Admin/DeckReviewer.cs`). Claude reads every card like an editor: *good*, *improve*
+   or *drop*, a short note, a better version where it can be better, and translations for missing
+   languages. You take a suggestion, take them all, edit a card by hand, or drop it. It uses
+   `Ai:ReviewModel` (Claude Opus 5.5 by default, medium effort, refusal fallbacks on) and the same
+   `ANTHROPIC_API_KEY` as card writing; a deck costs a few cents.
+4. **Publish** checks once more and saves the deck as a starter deck. *Remove* takes a deck out of the
+   game; its cards stay, since players' decks may hold them.
+
+API (all under `/api/admin`, header `X-Admin-Key`, rate-limited per visitor): `GET ping`, `GET decks`,
+`GET template`, `GET export[?id=]`, `POST import` (form file), `POST check`, `POST review`,
+`POST publish`, `DELETE decks/{id}`. Nothing is saved before `publish`.
+
 ## Deploying
 
-The live app runs on **Azure Container Apps** (Germany West Central, consumption plan, one copy at
+The live app is at **https://playmingle.app** (`www.playmingle.app` works too). It runs on **Azure Container Apps** (Germany West Central, consumption plan, one copy at
 most because rooms live in memory, scales to zero when idle). Images go to **GitHub Container
 Registry** (`ghcr.io/bmbul/mingle`) and the database is **Neon** Postgres (Frankfurt).
 
@@ -138,3 +170,20 @@ One-time setup:
    az containerapp update --name mingle-app --resource-group mingle-rg \
      --set-env-vars "ANTHROPIC_API_KEY=secretref:anthropic-key"
    ```
+6. The domain `playmingle.app` is registered at **Porkbun**, which also serves its DNS. Its records:
+
+   | Type | Host | Value |
+   |---|---|---|
+   | A | `playmingle.app` | the environment's static IP: `az containerapp env show -n mingle-env -g mingle-rg --query properties.staticIp -o tsv` |
+   | CNAME | `www` | the app's own address: `az containerapp show -n mingle-app -g mingle-rg --query properties.configuration.ingress.fqdn -o tsv` |
+   | TXT | `asuid` and `asuid.www` | `az containerapp show -n mingle-app -g mingle-rg --query properties.customDomainVerificationId -o tsv` |
+
+   With those in place, `./infra/azure-setup.sh` adds both names to the app with free certificates
+   that Azure renews by itself (set `DOMAIN=` to skip that step). `.app` sites only load over HTTPS.
+7. Turn on the admin panel with a long random password, stored as a secret like the others:
+   ```bash
+   az containerapp secret set --name mingle-app --resource-group mingle-rg --secrets "admin-password=$(openssl rand -base64 24)"
+   az containerapp update --name mingle-app --resource-group mingle-rg --set-env-vars "Admin__Password=secretref:admin-password"
+   az containerapp secret show --name mingle-app --resource-group mingle-rg --secret-name admin-password --query value -o tsv
+   ```
+   The last command prints the password once, to keep in your password manager.

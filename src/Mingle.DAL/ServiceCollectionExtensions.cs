@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITopicSource, DbTopicSource>();
         services.AddScoped<IStorySource, DbStorySource>();
         services.AddScoped<UserDeckStore>();
+        services.AddScoped<StarterDeckStore>();
         return services;
     }
 

@@ -15,6 +15,25 @@
     <script>
         // UI language: the saved choice, else Armenian. Changing it reloads the app.
         window.mingle = {
+            // Saves bytes from the app as a file (admin panel: Excel exports).
+            download: function (name, type, bytes) {
+                var url = URL.createObjectURL(new Blob([bytes], { type: type }));
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+            },
+            getItem: function (key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            },
+            setItem: function (key, value) {
+                try {
+                    if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+                } catch (e) { }
+            },
             getLang: function () {
                 try {
                     var saved = localStorage.getItem('mingle.lang');

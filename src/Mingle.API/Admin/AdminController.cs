@@ -1,0 +1,178 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.RateLimiting;
+using Mingle.API.Ai;
+using Mingle.Contracts;
+using Mingle.DAL;
+using Mingle.Engine;
+
+namespace Mingle.API.Admin;
+
+/// <summary>
+/// The admin panel's API: starter decks in and out as Excel, checks, AI review and publishing. Every call needs the
+/// admin password (setting <c>Admin:Password</c>, env <c>Admin__Password</c>) in the <c>X-Admin-Key</c> header;
+/// without a password set, the admin API does not exist (404).
+/// </summary>
+[ApiController]
+[Route("api/admin")]
+[AdminKey]
+[EnableRateLimiting(Policy)]
+public sealed class AdminController(StarterDeckStore store, IDeckReviewer reviewer, ILogger<AdminController> log) : ControllerBase
+{
+    public const string Policy = "admin";
+    public const string KeyHeader = "X-Admin-Key";
+    private const long MaxUploadBytes = 5 * 1024 * 1024;
+
+    /// <summary>Generous for one person working, far too little for guessing the password.</summary>
+    public static void AddLimit(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions options) =>
+        options.AddPolicy(Policy, http => RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 300, Window = TimeSpan.FromMinutes(10) }));
+
+    /// <summary>Answers 204 when the password is right; the panel uses it to sign in.</summary>
+    [HttpGet("ping")]
+    public IActionResult Ping() => NoContent();
+
+    [HttpGet("decks")]
+    public async Task<IActionResult> List(CancellationToken ct)
+    {
+        var decks = await store.GetAllAsync(ct);
+        return Ok(decks.Select(d => new AdminDeckSummary(
+            d.Id, d.Names.ToDictionary(n => n.Key.Code(), n => n.Value), d.Cards.Length,
+            d.Cards.IsEmpty ? "" : KindGuide.For(d.Cards[0].KindId).Game)).ToList());
+    }
+
+    [HttpGet("template")]
+    public async Task<IActionResult> Template(CancellationToken ct) =>
+        File(DeckExcel.Template(await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, "mingle-deck-template.xlsx");
+
+    /// <summary>One starter deck, or all of them, as a workbook that imports back.</summary>
+    [HttpGet("export")]
+    public async Task<IActionResult> Export([FromQuery] Guid? id, CancellationToken ct)
+    {
+        var decks = await store.GetAllAsync(ct);
+        if (id is { } one)
+        {
+            decks = [.. decks.Where(d => d.Id == one.ToString())];
+            if (decks.IsEmpty) return NotFound();
+        }
+        var name = decks.Length == 1 ? Slug(decks[0].NameFor(Lang.En)) : "mingle-decks";
+        return File(DeckExcel.Write(decks, await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, $"{name}.xlsx");
+    }
+
+    /// <summary>Reads an uploaded workbook and checks every deck in it. Nothing is saved.</summary>
+    [HttpPost("import")]
+    [RequestSizeLimit(MaxUploadBytes)]
+    public async Task<IActionResult> Import(IFormFile? file, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0) return BadRequest(new { error = "Choose an Excel file." });
+        await using var stream = file.OpenReadStream();
+        using var copy = new MemoryStream();
+        await stream.CopyToAsync(copy, ct);
+        copy.Position = 0;
+
+        var result = DeckExcel.Read(copy);
+        var context = await ContextAsync(result.Decks, ct);
+        foreach (var deck in result.Decks) DeckChecks.Run(deck, context);
+        log.LogInformation("Imported {File}: {Decks} decks, {Cards} cards", file.FileName, result.Decks.Count, result.Decks.Sum(d => d.Cards.Count));
+        return Ok(result);
+    }
+
+    /// <summary>Checks a deck again after it was edited in the panel.</summary>
+    [HttpPost("check")]
+    public async Task<IActionResult> Check(AdminDeck deck, CancellationToken ct)
+    {
+        DeckChecks.Run(deck, await ContextAsync([deck], ct));
+        return Ok(deck);
+    }
+
+    /// <summary>Has the AI review every card of a deck. Nothing is saved.</summary>
+    [HttpPost("review")]
+    public async Task<IActionResult> Review(AdminDeck deck, CancellationToken ct)
+    {
+        if (!reviewer.IsAvailable) return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "AI review is off: the server has no Anthropic API key." });
+        if (deck.Cards.Count == 0) return BadRequest(new { error = "The deck has no cards." });
+        if (deck.Cards.Count > StarterDeckStore.MaxCards) return BadRequest(new { error = $"A deck can hold up to {StarterDeckStore.MaxCards} cards." });
+        try
+        {
+            return Ok(await reviewer.ReviewAsync(deck, ct));
+        }
+        catch (CardWriterException ex)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = ex.Message });
+        }
+    }
+
+    /// <summary>Puts a deck into the game, after checking it once more. A deck with errors comes back with them.</summary>
+    [HttpPost("publish")]
+    public async Task<IActionResult> Publish(AdminDeck deck, CancellationToken ct)
+    {
+        DeckChecks.Run(deck, await ContextAsync([deck], ct));
+        if (!deck.CanPublish) return UnprocessableEntity(deck);
+
+        var game = DeckChecks.ToGame(deck);
+        var id = await store.PublishAsync(deck.Id is { } existing ? Guid.Parse(existing) : null, game, ct);
+        log.LogInformation("Published deck {Id} '{Name}' with {Cards} cards", id, game.NameFor(Lang.En), game.Cards.Length);
+        return Ok(new AdminPublished(id.ToString()));
+    }
+
+    [HttpDelete("decks/{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        if (!await store.DeleteAsync(id, ct)) return NotFound();
+        log.LogInformation("Removed starter deck {Id}", id);
+        return NoContent();
+    }
+
+    private async Task<CheckContext> ContextAsync(IEnumerable<AdminDeck> decks, CancellationToken ct)
+    {
+        var cardIds = decks.SelectMany(d => d.Cards).Select(c => Guid.TryParse(c.Id, out var g) ? g : Guid.Empty).Where(g => g != Guid.Empty);
+        var starters = await store.GetAllAsync(ct);
+        return new CheckContext(
+            await store.GetTopicCodesAsync(ct),
+            [.. starters.SelectMany(d => d.Cards.Select(c => new KnownCard(
+                Guid.Parse(c.Id), Guid.Parse(d.Id), d.NameFor(Lang.En), c.KindId,
+                c.Texts.ToImmutableDictionary(t => t.Key, t => DeckChecks.Signature(t.Value.Text, t.Value.Options)))))],
+            [.. starters.Select(d => Guid.Parse(d.Id))],
+            await store.ExistingCardIdsAsync(cardIds, ct));
+    }
+
+    private static string Slug(string name)
+    {
+        var slug = new string([.. name.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-')]).Trim('-');
+        while (slug.Contains("--")) slug = slug.Replace("--", "-");
+        return slug.Length == 0 ? "deck" : slug;
+    }
+}
+
+/// <summary>Lets a request through only with the admin password in <see cref="AdminController.KeyHeader"/>.</summary>
+public sealed class AdminKeyAttribute : Attribute, IAsyncActionFilter
+{
+    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var config = context.HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+        var password = config["Admin:Password"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            context.Result = new NotFoundResult();
+            return;
+        }
+        var given = context.HttpContext.Request.Headers[AdminController.KeyHeader].ToString();
+        if (!Matches(given, password))
+        {
+            await Task.Delay(Random.Shared.Next(200, 400)); // slows guessing a little more
+            context.Result = new UnauthorizedObjectResult(new { error = "Wrong admin password." });
+            return;
+        }
+        await next();
+    }
+
+    private static bool Matches(string given, string password) =>
+        CryptographicOperations.FixedTimeEquals(
+            SHA256.HashData(Encoding.UTF8.GetBytes(given)),
+            SHA256.HashData(Encoding.UTF8.GetBytes(password)));
+}

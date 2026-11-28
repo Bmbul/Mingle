@@ -6,6 +6,13 @@
       "runtimeExecutable": "dotnet",
       "runtimeArgs": ["run", "--project", "src/Mingle.API", "--launch-profile", "http"],
       "port": 5243
+    },
+    {
+      "name": "mingle-admin",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["Admin__Password=local-admin", "dotnet", "run", "--project", "src/Mingle.API", "--launch-profile", "http", "--urls", "http://localhost:5250"],
+      "port": 5250,
+      "autoPort": false
     }
   ]
 }

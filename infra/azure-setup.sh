@@ -7,6 +7,7 @@
 #   - container app mingle-app: one copy at most (rooms live in memory), scales to zero when idle
 #   - a sign-in for GitHub Actions (OIDC, no stored password) with Contributor on mingle-rg only,
 #     and the AZURE_* variables plus the "production" environment in the GitHub repository
+#   - the custom domain playmingle.app and www.playmingle.app with free managed certificates
 #
 # Needs: `az login` and `gh auth login` done, and the image ghcr.io/bmbul/mingle:latest public.
 # The database connection string is NOT handled here; set it afterwards (see README, "Deploying").
@@ -19,6 +20,7 @@ APP="${APP:-mingle-app}"
 IMAGE="${IMAGE:-ghcr.io/bmbul/mingle:latest}"
 REPO="${REPO:-Bmbul/Mingle}"
 DEPLOYER="${DEPLOYER:-mingle-github-deploy}"
+DOMAIN="${DOMAIN-playmingle.app}"
 
 echo "==> Azure CLI extension and resource providers"
 az extension add --name containerapp --upgrade --only-show-errors
@@ -80,6 +82,25 @@ gh variable set AZURE_TENANT_ID --repo "$REPO" --body "$(az account show --query
 gh variable set AZURE_SUBSCRIPTION_ID --repo "$REPO" --body "$(az account show --query id -o tsv)"
 
 FQDN="$(az containerapp show --name "$APP" --resource-group "$RG" --query properties.configuration.ingress.fqdn -o tsv)"
+
+# The custom domain, with free certificates that Azure renews. The DNS records (README, "Deploying")
+# must exist first: www is checked by its CNAME, the root domain over HTTP.
+if [ -n "$DOMAIN" ]; then
+  echo "==> Custom domains $DOMAIN and www.$DOMAIN"
+  bind_hostname() {
+    local host="$1" method="$2"
+    if [ -z "$(az containerapp hostname list --name "$APP" --resource-group "$RG" --query "[?name=='$host'].bindingType" -o tsv)" ]; then
+      az containerapp hostname add --name "$APP" --resource-group "$RG" --hostname "$host" --output none
+    fi
+    if [ "$(az containerapp hostname list --name "$APP" --resource-group "$RG" --query "[?name=='$host'].bindingType" -o tsv)" != "SniEnabled" ]; then
+      az containerapp hostname bind --name "$APP" --resource-group "$RG" --environment "$ENVIRONMENT" \
+        --hostname "$host" --validation-method "$method" --output none
+    fi
+  }
+  bind_hostname "www.$DOMAIN" CNAME
+  bind_hostname "$DOMAIN" HTTP
+fi
+
 echo
-echo "Done. The app will live at: https://$FQDN"
+echo "Done. The app will live at: https://${DOMAIN:-$FQDN}"
 echo "Next: set the database connection string (README, \"Deploying\")."

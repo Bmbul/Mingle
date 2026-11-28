@@ -24,6 +24,15 @@ public sealed class AiOptions
     /// <summary>low, medium or high. Lower is faster, which matters while a room waits.</summary>
     public string Effort { get; set; } = "low";
 
+    /// <summary>
+    /// Model for the admin panel's card review, where judgment and natural Armenian matter more than speed; a deck
+    /// costs a few cents. Setting: Ai__ReviewModel.
+    /// </summary>
+    public string ReviewModel { get; set; } = "claude-opus-5-5";
+
+    /// <summary>low, medium or high thinking for the card review; medium by default. Setting: Ai__ReviewEffort.</summary>
+    public string ReviewEffort { get; set; } = "medium";
+
     public int MaxTokens { get; set; } = 16000;
     public int TimeoutSeconds { get; set; } = 120;
 
