@@ -109,8 +109,10 @@ deck, add it to their list and play it, in pass-and-play or online rooms.
 
 `/admin` is where built-in (starter) decks come in from Excel, get checked, and go into the game, with
 no deploy. It is English only and needs the admin password (setting `Admin:Password`, env
-`Admin__Password`); without one set, the admin API answers 404. Locally, the `mingle-admin` entry
-in `.claude/launch.json` runs the app on http://localhost:5250 with the password `local-admin`.
+`Admin__Password`); without one set, the admin API answers 404. Locally, keep the password in .NET
+user secrets, outside the repository:
+`dotnet user-secrets set "Admin:Password" "<password>" --project src/Mingle.API`. The `mingle-admin`
+entry in `.claude/launch.json` runs the app on http://localhost:5250.
 
 1. **Excel.** One sheet per deck: the deck's id and names on top, then a header row
    (`id, kind, depth, topics, text_hy, text_ru, text_en, options_hy, options_ru, options_en`) and a row
