@@ -34,19 +34,15 @@
                         <span class="h2">@(mine ? T["Mirror_YourTurn"] : NameOf(subject))</span>
                     </span>
                 </div>
-                @* One end at the top left, the other at the bottom right, the arrow between: each end has room for a long phrase. *@
-                <div class="mirror-ends" aria-hidden="true">
-                    <span class="mirror-end low">@view.Left</span>
-                    <span class="mirror-arrow">⟷</span>
-                    <span class="mirror-end high">@view.Right</span>
-                </div>
-
+                @if (view.Stage == MirrorStage.Placing && !mine)
+                {
+                    <p class="muted small">@T["Mirror_TheirTurn"]</p>
+                }
+                @* The scale sits between its two ends: the 1 end at the top left, the 10 end at the bottom right. *@
                 @if (view.Stage == MirrorStage.Placing)
                 {
-                    @if (!mine)
-                    {
-                        <p class="muted small center">@T["Mirror_TheirTurn"]</p>
-                    }
+                    <div class="mirror-ends">
+                    <span class="mirror-end low" aria-hidden="true"><span class="mirror-pin">1 ↓</span><span>@view.Left</span></span>
                     <div class="mirror-scale" role="group" aria-label="@($"{view.Left} – {view.Right}")">
                         @for (var n = MirrorGame.Low; n <= MirrorGame.High; n++)
                         {
@@ -57,6 +53,8 @@
                                     @onclick="() => Rooms.PlaceMirror(value)">@value</button>
                         }
                     </div>
+                    <span class="mirror-end high" aria-hidden="true"><span>@view.Right</span><span class="mirror-pin">↑ 10</span></span>
+                </div>
                     @if (view.MyValue is { } placed)
                     {
                         var self = subject is not null && view.PlacedIds.Contains(subject);
@@ -77,7 +75,11 @@
                 else if (view.Reveal is { } reveal)
                 {
                     @* The scale with everyone's marks: the mirror (where they put themselves) and the group's dots. *@
-                    <div class="mirror-track" aria-hidden="true">
+                    @* Initials on the same number stack downward; the track grows to hold the tallest stack. *@
+                    var tallest = reveal.Placements.IsEmpty ? 1 : reveal.Placements.GroupBy(p => p.Value).Max(g => g.Count());
+                    <div class="mirror-ends">
+                    <span class="mirror-end low" aria-hidden="true"><span class="mirror-pin">1 ↓</span><span>@view.Left</span></span>
+                    <div class="mirror-track" aria-hidden="true" style="height:@(56 + tallest * 28 + 6)px">
                         <div class="mirror-line"></div>
                         @foreach (var stack in reveal.Placements.GroupBy(p => p.Value))
                         {
@@ -90,6 +92,8 @@
                         <span class="mirror-avg" style="left:@Pos(reveal.Average)">👥</span>
                         <span class="mirror-self" style="left:@Pos(reveal.Self)">🪞</span>
                     </div>
+                    <span class="mirror-end high" aria-hidden="true"><span>@view.Right</span><span class="mirror-pin">↑ 10</span></span>
+                </div>
                     <div class="mirror-stats">
                         <div class="card mirror-stat">
                             <span class="label">@T["Mirror_Self"]</span>

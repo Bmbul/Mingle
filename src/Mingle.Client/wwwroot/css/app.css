@@ -632,12 +632,19 @@ html.swipe-page .main { touch-action: manipulation; }
 /* Every swipe card is the same size: it fills the free space on the screen (up to a playing-card height on big
    screens), so it never grows or shrinks between cards or when an answer is revealed. Shorter content sits in the
    middle of the same box; only content taller than the screen makes it grow. */
-.swipe-deck { justify-content: center; min-height: 0; }
-.swipe-stack { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 320px; max-height: 640px; }
-.swipe-stack .swipe-card { flex: 1 1 auto; display: flex; flex-direction: column; }
+.swipe-deck { justify-content: center; }
+/* The card starts at the free height (at most 640px) and shrinks to fit the screen, but never below its content:
+   results for a big group (eight players' answers) make it, and the page, taller, so everything can be scrolled to
+   and the footer stays below it instead of covering it. */
+.swipe-stack { flex: 0 1 640px; display: flex; flex-direction: column; }
+.swipe-stack .swipe-card { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 320px; }
 .swipe-stack .swipe-card > .card-face { flex: 1 1 auto; }
 .swipe-deck .card-face:not(.compact) { min-height: 0; }
-.swipe-deck .card-face.swipe-panel, .swipe-deck .swipe-next .card-face.swipe-panel { justify-content: center; }
+/* Centred when it fits; when it does not, it starts at the top (auto margins collapse) instead of spilling out
+   above the card where nobody can scroll to it. */
+.swipe-deck .card-face.swipe-panel, .swipe-deck .swipe-next .card-face.swipe-panel { justify-content: flex-start; }
+.swipe-deck .card-face.swipe-panel > :first-child { margin-top: auto; }
+.swipe-deck .card-face.swipe-panel > :last-child { margin-bottom: auto; }
 .swipe-deck .card-face.compact { justify-content: center; }
 /* On a swipe screen the footer keeps the room of one button even when it has none (a "Done" or "Reveal" button
    that goes away after the reveal), so the card above never changes size. */
@@ -648,11 +655,17 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .deck-badge.mirror { background: rgba(170, 140, 255, 0.18); color: #c3b2ff; }
 .mirror-who { display: flex; gap: 12px; align-items: center; }
 .avatar.big { width: 48px; height: 48px; border-radius: 24px; font-size: 20px; }
-.mirror-ends { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; }
-.mirror-end { max-width: 80%; font-size: 21px; font-weight: 700; line-height: 1.25; overflow-wrap: break-word; word-break: normal; }
-.mirror-end.low { align-self: flex-start; text-align: left; }
-.mirror-end.high { align-self: flex-end; text-align: right; }
-.mirror-arrow { align-self: center; color: var(--accent); font-size: 28px; line-height: 1; }
+.mirror-ends { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+/* Each end is tied to its side of the scale: the colour of its button and a small pin pointing at it
+   (the 1 end above the first button, the 10 end below the last). */
+.mirror-end { display: block; max-width: 100%; font-size: 21px; font-weight: 700; line-height: 1.3;
+    overflow-wrap: break-word; word-break: normal; }
+.mirror-end.low { align-self: flex-start; text-align: left; color: #c3b8ff; }
+.mirror-end.high { align-self: flex-end; text-align: right; color: #ffb59c; }
+.mirror-pin { display: inline-block; vertical-align: 3px; font-size: 13px; font-weight: 800; line-height: 1; padding: 5px 7px;
+    border-radius: 8px; color: var(--on-accent); white-space: nowrap; }
+.mirror-end.low .mirror-pin { background: #8c7bff; margin-right: 8px; }
+.mirror-end.high .mirror-pin { background: var(--accent); margin-left: 8px; }
 .mirror-scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
 .mirror-step {
     /* From the cool end (1) to the warm end (10), so the scale reads at a glance. */
@@ -669,7 +682,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .mirror-line { position: absolute; left: 0; right: 0; top: 44px; height: 6px; border-radius: 3px;
     background: linear-gradient(90deg, #8c7bff, var(--accent)); }
 .mirror-dot, .mirror-self, .mirror-avg { position: absolute; transform: translateX(-50%); }
-.mirror-dot { top: calc(56px + var(--row) * 18px); width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+.mirror-dot { top: calc(56px + var(--row) * 28px); width: 26px; height: 26px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
     font-size: 12px; font-weight: 800; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-soft);
     animation: mirror-pop .35s ease-out both; }
 .mirror-self { top: 0; font-size: 28px; animation: mirror-drop .5s cubic-bezier(.3, 1.6, .5, 1) both; }
