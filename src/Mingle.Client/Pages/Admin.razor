@@ -34,6 +34,72 @@
                 <button class="btn" type="submit" disabled="@busy">Sign in</button>
             </form>
         }
+        else if (reviewing is { } rv)
+        {
+            var shown = rv.Cards.Where(c => Shows(c, filter)).ToList();
+            <section class="admin-deck">
+                <div class="admin-deck-head">
+                    <button class="text-btn" @onclick="CloseReview">← All decks</button>
+                    <div class="grow">
+                        <span class="row-title">@DeckName(rv.Names)</span>
+                        <span class="muted small">@rv.Cards.Count cards · @rv.Cards.Count(c => c.Tag is null) not tagged yet · tags save at once</span>
+                    </div>
+                    <button class="text-btn" @onclick="@(() => Download($"api/admin/export?id={rv.Id}", "deck.xlsx"))">Export</button>
+                </div>
+                <div class="admin-actions">
+                    @foreach (var (key, label) in Filters)
+                    {
+                        var k = key;
+                        <button class="chip small-chip @(filter == k ? "on" : "")" @onclick="() => filter = k">@label · @rv.Cards.Count(c => Shows(c, k))</button>
+                    }
+                </div>
+                @if (reviewError is not null)
+                {
+                    <p class="error-inline">@reviewError</p>
+                }
+                <div class="stack">
+                    @foreach (var card in shown)
+                    {
+                        var c = card;
+                        <article class="admin-card @(c.Tag == AdminTags.Remove ? "dropped" : "")" @key="c">
+                            <div class="admin-card-head">
+                                <span class="admin-tag">@c.Kind</span>
+                                <span class="muted small">depth @c.Depth@(c.Topics.Count > 0 ? " · " + string.Join(", ", c.Topics) : "")</span>
+                                @if (c.Tag == AdminTags.Remove)
+                                {
+                                    <span class="admin-badge drop">Hidden from games</span>
+                                }
+                            </div>
+                            <div class="admin-texts">
+                                @foreach (var lang in Langs)
+                                {
+                                    <p class="admin-text">
+                                        <span class="lang-tag">@lang</span>
+                                        @if (c.Text.GetValueOrDefault(lang) is { Length: > 0 } t)
+                                        {
+                                            <span>@t@Options(c.Options.GetValueOrDefault(lang))</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="muted">missing</span>
+                                        }
+                                    </p>
+                                }
+                            </div>
+                            @foreach (var issue in c.Issues)
+                            {
+                                <p class="admin-issue @(issue.IsError ? "err" : "warn")">@(issue.Lang is null ? "" : issue.Lang + ": ")@issue.Message</p>
+                            }
+                            <AdminTagBar Tag="@c.Tag" Note="@c.Note" Disabled="@(saving == c)" Changed="@(t => SaveTag(c, t))" />
+                        </article>
+                    }
+                    @if (shown.Count == 0)
+                    {
+                        <p class="muted">No cards here.</p>
+                    }
+                </div>
+            </section>
+        }
         else
         {
             <section class="admin-actions">
@@ -192,6 +258,11 @@
                                         <p class="admin-issue @(issue.IsError ? "err" : "warn")">@(issue.Lang is null ? "" : issue.Lang + ": ")@issue.Message</p>
                                     }
 
+                                    @if (!dropped)
+                                    {
+                                        <AdminTagBar Tag="@c.Tag" Note="@c.Note" Changed="@(t => { c.Tag = t.Tag; c.Note = t.Note; })" />
+                                    }
+
                                     @if (c.Review is { } review && !dropped)
                                     {
                                         var changed = Changed(c, review);
@@ -236,8 +307,17 @@
                         <div class="admin-row">
                             <span class="grow">
                                 <span class="row-title">@DeckName(dk.Names)</span>
-                                <span class="muted small">@dk.Game · @dk.Cards cards</span>
+                                <span class="muted small">
+                                    @dk.Game · @dk.Cards cards ·
+                                    @if (dk.Untagged == dk.Cards) { <text>not reviewed</text> }
+                                    else if (dk.Untagged == 0) { <span class="admin-ok">all reviewed</span> }
+                                    else { <text>@dk.Untagged not reviewed</text> }
+                                    @if (dk.Improve > 0) { <text> · </text><span class="admin-c-improve">@dk.Improve to improve</span> }
+                                    @if (dk.Language > 0) { <text> · </text><span class="admin-c-language">@dk.Language language</span> }
+                                    @if (dk.Remove > 0) { <text> · </text><span class="admin-err">@dk.Remove removed</span> }
+                                </span>
                             </span>
+                            <button class="text-btn" @onclick="() => OpenReview(dk)">Review</button>
                             <button class="text-btn" @onclick="@(() => Download($"api/admin/export?id={dk.Id}", "deck.xlsx"))">Export</button>
                             @if (confirmDelete == dk.Id)
                             {
@@ -274,6 +354,56 @@
 
         /// <summary>The deck as it would be published: without dropped cards.</summary>
         public AdminDeck Outgoing() => new() { Id = Deck.Id, Sheet = Deck.Sheet, Names = Deck.Names, Cards = Live };
+    }
+
+    private static readonly (string Key, string Label)[] Filters =
+    [
+        ("all", "All"), ("untagged", "Not reviewed"), (AdminTags.Good, "Good"), (AdminTags.Improve, "Needs improvement"),
+        (AdminTags.Language, "Language issue"), (AdminTags.Remove, "Removed"),
+    ];
+
+    private AdminDeck? reviewing;
+    private string filter = "all";
+    private string? reviewError;
+    private AdminCard? saving;
+
+    private static bool Shows(AdminCard card, string filter) => filter switch
+    {
+        "all" => true,
+        "untagged" => card.Tag is null,
+        _ => card.Tag == filter,
+    };
+
+    private Task OpenReview(AdminDeckSummary deck) => Run("Opening the deck…", async () =>
+    {
+        reviewing = await Api.GetDeckAsync(deck.Id);
+        filter = deck.Untagged > 0 ? "untagged" : "all";
+        reviewError = null;
+    });
+
+    private async Task CloseReview()
+    {
+        reviewing = null;
+        await Run("Loading…", LoadDecks);
+    }
+
+    /// <summary>Saves a tag at once; the card shows it only once the server has it.</summary>
+    private async Task SaveTag(AdminCard card, AdminCardTag tag)
+    {
+        if (card.Id is null) return;
+        reviewError = null;
+        saving = card;
+        try
+        {
+            await Api.SetTagAsync(card.Id, tag);
+            card.Tag = tag.Tag;
+            card.Note = tag.Note;
+        }
+        catch (AdminApiException ex)
+        {
+            reviewError = ex.Message;
+        }
+        saving = null;
     }
 
     private readonly List<Draft> drafts = [];

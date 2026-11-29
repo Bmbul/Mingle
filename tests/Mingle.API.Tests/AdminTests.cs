@@ -73,6 +73,40 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
+    public void Tags_and_notes_go_out_and_come_back_through_excel()
+    {
+        var card = Open(Guid.NewGuid().ToString(), "Best trip?", "Լավագույն ճամփորդությո՞ւնը։", "Лучшая поездка?");
+        var other = Open(Guid.NewGuid().ToString(), "Worst trip?", "Ամենավատ ճամփորդությո՞ւնը։", "Худшая поездка?");
+        var deck = new Deck(Guid.NewGuid().ToString(),
+            new Dictionary<Lang, string> { [Lang.En] = "Trips", [Lang.Hy] = "Ճ", [Lang.Ru] = "П" }.ToImmutableDictionary(), [card, other]);
+
+        var bytes = DeckExcel.Write([deck], Topics, new Dictionary<string, (string?, string?)> { [card.Id] = ("language", "ru sounds odd") });
+        var back = DeckExcel.Read(new MemoryStream(bytes)).Decks.Single();
+        DeckChecks.Run(back, Context());
+
+        Assert.Equal(AdminTags.Language, back.Cards[0].Tag);
+        Assert.Equal("ru sounds odd", back.Cards[0].Note);
+        Assert.Null(back.Cards[1].Tag);
+        var tags = DeckChecks.Tags(back);
+        Assert.Equal([card.Id], tags.Keys); // only tagged cards are published with a tag
+        Assert.Equal(Mingle.DAL.Entities.CardReview.Language, tags[card.Id].Review);
+    }
+
+    [Fact]
+    public void Status_cells_accept_common_wordings_and_reject_others()
+    {
+        var deck = DeckOf(
+            new AdminCard { Row = 7, Kind = "open", Tag = "Needs improvement", Text = new() { ["en"] = "A?" } },
+            new AdminCard { Row = 8, Kind = "open", Tag = "Language issue", Text = new() { ["en"] = "B?" } },
+            new AdminCard { Row = 9, Kind = "open", Tag = "maybe", Text = new() { ["en"] = "C?" } });
+
+        DeckChecks.Run(deck, Context());
+
+        Assert.Equal([AdminTags.Improve, AdminTags.Language], deck.Cards.Take(2).Select(c => c.Tag));
+        Assert.Contains(deck.Cards[2].Issues, i => i.IsError && i.Message.Contains("Unknown status"));
+    }
+
+    [Fact]
     public void A_file_that_is_not_a_workbook_says_so()
     {
         var import = DeckExcel.Read(new MemoryStream("hello"u8.ToArray()));
@@ -136,7 +170,7 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         var known = new KnownCard(Guid.NewGuid(), Guid.NewGuid(), "Icebreakers", "open",
             ImmutableDictionary<Lang, string>.Empty.Add(Lang.En, "What small thing always makes your day better?"));
         var deck = DeckOf(
-            Row("open", new() { ["hy"] = "Ինչ ես սիրում ուտել?", ["en"] = "What do you like to eat" }),
+            Row("open", new() { ["hy"] = "Ինչ ես սիրում ուտել", ["en"] = "What do you like to eat" }),
             Row("open", new() { ["en"] = "What small thing always makes your DAY better??", ["ru"] = "Что?", ["hy"] = "Ի՞նչ։" }),
             Row("open", new() { ["en"] = new string('a', 170) + "?", ["ru"] = "Да?", ["hy"] = "Ո՞վ։" }));
 
@@ -145,10 +179,40 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         Assert.True(deck.CanPublish);
         var first = deck.Cards[0].Issues.Select(i => i.Message).ToList();
         Assert.Contains(first, m => m.Contains("No ru text"));
-        Assert.Contains(first, m => m.Contains("«Ի՞նչ ես սիրում ուտել։»"));
+        Assert.Contains(first, m => m.Contains("No question mark") && m.Contains("«Ի՞նչ ես սիրում ուտել»"));
         Assert.Contains(first, m => m.Contains("should end with \"?\""));
         Assert.Contains(deck.Cards[1].Issues, i => i.Message.Contains("Already in the game, in \"Icebreakers\""));
         Assert.Contains(deck.Cards[2].Issues, i => i.Message.Contains("Long card"));
+    }
+
+    [Fact]
+    public void The_review_keeps_an_armenian_question_mark_as_the_ai_wrote_it()
+    {
+        var cards = new List<AdminCard> { Row("open", new() { ["en"] = "Best trip?" }) };
+        const string answer = """{"cards":[{"index":0,"verdict":"good","note":"","hy":"Ամենալավ ճամփորդությունը?","ru":"Лучшая поездка?","en":"Best trip?","hy_options":[],"ru_options":[],"en_options":[]}]}""";
+        Assert.Equal("Ամենալավ ճամփորդությունը?", ReviewPrompt.Parse(answer, cards, 0)[0].Review.Text["hy"]);
+    }
+
+    [Fact]
+    public void A_would_you_rather_card_with_its_own_opening_gets_a_warning()
+    {
+        var deck = DeckOf(Row("wyr", new() { ["hy"] = "Ո՞րն ես ընտրում։", ["en"] = "Would you rather…" },
+            new() { ["hy"] = ["Ա", "Բ"], ["en"] = ["A", "B"] }));
+        DeckChecks.Run(deck, Context());
+        Assert.Contains(deck.Cards[0].Issues, i => i.Lang == "hy" && i.Message.Contains("«Ո՞րն ես նախընտրում»"));
+        Assert.DoesNotContain(deck.Cards[0].Issues, i => i.Lang == "en" && i.Message.Contains("open with"));
+    }
+
+    [Fact]
+    public void An_armenian_question_may_end_with_a_latin_question_mark()
+    {
+        var deck = DeckOf(
+            Row("open", new() { ["hy"] = "Ինչ ես սիրում ուտել?", ["en"] = "What do you like to eat?", ["ru"] = "Что ты любишь есть?" }),
+            Row("open", new() { ["hy"] = "Ի՞նչ ես սիրում խմել։", ["en"] = "What do you like to drink?", ["ru"] = "Что ты любишь пить?" }));
+
+        DeckChecks.Run(deck, Context());
+
+        Assert.All(deck.Cards, c => Assert.Empty(c.Issues));
     }
 
     [Fact]
@@ -217,8 +281,9 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         Assert.Equal(["hy", "ru"], first.Translated);
         var second = reviews[1].Review;
         Assert.Equal("improve", second.Verdict);
-        Assert.Equal("Would you rather…", second.Text["en"]); // empty answer keeps the original
-        Assert.Equal("Ո՞րն ես նախընտրում։", second.Text["hy"]); // a Latin "?" becomes «։»
+        Assert.Equal("Would you rather…", second.Text["en"]);
+        Assert.Equal("Ո՞րն ես նախընտրում", second.Text["hy"]); // would-you-rather keeps the game's opening
+        Assert.Equal("Что ты выберешь?", second.Text["ru"]);
         Assert.Empty(second.Options["hy"]); // one option for a two-option kind is not used
         Assert.Equal(["Beach", "Peaks"], second.Options["en"]);
     }

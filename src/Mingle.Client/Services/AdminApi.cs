@@ -91,6 +91,14 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
 
     public async Task DeleteAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/decks/{id}"));
 
+    /// <summary>A starter deck with every card, its tags and the checks' findings.</summary>
+    public async Task<AdminDeck> GetDeckAsync(string id) =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, $"api/admin/decks/{id}")), Json.AdminDeck);
+
+    /// <summary>Saves a card's tag and note at once; "remove" takes it out of every game.</summary>
+    public async Task SetTagAsync(string cardId, AdminCardTag tag) =>
+        await SendAsync(new(HttpMethod.Put, $"api/admin/cards/{cardId}/tag") { Content = JsonContent.Create(tag, Json.AdminCardTag) });
+
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, bool throwOnError = true)
     {
         request.Headers.Add("X-Admin-Key", key ?? "");

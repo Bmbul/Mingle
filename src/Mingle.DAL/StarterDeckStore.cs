@@ -13,6 +13,9 @@ namespace Mingle.DAL;
 /// <summary>A card already in a starter deck, for finding duplicates of new cards: its text (with its options) per language.</summary>
 public sealed record KnownCard(Guid CardId, Guid DeckId, string DeckName, string Kind, ImmutableDictionary<Lang, string> Texts);
 
+/// <summary>The admin's tag on a card and its note.</summary>
+public sealed record CardTag(CardReview? Review, string? Note);
+
 /// <summary>
 /// The built-in (starter) decks, as the admin panel changes them. Content migrations add the first ones; the
 /// admin panel adds and changes the rest without a deploy.
@@ -26,12 +29,12 @@ public sealed class StarterDeckStore(MingleDbContext db)
 {
     public const int MaxCards = 300;
 
-    /// <summary>Every starter deck with its cards, in the order players see them.</summary>
+    /// <summary>Every starter deck with all its cards (removed ones too), in the order players see them.</summary>
     public async Task<ImmutableArray<GameDeck>> GetAllAsync(CancellationToken ct = default)
     {
         var decks = await LoadDecks().AsNoTracking().Where(d => d.EditKeyHash == null)
             .OrderBy(d => d.CreatedAt).ThenBy(d => d.Id).ToListAsync(ct);
-        return [.. decks.Select(DeckMapping.ToGame)];
+        return [.. decks.Select(d => DeckMapping.ToGame(d, withRemoved: true))];
     }
 
     /// <summary>The codes of every topic a card may be tagged with.</summary>
@@ -46,12 +49,43 @@ public sealed class StarterDeckStore(MingleDbContext db)
         return [.. await db.Cards.AsNoTracking().Where(c => wanted.Contains(c.Id)).Select(c => c.Id).ToListAsync(ct)];
     }
 
+    /// <summary>The tag and note of every card in these ids that has one.</summary>
+    public async Task<Dictionary<Guid, CardTag>> GetTagsAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    {
+        var wanted = ids.Distinct().ToList();
+        if (wanted.Count == 0) return [];
+        return await db.Cards.AsNoTracking()
+            .Where(c => wanted.Contains(c.Id) && (c.Review != null || c.ReviewNote != null))
+            .ToDictionaryAsync(c => c.Id, c => new CardTag(c.Review, c.ReviewNote), ct);
+    }
+
+    /// <summary>Tags a card (null clears the tag). A Remove tag takes it out of every game at once. False when there is no such card.</summary>
+    public async Task<bool> SetTagAsync(Guid cardId, CardTag tag, CancellationToken ct = default)
+    {
+        var card = await db.Cards.FirstOrDefaultAsync(c => c.Id == cardId, ct);
+        if (card is null) return false;
+        Apply(card, tag);
+        await db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    private static void Apply(Card card, CardTag tag)
+    {
+        var note = string.IsNullOrWhiteSpace(tag.Note) ? null : tag.Note.Trim();
+        if (note is { Length: > 500 }) note = note[..500];
+        if (card.Review == tag.Review && card.ReviewNote == note) return;
+        card.Review = tag.Review;
+        card.ReviewNote = note;
+        card.ReviewedAt = tag.Review is null && note is null ? null : DateTimeOffset.UtcNow;
+    }
+
     /// <summary>
     /// Saves a starter deck: a new one when <paramref name="deckId"/> is null, else that deck gets this name and
     /// exactly these cards. A card whose id is a card in the database is updated in place; any other card is new.
     /// </summary>
     /// <returns>The deck's id.</returns>
-    public async Task<Guid> PublishAsync(Guid? deckId, GameDeck content, CancellationToken ct = default)
+    /// <param name="tags">Tags to give the cards, by the card ids in <paramref name="content"/>; cards not listed keep theirs.</param>
+    public async Task<Guid> PublishAsync(Guid? deckId, GameDeck content, IReadOnlyDictionary<string, CardTag>? tags = null, CancellationToken ct = default)
     {
         if (content.Cards.IsEmpty) throw new FormatException("A deck needs at least one card.");
         if (content.Cards.Length > MaxCards) throw new FormatException($"A deck can hold up to {MaxCards} cards.");
@@ -88,6 +122,7 @@ public sealed class StarterDeckStore(MingleDbContext db)
                 db.Cards.Add(card);
             }
             Write(card, wanted, topics);
+            if (tags is not null && tags.TryGetValue(wanted.Id, out var tag)) Apply(card, tag);
             cards.Add(card);
         }
 

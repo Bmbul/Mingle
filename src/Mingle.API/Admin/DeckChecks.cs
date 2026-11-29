@@ -20,7 +20,7 @@ public sealed record CheckContext(
 /// <summary>
 /// The rules every imported card must meet before it goes into the game. Errors block publishing (the game could
 /// not play the card); warnings point at what usually makes a card worse (a missing language, a duplicate, a long
-/// text, a missing Armenian question mark) and are for the admin to judge.
+/// text, an Armenian question with no question mark at all) and are for the admin to judge.
 /// </summary>
 public static class DeckChecks
 {
@@ -80,6 +80,10 @@ public static class DeckChecks
         void Error(string message, string? lang = null) => card.Issues.Add(new(true, message, lang));
         void Warn(string message, string? lang = null) => card.Issues.Add(new(false, message, lang));
 
+        if (!AdminTags.TryParse(card.Tag, out var tag))
+            Error($"Unknown status \"{card.Tag}\". Use good, improve, language or remove, or leave it empty.");
+        else card.Tag = tag;
+
         Guid? ownId = null;
         if (card.Id is { } id)
         {
@@ -125,20 +129,22 @@ public static class DeckChecks
             if (!guess && PlayerSlot.In(text)) Error("Only guess and rank cards name the player with {@}.", lang);
             if (PlayerSlot.Fill(text, language, "Անի").Contains('{')) Error("A {…} slot the game cannot fill.", lang);
 
+            if (kind.Id == CardKinds.WouldYouRather.Id && KindGuide.WouldYouRatherOpening.TryGetValue(lang, out var opening) && text.Trim() != opening)
+                Warn($"Would-you-rather cards open with «{opening}» in every deck; the options are the card.", lang);
+
             if (text.Length > LongCard) Warn($"Long card ({text.Length} characters); short cards read better on a phone.", lang);
 
             if (QuestionKinds.Contains(kind.Id))
             {
+                // Armenian marks a question with «՞» on the question word or with "?" at the end; both are fine.
                 if (lang == "hy")
                 {
-                    var fixedText = ArmenianQuestions.Fix(text);
-                    if (fixedText != text.TrimEnd()) Warn($"Armenian question marks: «{fixedText}»", lang);
+                    if (!text.Contains('՞') && !text.TrimEnd().EndsWith('?'))
+                        Warn($"No question mark. Add «՞» on the question word («{ArmenianQuestions.Fix(text)}») or \"?\" at the end.", lang);
                 }
                 else if (kind.Id is "open" or "likely" or "guess" && !text.TrimEnd().EndsWith('?'))
                     Warn("A question should end with \"?\".", lang);
             }
-            else if (lang == "hy" && text.TrimEnd().EndsWith('?'))
-                Warn("Armenian uses «՞» on the question word and «։» at the end, not \"?\".", lang);
         }
 
         CheckKnown(card, ownId, texts, context, Warn);
@@ -190,8 +196,8 @@ public static class DeckChecks
         return new Deck(deck.Id ?? "", names, [.. cards]);
     }
 
-    /// <summary>A game deck as the admin panel shows it (for exporting and re-checking).</summary>
-    public static AdminDeck FromGame(Deck deck) => new()
+    /// <summary>A game deck as the admin panel shows it, with the cards' tags.</summary>
+    public static AdminDeck FromGame(Deck deck, IReadOnlyDictionary<Guid, CardTag> tags) => new()
     {
         Id = deck.Id,
         Names = deck.Names.ToDictionary(n => n.Key.Code(), n => n.Value),
@@ -203,7 +209,37 @@ public static class DeckChecks
             Topics = [.. c.Topics],
             Text = c.Texts.ToDictionary(t => t.Key.Code(), t => t.Value.Text),
             Options = c.Texts.Where(t => !t.Value.Options.IsEmpty).ToDictionary(t => t.Key.Code(), t => t.Value.Options.ToList()),
+            Tag = Guid.TryParse(c.Id, out var id) && tags.TryGetValue(id, out var t) ? TagName(t.Review) : null,
+            Note = Guid.TryParse(c.Id, out var nid) && tags.TryGetValue(nid, out var n) ? n.Note : null,
         })],
+    };
+
+    /// <summary>
+    /// The cards' tags, by the ids <see cref="ToGame"/> gives them, for publishing. Only cards that have a tag or a
+    /// note are listed, so a file without the status column never wipes tags set in the panel.
+    /// </summary>
+    public static Dictionary<string, CardTag> Tags(AdminDeck deck) =>
+        deck.Cards.Select((c, i) => (Id: c.Id ?? $"new-{i}", Card: c))
+            .Where(x => x.Card.Tag is not null || !string.IsNullOrWhiteSpace(x.Card.Note))
+            .DistinctBy(x => x.Id)
+            .ToDictionary(x => x.Id, x => new CardTag(TagValue(x.Card.Tag), x.Card.Note));
+
+    public static string? TagName(Mingle.DAL.Entities.CardReview? review) => review switch
+    {
+        Mingle.DAL.Entities.CardReview.Good => AdminTags.Good,
+        Mingle.DAL.Entities.CardReview.Improve => AdminTags.Improve,
+        Mingle.DAL.Entities.CardReview.Language => AdminTags.Language,
+        Mingle.DAL.Entities.CardReview.Remove => AdminTags.Remove,
+        _ => null,
+    };
+
+    public static Mingle.DAL.Entities.CardReview? TagValue(string? tag) => tag switch
+    {
+        AdminTags.Good => Mingle.DAL.Entities.CardReview.Good,
+        AdminTags.Improve => Mingle.DAL.Entities.CardReview.Improve,
+        AdminTags.Language => Mingle.DAL.Entities.CardReview.Language,
+        AdminTags.Remove => Mingle.DAL.Entities.CardReview.Remove,
+        _ => null,
     };
 
     /// <summary>

@@ -1,0 +1,38 @@
+@using Mingle.Contracts
+@* The admin's tag for one card (good, improve, language, remove) and a note. Tapping the chosen tag again clears it. *@
+
+<div class="admin-tagbar">
+    <div class="admin-tags" role="group" aria-label="Tag">
+        @foreach (var (tag, label) in Labels)
+        {
+            var t = tag;
+            <button type="button" class="admin-tagbtn @t @(Tag == t ? "on" : "")" aria-pressed="@(Tag == t)" disabled="@Disabled"
+                    @onclick="() => Choose(t)">@label</button>
+        }
+    </div>
+    @if (Tag is not null || !string.IsNullOrEmpty(Note))
+    {
+        <input class="field admin-note" maxlength="500" disabled="@Disabled"
+               placeholder="@(Tag == AdminTags.Language ? "Which language, what is wrong?" : Tag == AdminTags.Improve ? "What should change?" : "Note (optional)")"
+               value="@Note" @onchange="@(e => Changed.InvokeAsync(new AdminCardTag(Tag, (string?)e.Value)))" />
+    }
+</div>
+
+@code {
+    public static readonly (string Tag, string Label)[] Labels =
+    [
+        (AdminTags.Good, "Good"),
+        (AdminTags.Improve, "Needs improvement"),
+        (AdminTags.Language, "Language issue"),
+        (AdminTags.Remove, "Remove"),
+    ];
+
+    [Parameter] public string? Tag { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>The new tag and note; a null tag means untagged.</summary>
+    [Parameter] public EventCallback<AdminCardTag> Changed { get; set; }
+
+    private Task Choose(string tag) => Changed.InvokeAsync(new AdminCardTag(Tag == tag ? null : tag, Note));
+}

@@ -127,13 +127,25 @@ public static class ReviewPrompt
         - is not a near-copy of another card in the same deck.
 
         Languages. Each language must read as if written by a native speaker, not translated:
-        - Armenian: modern Eastern Armenian, informal «դու». A question takes «՞» on the stressed vowel of the
-          question word (Ի՞նչ, Ո՞ր, Ինչո՞ւ, Ե՞րբ) and ends with «։», never "?". Use «…» for an unfinished sentence.
+        - Armenian: modern Eastern Armenian, informal «դու». A question may be marked either way: «՞» on the
+          question word (Ի՞նչ, Ո՞ր, Ինչո՞ւ, Ե՞րբ) with «։» at the end, or "?" at the end. Both are correct here:
+          keep the card's own style and never count it as a problem or change one into the other. Use «…» for an
+          unfinished sentence.
         - Russian: informal «ты», natural spoken Russian, ё where it belongs.
         - English: natural, casual, short.
         The three languages must ask the same thing, keep the same tone and the same options in the same order.
         Keep emoji, {@…} player slots and options exactly where they are. Armenian slots carry the case ending
         the sentence needs: {@ը} subject, {@ի} of, {@ին} to, {@ից} from, {@ով} with, {@} otherwise.
+
+        Fixed wording. A "wyr" (would you rather) card always opens with exactly these words, in every deck of the
+        game: en "Would you rather…", hy «Ո՞րն ես նախընտրում», ru «Что ты выберешь?». Return them unchanged and never
+        count them as a problem. Judge and improve only the two options: short phrases that finish "Would you
+        rather…" in English (so they start with a verb: "Watch the sunrise by Lake Sevan") and read naturally as the
+        two answers in Armenian and Russian.
+
+        Change only what is wrong. Do not swap a word for a synonym, reorder, or restyle text that is already natural
+        and correct, and do not count punctuation-only differences as a problem. Respect the author's Armenian word
+        choices: they are a native speaker, so when you are not sure your Armenian is more natural, keep theirs.
 
         For each card give:
         - verdict "good" when it can go in as it is (small spelling fixes still count as good);
@@ -143,7 +155,7 @@ public static class ReviewPrompt
         - the full card in all three languages as it should be published: unchanged text where it was fine, your
           better version where not, and your translation where a language was missing. Translate missing languages
           for every verdict, "drop" included. Options: the same number the card has (none for kinds without options).
-        Be a demanding editor: an average card is "improve", not "good".
+        Be demanding about whether a card is fun, clear and fits its kind, not about wording that already works.
         """;
 
     public static string UserMessage(AdminDeck deck, IReadOnlyList<AdminCard> cards, int first)
@@ -233,9 +245,10 @@ public static class ReviewPrompt
             {
                 var text = element.TryGetProperty(lang, out var t) ? t.GetString()?.Trim() : null;
                 var original = card.Text.GetValueOrDefault(lang);
+                // A would-you-rather card keeps the game's opening, whatever the answer says.
+                if (card.Kind == "wyr" && KindGuide.WouldYouRatherOpening.TryGetValue(lang, out var opening)) text = opening;
                 if (string.IsNullOrEmpty(text)) text = original;
                 if (string.IsNullOrEmpty(text)) continue;
-                if (lang == "hy" && text.EndsWith('?')) text = ArmenianQuestions.Fix(text);
                 review.Text[lang] = text;
                 if (string.IsNullOrEmpty(original)) review.Translated.Add(lang);
 

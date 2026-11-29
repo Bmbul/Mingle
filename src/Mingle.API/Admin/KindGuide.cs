@@ -14,7 +14,7 @@ public static class KindGuide
     [
         new("open", "Questions", "An open question everyone or the turn player answers out loud.", "none", "What small thing always makes your day better?"),
         new("finish", "Questions", "The start of a sentence the player finishes.", "none", "The best advice I ever ignored was…"),
-        new("wyr", "Questions", "Would you rather: a real dilemma between two things.", "exactly 2: the two choices", "Live by the sea | Live in the mountains"),
+        new("wyr", "Questions", "Would you rather: a real dilemma between two things. The text is always \"Would you rather…\" / «Ո՞րն ես նախընտրում» / «Что ты выберешь?»; the options are the card.", "exactly 2: the two choices", "Live by the sea | Live in the mountains"),
         new("likely", "Questions", "Who is most likely to…: everyone votes for a player at the table.", "none", "Who is most likely to cook a huge dinner for no reason?"),
         new("rate", "Questions", "Something to rate from 1 to 10.", "none", "How good are you at keeping secrets?"),
         new("cringe", "Questions", "A situation everyone judges: cringe, or totally fine? The two answers come with the kind.", "none", "Texting your ex happy birthday"),
@@ -31,6 +31,17 @@ public static class KindGuide
         new("mirror", "How you see me", "A scale about the turn player: the text is the left end, the option the right end.", "exactly 1: the right end", "Morning person | Night owl"),
         new("lot", "Life auction", "A good thing in life players bid on.", "none", "💍 A proposal everyone talks about for years"),
     ];
+
+    /// <summary>
+    /// Every "would you rather" card opens with the same words; its two options are the card. The game's decks all
+    /// use these, and the AI review keeps them as they are.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> WouldYouRatherOpening = new Dictionary<string, string>
+    {
+        ["en"] = "Would you rather…",
+        ["hy"] = "Ո՞րն ես նախընտրում",
+        ["ru"] = "Что ты выберешь?",
+    };
 
     public static Entry For(string kind) => All.FirstOrDefault(e => e.Kind == kind) ?? new(kind, "?", "?", "?", "");
 

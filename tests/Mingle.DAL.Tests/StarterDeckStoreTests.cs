@@ -107,4 +107,53 @@ public class StarterDeckStoreTests(PostgresFixture postgres)
         Assert.False(await store.DeleteAsync(userDeckId));
         await Assert.ThrowsAsync<FormatException>(() => store.PublishAsync(null, Deck("Bad topic", Open("new-0", "Hi?", "Բարև՞։", "no-such-topic"))));
     }
+
+    [Fact]
+    public async Task A_removed_card_leaves_every_game_but_the_admin_still_sees_it()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new StarterDeckStore(db);
+        var id = await store.PublishAsync(null, Deck("Tagged", Open("new-0", "Keep?", "Մնա՞։"), Open("new-1", "Weak?", "Թո՞ւյլ։")));
+        db.ChangeTracker.Clear();
+        var cards = (await store.GetAllAsync()).Single(d => d.Id == id.ToString()).Cards;
+        var (userDeckId, _) = await new UserDeckStore(db).CreateAsync(Deck("Player's", cards[1]));
+        db.ChangeTracker.Clear();
+
+        Assert.True(await store.SetTagAsync(Guid.Parse(cards[0].Id), new CardTag(CardReview.Good, null)));
+        Assert.True(await store.SetTagAsync(Guid.Parse(cards[1].Id), new CardTag(CardReview.Remove, "  boring  ")));
+        Assert.False(await store.SetTagAsync(Guid.NewGuid(), new CardTag(CardReview.Good, null)));
+        db.ChangeTracker.Clear();
+
+        var played = (await new DbDeckSource(db).GetDecksAsync()).Single(d => d.Id == id.ToString());
+        Assert.Equal(["Keep?"], played.Cards.Select(c => c.Texts[Lang.En].Text).ToArray());
+        Assert.Empty((await new UserDeckStore(db).GetAsync(userDeckId))!.Cards);
+        Assert.Equal(2, (await store.GetAllAsync()).Single(d => d.Id == id.ToString()).Cards.Length);
+        var tags = await store.GetTagsAsync(cards.Select(c => Guid.Parse(c.Id)));
+        Assert.Equal(new CardTag(CardReview.Remove, "boring"), tags[Guid.Parse(cards[1].Id)]);
+
+        // Untagging brings the card back.
+        Assert.True(await store.SetTagAsync(Guid.Parse(cards[1].Id), new CardTag(null, null)));
+        db.ChangeTracker.Clear();
+        Assert.Equal(2, (await new DbDeckSource(db).GetDecksAsync()).Single(d => d.Id == id.ToString()).Cards.Length);
+        Assert.Null((await db.Cards.SingleAsync(c => c.Id == Guid.Parse(cards[1].Id))).ReviewedAt);
+    }
+
+    [Fact]
+    public async Task Publishing_sets_the_tags_it_is_given_and_keeps_the_others()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new StarterDeckStore(db);
+        var id = await store.PublishAsync(null, Deck("Tags", Open("new-0", "A?", "Ա՞։"), Open("new-1", "B?", "Բ՞։")),
+            new Dictionary<string, CardTag> { ["new-0"] = new(CardReview.Language, "ru is off") });
+        db.ChangeTracker.Clear();
+        var cards = (await store.GetAllAsync()).Single(d => d.Id == id.ToString()).Cards;
+        var tags = await store.GetTagsAsync(cards.Select(c => Guid.Parse(c.Id)));
+        Assert.Equal(new CardTag(CardReview.Language, "ru is off"), tags[Guid.Parse(cards[0].Id)]);
+        Assert.False(tags.ContainsKey(Guid.Parse(cards[1].Id)));
+
+        // Republishing without tags (an old file) keeps the tag.
+        await store.PublishAsync(id, Deck("Tags", cards[0], cards[1]));
+        db.ChangeTracker.Clear();
+        Assert.Equal(CardReview.Language, (await store.GetTagsAsync([Guid.Parse(cards[0].Id)]))[Guid.Parse(cards[0].Id)].Review);
+    }
 }

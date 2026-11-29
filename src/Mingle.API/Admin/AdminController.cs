@@ -13,7 +13,7 @@ using Mingle.Engine;
 namespace Mingle.API.Admin;
 
 /// <summary>
-/// The admin panel's API: starter decks in and out as Excel, checks, AI review and publishing. Every call needs the
+/// The admin panel's API: starter decks in and out as Excel, checks, AI review, publishing and tagging cards. Every call needs the
 /// admin password (setting <c>Admin:Password</c>, env <c>Admin__Password</c>) in the <c>X-Admin-Key</c> header;
 /// without a password set, the admin API does not exist (404).
 /// </summary>
@@ -37,13 +37,46 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     [HttpGet("ping")]
     public IActionResult Ping() => NoContent();
 
+    /// <summary>Every starter deck, with how many of its cards carry each tag.</summary>
     [HttpGet("decks")]
     public async Task<IActionResult> List(CancellationToken ct)
     {
         var decks = await store.GetAllAsync(ct);
-        return Ok(decks.Select(d => new AdminDeckSummary(
-            d.Id, d.Names.ToDictionary(n => n.Key.Code(), n => n.Value), d.Cards.Length,
-            d.Cards.IsEmpty ? "" : KindGuide.For(d.Cards[0].KindId).Game)).ToList());
+        var tags = await store.GetTagsAsync(decks.SelectMany(d => d.Cards).Select(c => Guid.Parse(c.Id)), ct);
+        return Ok(decks.Select(d =>
+        {
+            var named = d.Cards.Select(c => tags.TryGetValue(Guid.Parse(c.Id), out var t) ? DeckChecks.TagName(t.Review) : null).ToList();
+            return new AdminDeckSummary(
+                d.Id, d.Names.ToDictionary(n => n.Key.Code(), n => n.Value), d.Cards.Length,
+                d.Cards.IsEmpty ? "" : KindGuide.For(d.Cards[0].KindId).Game,
+                Untagged: named.Count(t => t is null),
+                Good: named.Count(t => t == AdminTags.Good),
+                Improve: named.Count(t => t == AdminTags.Improve),
+                Language: named.Count(t => t == AdminTags.Language),
+                Remove: named.Count(t => t == AdminTags.Remove));
+        }).ToList());
+    }
+
+    /// <summary>One starter deck with every card (removed ones too), its tags and the checks' findings.</summary>
+    [HttpGet("decks/{id:guid}")]
+    public async Task<IActionResult> GetDeck(Guid id, CancellationToken ct)
+    {
+        var deck = (await store.GetAllAsync(ct)).FirstOrDefault(d => d.Id == id.ToString());
+        if (deck is null) return NotFound();
+        var admin = DeckChecks.FromGame(deck, await store.GetTagsAsync(deck.Cards.Select(c => Guid.Parse(c.Id)), ct));
+        admin.Sheet = deck.NameFor(Lang.En);
+        DeckChecks.Run(admin, await ContextAsync([admin], ct));
+        return Ok(admin);
+    }
+
+    /// <summary>Tags one card. "remove" takes it out of every game at once; another tag (or none) brings it back.</summary>
+    [HttpPut("cards/{id:guid}/tag")]
+    public async Task<IActionResult> Tag(Guid id, AdminCardTag body, CancellationToken ct)
+    {
+        if (!AdminTags.TryParse(body.Tag, out var tag)) return BadRequest(new { error = $"Unknown tag \"{body.Tag}\"." });
+        if (body.Note is { Length: > 500 }) return BadRequest(new { error = "A note can be up to 500 characters." });
+        if (!await store.SetTagAsync(id, new CardTag(DeckChecks.TagValue(tag), body.Note), ct)) return NotFound();
+        return NoContent();
     }
 
     [HttpGet("template")]
@@ -61,7 +94,9 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
             if (decks.IsEmpty) return NotFound();
         }
         var name = decks.Length == 1 ? Slug(decks[0].NameFor(Lang.En)) : "mingle-decks";
-        return File(DeckExcel.Write(decks, await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, $"{name}.xlsx");
+        var tags = (await store.GetTagsAsync(decks.SelectMany(d => d.Cards).Select(c => Guid.Parse(c.Id)), ct))
+            .ToDictionary(t => t.Key.ToString(), t => (DeckChecks.TagName(t.Value.Review), t.Value.Note));
+        return File(DeckExcel.Write(decks, await store.GetTopicCodesAsync(ct), tags), DeckExcel.ContentType, $"{name}.xlsx");
     }
 
     /// <summary>Reads an uploaded workbook and checks every deck in it. Nothing is saved.</summary>
@@ -115,7 +150,7 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
         if (!deck.CanPublish) return UnprocessableEntity(deck);
 
         var game = DeckChecks.ToGame(deck);
-        var id = await store.PublishAsync(deck.Id is { } existing ? Guid.Parse(existing) : null, game, ct);
+        var id = await store.PublishAsync(deck.Id is { } existing ? Guid.Parse(existing) : null, game, DeckChecks.Tags(deck), ct);
         log.LogInformation("Published deck {Id} '{Name}' with {Cards} cards", id, game.NameFor(Lang.En), game.Cards.Length);
         return Ok(new AdminPublished(id.ToString()));
     }

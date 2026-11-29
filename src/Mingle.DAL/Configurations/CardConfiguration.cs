@@ -16,6 +16,8 @@ internal sealed class CardConfiguration : IEntityTypeConfiguration<Card>
 
         LocalizedColumns.Text(card, c => c.Text, "text", maxLength: 1000);
         card.Property(c => c.Source).HasConversion<string>().HasMaxLength(16);
+        card.Property(c => c.Review).HasConversion<string>().HasMaxLength(16);
+        card.Property(c => c.ReviewNote).HasMaxLength(500);
 
         card.HasMany(c => c.Options).WithOne().HasForeignKey(o => o.CardId).OnDelete(DeleteBehavior.Cascade);
         card.HasMany(c => c.Topics).WithOne().HasForeignKey(t => t.CardId).OnDelete(DeleteBehavior.Cascade);

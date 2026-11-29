@@ -9,11 +9,19 @@ namespace Mingle.DAL;
 /// <summary>Converts database entities to the game engine's decks and cards.</summary>
 public static class DeckMapping
 {
-    /// <summary>Needs the deck's cards with their options and topics loaded.</summary>
-    public static GameDeck ToGame(Entities.Deck deck) => new(
+    /// <summary>
+    /// Needs the deck's cards with their options and topics loaded. Cards the admin tagged Remove are left out of
+    /// games; the admin panel asks for them with <paramref name="withRemoved"/>, so they can be untagged.
+    /// </summary>
+    public static GameDeck ToGame(Entities.Deck deck, bool withRemoved) => new(
         deck.Id.ToString(),
         deck.Name.Present().ToImmutableDictionary(n => n.Lang, n => n.Value),
-        [.. deck.Cards.OrderBy(c => c.Position).Select(c => ToGame(c.Card))]);
+        [.. deck.Cards.OrderBy(c => c.Position)
+            .Where(c => withRemoved || c.Card.Review != Entities.CardReview.Remove)
+            .Select(c => ToGame(c.Card))]);
+
+    /// <summary>The deck as games play it: without removed cards.</summary>
+    public static GameDeck ToGame(Entities.Deck deck) => ToGame(deck, withRemoved: false);
 
     public static GameCard ToGame(Entities.Card card)
     {

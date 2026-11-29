@@ -764,3 +764,17 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .admin-edit-lang .field:last-child { grid-column: 2; }
 .admin-row { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
 .admin-row .text-btn { min-height: 36px; font-size: 14px; }
+.admin-tagbar { display: flex; flex-direction: column; gap: 6px; }
+.admin-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-tagbtn { min-height: 34px; padding: 0 12px; border-radius: 17px; cursor: pointer; font-size: 14px;
+    background: var(--surface-2); color: var(--text-soft); border: 1px solid var(--border-strong); }
+.admin-tagbtn:disabled { opacity: .5; cursor: wait; }
+.admin-tagbtn.on.good { background: #1E3A2A; color: #8FE0A8; border-color: #8FE0A8; }
+.admin-tagbtn.on.improve { background: #3A3220; color: #F2C66D; border-color: #F2C66D; }
+.admin-tagbtn.on.language { background: #20303A; color: #8CC8F2; border-color: #8CC8F2; }
+.admin-tagbtn.on.remove { background: #3A2022; color: var(--danger); border-color: var(--danger); }
+.admin-note { min-height: 38px !important; padding: 6px 10px !important; font-size: 14px !important; }
+.small-chip { min-height: 36px; font-size: 14px; padding: 0 12px; }
+.admin-ok { color: #8FE0A8; }
+.admin-c-improve { color: #F2C66D; }
+.admin-c-language { color: #8CC8F2; }

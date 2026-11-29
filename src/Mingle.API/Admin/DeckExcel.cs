@@ -15,8 +15,9 @@ namespace Mingle.API.Admin;
 /// Name ru   | Вопросы для друзей
 /// Name en   | Questions for friends
 ///
-/// id | kind | depth | topics | text_hy | text_ru | text_en | options_hy | options_ru | options_en
+/// id | kind | depth | topics | text_hy | text_ru | text_en | options_hy | options_ru | options_en | status | note
 /// </code>
+/// status is the admin's tag (good, improve, language, remove, or empty) and note what to do about it.
 /// Options go in one cell, separated by " | " (or by line breaks). Topics are separated by commas. Columns are found
 /// by their header, so their order does not matter, and sheets without "kind" and text columns (like the guide) are skipped.
 /// </summary>
@@ -24,7 +25,7 @@ public static class DeckExcel
 {
     public const string ContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     private const string GuideSheet = "How to";
-    private static readonly string[] Header = ["id", "kind", "depth", "topics", "text_hy", "text_ru", "text_en", "options_hy", "options_ru", "options_en"];
+    private static readonly string[] Header = ["id", "kind", "depth", "topics", "text_hy", "text_ru", "text_en", "options_hy", "options_ru", "options_en", "status", "note"];
 
     /// <summary>Reads every deck sheet. Throws nothing for content problems: those are for the checks.</summary>
     public static AdminImport Read(Stream file)
@@ -101,6 +102,8 @@ public static class DeckExcel
                 Depth = Cell("depth") is { Length: > 0 } depth
                     ? (int.TryParse(depth, NumberStyles.Integer, CultureInfo.InvariantCulture, out var d) ? d : 0)
                     : 1,
+                Tag = Cell("status") is { Length: > 0 } status ? status : Cell("tag") is { Length: > 0 } t2 ? t2 : null,
+                Note = Cell("note") is { Length: > 0 } note ? note : null,
                 Topics = [.. Cell("topics").Split([',', ';', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Select(t => t.ToLowerInvariant())],
             };
@@ -120,12 +123,14 @@ public static class DeckExcel
         [.. cell.Split(cell.Contains('\n') ? '\n' : '|', StringSplitOptions.TrimEntries).Where(o => o.Length > 0)];
 
     /// <summary>A workbook with these decks, one sheet each, that <see cref="Read"/> reads back unchanged.</summary>
-    public static byte[] Write(IEnumerable<Deck> decks, IReadOnlyCollection<string> topics)
+    /// <param name="tags">The admin's tag and note per card id, for the status and note columns.</param>
+    public static byte[] Write(IEnumerable<Deck> decks, IReadOnlyCollection<string> topics,
+        IReadOnlyDictionary<string, (string? Tag, string? Note)>? tags = null)
     {
         using var book = new XLWorkbook();
         AddGuide(book, topics);
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { GuideSheet };
-        foreach (var deck in decks) AddDeck(book, SheetName(deck.NameFor(Lang.En), used), deck);
+        foreach (var deck in decks) AddDeck(book, SheetName(deck.NameFor(Lang.En), used), deck, tags);
         return Save(book);
     }
 
@@ -158,11 +163,11 @@ public static class DeckExcel
         ]);
         using var book = new XLWorkbook();
         AddGuide(book, topics);
-        AddDeck(book, "Example deck", example);
+        AddDeck(book, "Example deck", example, null);
         return Save(book);
     }
 
-    private static void AddDeck(XLWorkbook book, string sheetName, Deck deck)
+    private static void AddDeck(XLWorkbook book, string sheetName, Deck deck, IReadOnlyDictionary<string, (string? Tag, string? Note)>? tags)
     {
         var sheet = book.AddWorksheet(sheetName);
         sheet.Cell(1, 1).Value = "Deck";
@@ -193,6 +198,11 @@ public static class DeckExcel
             foreach (var lang in Langs.All) sheet.Cell(row, col++).Value = card.Texts.TryGetValue(lang, out var t) ? t.Text : "";
             foreach (var lang in Langs.All)
                 sheet.Cell(row, col++).Value = card.Texts.TryGetValue(lang, out var t) ? string.Join(" | ", t.Options) : "";
+            if (tags is not null && tags.TryGetValue(card.Id, out var tag))
+            {
+                sheet.Cell(row, col).Value = tag.Tag ?? "";
+                sheet.Cell(row, col + 1).Value = tag.Note ?? "";
+            }
             row++;
         }
 
@@ -206,6 +216,11 @@ public static class DeckExcel
             sheet.Column(col).Width = col <= 7 ? 48 : 30;
             sheet.Column(col).Style.Alignment.WrapText = true;
         }
+        sheet.Column(11).Width = 11;
+        sheet.Column(12).Width = 36;
+        sheet.Column(12).Style.Alignment.WrapText = true;
+        var statusCells = sheet.Range(headerRow + 1, 11, headerRow + Math.Max(deck.Cards.Length, 1) + 200, 11);
+        statusCells.CreateDataValidation().List("\"good,improve,language,remove\"", true);
         sheet.Cell(1, 2).Style.Font.FontColor = XLColor.Gray;
         sheet.Column(1).Style.Font.FontColor = XLColor.Gray;
         sheet.Range(1, 1, headerRow - 2, 1).Style.Font.FontColor = XLColor.Black;
@@ -228,7 +243,10 @@ public static class DeckExcel
             "topics: optional, separated by commas (list below).",
             "text_hy / text_ru / text_en: the card in each language. A missing language can be translated by the AI review.",
             "options_hy / ru / en: only for kinds that need them, separated by \" | \".",
-            "Armenian questions take «՞» on the question word and end with «։» (Ո՞ր քաղաքում…։).",
+            "Would you rather (wyr): the English options finish \"Would you rather…\", so each starts with a verb (Watch the sunrise by Lake Sevan | Watch the sunset in Garni).",
+            "Armenian questions: «՞» on the question word (Ո՞ր քաղաքում…։) or \"?\" at the end are both fine.",
+            "status: your verdict on the card: good, improve (needs better wording), language (a translation is off) or remove (takes it out of every game at once). Leave empty if you have not looked at it yet.",
+            "note: what to improve or which language is wrong, for whoever fixes it.",
             "",
             "Kinds",
         ];

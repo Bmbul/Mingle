@@ -20,6 +20,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         {
             builder.UseSetting("Database:MigrateOnStartup", "false");
             builder.UseSetting("Ai:ApiKey", ""); // never call the real AI from tests: topics games use library cards
+            builder.UseSetting("Admin:Password", ""); // not the developer's own one from user secrets
             builder.ConfigureServices(services =>
             {
                 services.Replace(ServiceDescriptor.Singleton<IDeckSource, TestDecks>());

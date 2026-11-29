@@ -115,7 +115,7 @@ user secrets, outside the repository:
 entry in `.claude/launch.json` runs the app on http://localhost:5250.
 
 1. **Excel.** One sheet per deck: the deck's id and names on top, then a header row
-   (`id, kind, depth, topics, text_hy, text_ru, text_en, options_hy, options_ru, options_en`) and a row
+   (`id, kind, depth, topics, text_hy, text_ru, text_en, options_hy, options_ru, options_en, status, note`) and a row
    per card. Options go in one cell separated by ` | `. *Download template* gives a guide sheet (every
    kind, with an example, and every topic) and an example deck. *Export* writes existing decks in the
    same format with their ids, so fixing a card in the file and importing it again updates that card in
@@ -132,10 +132,17 @@ entry in `.claude/launch.json` runs the app on http://localhost:5250.
    `ANTHROPIC_API_KEY` as card writing; a deck costs a few cents.
 4. **Publish** checks once more and saves the deck as a starter deck. *Remove* takes a deck out of the
    game; its cards stay, since players' decks may hold them.
+5. **Tagging every card.** *Review* on a deck lists all its cards with filters (not reviewed, good,
+   needs improvement, language issue, removed). Each card gets a tag and an optional note, saved at
+   once. *Remove* takes the card out of every game straight away (starter decks and players' decks);
+   it stays in the database and comes back when the tag changes. Tags also travel through Excel in the
+   `status` and `note` columns; a file without them leaves existing tags alone. Tags live on the card
+   (`cards.review`, `review_note`, `reviewed_at`), so a card in two decks has one tag.
 
 API (all under `/api/admin`, header `X-Admin-Key`, rate-limited per visitor): `GET ping`, `GET decks`,
-`GET template`, `GET export[?id=]`, `POST import` (form file), `POST check`, `POST review`,
-`POST publish`, `DELETE decks/{id}`. Nothing is saved before `publish`.
+`GET decks/{id}`, `GET template`, `GET export[?id=]`, `POST import` (form file), `POST check`,
+`POST review`, `POST publish`, `DELETE decks/{id}`, `PUT cards/{id}/tag`. Nothing but a tag is saved
+before `publish`.
 
 ## Deploying
 

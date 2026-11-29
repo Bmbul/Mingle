@@ -39,6 +39,12 @@ public sealed class AdminCard
     public Dictionary<string, List<string>> Options { get; set; } = [];
     public List<AdminIssue> Issues { get; set; } = [];
 
+    /// <summary>The admin's tag: see <see cref="AdminTags"/>; null for a card nobody has tagged yet.</summary>
+    public string? Tag { get; set; }
+
+    /// <summary>The admin's note on the card (what to improve, which language is off).</summary>
+    public string? Note { get; set; }
+
     /// <summary>What the AI review said, once it has run.</summary>
     public AdminReview? Review { get; set; }
 }
@@ -74,8 +80,40 @@ public sealed class AdminImport
     public List<string> Errors { get; set; } = [];
 }
 
-/// <summary>A starter deck in the admin list.</summary>
-public sealed record AdminDeckSummary(string Id, Dictionary<string, string> Names, int Cards, string Game);
+/// <summary>The tags an admin gives cards. "remove" takes a card out of every game.</summary>
+public static class AdminTags
+{
+    public const string Good = "good";
+    public const string Improve = "improve";
+    public const string Language = "language";
+    public const string Remove = "remove";
+
+    public static readonly string[] All = [Good, Improve, Language, Remove];
+
+    /// <summary>The tag a cell or a request means ("needs improvement", "Language issue"…), or null when it means none.</summary>
+    public static bool TryParse(string? value, out string? tag)
+    {
+        tag = null;
+        var v = (value ?? "").Trim().ToLowerInvariant();
+        if (v.Length == 0 || v is "untagged" or "none" or "-") return true;
+        tag = v switch
+        {
+            "good" or "ok" => Good,
+            "improve" or "needs improvement" or "needs work" or "improvement" => Improve,
+            "language" or "language issue" or "lang" or "translation" => Language,
+            "remove" or "removed" or "delete" or "drop" => Remove,
+            _ => null,
+        };
+        return tag is not null;
+    }
+}
+
+/// <summary>A starter deck in the admin list, with how many of its cards carry each tag.</summary>
+public sealed record AdminDeckSummary(string Id, Dictionary<string, string> Names, int Cards, string Game,
+    int Untagged = 0, int Good = 0, int Improve = 0, int Language = 0, int Remove = 0);
+
+/// <summary>Tags one card; a null tag clears it.</summary>
+public sealed record AdminCardTag(string? Tag, string? Note);
 
 public sealed record AdminPublished(string Id);
 
@@ -92,4 +130,5 @@ public sealed class AdminReviewResult
 [JsonSerializable(typeof(AdminReviewResult))]
 [JsonSerializable(typeof(AdminPublished))]
 [JsonSerializable(typeof(List<AdminDeckSummary>))]
+[JsonSerializable(typeof(AdminCardTag))]
 public sealed partial class AdminJsonContext : JsonSerializerContext;
