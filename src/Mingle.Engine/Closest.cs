@@ -6,7 +6,7 @@ namespace Mingle.Engine;
 public enum ClosestStage { Guessing, Revealed, Ended }
 
 /// <param name="Cards">How many cards the game plays.</param>
-public sealed record ClosestSettings(int Cards = 10);
+public sealed record ClosestSettings(int Cards = 20);
 
 /// <summary>One player's guess and what it earned.</summary>
 public sealed record ClosestGuess(string PlayerId, double Value, int Points);

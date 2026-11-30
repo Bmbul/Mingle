@@ -324,7 +324,7 @@
     <section class="stack">
         <h2 class="label">@T["Closest_Cards"]</h2>
         <div class="chips">
-            @foreach (var count in new[] { 6, 10, 15 })
+            @foreach (var count in new[] { 20, 25, 30 })
             {
                 var c = count;
                 <button class="chip @(closestCards == c ? "on" : "")" aria-pressed="@(closestCards == c ? "true" : "false")" @onclick="() => closestCards = c">@c</button>
@@ -429,7 +429,7 @@
     private bool mirrorGame;
     private bool auctionGame;
     private bool closestGame;
-    private int closestCards = 10;
+    private int closestCards = 20;
     private int mirrorLaps = 2;
     private int auctionLots = 10;
     private readonly HashSet<int> neverDepths = [1, 2];

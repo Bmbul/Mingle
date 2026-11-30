@@ -54,15 +54,22 @@ else
 
             @if (view.Stage == ClosestStage.Guessing && !askingAnswer)
             {
+                var guessers = game.Guessers.ToList();
+                var current = guessers.FirstOrDefault(p => p.Id == selected) ?? guessers.FirstOrDefault(p => !guesses.ContainsKey(p.Id)) ?? guessers[0];
                 <p class="muted small">@T["Closest_EnterGuesses"]</p>
-                @foreach (var player in game.Guessers)
-                {
-                    var p = player;
-                    <section class="closest-row" @key="@($"{view.Round}-{p.Id}")">
-                        <span class="row-title">@p.Name @(guesses.TryGetValue(p.Id, out var g) ? "· " + NumberPicker.Format(g) : "")</span>
-                        <NumberPicker Value="@(guesses.TryGetValue(p.Id, out var v) ? v : null)" OnPick="@(x => guesses[p.Id] = x)" />
-                    </section>
-                }
+                <div class="closest-players" role="group">
+                    @foreach (var player in guessers)
+                    {
+                        var p = player;
+                        <button type="button" class="closest-player @(p.Id == current.Id ? "on" : "") @(guesses.ContainsKey(p.Id) ? "done" : "")"
+                                aria-pressed="@(p.Id == current.Id ? "true" : "false")" @onclick="() => selected = p.Id">
+                            <span class="grow">@p.Name</span>
+                            <span class="closest-player-num">@(guesses.TryGetValue(p.Id, out var g) ? NumberPicker.Format(g) : "—")</span>
+                        </button>
+                    }
+                </div>
+                <NumberPicker @key="@($"{view.Round}-{current.Id}")" Value="@(guesses.TryGetValue(current.Id, out var v) ? v : null)"
+                              Button="Closest_SetFor" OnPick="@(x => SetGuess(current.Id, x))" />
                 <p class="muted small center">@T["Closest_PointsHint"]</p>
             }
             else if (view.Stage == ClosestStage.Guessing && askingAnswer && subject is not null)
@@ -98,6 +105,15 @@ else
     private readonly Dictionary<string, double> guesses = [];
     /// <summary>A live card waits for the real number from the player it is about.</summary>
     private bool askingAnswer;
+    /// <summary>Whose number the keypad is entering.</summary>
+    private string? selected;
+
+    /// <summary>Keeps a player's number and moves the keypad on to the next player without one.</summary>
+    private void SetGuess(string playerId, double value)
+    {
+        guesses[playerId] = value;
+        selected = Session.Game?.Guessers.FirstOrDefault(p => !guesses.ContainsKey(p.Id))?.Id ?? playerId;
+    }
 
     private string Initial(string? id) => Session.NameOf(id) is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?";
 
@@ -121,6 +137,7 @@ else
     private void Next()
     {
         guesses.Clear();
+        selected = null;
         askingAnswer = false;
         Session.Game?.Next();
     }

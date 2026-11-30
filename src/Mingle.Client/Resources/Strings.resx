@@ -636,4 +636,7 @@
   <data name="Closest_EnterReal" xml:space="preserve"><value>{0}, enter the real number</value></data>
   <data name="Closest_TypeNumber" xml:space="preserve"><value>Type a number</value></data>
   <data name="Closest_NoGuess" xml:space="preserve"><value>no guess</value></data>
+  <data name="Closest_SetFor" xml:space="preserve"><value>OK: {0}</value></data>
+  <data name="Closest_Keypad" xml:space="preserve"><value>Keypad</value></data>
+  <data name="Closest_Slider" xml:space="preserve"><value>Slider</value></data>
 </root>

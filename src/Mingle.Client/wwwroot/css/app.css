@@ -780,12 +780,26 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .admin-c-language { color: #8CC8F2; }
 
 /* Closest wins */
-.numpick { display: flex; flex-direction: column; gap: 10px; }
-.numpick-row { display: flex; align-items: center; gap: 8px; }
-.numpick-step { width: 52px; height: 52px; font-size: 26px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border-strong); }
-.numpick-value { flex: 1; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .01em; }
-.numpick-slider { width: 100%; accent-color: var(--accent); height: 32px; }
+.numpad { display: flex; flex-direction: column; gap: 8px; }
+.numpad-display { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 0 8px 0 16px; border-radius: 16px;
+    background: var(--surface); border: 1px solid var(--border-strong); }
+.numpad-number { flex: 1; font-size: 34px; font-weight: 800; letter-spacing: .01em; overflow-wrap: anywhere; }
+.numpad-display.empty .numpad-number { color: var(--muted); }
+.numpad-back { font-size: 22px; }
+.numpad-mode .seg { font-size: 14px; }
+.numpick-slider { width: 100%; accent-color: var(--accent); height: 36px; }
 .numpick-ticks { display: flex; justify-content: space-between; margin-top: -6px; font-size: 11px; }
+.numpad-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.numpad-key { min-height: 54px; border-radius: 14px; font-size: 24px; font-weight: 700; cursor: pointer;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+.numpad-key:active { background: var(--surface-hover); }
+.numpad-key:disabled { opacity: .35; cursor: default; }
+.closest-players { display: flex; flex-direction: column; gap: 6px; }
+.closest-player { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: 14px; cursor: pointer;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border-strong); font-size: 16px; text-align: left; }
+.closest-player.on { border-color: var(--accent); background: var(--accent-tint); }
+.closest-player-num { font-weight: 800; color: var(--muted); }
+.closest-player.done .closest-player-num { color: var(--accent-text); }
 .closest-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
 .closest-answer { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .closest-number { font-size: 44px; font-weight: 800; color: var(--accent-text); line-height: 1.1; overflow-wrap: anywhere; text-align: center; }

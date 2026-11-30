@@ -1,43 +1,82 @@
 @inject Text T
-@* Picks a number without much typing: a slider that reaches 5 and 50 000 alike, −/+ that step by a sensible amount,
-   and a box for typing the exact number when you know it. *@
+@inject IJSRuntime JS
+@* Enters a number two ways, and each phone keeps the one it likes: a calculator keypad (digits, 000, a decimal point,
+   delete) or a slider that reaches 5 and 50 000 alike, with −/+ for small steps. *@
 
-<div class="numpick">
-    <div class="numpick-row">
-        <button type="button" class="icon numpick-step" aria-label="−" disabled="@Disabled" @onclick="() => Step(-1)">−</button>
-        <input class="field numpick-value" type="text" inputmode="decimal" aria-label="@T["Closest_TypeNumber"]" placeholder="@T["Closest_TypeNumber"]"
-               disabled="@Disabled" value="@(value is null ? "" : Format(value.Value))" @onchange="Typed" />
-        <button type="button" class="icon numpick-step" aria-label="+" disabled="@Disabled" @onclick="() => Step(1)">+</button>
+<div class="numpad">
+    <div class="segs numpad-mode" role="group">
+        <button type="button" class="seg @(slider ? "" : "on")" aria-pressed="@(slider ? "false" : "true")" @onclick="() => UseSlider(false)">🔢 @T["Closest_Keypad"]</button>
+        <button type="button" class="seg @(slider ? "on" : "")" aria-pressed="@(slider ? "true" : "false")" @onclick="() => UseSlider(true)">🎚 @T["Closest_Slider"]</button>
     </div>
-    <input class="numpick-slider" type="range" min="0" max="1000" step="1" aria-label="@T["Closest_YourGuess"]" disabled="@Disabled"
-           value="@SliderPos" @oninput="Slid" />
-    <div class="numpick-ticks muted small" aria-hidden="true"><span>0</span><span>10</span><span>100</span><span>1K</span><span>10K</span><span>100K</span><span>1M</span><span>10M</span></div>
-    @if (Button is not null)
+
+    <div class="numpad-display @(digits.Length == 0 ? "empty" : "")" role="status" aria-live="polite">
+        @if (slider)
+        {
+            <button type="button" class="icon numpad-back" aria-label="−" disabled="@Disabled" @onclick="() => Step(-1)">−</button>
+        }
+        <span class="numpad-number">@(digits.Length == 0 ? "0" : Shown)</span>
+        @if (slider)
+        {
+            <button type="button" class="icon numpad-back" aria-label="+" disabled="@Disabled" @onclick="() => Step(1)">+</button>
+        }
+        else
+        {
+            <button type="button" class="icon numpad-back" aria-label="⌫" disabled="@(Disabled || digits.Length == 0)" @onclick="Back">⌫</button>
+        }
+    </div>
+
+    @if (slider)
     {
-        <button class="btn" disabled="@(Disabled || value is null)" @onclick="Pick">@T[Button, value is null ? "…" : Format(value.Value)]</button>
+        <input class="numpick-slider" type="range" min="0" max="1000" step="1" aria-label="@T["Closest_YourGuess"]" disabled="@Disabled"
+               value="@SliderPos" @oninput="Slid" />
+        <div class="numpick-ticks muted small" aria-hidden="true"><span>0</span><span>10</span><span>100</span><span>1K</span><span>10K</span><span>100K</span><span>1M</span><span>10M</span></div>
     }
+    else
+    {
+        <div class="numpad-keys">
+            @foreach (var key in Keys)
+            {
+                var k = key;
+                <button type="button" class="numpad-key" disabled="@(Disabled || !Allowed(k))" @onclick="() => Press(k)">@k</button>
+            }
+        </div>
+    }
+    <button class="btn" disabled="@(Disabled || Number is null)" @onclick="Pick">@T[Button, Number is { } n ? Format(n) : "…"]</button>
 </div>
 
 @code {
+    private static readonly string[] Keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "."];
+    private const int MaxDigits = 10;
     private const double Decades = 7; // the slider runs from 0 to 10 million
+    private const string ModeKey = "mingle.numberInput";
+
+    /// <summary>The way this phone enters numbers, once read (shared by every picker on the page).</summary>
+    private static bool? savedSlider;
 
     /// <summary>The number to start from, if any.</summary>
     [Parameter] public double? Value { get; set; }
 
-    /// <summary>A text key with {0} for the number ("Lock in {0}"); without it, no button and every change is sent at once.</summary>
-    [Parameter] public string? Button { get; set; }
+    /// <summary>A text key with {0} for the number ("Lock in {0}").</summary>
+    [Parameter] public string Button { get; set; } = "Closest_Lock";
 
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback<double> OnPick { get; set; }
 
-    private double? value;
+    private string digits = "";
     private double? shownFor;
+    private bool slider;
+
+    protected override async Task OnInitializedAsync()
+    {
+        savedSlider ??= await JS.InvokeAsync<string?>("mingle.getItem", ModeKey) == "slider";
+        slider = savedSlider.Value;
+    }
 
     protected override void OnParametersSet()
     {
         if (Value != shownFor)
         {
-            value = Value;
+            digits = Value is { } v ? Plain(v) : "";
             shownFor = Value;
         }
     }
@@ -45,27 +84,60 @@
     public static string Format(double number) =>
         number.ToString(number % 1 == 0 ? "#,0" : "#,0.##", System.Globalization.CultureInfo.CurrentCulture);
 
-    private int SliderPos => value is { } v ? (int)Math.Round(Math.Log10(v + 1) / Decades * 1000) : 0;
+    private static string Plain(double number) => number.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
-    private async Task Slid(ChangeEventArgs e)
+    private double? Number => digits.Length > 0 && ClosestGame.TryParseNumber(digits.TrimEnd('.'), out var n) ? n : null;
+
+    /// <summary>The digits as typed, with thousands spaced out (a trailing "." stays, so you see it).</summary>
+    private string Shown
+    {
+        get
+        {
+            var parts = digits.Split('.');
+            var whole = long.TryParse(parts[0], out var w) ? Format(w) : parts[0];
+            return parts.Length > 1 ? whole + System.Globalization.CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator + parts[1] : whole;
+        }
+    }
+
+    private async Task UseSlider(bool on)
+    {
+        slider = on;
+        savedSlider = on;
+        await JS.InvokeVoidAsync("mingle.setItem", ModeKey, on ? "slider" : "keypad");
+    }
+
+    // The keypad.
+    private bool Allowed(string key) => key switch
+    {
+        "." => !digits.Contains('.') && digits.Length < MaxDigits,
+        "000" => digits.Length > 0 && digits != "0" && !digits.Contains('.') && digits.Length + 3 <= MaxDigits,
+        _ => digits.Length < MaxDigits && !(digits.Contains('.') && digits.Split('.')[1].Length >= 2),
+    };
+
+    private void Press(string key)
+    {
+        if (!Allowed(key)) return;
+        if (key == "." && digits.Length == 0) digits = "0";
+        if (digits == "0" && key is not ".") digits = "";
+        digits += key;
+    }
+
+    private void Back() => digits = digits.Length > 0 ? digits[..^1] : "";
+
+    // The slider.
+    private int SliderPos => Number is { } v ? (int)Math.Round(Math.Log10(v + 1) / Decades * 1000) : 0;
+
+    private void Slid(ChangeEventArgs e)
     {
         if (!int.TryParse(e.Value?.ToString(), out var pos)) return;
-        var raw = Math.Pow(10, pos / 1000.0 * Decades) - 1;
-        await Set(Nice(raw));
+        digits = Plain(Nice(Math.Pow(10, pos / 1000.0 * Decades) - 1));
     }
 
-    private async Task Typed(ChangeEventArgs e)
+    private void Step(int direction)
     {
-        var text = (e.Value?.ToString() ?? "").Replace(" ", "").Replace(" ", "").Replace(",", ".");
-        if (double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var typed))
-            await Set(Math.Clamp(typed, 0, ClosestGame.MaxNumber));
-    }
-
-    private async Task Step(int direction)
-    {
-        var current = value ?? 0;
+        var current = Number ?? 0;
         var step = current < 20 ? 1 : Math.Pow(10, Math.Floor(Math.Log10(current)) - 1);
-        await Set(Math.Max(0, Math.Round((current + direction * step) / step) * step));
+        digits = Plain(Math.Max(0, Math.Round((current + direction * step) / step) * step));
     }
 
     /// <summary>Slider numbers rounded to two significant digits (3 400, not 3 417), small ones to whole numbers.</summary>
@@ -76,11 +148,5 @@
         return Math.Round(raw / unit) * unit;
     }
 
-    private async Task Set(double number)
-    {
-        value = number;
-        if (Button is null) await OnPick.InvokeAsync(number);
-    }
-
-    private Task Pick() => value is { } v ? OnPick.InvokeAsync(v) : Task.CompletedTask;
+    private Task Pick() => Number is { } n ? OnPick.InvokeAsync(n) : Task.CompletedTask;
 }

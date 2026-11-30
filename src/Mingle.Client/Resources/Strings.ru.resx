@@ -645,4 +645,7 @@
   <data name="Closest_EnterReal" xml:space="preserve"><value>{0}, введи настоящее число</value></data>
   <data name="Closest_TypeNumber" xml:space="preserve"><value>Введи число</value></data>
   <data name="Closest_NoGuess" xml:space="preserve"><value>без догадки</value></data>
+  <data name="Closest_SetFor" xml:space="preserve"><value>Готово: {0}</value></data>
+  <data name="Closest_Keypad" xml:space="preserve"><value>Цифры</value></data>
+  <data name="Closest_Slider" xml:space="preserve"><value>Ползунок</value></data>
 </root>
