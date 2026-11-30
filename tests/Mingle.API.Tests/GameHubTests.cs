@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -95,6 +96,30 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
 
         await arman.Hub.InvokeAsync(nameof(IGameHub.Next));
         await ani.WaitFor(v => v.Game!.CardNumber == 2);
+    }
+
+    [Fact]
+    public async Task After_a_game_the_host_starts_a_new_one_with_the_same_group()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.Hy, Settings);
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
+        await ani.WaitFor(v => v.Players.Length == 2);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await arman.WaitFor(v => v.Stage == RoomStage.Playing);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.EndGame));
+        await arman.WaitFor(v => v.Stage == RoomStage.Ended);
+
+        await Assert.ThrowsAsync<HubException>(() => arman.Hub.InvokeAsync(nameof(IGameHub.BackToLobby)));
+        await ani.Hub.InvokeAsync(nameof(IGameHub.BackToLobby));
+
+        var lobby = await arman.WaitFor(v => v.Stage == RoomStage.Lobby);
+        Assert.Equal(2, lobby.Players.Length);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await arman.WaitFor(v => v.Stage == RoomStage.Playing);
     }
 
     [Fact]

@@ -74,6 +74,8 @@
   <data name="End_Played_Other" xml:space="preserve"><value>{0} cards played</value></data>
   <data name="End_NewGame" xml:space="preserve"><value>New game</value></data>
   <data name="End_Home" xml:space="preserve"><value>Home</value></data>
+  <data name="End_PlayAgain" xml:space="preserve"><value>New game, same group</value></data>
+  <data name="End_PlayAgainWait" xml:space="preserve"><value>The host can start a new game with the same group.</value></data>
   <data name="Setup_PassPhone" xml:space="preserve"><value>Pass the phone</value></data>
   <data name="Setup_PassPhoneDesc" xml:space="preserve"><value>Each player answers privately, then hands the phone on.</value></data>
   <data name="Setup_OutLoud" xml:space="preserve"><value>Out loud</value></data>

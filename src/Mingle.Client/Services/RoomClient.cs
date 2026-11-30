@@ -78,6 +78,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task Next() => Send(nameof(IGameHub.Next));
     public Task React(bool? liked) => Send(nameof(IGameHub.React), liked);
     public Task EndGame() => Send(nameof(IGameHub.EndGame));
+    public Task BackToLobby() => Send(nameof(IGameHub.BackToLobby));
     public Task WriteFacts(ImmutableArray<string> facts, int marked) => Send(nameof(IGameHub.WriteFacts), facts, marked);
     public Task SwapPrompt() => Send(nameof(IGameHub.SwapPrompt));
     public Task BeginFacts() => Send(nameof(IGameHub.BeginFacts));

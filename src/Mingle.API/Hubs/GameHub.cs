@@ -118,6 +118,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task Next() => Change((room, me) => room.Act(me, new NextCard(me)));
     public Task React(bool? liked) => Change((room, me) => room.Act(me, new ReactToCard(me, liked)));
     public Task EndGame() => Change((room, me) => room.Act(me, new EndGame(me)));
+    public Task BackToLobby() => Change((room, me) => room.BackToLobby(me));
 
     public Task WriteFacts(ImmutableArray<string> facts, int marked) =>
         Change((room, me) => room.ActOnFacts(me, f => f.Write(me, facts.IsDefault ? [] : facts, marked)));

@@ -230,6 +230,7 @@ else if (room.Summary is { } summary)
         {
             <button class="btn2" @onclick="() => OpenSave(summary)"><Icon Name="save" Size="18" />@T["End_SaveDeck"]</button>
         }
+        <PlayAgain Room="room" />
         <button class="btn" @onclick="LeaveRoom">@T["End_Home"]</button>
     </footer>
 

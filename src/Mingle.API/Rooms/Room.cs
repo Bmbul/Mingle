@@ -81,6 +81,7 @@ public sealed class Room(string code, TimeProvider clock)
             var member = members.FirstOrDefault(m => m.Id == playerId);
             if (member is null || !string.Equals(member.Token, token, StringComparison.Ordinal)) return false;
             member.Connections.Add(connectionId);
+            member.Left = false;
             Touch();
             return true;
         }
@@ -102,6 +103,7 @@ public sealed class Room(string code, TimeProvider clock)
         {
             var member = Member(playerId);
             member.Connections.Clear();
+            member.Left = true;
             if (Stage == RoomStage.Lobby) members.Remove(member);
             if (hostId == playerId)
                 hostId = (members.FirstOrDefault(m => m.Connected && m.Id != playerId) ?? members.FirstOrDefault(m => m.Id != playerId))?.Id;
@@ -580,6 +582,34 @@ public sealed class Room(string code, TimeProvider clock)
                 throw new RoomException(ex.Message);
             }
             if (game.Phase == GamePhase.Ended) Stage = RoomStage.Ended;
+            Touch();
+        }
+    }
+
+    /// <summary>
+    /// "New game, same group": after a game, the host takes everyone back to the lobby to pick and start the next
+    /// one. The settings, the decks people brought and the topic picks stay; players who pressed Leave are dropped.
+    /// </summary>
+    public void BackToLobby(string playerId)
+    {
+        lock (gate)
+        {
+            Member(playerId);
+            RequireHost(playerId);
+            if (Stage != RoomStage.Ended) throw new RoomException("The game is not over yet.");
+            members.RemoveAll(m => m.Left);
+            if (hostId is not null && members.All(m => m.Id != hostId)) hostId = members.FirstOrDefault()?.Id;
+            game = null;
+            facts = null;
+            guess = null;
+            odd = null;
+            match = null;
+            never = null;
+            mirror = null;
+            auction = null;
+            libraryCards = false;
+            writtenTopics = [];
+            Stage = RoomStage.Lobby;
             Touch();
         }
     }

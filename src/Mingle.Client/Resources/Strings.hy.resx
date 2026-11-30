@@ -74,6 +74,8 @@
   <data name="End_Played_Other" xml:space="preserve"><value>{0} քարտ խաղացվեց</value></data>
   <data name="End_NewGame" xml:space="preserve"><value>Նոր խաղ</value></data>
   <data name="End_Home" xml:space="preserve"><value>Գլխավոր</value></data>
+  <data name="End_PlayAgain" xml:space="preserve"><value>Նոր խաղ՝ նույն խմբով</value></data>
+  <data name="End_PlayAgainWait" xml:space="preserve"><value>Սենյակի տերը կարող է նոր խաղ սկսել նույն խմբով։</value></data>
   <data name="Setup_PassPhone" xml:space="preserve"><value>Փոխանցել հեռախոսը</value></data>
   <data name="Setup_PassPhoneDesc" xml:space="preserve"><value>Յուրաքանչյուրը պատասխանում է գաղտնի և փոխանցում հեռախոսը։</value></data>
   <data name="Setup_OutLoud" xml:space="preserve"><value>Բարձրաձայն</value></data>

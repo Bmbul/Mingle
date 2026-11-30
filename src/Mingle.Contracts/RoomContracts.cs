@@ -102,6 +102,8 @@ public interface IGameHub
     Task Next();
     Task React(bool? liked);
     Task EndGame();
+    /// <summary>Host only, after a game: everyone goes back to the lobby to play again as the same group.</summary>
+    Task BackToLobby();
     Task Leave();
 
     // Fact games.

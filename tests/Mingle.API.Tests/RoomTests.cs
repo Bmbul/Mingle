@@ -38,6 +38,45 @@ public class RoomTests
     }
 
     [Fact]
+    public void After_a_game_the_host_takes_the_same_group_back_to_the_lobby()
+    {
+        var (room, ani, arman) = Lobby();
+        var lilit = room.Join("Lilit", Lang.Ru, "c-lilit");
+        room.Start(ani.Id, TestDecks.All, 1);
+        Assert.Throws<RoomException>(() => room.BackToLobby(ani.Id)); // not before the game is over
+        room.Act(ani.Id, new EndGame(ani.Id));
+        room.Leave(lilit.Id); // went home from the end screen
+
+        Assert.Throws<RoomException>(() => room.BackToLobby(arman.Id)); // only the host
+        room.BackToLobby(ani.Id);
+
+        var view = room.ViewFor(arman.Id);
+        Assert.Equal(RoomStage.Lobby, view.Stage);
+        Assert.Null(view.Summary);
+        Assert.Equal(["Ani", "Arman"], view.Players.Select(p => p.Name));
+        Assert.Equal(Written, view.Settings); // the same game is ready again
+        // Someone new can join for the next game, and it starts as usual.
+        room.Join("Narek", Lang.Hy, "c-narek");
+        room.Start(ani.Id, TestDecks.All, 2);
+        Assert.Equal(RoomStage.Playing, room.Stage);
+        Assert.Equal(3, room.ViewFor(ani.Id).Players.Length);
+    }
+
+    [Fact]
+    public void A_player_who_only_lost_the_connection_stays_for_the_next_game()
+    {
+        var (room, ani, arman) = Lobby();
+        room.Start(ani.Id, TestDecks.All, 1);
+        room.Act(ani.Id, new EndGame(ani.Id));
+        room.Disconnect("c-arman");
+
+        room.BackToLobby(ani.Id);
+
+        Assert.Contains(room.ViewFor(ani.Id).Players, p => p.Id == arman.Id && !p.Connected);
+        Assert.True(room.Rejoin(arman.Id, arman.Token, "c-arman-2"));
+    }
+
+    [Fact]
     public void A_game_needs_two_players()
     {
         var room = new Room("ABCD", new ManualClock());

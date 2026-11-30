@@ -1,0 +1,31 @@
+@inject Text T
+@inject RoomClient Rooms
+@* At the end of an online game: the host takes the same group back to the lobby for another game. *@
+
+@if (Room.YouAreHost)
+{
+    <button class="btn2" disabled="@busy" @onclick="Again"><Icon Name="refresh" Size="18" />@T["End_PlayAgain"]</button>
+}
+else
+{
+    <p class="muted small center">@T["End_PlayAgainWait"]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = null!;
+
+    private bool busy;
+
+    private async Task Again()
+    {
+        busy = true;
+        try
+        {
+            await Rooms.BackToLobby();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

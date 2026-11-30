@@ -19,3 +19,14 @@ Ideas to work on after the admin import:
 - **Likes and ratings.** Players like decks they enjoyed; the best decks rise to the top, so new
   players start with the best questions.
 - **Community.** Players share good game nights and favourite decks with each other.
+
+## Friends and invites
+
+- **Invite link: already there.** The lobby's Share button sends `/join/<code>` through the phone's
+  share menu, and the link opens the room at once.
+- **Friends (with accounts).** Add friends by link, by username, or from people you played with.
+- **Invite friends to a party.** Pick friends in the lobby; they get a notification and join with one
+  tap. Push notifications for a web app work on iPhone only once Mingle is on the home screen, so the
+  invite link stays as the fallback.
+- **Who is around.** See which friends are online or in a game now.
+- Needs a short privacy policy and account deletion, since a friends list is personal data.

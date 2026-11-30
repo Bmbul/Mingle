@@ -78,6 +78,8 @@
   <data name="End_Played_Many" xml:space="preserve"><value>Сыграно {0} карточек</value></data>
   <data name="End_NewGame" xml:space="preserve"><value>Новая игра</value></data>
   <data name="End_Home" xml:space="preserve"><value>Главная</value></data>
+  <data name="End_PlayAgain" xml:space="preserve"><value>Новая игра, та же компания</value></data>
+  <data name="End_PlayAgainWait" xml:space="preserve"><value>Ведущий может начать новую игру с той же компанией.</value></data>
   <data name="Setup_PassPhone" xml:space="preserve"><value>Передавать телефон</value></data>
   <data name="Setup_PassPhoneDesc" xml:space="preserve"><value>Каждый отвечает втайне и передаёт телефон дальше.</value></data>
   <data name="Setup_OutLoud" xml:space="preserve"><value>Вслух</value></data>

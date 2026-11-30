@@ -13,6 +13,7 @@
 @inject NavigationManager Nav
 @inject RoomClient Rooms
 @inject IJSRuntime JS
+@inject RecentPlayers Recent
 
 <PageTitle>@Title · Mingle</PageTitle>
 
@@ -514,6 +515,10 @@
             players = [new PlayerRow(), new PlayerRow()];
         }
 
+        // The last game on this phone, whatever it was, gives the next one its players (until the page is reopened).
+        if (!Online && Recent.Rows.Count > 0)
+            players = [.. Recent.Rows.Select(r => new PlayerRow { Name = r.Name, Lang = r.Lang })];
+
         if (Online && await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName && string.IsNullOrWhiteSpace(players[0].Name))
             players[0].Name = savedName;
     }
@@ -617,6 +622,7 @@
         if (!CanStart) return;
         if (!Online)
         {
+            Recent.Remember(players.Select(p => new RecentPlayers.Row(p.Name.Trim(), p.Lang)));
             if (stories)
             {
                 StorySessions.Start(NamedPlayers.Select(p => p.Name), storyTheme, storyLong, storyBlind);
