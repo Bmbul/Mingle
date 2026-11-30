@@ -27,7 +27,7 @@ public static class DeckChecks
     public const int LongCard = 160;
 
     /// <summary>Kinds whose text is a question, for the question-mark checks.</summary>
-    private static readonly HashSet<string> QuestionKinds = ["open", "likely", "rate", "guess", "odd", "rank"];
+    private static readonly HashSet<string> QuestionKinds = ["open", "likely", "rate", "guess", "odd", "rank", "live", "number"];
 
     /// <summary>Replaces the deck's and its cards' issues with fresh ones.</summary>
     public static void Run(AdminDeck deck, CheckContext context)
@@ -115,7 +115,7 @@ public static class DeckChecks
         if (missing.Count > 0) Warn($"No {string.Join(", ", missing)} text. The AI review can translate it.");
 
         // Guess the answer (guess, rank) names the player; "How you see me" is about the player too, but never names them.
-        var guess = kind.Id == CardKinds.GuessMyAnswer.Id || kind.Id == CardKinds.RankIt.Id;
+        var guess = kind.Id == CardKinds.GuessMyAnswer.Id || kind.Id == CardKinds.RankIt.Id || kind.Id == CardKinds.LiveNumber.Id;
         foreach (var (lang, text) in texts)
         {
             Langs.TryParse(lang, out var language);
@@ -126,7 +126,7 @@ public static class DeckChecks
                 Error($"\"{kind.Id}\" cards have no options.", lang);
 
             if (guess && !PlayerSlot.In(text)) Error("This kind names the player with {@} (Armenian {@ը}, {@ի}…).", lang);
-            if (!guess && PlayerSlot.In(text)) Error("Only guess and rank cards name the player with {@}.", lang);
+            if (!guess && PlayerSlot.In(text)) Error("Only guess, rank and live cards name the player with {@}.", lang);
             if (PlayerSlot.Fill(text, language, "Անի").Contains('{')) Error("A {…} slot the game cannot fill.", lang);
 
             if (kind.Id == CardKinds.WouldYouRather.Id && KindGuide.WouldYouRatherOpening.TryGetValue(lang, out var opening) && text.Trim() != opening)
@@ -142,12 +142,29 @@ public static class DeckChecks
                     if (!text.Contains('՞') && !text.TrimEnd().EndsWith('?'))
                         Warn($"No question mark. Add «՞» on the question word («{ArmenianQuestions.Fix(text)}») or \"?\" at the end.", lang);
                 }
-                else if (kind.Id is "open" or "likely" or "guess" && !text.TrimEnd().EndsWith('?'))
+                else if (kind.Id is "open" or "likely" or "guess" or "live" or "number" && !text.TrimEnd().EndsWith('?'))
                     Warn("A question should end with \"?\".", lang);
             }
         }
 
+        if (kind.Id == CardKinds.NumberFact.Id) CheckAnswer(card, texts, Error);
+
         CheckKnown(card, ownId, texts, context, Warn);
+    }
+
+    /// <summary>A fact card's answer is a plain number, the same in every language.</summary>
+    private static void CheckAnswer(AdminCard card, Dictionary<string, string> texts, Action<string, string?> error)
+    {
+        var answers = new HashSet<double>();
+        foreach (var lang in texts.Keys)
+        {
+            var answer = card.Options.GetValueOrDefault(lang) is { Count: > 0 } o ? o[0] : null;
+            if (answer is null) continue; // the option count check already reports it
+            if (!ClosestGame.TryParseNumber(answer, out var value))
+                error($"The answer \"{answer}\" is not a plain number (like 15, 3.5 or 100000).", lang);
+            else answers.Add(value);
+        }
+        if (answers.Count > 1) error($"The answer differs between languages ({string.Join(", ", answers)}).", null);
     }
 
     /// <summary>Warns about a card that is already in the same game, or nearly so.</summary>

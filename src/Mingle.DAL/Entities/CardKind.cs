@@ -32,6 +32,8 @@ public sealed class CardKind
         ["never"] = 16,
         ["mirror"] = 17,
         ["lot"] = 18,
+        ["live"] = 19,
+        ["number"] = 20,
     };
 
     public static IEnumerable<CardKind> All() =>

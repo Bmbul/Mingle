@@ -1,0 +1,25 @@
+@inject Text T
+@* The "Closest wins" scoreboard; at the end, with the award for the sharpest eye (most exact or closest guesses). *@
+
+<section class="stack-tight">
+    <h2 class="label">@T["Closest_Scores"]</h2>
+    @foreach (var s in Scores)
+    {
+        <div class="score-line">
+            <span class="grow">@NameOf(s.PlayerId)</span>
+            @if (Awards && s == Sharpest)
+            {
+                <span class="closest-tag">@T["Closest_AwardSharp"]</span>
+            }
+            <span class="score-points">@s.Points</span>
+        </div>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public ImmutableArray<ClosestScore> Scores { get; set; }
+    [Parameter, EditorRequired] public Func<string?, string> NameOf { get; set; } = default!;
+    [Parameter] public bool Awards { get; set; }
+
+    private ClosestScore? Sharpest => Scores.Where(s => s.Wins > 0).OrderByDescending(s => s.Exact).ThenByDescending(s => s.Wins).FirstOrDefault();
+}

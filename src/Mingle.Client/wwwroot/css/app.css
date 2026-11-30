@@ -778,3 +778,27 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .admin-ok { color: #8FE0A8; }
 .admin-c-improve { color: #F2C66D; }
 .admin-c-language { color: #8CC8F2; }
+
+/* Closest wins */
+.numpick { display: flex; flex-direction: column; gap: 10px; }
+.numpick-row { display: flex; align-items: center; gap: 8px; }
+.numpick-step { width: 52px; height: 52px; font-size: 26px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.numpick-value { flex: 1; text-align: center; font-size: 26px; font-weight: 800; letter-spacing: .01em; }
+.numpick-slider { width: 100%; accent-color: var(--accent); height: 32px; }
+.numpick-ticks { display: flex; justify-content: space-between; margin-top: -6px; font-size: 11px; }
+.closest-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
+.closest-answer { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.closest-number { font-size: 44px; font-weight: 800; color: var(--accent-text); line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
+.closest-track { position: relative; height: 112px; margin: 4px 0 8px; }
+.closest-line { position: absolute; left: 0; right: 0; top: 76px; height: 3px; border-radius: 2px; background: var(--border-strong); }
+.closest-dot {
+    position: absolute; top: calc(var(--row) * 24px); transform: translateX(-50%);
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 13px; font-weight: 700;
+}
+.closest-dot::after { content: ""; position: absolute; top: 28px; left: 50%; width: 1px; height: calc(76px - 28px - var(--row) * 24px); background: var(--border-strong); }
+.closest-dot.scored { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-text); }
+.closest-target { position: absolute; top: 64px; transform: translateX(-50%); font-size: 26px; }
+.closest-tag { font-size: 12px; font-weight: 700; color: var(--accent-soft-text); white-space: nowrap; }
+.closest-note { gap: 4px; }
+.closest-story { margin: 0; font-weight: 600; color: var(--accent-text); text-align: center; }

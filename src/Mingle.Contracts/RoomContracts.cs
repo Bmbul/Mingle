@@ -42,7 +42,8 @@ public sealed record TopicChoice(ImmutableArray<TopicOption> Offer, ImmutableArr
 /// <param name="Guess">Set when the room plays "Guess the answer", with cards from the chosen decks.</param>
 public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> DeckIds, DeckSource Source = DeckSource.Chosen,
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
-    MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null)
+    MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
+    ClosestSettings? Closest = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -79,7 +80,8 @@ public sealed record RoomView(
     MatchView? Match = null,
     NeverView? Never = null,
     MirrorView? Mirror = null,
-    AuctionView? Auction = null)
+    AuctionView? Auction = null,
+    ClosestView? Closest = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -167,6 +169,15 @@ public interface IGameHub
     /// <summary>Host: the hammer falls before everyone has bid (the rest pass).</summary>
     Task RevealAuction();
     Task NextAuction();
+
+    // "Closest wins".
+    /// <summary>Your guess for this card.</summary>
+    Task GuessClosest(double value);
+    /// <summary>The real number, from the player a live card is about.</summary>
+    Task AnswerClosest(double value);
+    /// <summary>Host: show the answer before everyone has guessed.</summary>
+    Task RevealClosest();
+    Task NextClosest();
 }
 
 /// <summary>Messages the server sends to a player.</summary>

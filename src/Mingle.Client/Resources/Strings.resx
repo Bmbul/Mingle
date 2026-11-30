@@ -604,4 +604,36 @@
   <data name="Auction_AwardSaver" xml:space="preserve"><value>🐷 Piggy bank</value></data>
   <data name="Auction_AwardCollector" xml:space="preserve"><value>🧺 Has it all</value></data>
   <data name="Auction_Change" xml:space="preserve"><value>Change my bid</value></data>
+  <data name="Editor_Game_Closest" xml:space="preserve"><value>Closest wins</value></data>
+  <data name="Closest_Game" xml:space="preserve"><value>Closest wins</value></data>
+  <data name="Closest_Line" xml:space="preserve"><value>Guess numbers about each other and the world; the closest guess wins</value></data>
+  <data name="Closest_Cards" xml:space="preserve"><value>Cards</value></data>
+  <data name="Kind_live" xml:space="preserve"><value>From the phone</value></data>
+  <data name="Kind_number" xml:space="preserve"><value>Fact in numbers</value></data>
+  <data name="Editor_Hint_live" xml:space="preserve"><value>How many photos are in {@}'s gallery?</value></data>
+  <data name="Editor_Hint_number" xml:space="preserve"><value>How many hours a day does a cat sleep?</value></data>
+  <data name="Editor_Extra_number_1" xml:space="preserve"><value>Answer: a plain number (15)</value></data>
+  <data name="Editor_Extra_number_2" xml:space="preserve"><value>Did you know… (one short line)</value></data>
+  <data name="Closest_AboutYou" xml:space="preserve"><value>This one is about you! Check your phone and enter the real number.</value></data>
+  <data name="Closest_YourGuess" xml:space="preserve"><value>Your guess</value></data>
+  <data name="Closest_Lock" xml:space="preserve"><value>Lock in {0}</value></data>
+  <data name="Closest_RealNumber" xml:space="preserve"><value>The real number is {0}</value></data>
+  <data name="Closest_YouGuessed" xml:space="preserve"><value>You guessed {0}</value></data>
+  <data name="Closest_YouAnswered" xml:space="preserve"><value>You entered {0}. Keep it secret!</value></data>
+  <data name="Closest_Guessed" xml:space="preserve"><value>Guesses in: {0} of {1}</value></data>
+  <data name="Closest_WaitingAnswer" xml:space="preserve"><value>Waiting for {0} to enter the real number</value></data>
+  <data name="Closest_Answer" xml:space="preserve"><value>The answer</value></data>
+  <data name="Closest_DidYouKnow" xml:space="preserve"><value>Did you know?</value></data>
+  <data name="Closest_Exact" xml:space="preserve"><value>🎯 Exact!</value></data>
+  <data name="Closest_Closest" xml:space="preserve"><value>🥇 Closest</value></data>
+  <data name="Closest_Near" xml:space="preserve"><value>👌 Within 10%</value></data>
+  <data name="Closest_PointsHint" xml:space="preserve"><value>Exact: 5 points · closest: 3 · within 10%: 1</value></data>
+  <data name="Closest_Story" xml:space="preserve"><value>{0}, what's the story behind this number?</value></data>
+  <data name="Closest_Scores" xml:space="preserve"><value>Scores</value></data>
+  <data name="Closest_AwardSharp" xml:space="preserve"><value>🎯 Sharpest eye</value></data>
+  <data name="Closest_EnterGuesses" xml:space="preserve"><value>Everyone says a number out loud; enter them here</value></data>
+  <data name="Closest_Reveal" xml:space="preserve"><value>Show the answer</value></data>
+  <data name="Closest_EnterReal" xml:space="preserve"><value>{0}, enter the real number</value></data>
+  <data name="Closest_TypeNumber" xml:space="preserve"><value>Type a number</value></data>
+  <data name="Closest_NoGuess" xml:space="preserve"><value>no guess</value></data>
 </root>

@@ -1,0 +1,138 @@
+@inject Text T
+@inject RoomClient Rooms
+
+@* "Closest wins" in an online room: everyone picks a number on their own phone; on a live card, the player it is
+   about enters the real one. *@
+@{
+    var view = Closest;
+    var subject = view.SubjectId;
+    var mine = subject is not null && subject == Room.YouId;
+}
+
+@if (view.Stage != ClosestStage.Ended)
+{
+    <header class="top spread">
+        <span class="muted">@T["Play_CardOf", view.Round, view.Rounds]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+    </header>
+    @if (confirmEnd)
+    {
+        <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+            <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+            <div class="row gap">
+                <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+            </div>
+        </div>
+    }
+    <main class="main">
+        <div class="card-face swipe-panel">
+            @if (view.Live && subject is not null)
+            {
+                <div class="mirror-who">
+                    <span class="avatar big" aria-hidden="true">@Initial(subject)</span>
+                    <span class="stack-tight">
+                        <span class="label">@T["Kind_live"]</span>
+                        <span class="h2">@NameOf(subject)</span>
+                    </span>
+                </div>
+            }
+            else
+            {
+                <span class="label">@T["Kind_number"]</span>
+            }
+            <p class="prompt">@view.Prompt</p>
+
+            @if (view.Stage == ClosestStage.Guessing)
+            {
+                @if (mine)
+                {
+                    @if (!view.AnswerGiven)
+                    {
+                        <p class="muted small">@T["Closest_AboutYou"]</p>
+                        <NumberPicker @key="@($"a{view.Round}")" Button="Closest_Lock" OnPick="Answer" />
+                    }
+                    else
+                    {
+                        <div class="card waiting" role="status">
+                            <span class="h2">@T["Closest_YouAnswered", myAnswer is { } a ? NumberPicker.Format(a) : "…"]</span>
+                            <span class="muted">@T["Closest_Guessed", view.GuessedIds.Length, view.GuesserIds.Length]</span>
+                        </div>
+                    }
+                }
+                else if (view.MyGuess is { } guessed)
+                {
+                    <div class="card waiting" role="status">
+                        <span class="h2">@T["Closest_YouGuessed", NumberPicker.Format(guessed)]</span>
+                        <span class="muted">@T["Closest_Guessed", view.GuessedIds.Length, view.GuesserIds.Length]</span>
+                        @if (view.Live && !view.AnswerGiven && subject is not null)
+                        {
+                            <span class="muted small">@T["Closest_WaitingAnswer", NameOf(subject)]</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <NumberPicker @key="@($"g{view.Round}")" Button="Closest_Lock" OnPick="Rooms.GuessClosest" />
+                    <p class="muted small center">@T["Closest_PointsHint"]</p>
+                }
+            }
+            else if (view.Reveal is { } reveal)
+            {
+                <ClosestResult Reveal="reveal" NameOf="NameOf" SubjectName="@(view.Live ? NameOf(subject) : null)" />
+            }
+
+            @if (!view.Scores.IsEmpty && view.Stage == ClosestStage.Guessing)
+            {
+                <ClosestScores Scores="view.Scores" NameOf="NameOf" />
+            }
+        </div>
+    </main>
+    <footer class="foot">
+        @if (view.Stage == ClosestStage.Guessing && Room.YouAreHost && view.GuessedIds.Length > 0 && (!view.Live || view.AnswerGiven))
+        {
+            <button class="btn2" @onclick="Rooms.RevealClosest">@T["Guess_ShowNow"]</button>
+        }
+        @if (view.Stage == ClosestStage.Revealed)
+        {
+            <button class="btn" @onclick="Rooms.NextClosest">@T["Facts_Next"]</button>
+        }
+    </footer>
+}
+else
+{
+    <main class="main">
+        <h1 class="h1 big">@T["End_Title"]</h1>
+        <ClosestScores Scores="view.Scores" NameOf="NameOf" Awards="true" />
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public ClosestView Closest { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    /// <summary>The real number this player entered on their own live card (the server keeps it secret until the reveal).</summary>
+    private double? myAnswer;
+
+    private string NameOf(string? id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private string Initial(string? id) => NameOf(id) is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?";
+
+    private async Task Answer(double value)
+    {
+        myAnswer = value;
+        await Rooms.AnswerClosest(value);
+    }
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

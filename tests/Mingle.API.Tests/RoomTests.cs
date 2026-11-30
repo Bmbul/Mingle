@@ -77,6 +77,29 @@ public class RoomTests
     }
 
     [Fact]
+    public void A_room_plays_closest_wins_with_its_decks()
+    {
+        var room = new Room("ABCD", new ManualClock());
+        var ani = room.Join("Ani", Lang.En, "c-ani");
+        var arman = room.Join("Arman", Lang.En, "c-arman");
+        var fact = new Card("f", "number", 1, [], ImmutableDictionary<Lang, CardText>.Empty.Add(Lang.En, new CardText("How many legs?", ["8", "Spiders."])));
+        var deck = new Deck("closest", ImmutableDictionary<Lang, string>.Empty.Add(Lang.En, "Numbers"), [fact]);
+        room.UpdateSettings(ani.Id, new RoomSettings(new GameSettings(), [], Closest: new ClosestSettings(5)));
+
+        room.Start(ani.Id, [deck], 1);
+        room.ActOnClosest(ani.Id, g => g.Guess(ani.Id, 8));
+        Assert.Throws<RoomException>(() => room.ActOnClosest(arman.Id, g => g.Reveal(), hostOnly: true));
+        room.ActOnClosest(arman.Id, g => g.Guess(arman.Id, 6));
+
+        var view = room.ViewFor(arman.Id).Closest!;
+        Assert.Equal(ClosestStage.Revealed, view.Stage);
+        Assert.Equal(8, view.Reveal!.Answer);
+        room.ActOnClosest(arman.Id, g => g.Next());
+        Assert.Equal(RoomStage.Ended, room.Stage);
+        Assert.Equal(ani.Id, room.ViewFor(ani.Id).Closest!.Scores[0].PlayerId);
+    }
+
+    [Fact]
     public void A_game_needs_two_players()
     {
         var room = new Room("ABCD", new ManualClock());

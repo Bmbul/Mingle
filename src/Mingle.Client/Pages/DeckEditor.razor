@@ -94,7 +94,7 @@
                                     @for (var x = 0; x < c.Extras; x++)
                                     {
                                         var i = x;
-                                        <input class="field" lang="@l.Code()" maxlength="120" placeholder="@T[$"Editor_Extra_{c.KindId}", i + 1]"
+                                        <input class="field" lang="@l.Code()" maxlength="120" placeholder="@T[c.KindId == CardKinds.NumberFact.Id ? $"Editor_Extra_number_{i + 1}" : $"Editor_Extra_{c.KindId}", i + 1]"
                                                value="@c.Option(l, i)" @oninput="e => c.SetOption(l, i, e.Value as string)" />
                                     }
                                 }
@@ -686,6 +686,7 @@
                 DeckStyle.Never => CardKinds.NeverHaveI.Id,
                 DeckStyle.Mirror => CardKinds.MirrorScale.Id,
                 DeckStyle.Auction => CardKinds.AuctionLot.Id,
+                DeckStyle.Closest => CardKinds.NumberFact.Id,
                 _ => CardKinds.OpenQuestion.Id,
             },
         };

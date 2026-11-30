@@ -108,6 +108,10 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task BidAuction(int amount) => Send(nameof(IGameHub.BidAuction), amount);
     public Task RevealAuction() => Send(nameof(IGameHub.RevealAuction));
     public Task NextAuction() => Send(nameof(IGameHub.NextAuction));
+    public Task GuessClosest(double value) => Send(nameof(IGameHub.GuessClosest), value);
+    public Task AnswerClosest(double value) => Send(nameof(IGameHub.AnswerClosest), value);
+    public Task RevealClosest() => Send(nameof(IGameHub.RevealClosest));
+    public Task NextClosest() => Send(nameof(IGameHub.NextClosest));
 
     public async Task Leave()
     {

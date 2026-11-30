@@ -139,7 +139,7 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         string Errors(int i) => string.Join(" / ", deck.Cards[i].Issues.Where(x => x.IsError).Select(x => x.Message));
         Assert.Contains("Unknown kind", Errors(0));
         Assert.Contains("exactly 2 options", Errors(1));
-        Assert.Contains("Only guess and rank", Errors(2));
+        Assert.Contains("Only guess, rank and live", Errors(2));
         Assert.Contains("names the player", Errors(3));
         Assert.Empty(Errors(4)); // "How you see me" is about the player without naming them
         Assert.Contains("no text", Errors(5));
@@ -201,6 +201,24 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         DeckChecks.Run(deck, Context());
         Assert.Contains(deck.Cards[0].Issues, i => i.Lang == "hy" && i.Message.Contains("«Ո՞րն ես նախընտրում»"));
         Assert.DoesNotContain(deck.Cards[0].Issues, i => i.Lang == "en" && i.Message.Contains("open with"));
+    }
+
+    [Fact]
+    public void A_number_fact_needs_the_same_plain_number_answer_in_every_language()
+    {
+        var deck = DeckOf(
+            Row("number", new() { ["en"] = "How many?", ["ru"] = "Сколько?", ["hy"] = "Քանի՞։" },
+                new() { ["en"] = ["15", "Fun."], ["ru"] = ["15", "Весело."], ["hy"] = ["15", "Զվարճալի է։"] }),
+            Row("number", new() { ["en"] = "How tall?", ["ru"] = "Какой высоты?", ["hy"] = "Ինչքա՞ն բարձր։" },
+                new() { ["en"] = ["about 330", "Tall."], ["ru"] = ["330", "Высокая."], ["hy"] = ["320", "Բարձր է։"] }),
+            Row("live", new() { ["en"] = "{@}, how many photos?", ["ru"] = "{@}, сколько фото?", ["hy"] = "{@}, քանի՞ լուսանկար։" }));
+
+        DeckChecks.Run(deck, Context());
+
+        Assert.DoesNotContain(deck.Cards[0].Issues, i => i.IsError);
+        Assert.Contains(deck.Cards[1].Issues, i => i.IsError && i.Lang == "en" && i.Message.Contains("not a plain number"));
+        Assert.Contains(deck.Cards[1].Issues, i => i.IsError && i.Message.Contains("differs between languages"));
+        Assert.DoesNotContain(deck.Cards[2].Issues, i => i.IsError);
     }
 
     [Fact]

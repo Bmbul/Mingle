@@ -260,6 +260,20 @@ namespace Mingle.DAL.Migrations
                             Audience = "Everyone",
                             Code = "lot",
                             ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)19,
+                            Audience = "AboutTurnPlayer",
+                            Code = "live",
+                            ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)20,
+                            Audience = "Everyone",
+                            Code = "number",
+                            ResponseType = "Free"
                         });
                 });
 

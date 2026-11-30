@@ -30,6 +30,8 @@ public static class KindGuide
         new("never", "Ես երբեք… (Never have I ever)", "A statement starting \"I have never…\" that people who have done it own up to.", "none", "I have never fallen asleep in a cinema"),
         new("mirror", "How you see me", "A scale about the turn player: the text is the left end, the option the right end.", "exactly 1: the right end", "Morning person | Night owl"),
         new("lot", "Life auction", "A good thing in life players bid on.", "none", "💍 A proposal everyone talks about for years"),
+        new("live", "Closest wins", "A number about the player it names with {@} that they can check on their phone right now; the others guess it.", "none", "How many photos are in {@}'s gallery?"),
+        new("number", "Closest wins", "A fun fact with a number answer people can guess. The answer must be true.", "exactly 2: the answer as a plain number, then a short \"did you know\" line", "How many hours a day does a cat sleep? | 15 | Cats sleep about two thirds of their lives."),
     ];
 
     /// <summary>

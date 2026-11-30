@@ -14,6 +14,7 @@
 @inject RoomClient Rooms
 @inject IJSRuntime JS
 @inject RecentPlayers Recent
+@inject ClosestSession ClosestGames
 
 <PageTitle>@Title · Mingle</PageTitle>
 
@@ -318,6 +319,19 @@
         </div>
     </section>
     }
+    @if (closestGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Closest_Cards"]</h2>
+        <div class="chips">
+            @foreach (var count in new[] { 6, 10, 15 })
+            {
+                var c = count;
+                <button class="chip @(closestCards == c ? "on" : "")" aria-pressed="@(closestCards == c ? "true" : "false")" @onclick="() => closestCards = c">@c</button>
+            }
+        </div>
+    </section>
+    }
     @if (neverGame)
     {
     <section class="stack">
@@ -346,7 +360,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame)
+    @if (!PicksInLobby && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -414,6 +428,8 @@
     /// <summary>"How you see me" and "Life auction", online only.</summary>
     private bool mirrorGame;
     private bool auctionGame;
+    private bool closestGame;
+    private int closestCards = 10;
     private int mirrorLaps = 2;
     private int auctionLots = 10;
     private readonly HashSet<int> neverDepths = [1, 2];
@@ -431,19 +447,19 @@
         : null;
 
     /// <summary>The questions game: out loud or with secret answers (passThePhone), and always online.</summary>
-    private bool Questions => !blitz && !stories && !handoff && !Facts && !guessGame && !oddGame && !matchGame && !neverGame && !mirrorGame && !auctionGame;
+    private bool Questions => !blitz && !stories && !handoff && !Facts && !guessGame && !oddGame && !matchGame && !neverGame && !mirrorGame && !auctionGame && !closestGame;
 
-    private string GameId => blitz ? "blitz" : stories ? "stories" : handoff ? "handoff" : oneTruth ? "onetruth" : whoseFact ? "whosefact" : trueOrFalse ? "trueorfalse" : guessGame ? "guess" : oddGame ? "odd" : matchGame ? "match" : neverGame ? "never" : mirrorGame ? "mirror" : auctionGame ? "auction" : "questions";
+    private string GameId => blitz ? "blitz" : stories ? "stories" : handoff ? "handoff" : oneTruth ? "onetruth" : whoseFact ? "whosefact" : trueOrFalse ? "trueorfalse" : guessGame ? "guess" : oddGame ? "odd" : matchGame ? "match" : neverGame ? "never" : mirrorGame ? "mirror" : auctionGame ? "auction" : closestGame ? "closest" : "questions";
 
     /// <summary>One phone has every game; online has the games where everyone uses their own phone.</summary>
     private IEnumerable<(string Id, string Icon, string Label)> GameChoices => Online
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
-           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game")]
+           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
-           ("never", "flame", "Never_Game")];
+           ("never", "flame", "Never_Game"), ("closest", "hash", "Closest_Game")];
 
     private void PickMode(string which)
     {
@@ -459,6 +475,7 @@
         neverGame = which == "never";
         mirrorGame = which == "mirror";
         auctionGame = which == "auction";
+        closestGame = which == "closest";
         while (oddGame && !Online && players.Count < OddGame.MinPlayers) players.Add(new PlayerRow());
         // A deck picked for one game is no use in another.
         deckIds.RemoveWhere(id => decks.FirstOrDefault(d => d.Id == id)?.Style != ModeStyle);
@@ -468,7 +485,7 @@
     }
 
     /// <summary>The kind of deck the chosen game plays.</summary>
-    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : auctionGame ? DeckStyle.Auction : DeckStyle.Questions;
+    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
     private bool storyBlind = true;
     private bool storyLong;
     private string storyTheme = "random";
@@ -554,6 +571,7 @@
             else if (matchGame) parts.Add(T["Match_Line"]);
             else if (mirrorGame) parts.Add(T["Mirror_Line"]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
+            else if (closestGame) parts.Add(T["Closest_Line"]);
             else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
             else if (oneTruth) parts.Add(T[Online ? "Facts_OneTruthOnlineLine" : "Facts_OneTruthLine"]);
             else if (trueOrFalse) parts.Add(T[Online ? "Facts_TrueOrFalseOnlineLine" : "Facts_TrueOrFalseLine"]);
@@ -575,11 +593,12 @@
     /// <remarks>Blitz shows each player cards in their own language, so a card counts if any player reads it.</remarks>
     private int Readable(Deck deck) => deck.Cards.IsEmpty || deck.Style != ModeStyle ? 0
         : neverGame ? deck.Cards.Count(c => neverDepths.Contains(c.Depth) && TableLanguages.Any(c.Supports))
+        : closestGame ? deck.Cards.Count(c => ClosestGame.Playable(c) && TableLanguages.Any(c.Supports))
         : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);
 
-    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame
+    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame
         ? decks.Where(d => deckIds.Contains(d.Id)).Sum(Readable)
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
@@ -641,6 +660,12 @@
                 Nav.NavigateTo("never");
                 return;
             }
+            if (closestGame)
+            {
+                ClosestGames.Start(NamedPlayers, decks.Where(d => deckIds.Contains(d.Id)), new ClosestSettings(closestCards));
+                Nav.NavigateTo("closest");
+                return;
+            }
             if (oddGame)
             {
                 OddGames.Start(NamedPlayers, decks.Where(d => deckIds.Contains(d.Id)), new OddSettings(oddRounds, twoOdd));
@@ -682,7 +707,8 @@
                 new RoomSettings(Settings, [.. deckIds], Questions ? source : DeckSource.Chosen, [.. depths.Order()], factSettings, guessSettings,
                     oddGame ? new OddSettings(oddRounds, twoOdd) : null, matchGame ? new MatchSettings(matchRounds) : null,
                     neverGame ? new NeverSettings(cardCount, [.. neverDepths.Order()]) : null,
-                    mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null));
+                    mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
+                    closestGame ? new ClosestSettings(closestCards) : null));
             Nav.NavigateTo($"room/{room.RoomCode}");
         }
         catch (Exception ex) when (ex is HttpRequestException or Microsoft.AspNetCore.SignalR.HubException or InvalidOperationException)

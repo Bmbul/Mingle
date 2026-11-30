@@ -26,6 +26,7 @@ builder.Services.AddScoped<StorySession>();
 builder.Services.AddScoped<RoomClient>();
 builder.Services.AddScoped<AdminApi>();
 builder.Services.AddScoped<RecentPlayers>();
+builder.Services.AddScoped<ClosestSession>();
 
 var host = builder.Build();
 

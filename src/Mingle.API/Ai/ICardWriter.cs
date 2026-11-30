@@ -101,6 +101,7 @@ public sealed record CardRequest(
         DeckStyle.Never => [CardKinds.NeverHaveI.Id],
         DeckStyle.Mirror => [CardKinds.MirrorScale.Id],
         DeckStyle.Auction => [CardKinds.AuctionLot.Id],
+        DeckStyle.Closest => [CardKinds.LiveNumber.Id, CardKinds.NumberFact.Id],
         _ => Kinds.IsDefaultOrEmpty ? CardPrompt.Kinds : [.. Kinds],
     };
 

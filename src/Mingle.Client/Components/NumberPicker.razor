@@ -1,0 +1,86 @@
+@inject Text T
+@* Picks a number without much typing: a slider that reaches 5 and 50 000 alike, −/+ that step by a sensible amount,
+   and a box for typing the exact number when you know it. *@
+
+<div class="numpick">
+    <div class="numpick-row">
+        <button type="button" class="icon numpick-step" aria-label="−" disabled="@Disabled" @onclick="() => Step(-1)">−</button>
+        <input class="field numpick-value" type="text" inputmode="decimal" aria-label="@T["Closest_TypeNumber"]" placeholder="@T["Closest_TypeNumber"]"
+               disabled="@Disabled" value="@(value is null ? "" : Format(value.Value))" @onchange="Typed" />
+        <button type="button" class="icon numpick-step" aria-label="+" disabled="@Disabled" @onclick="() => Step(1)">+</button>
+    </div>
+    <input class="numpick-slider" type="range" min="0" max="1000" step="1" aria-label="@T["Closest_YourGuess"]" disabled="@Disabled"
+           value="@SliderPos" @oninput="Slid" />
+    <div class="numpick-ticks muted small" aria-hidden="true"><span>0</span><span>10</span><span>100</span><span>1K</span><span>10K</span><span>100K</span><span>1M</span><span>10M</span></div>
+    @if (Button is not null)
+    {
+        <button class="btn" disabled="@(Disabled || value is null)" @onclick="Pick">@T[Button, value is null ? "…" : Format(value.Value)]</button>
+    }
+</div>
+
+@code {
+    private const double Decades = 7; // the slider runs from 0 to 10 million
+
+    /// <summary>The number to start from, if any.</summary>
+    [Parameter] public double? Value { get; set; }
+
+    /// <summary>A text key with {0} for the number ("Lock in {0}"); without it, no button and every change is sent at once.</summary>
+    [Parameter] public string? Button { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public EventCallback<double> OnPick { get; set; }
+
+    private double? value;
+    private double? shownFor;
+
+    protected override void OnParametersSet()
+    {
+        if (Value != shownFor)
+        {
+            value = Value;
+            shownFor = Value;
+        }
+    }
+
+    public static string Format(double number) =>
+        number.ToString(number % 1 == 0 ? "#,0" : "#,0.##", System.Globalization.CultureInfo.CurrentCulture);
+
+    private int SliderPos => value is { } v ? (int)Math.Round(Math.Log10(v + 1) / Decades * 1000) : 0;
+
+    private async Task Slid(ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var pos)) return;
+        var raw = Math.Pow(10, pos / 1000.0 * Decades) - 1;
+        await Set(Nice(raw));
+    }
+
+    private async Task Typed(ChangeEventArgs e)
+    {
+        var text = (e.Value?.ToString() ?? "").Replace(" ", "").Replace(" ", "").Replace(",", ".");
+        if (double.TryParse(text, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var typed))
+            await Set(Math.Clamp(typed, 0, ClosestGame.MaxNumber));
+    }
+
+    private async Task Step(int direction)
+    {
+        var current = value ?? 0;
+        var step = current < 20 ? 1 : Math.Pow(10, Math.Floor(Math.Log10(current)) - 1);
+        await Set(Math.Max(0, Math.Round((current + direction * step) / step) * step));
+    }
+
+    /// <summary>Slider numbers rounded to two significant digits (3 400, not 3 417), small ones to whole numbers.</summary>
+    private static double Nice(double raw)
+    {
+        if (raw < 20) return Math.Round(raw);
+        var unit = Math.Pow(10, Math.Floor(Math.Log10(raw)) - 1);
+        return Math.Round(raw / unit) * unit;
+    }
+
+    private async Task Set(double number)
+    {
+        value = number;
+        if (Button is null) await OnPick.InvokeAsync(number);
+    }
+
+    private Task Pick() => value is { } v ? OnPick.InvokeAsync(v) : Task.CompletedTask;
+}

@@ -162,6 +162,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task RevealAuction() => Change((room, me) => room.ActOnAuction(me, g => g.Reveal(), hostOnly: true));
     public Task NextAuction() => Change((room, me) => room.ActOnAuction(me, g => g.Next()));
 
+    public Task GuessClosest(double value) => Change((room, me) => room.ActOnClosest(me, g => g.Guess(me, value)));
+    public Task AnswerClosest(double value) => Change((room, me) => room.ActOnClosest(me, g => g.Answer(me, value)));
+    public Task RevealClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Reveal(), hostOnly: true));
+    public Task NextClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Next()));
+
     public async Task Leave()
     {
         var (room, me) = Seat();

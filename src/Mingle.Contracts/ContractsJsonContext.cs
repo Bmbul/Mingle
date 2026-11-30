@@ -17,6 +17,7 @@ namespace Mingle.Contracts;
 [JsonSerializable(typeof(Lang))]
 [JsonSerializable(typeof(bool))]
 [JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(double))]
 [JsonSerializable(typeof(bool?))]
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(System.Collections.Immutable.ImmutableArray<string>))]

@@ -604,4 +604,36 @@
   <data name="Auction_AwardSaver" xml:space="preserve"><value>🐷 Խնայողը</value></data>
   <data name="Auction_AwardCollector" xml:space="preserve"><value>🧺 Ամեն ինչ ունի</value></data>
   <data name="Auction_Change" xml:space="preserve"><value>Փոխել խաղադրույքը</value></data>
+  <data name="Editor_Game_Closest" xml:space="preserve"><value>Ով է ավելի մոտ</value></data>
+  <data name="Closest_Game" xml:space="preserve"><value>Ով է ավելի մոտ</value></data>
+  <data name="Closest_Line" xml:space="preserve"><value>Գուշակեք թվեր միմյանց ու աշխարհի մասին. ամենամոտ գուշակությունը հաղթում է</value></data>
+  <data name="Closest_Cards" xml:space="preserve"><value>Քարտեր</value></data>
+  <data name="Kind_live" xml:space="preserve"><value>Հեռախոսից</value></data>
+  <data name="Kind_number" xml:space="preserve"><value>Փաստ թվերով</value></data>
+  <data name="Editor_Hint_live" xml:space="preserve"><value>{@ի} հեռախոսում քանի՞ լուսանկար կա։</value></data>
+  <data name="Editor_Hint_number" xml:space="preserve"><value>Օրական քանի՞ ժամ է կատուն քնում։</value></data>
+  <data name="Editor_Extra_number_1" xml:space="preserve"><value>Պատասխանը՝ միայն թիվ (15)</value></data>
+  <data name="Editor_Extra_number_2" xml:space="preserve"><value>Գիտե՞ս, որ… (մեկ կարճ տող)</value></data>
+  <data name="Closest_AboutYou" xml:space="preserve"><value>Սա քո մասին է։ Նայիր հեռախոսդ ու գրիր իրական թիվը։</value></data>
+  <data name="Closest_YourGuess" xml:space="preserve"><value>Քո գուշակությունը</value></data>
+  <data name="Closest_Lock" xml:space="preserve"><value>Հաստատել՝ {0}</value></data>
+  <data name="Closest_RealNumber" xml:space="preserve"><value>Իրական թիվը՝ {0}</value></data>
+  <data name="Closest_YouGuessed" xml:space="preserve"><value>Քո գուշակությունը՝ {0}</value></data>
+  <data name="Closest_YouAnswered" xml:space="preserve"><value>Դու գրեցիր {0}։ Գաղտնի պահիր։</value></data>
+  <data name="Closest_Guessed" xml:space="preserve"><value>Գուշակություններ՝ {0} / {1}</value></data>
+  <data name="Closest_WaitingAnswer" xml:space="preserve"><value>Սպասում ենք, որ {0} գրի իրական թիվը</value></data>
+  <data name="Closest_Answer" xml:space="preserve"><value>Պատասխանը</value></data>
+  <data name="Closest_DidYouKnow" xml:space="preserve"><value>Գիտե՞ս, որ…</value></data>
+  <data name="Closest_Exact" xml:space="preserve"><value>🎯 Ճիշտ թիվը</value></data>
+  <data name="Closest_Closest" xml:space="preserve"><value>🥇 Ամենամոտը</value></data>
+  <data name="Closest_Near" xml:space="preserve"><value>👌 10%-ի սահմաններում</value></data>
+  <data name="Closest_PointsHint" xml:space="preserve"><value>Ճիշտ թիվ՝ 5 միավոր · ամենամոտը՝ 3 · 10%-ի սահմաններում՝ 1</value></data>
+  <data name="Closest_Story" xml:space="preserve"><value>{0}, պատմիր՝ ինչո՞ւ է հենց այդքան։</value></data>
+  <data name="Closest_Scores" xml:space="preserve"><value>Միավորներ</value></data>
+  <data name="Closest_AwardSharp" xml:space="preserve"><value>🎯 Ամենասուր աչքը</value></data>
+  <data name="Closest_EnterGuesses" xml:space="preserve"><value>Ամեն մեկը բարձրաձայն ասում է իր թիվը. գրեք այստեղ</value></data>
+  <data name="Closest_Reveal" xml:space="preserve"><value>Ցույց տալ պատասխանը</value></data>
+  <data name="Closest_EnterReal" xml:space="preserve"><value>{0}, գրիր իրական թիվը</value></data>
+  <data name="Closest_TypeNumber" xml:space="preserve"><value>Գրիր թիվը</value></data>
+  <data name="Closest_NoGuess" xml:space="preserve"><value>չի գուշակել</value></data>
 </root>

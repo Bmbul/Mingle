@@ -51,6 +51,10 @@ else if (room.Stage == RoomStage.Lobby)
         {
             <p class="muted center"><Icon Name="flame" Size="16" /> @T["Never_Game"]</p>
         }
+        @if (room.Settings.Closest is not null)
+        {
+            <p class="muted center"><Icon Name="hash" Size="16" /> @T["Closest_Game"]</p>
+        }
         @if (room.Settings.Mirror is not null)
         {
             <p class="muted center"><Icon Name="scale" Size="16" /> @T["Mirror_Game"]</p>
@@ -146,6 +150,10 @@ else if (room.Odd is { } oddView)
 else if (room.Never is { } neverView)
 {
     <NeverRoom Room="room" Never="neverView" OnHome="LeaveRoom" />
+}
+else if (room.Closest is { } closestView)
+{
+    <ClosestRoom Room="room" Closest="closestView" OnHome="LeaveRoom" />
 }
 else if (room.Mirror is { } mirrorView)
 {
@@ -307,6 +315,7 @@ else if (room.Summary is { } summary)
         room.Settings.Facts is { } facts ? FactGame.MinPlayers(facts.Kind)
         : room.Settings.Odd is not null ? OddGame.MinPlayers
         : room.Settings.Match is not null ? MatchGame.MinPlayers
+        : room.Settings.Closest is not null ? ClosestGame.MinPlayers
         : room.Settings.Mirror is not null ? MirrorGame.MinPlayers
         : room.Settings.Auction is not null ? AuctionGame.MinPlayers
         : Game.MinPlayers;

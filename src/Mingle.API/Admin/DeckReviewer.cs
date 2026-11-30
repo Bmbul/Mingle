@@ -143,6 +143,10 @@ public static class ReviewPrompt
         rather…" in English (so they start with a verb: "Watch the sunrise by Lake Sevan") and read naturally as the
         two answers in Armenian and Russian.
 
+        Number facts. A "number" card's first option is its answer as a plain number and its second a short "did you
+        know" line. Check that the answer is true; when it is wrong or doubtful, put the right number in all three
+        languages, say so in the note and use verdict "improve". Keep the answer the same in every language.
+
         Change only what is wrong. Do not swap a word for a synonym, reorder, or restyle text that is already natural
         and correct, and do not count punctuation-only differences as a problem. Respect the author's Armenian word
         choices: they are a native speaker, so when you are not sure your Armenian is more natural, keep theirs.

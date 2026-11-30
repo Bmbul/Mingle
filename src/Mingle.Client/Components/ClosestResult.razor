@@ -1,0 +1,70 @@
+@inject Text T
+@* The reveal of "Closest wins": every guess as a dot on a line with the answer, then the guesses from closest to furthest. *@
+@{
+    var answer = Reveal.Answer;
+    var values = Reveal.Guesses.Select(g => g.Value).Append(answer).ToList();
+    var lo = values.Min();
+    var hi = values.Max();
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    string Pos(double v) => FormattableString.Invariant($"{6 + (v - lo) / (hi - lo) * 88:0.##}%");
+}
+
+<div class="closest-answer" role="status">
+    <span class="label">@T["Closest_Answer"]</span>
+    <span class="closest-number">@NumberPicker.Format(answer)</span>
+</div>
+
+<div class="closest-track" aria-hidden="true">
+    <div class="closest-line"></div>
+    @{ var row = 0; }
+    @foreach (var g in Reveal.Guesses)
+    {
+        <span class="closest-dot @(g.Points > 0 ? "scored" : "")" style="left:@Pos(g.Value); --row:@(row++ % 3)" title="@NameOf(g.PlayerId): @NumberPicker.Format(g.Value)">@Initial(g.PlayerId)</span>
+    }
+    <span class="closest-target" style="left:@Pos(answer)">🎯</span>
+</div>
+
+<div class="stack-tight">
+    @foreach (var g in Reveal.Guesses.OrderBy(g => Math.Abs(g.Value - answer)))
+    {
+        <div class="score-line">
+            <span class="grow">@NameOf(g.PlayerId)</span>
+            <span class="muted">@NumberPicker.Format(g.Value)</span>
+            @if (g.Points == ClosestGame.ExactPoints)
+            {
+                <span class="closest-tag">@T["Closest_Exact"]</span>
+            }
+            else if (g.Points == ClosestGame.ClosestPoints)
+            {
+                <span class="closest-tag">@T["Closest_Closest"]</span>
+            }
+            else if (g.Points == ClosestGame.NearPoints)
+            {
+                <span class="closest-tag">@T["Closest_Near"]</span>
+            }
+            <span class="score-points">+@g.Points</span>
+        </div>
+    }
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Reveal.Note))
+{
+    <div class="card closest-note">
+        <span class="label">@T["Closest_DidYouKnow"]</span>
+        <span>@Reveal.Note</span>
+    </div>
+}
+else if (SubjectName is not null)
+{
+    <p class="closest-story">@T["Closest_Story", SubjectName]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Mingle.Engine.ClosestReveal Reveal { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string?, string> NameOf { get; set; } = default!;
+
+    /// <summary>On a live card, the player it was about: they tell the story behind the number.</summary>
+    [Parameter] public string? SubjectName { get; set; }
+
+    private string Initial(string id) => NameOf(id) is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?";
+}

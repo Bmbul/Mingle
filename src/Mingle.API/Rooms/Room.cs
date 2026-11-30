@@ -33,6 +33,8 @@ public sealed class Room(string code, TimeProvider clock)
     private MirrorGame? mirror;
     /// <summary>"Life auction", when the settings ask for it.</summary>
     private AuctionGame? auction;
+    /// <summary>"Closest wins", when the settings ask for it.</summary>
+    private ClosestGame? closest;
     private ImmutableArray<TopicInfo> topicPool = [];
     private Random topicRandom = new(0);
     private bool libraryCards;
@@ -279,6 +281,23 @@ public sealed class Room(string code, TimeProvider clock)
                 Touch();
                 return;
             }
+            if (settings.Closest is { } closestSettings)
+            {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
+                try
+                {
+                    closest = new ClosestGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.Closest && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        closestSettings, seed);
+                }
+                catch (ClosestRuleException ex)
+                {
+                    throw new RoomException(ex.Message);
+                }
+                Stage = RoomStage.Playing;
+                Touch();
+                return;
+            }
             if (settings.Auction is { } auctionSettings)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
@@ -498,6 +517,27 @@ public sealed class Room(string code, TimeProvider clock)
         }
     }
 
+    /// <summary>One move in "Closest wins"; <paramref name="hostOnly"/> for the host's moves.</summary>
+    public void ActOnClosest(string playerId, Action<ClosestGame> move, bool hostOnly = false)
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Playing || closest is null) throw new RoomException("No game is in progress.");
+            Member(playerId);
+            if (hostOnly) RequireHost(playerId);
+            try
+            {
+                move(closest);
+            }
+            catch (ClosestRuleException ex)
+            {
+                throw new RoomException(ex.Message);
+            }
+            if (closest.Stage == ClosestStage.Ended) Stage = RoomStage.Ended;
+            Touch();
+        }
+    }
+
     /// <summary>One move in "Life auction"; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnAuction(string playerId, Action<AuctionGame> move, bool hostOnly = false)
     {
@@ -566,7 +606,7 @@ public sealed class Room(string code, TimeProvider clock)
     {
         lock (gate)
         {
-            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null) && action is EndGame)
+            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null) && action is EndGame)
             {
                 EndSideGame(playerId);
                 return;
@@ -607,6 +647,7 @@ public sealed class Room(string code, TimeProvider clock)
             never = null;
             mirror = null;
             auction = null;
+            closest = null;
             libraryCards = false;
             writtenTopics = [];
             Stage = RoomStage.Lobby;
@@ -625,6 +666,7 @@ public sealed class Room(string code, TimeProvider clock)
         never?.End();
         mirror?.End();
         auction?.End();
+        closest?.End();
         Stage = RoomStage.Ended;
         Touch();
     }
@@ -670,8 +712,9 @@ public sealed class Room(string code, TimeProvider clock)
         var neverView = Stage is RoomStage.Playing or RoomStage.Ended ? never?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var mirrorView = Stage is RoomStage.Playing or RoomStage.Ended ? mirror?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var auctionView = Stage is RoomStage.Playing or RoomStage.Ended ? auction?.ForPlayer(viewer.Id, viewer.Lang) : null;
+        var closestView = Stage is RoomStage.Playing or RoomStage.Ended ? closest?.ForPlayer(viewer.Id, viewer.Lang) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView);
+            mirrorView, auctionView, closestView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)
