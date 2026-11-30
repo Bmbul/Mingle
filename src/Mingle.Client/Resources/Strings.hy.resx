@@ -639,4 +639,7 @@
   <data name="Closest_SetFor" xml:space="preserve"><value>Լավ՝ {0}</value></data>
   <data name="Closest_Keypad" xml:space="preserve"><value>Թվեր</value></data>
   <data name="Closest_Slider" xml:space="preserve"><value>Սահիչ</value></data>
+  <data name="Closest_Thousands" xml:space="preserve"><value>{0} հզ.</value></data>
+  <data name="Closest_Millions" xml:space="preserve"><value>{0} մլն</value></data>
+  <data name="Closest_Billions" xml:space="preserve"><value>{0} մլրդ</value></data>
 </root>

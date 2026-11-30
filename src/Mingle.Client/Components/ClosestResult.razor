@@ -11,19 +11,27 @@
     if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
     double At(double v) => (Scale(v) - lo) / (hi - lo) * 100;
     string Pct(double p) => FormattableString.Invariant($"{p:0.##}%");
-    // One label per number (players who said the same number share it); labels that would overlap go to the next row.
-    var rows = new List<List<double>>();
+    // One label per number (players who said the same number share it). A label's width is estimated from its
+    // length on the narrowest phone; a label that would touch another goes to the next row.
+    const double Track = 300; // px: the card on a small phone
+    var rows = new List<List<(double From, double To)>>();
     var placed = Reveal.Guesses.GroupBy(g => g.Value).OrderBy(g => g.Key).Select(same =>
     {
         var at = At(same.Key);
-        var row = rows.FindIndex(r => r.All(x => Math.Abs(x - at) > 30));
+        var names = string.Join(", ", same.Select(g => NameOf(g.PlayerId)));
+        var points = same.First().Points;
+        var text = $"{names} {Short(same.Key)}{(points > 0 ? $" · +{points}" : "")}";
+        var width = Math.Min(Track, text.Length * 7.4 + 22);
+        var from = at / 100 * (Track - width); // the label shifts by as much as it is far along (see the CSS)
+        var span = (From: from - 6, To: from + width + 6);
+        var row = rows.FindIndex(r => r.All(o => span.To <= o.From || span.From >= o.To));
         if (row < 0)
         {
             rows.Add([]);
             row = rows.Count - 1;
         }
-        rows[row].Add(at);
-        return (Value: same.Key, Names: string.Join(", ", same.Select(g => NameOf(g.PlayerId))), Points: same.First().Points, At: at, Row: row);
+        rows[row].Add(span);
+        return (Value: same.Key, Names: names, Points: points, At: at, Row: row);
     }).ToList();
     var height = (placed.Count == 0 ? 0 : placed.Max(p => p.Row) + 1) * 34;
 }
@@ -38,7 +46,7 @@
     {
         <span class="closest-pin @(points > 0 ? "scored" : "")" style="left:@Pct(at); --row:@row"></span>
         <span class="closest-label @(points > 0 ? "scored" : "")" style="left:@Pct(at); --at:@Pct(at); --row:@row">
-            <b>@names</b> @NumberPicker.Format(value)@(points > 0 ? $" · +{points}" : "")
+            <b>@names</b> @Short(value)@(points > 0 ? $" · +{points}" : "")
         </span>
     }
     <div class="closest-line"></div>
@@ -86,5 +94,17 @@ else if (SubjectName is not null)
 
     /// <summary>On a live card, the player it was about: they tell the story behind the number.</summary>
     [Parameter] public string? SubjectName { get; set; }
+
+    /// <summary>A number short enough for a label: 950, 12K, 1.1M (the list below shows it in full).</summary>
+    private string Short(double value) => value switch
+    {
+        >= 1_000_000_000 => T["Closest_Billions", Round(value / 1_000_000_000)],
+        >= 1_000_000 => T["Closest_Millions", Round(value / 1_000_000)],
+        >= 10_000 => T["Closest_Thousands", Round(value / 1_000)],
+        _ => NumberPicker.Format(value),
+    };
+
+    private static string Round(double value) =>
+        value.ToString(value < 10 ? "0.#" : "0", System.Globalization.CultureInfo.CurrentCulture);
 
 }

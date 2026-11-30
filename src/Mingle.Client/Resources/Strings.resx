@@ -639,4 +639,7 @@
   <data name="Closest_SetFor" xml:space="preserve"><value>OK: {0}</value></data>
   <data name="Closest_Keypad" xml:space="preserve"><value>Keypad</value></data>
   <data name="Closest_Slider" xml:space="preserve"><value>Slider</value></data>
+  <data name="Closest_Thousands" xml:space="preserve"><value>{0}K</value></data>
+  <data name="Closest_Millions" xml:space="preserve"><value>{0}M</value></data>
+  <data name="Closest_Billions" xml:space="preserve"><value>{0}B</value></data>
 </root>
