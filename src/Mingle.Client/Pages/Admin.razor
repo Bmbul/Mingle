@@ -47,10 +47,36 @@
                     <button class="text-btn" @onclick="@(() => Download($"api/admin/export?id={rv.Id}", "deck.xlsx"))">Export</button>
                 </div>
                 <div class="admin-actions">
+                    <button class="btn2" disabled="@(aiRunning || savingEdits)" @onclick="RunAiReview">
+                        @(aiRunning ? "AI is reviewing…" : rv.Cards.Any(c => c.Review is not null) ? "AI review again" : "AI review")
+                    </button>
+                    @if (edited.Count > 0)
+                    {
+                        <button class="btn" disabled="@(aiRunning || savingEdits)" @onclick="SaveEdits">@(savingEdits ? "Saving…" : $"Save changes ({edited.Count})")</button>
+                        <button class="text-btn" disabled="@(aiRunning || savingEdits)" @onclick="UndoAll">Undo changes</button>
+                    }
+                </div>
+                @if (aiRunning)
+                {
+                    <p class="muted small">The AI is reading every card. A deck takes a minute or two…</p>
+                }
+                else if (edited.Count > 0)
+                {
+                    <p class="muted small">Changed cards are not in the game until you press Save changes.</p>
+                }
+                <div class="admin-actions">
                     @foreach (var (key, label) in Filters)
                     {
                         var k = key;
                         <button class="chip small-chip @(filter == k ? "on" : "")" @onclick="() => filter = k">@label · @rv.Cards.Count(c => Shows(c, k))</button>
+                    }
+                    @if (rv.Cards.Any(c => c.Review is not null))
+                    {
+                        @foreach (var (key, label) in AiFilters)
+                        {
+                            var k = key;
+                            <button class="chip small-chip @(filter == k ? "on" : "")" @onclick="() => filter = k">@label · @rv.Cards.Count(c => Shows(c, k))</button>
+                        }
                     }
                 </div>
                 @if (reviewError is not null)
@@ -68,6 +94,14 @@
                                 @if (c.Tag == AdminTags.Remove)
                                 {
                                     <span class="admin-badge drop">Hidden from games</span>
+                                }
+                                @if (c.Review is { } verdict)
+                                {
+                                    <span class="admin-badge @verdict.Verdict">AI: @Verdict(verdict.Verdict)</span>
+                                }
+                                @if (edited.ContainsKey(c))
+                                {
+                                    <span class="admin-badge improve">Changed, not saved</span>
                                 }
                             </div>
                             <div class="admin-texts">
@@ -89,6 +123,35 @@
                             @foreach (var issue in c.Issues)
                             {
                                 <p class="admin-issue @(issue.IsError ? "err" : "warn")">@(issue.Lang is null ? "" : issue.Lang + ": ")@issue.Message</p>
+                            }
+                            @if (c.Review is { } ai)
+                            {
+                                var changed = Changed(c, ai);
+                                <div class="admin-review">
+                                    @if (ai.Note.Length > 0)
+                                    {
+                                        <p class="small">@ai.Note</p>
+                                    }
+                                    @foreach (var lang in changed)
+                                    {
+                                        <p class="admin-text suggest">
+                                            <span class="lang-tag">@lang</span>
+                                            <span>@ai.Text.GetValueOrDefault(lang)@Options(ai.Options.GetValueOrDefault(lang))@(ai.Translated.Contains(lang) ? " (translated)" : "")</span>
+                                        </p>
+                                    }
+                                    @if (changed.Count > 0)
+                                    {
+                                        <div class="admin-actions">
+                                            <button class="btn2 small-btn" @onclick="() => UseAi(c)">Use AI version</button>
+                                        </div>
+                                    }
+                                    else if (edited.ContainsKey(c))
+                                    {
+                                        <div class="admin-actions">
+                                            <button class="text-btn" @onclick="() => Undo(c)">Undo</button>
+                                        </div>
+                                    }
+                                </div>
                             }
                             <AdminTagBar Tag="@c.Tag" Note="@c.Note" Disabled="@(saving == c)" Changed="@(t => SaveTag(c, t))" />
                         </article>
@@ -362,29 +425,124 @@
         (AdminTags.Language, "Language issue"), (AdminTags.Remove, "Removed"),
     ];
 
+    private static readonly (string Key, string Label)[] AiFilters =
+    [
+        ("ai:improve", "AI: improve"), ("ai:drop", "AI: drop"), ("ai:good", "AI: good"),
+    ];
+
     private AdminDeck? reviewing;
     private string filter = "all";
     private string? reviewError;
     private AdminCard? saving;
+    private bool aiRunning, savingEdits;
+
+    /// <summary>Cards whose text was changed on this screen and not saved yet, with their text before the change.</summary>
+    private readonly Dictionary<AdminCard, (Dictionary<string, string> Text, Dictionary<string, List<string>> Options)> edited = [];
 
     private static bool Shows(AdminCard card, string filter) => filter switch
     {
         "all" => true,
         "untagged" => card.Tag is null,
+        ['a', 'i', ':', ..] => card.Review?.Verdict == filter[3..],
         _ => card.Tag == filter,
     };
 
     private Task OpenReview(AdminDeckSummary deck) => Run("Opening the deck…", async () =>
     {
         reviewing = await Api.GetDeckAsync(deck.Id);
+        edited.Clear();
         filter = deck.Untagged > 0 ? "untagged" : "all";
         reviewError = null;
     });
 
     private async Task CloseReview()
     {
+        if (edited.Count > 0 && reviewError != UnsavedWarning)
+        {
+            reviewError = UnsavedWarning;
+            return;
+        }
         reviewing = null;
+        edited.Clear();
+        reviewError = null;
         await Run("Loading…", LoadDecks);
+    }
+
+    private const string UnsavedWarning = "Some cards are changed but not saved. Press Save changes, or press ← All decks again to leave without saving.";
+
+    /// <summary>Has the AI read every card of the open deck; nothing changes until a suggestion is used and saved.</summary>
+    private async Task RunAiReview()
+    {
+        if (reviewing is not { } deck) return;
+        reviewError = null;
+        aiRunning = true;
+        StateHasChanged();
+        try
+        {
+            var result = await Api.ReviewAsync(deck);
+            for (var i = 0; i < deck.Cards.Count && i < result.Cards.Count; i++) deck.Cards[i].Review = result.Cards[i];
+            if (deck.Cards.Any(c => c.Review?.Verdict is "improve" or "drop")) filter = "all";
+        }
+        catch (AdminApiException ex)
+        {
+            reviewError = ex.Message;
+        }
+        aiRunning = false;
+    }
+
+    private void UseAi(AdminCard card)
+    {
+        if (card.Review is not { } ai) return;
+        edited.TryAdd(card, (new(card.Text), card.Options.ToDictionary(o => o.Key, o => o.Value.ToList())));
+        card.Text = new(ai.Text);
+        card.Options = ai.Options.ToDictionary(o => o.Key, o => o.Value.ToList());
+    }
+
+    private void Undo(AdminCard card)
+    {
+        if (!edited.Remove(card, out var before)) return;
+        card.Text = before.Text;
+        card.Options = before.Options;
+    }
+
+    private void UndoAll()
+    {
+        foreach (var card in edited.Keys.ToList()) Undo(card);
+        reviewError = null;
+    }
+
+    /// <summary>Saves the changed cards into the game: the deck is published with its cards, checks included.</summary>
+    private async Task SaveEdits()
+    {
+        if (reviewing is not { } deck || deck.Id is null) return;
+        reviewError = null;
+        savingEdits = true;
+        StateHasChanged();
+        try
+        {
+            var (published, rejected) = await Api.PublishAsync(deck);
+            if (rejected is not null)
+            {
+                deck.Issues = rejected.Issues;
+                for (var i = 0; i < deck.Cards.Count && i < rejected.Cards.Count; i++) deck.Cards[i].Issues = rejected.Cards[i].Issues;
+                reviewError = "The checks found errors; nothing was saved. Fix or undo the cards marked in red.";
+            }
+            else
+            {
+                // Reload what the game now has, keeping the AI's notes on screen.
+                var reviews = deck.Cards.Where(c => c.Id is not null && c.Review is not null).ToDictionary(c => c.Id!, c => c.Review);
+                var fresh = await Api.GetDeckAsync(published!.Id);
+                foreach (var card in fresh.Cards)
+                    if (card.Id is not null && reviews.TryGetValue(card.Id, out var review)) card.Review = review;
+                reviewing = fresh;
+                edited.Clear();
+            }
+        }
+        catch (AdminApiException ex)
+        {
+            reviewError = ex.Message;
+        }
+        savingEdits = false;
     }
 
     /// <summary>Saves a tag at once; the card shows it only once the server has it.</summary>
