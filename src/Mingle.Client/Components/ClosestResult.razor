@@ -3,10 +3,29 @@
 @{
     var answer = Reveal.Answer;
     var values = Reveal.Guesses.Select(g => g.Value).Append(answer).ToList();
-    var lo = values.Min();
-    var hi = values.Max();
+    // Guesses far apart (135 and 400 000) get a log scale, so the small ones are not squeezed into one corner.
+    var log = values.Min() >= 0 && (values.Max() + 1) / (values.Min() + 1) > 20;
+    double Scale(double v) => log ? Math.Log10(v + 1) : v;
+    var lo = values.Min(Scale);
+    var hi = values.Max(Scale);
     if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
-    string Pos(double v) => FormattableString.Invariant($"{6 + (v - lo) / (hi - lo) * 88:0.##}%");
+    double At(double v) => (Scale(v) - lo) / (hi - lo) * 100;
+    string Pct(double p) => FormattableString.Invariant($"{p:0.##}%");
+    // One label per number (players who said the same number share it); labels that would overlap go to the next row.
+    var rows = new List<List<double>>();
+    var placed = Reveal.Guesses.GroupBy(g => g.Value).OrderBy(g => g.Key).Select(same =>
+    {
+        var at = At(same.Key);
+        var row = rows.FindIndex(r => r.All(x => Math.Abs(x - at) > 30));
+        if (row < 0)
+        {
+            rows.Add([]);
+            row = rows.Count - 1;
+        }
+        rows[row].Add(at);
+        return (Value: same.Key, Names: string.Join(", ", same.Select(g => NameOf(g.PlayerId))), Points: same.First().Points, At: at, Row: row);
+    }).ToList();
+    var height = (placed.Count == 0 ? 0 : placed.Max(p => p.Row) + 1) * 34;
 }
 
 <div class="closest-answer" role="status">
@@ -14,14 +33,16 @@
     <span class="closest-number">@NumberPicker.Format(answer)</span>
 </div>
 
-<div class="closest-track" aria-hidden="true">
-    <div class="closest-line"></div>
-    @{ var row = 0; }
-    @foreach (var g in Reveal.Guesses)
+<div class="closest-track" aria-hidden="true" style="--rows:@(height)px">
+    @foreach (var (value, names, points, at, row) in placed)
     {
-        <span class="closest-dot @(g.Points > 0 ? "scored" : "")" style="left:@Pos(g.Value); --row:@(row++ % 3)" title="@NameOf(g.PlayerId): @NumberPicker.Format(g.Value)">@Initial(g.PlayerId)</span>
+        <span class="closest-pin @(points > 0 ? "scored" : "")" style="left:@Pct(at); --row:@row"></span>
+        <span class="closest-label @(points > 0 ? "scored" : "")" style="left:@Pct(at); --at:@Pct(at); --row:@row">
+            <b>@names</b> @NumberPicker.Format(value)@(points > 0 ? $" · +{points}" : "")
+        </span>
     }
-    <span class="closest-target" style="left:@Pos(answer)">🎯</span>
+    <div class="closest-line"></div>
+    <span class="closest-target" style="left:@Pct(At(answer)); --at:@Pct(At(answer))">🎯 @NumberPicker.Format(answer)</span>
 </div>
 
 <div class="stack-tight">
@@ -66,5 +87,4 @@ else if (SubjectName is not null)
     /// <summary>On a live card, the player it was about: they tell the story behind the number.</summary>
     [Parameter] public string? SubjectName { get; set; }
 
-    private string Initial(string id) => NameOf(id) is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?";
 }

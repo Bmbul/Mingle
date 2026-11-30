@@ -803,16 +803,22 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .closest-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); }
 .closest-answer { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .closest-number { font-size: 44px; font-weight: 800; color: var(--accent-text); line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
-.closest-track { position: relative; height: 112px; margin: 4px 0 8px; }
-.closest-line { position: absolute; left: 0; right: 0; top: 76px; height: 3px; border-radius: 2px; background: var(--border-strong); }
-.closest-dot {
-    position: absolute; top: calc(var(--row) * 24px); transform: translateX(-50%);
-    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    background: var(--surface-2); border: 1px solid var(--border-strong); font-size: 13px; font-weight: 700;
+/* The reveal line: guesses as labels above the line (rows keep them apart), the answer below it. A label sits on
+   its spot but shifts by as much as it is far along, so labels at the ends stay inside the card. */
+.closest-track { position: relative; height: calc(var(--rows) + 58px); margin: 8px 4px 4px; }
+.closest-line { position: absolute; left: 0; right: 0; top: calc(var(--rows) + 10px); height: 3px; border-radius: 2px; background: var(--border-strong); }
+.closest-pin { position: absolute; top: calc(var(--row) * 34px + 28px); bottom: 46px; width: 1px; background: var(--border-strong); }
+.closest-pin.scored { background: var(--accent); }
+.closest-label {
+    position: absolute; top: calc(var(--row) * 34px); transform: translateX(calc(-1 * var(--at)));
+    white-space: nowrap; padding: 4px 9px; border-radius: 12px; font-size: 13px;
+    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-soft);
 }
-.closest-dot::after { content: ""; position: absolute; top: 28px; left: 50%; width: 1px; height: calc(76px - 28px - var(--row) * 24px); background: var(--border-strong); }
-.closest-dot.scored { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-text); }
-.closest-target { position: absolute; top: 64px; transform: translateX(-50%); font-size: 26px; }
+.closest-label b { color: var(--text); }
+.closest-label.scored { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-soft-text); }
+.closest-label.scored b { color: var(--accent-soft-text); }
+.closest-target { position: absolute; top: calc(var(--rows) + 20px); transform: translateX(calc(-1 * var(--at))); white-space: nowrap;
+    font-size: 15px; font-weight: 800; color: var(--accent-text); }
 .closest-tag { font-size: 12px; font-weight: 700; color: var(--accent-soft-text); white-space: nowrap; }
 .closest-note { gap: 4px; }
 .closest-story { margin: 0; font-weight: 600; color: var(--accent-text); text-align: center; }
