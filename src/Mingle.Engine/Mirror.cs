@@ -5,7 +5,7 @@ namespace Mingle.Engine;
 public enum MirrorStage { Placing, Revealed, Ended }
 
 /// <param name="Laps">How many times each player is the one on the scale.</param>
-public sealed record MirrorSettings(int Laps = 2);
+public sealed record MirrorSettings(int Laps = 5);
 
 /// <param name="Points">Points for placing the others close to where they placed themselves, plus the bonus for
 /// knowing yourself.</param>
@@ -77,9 +77,11 @@ public sealed class MirrorGame
         if (this.players.Length < MinPlayers) throw new MirrorRuleException($"At least {MinPlayers} players are needed.");
         var random = new Random(seed);
         order = [.. this.players.OrderBy(_ => random.Next())];
-        var wanted = this.players.Length * Math.Clamp(settings.Laps, 1, 5);
+        var wanted = this.players.Length * Math.Clamp(settings.Laps, 1, 15);
         cards = [.. pool.Where(c => c.KindId == CardKinds.MirrorScale.Id && c.Texts.Values.All(t => t.Options.Length >= 1))
             .DistinctBy(c => c.Id).OrderBy(_ => random.Next()).Take(wanted)];
+        // When the decks run short, stop on a full lap so everyone is on the scale equally often.
+        if (cards.Length > this.players.Length) cards = cards[..(cards.Length - cards.Length % this.players.Length)];
         if (cards.IsEmpty) throw new MirrorRuleException("The chosen decks have no scales for this game.");
     }
 

@@ -310,7 +310,7 @@
     <section class="stack">
         <h2 class="label">@T[mirrorGame ? "Mirror_Laps" : "Auction_Lots"]</h2>
         <div class="chips">
-            @foreach (var count in mirrorGame ? new[] { 1, 2, 3 } : new[] { 6, 10, 15 })
+            @foreach (var count in mirrorGame ? new[] { 5, 10, 15 } : new[] { 6, 10, 15 })
             {
                 var c = count;
                 var on = (mirrorGame ? mirrorLaps : auctionLots) == c;
@@ -430,7 +430,7 @@
     private bool auctionGame;
     private bool closestGame;
     private int closestCards = 20;
-    private int mirrorLaps = 2;
+    private int mirrorLaps = 5;
     private int auctionLots = 10;
     private readonly HashSet<int> neverDepths = [1, 2];
     private bool twoOdd;
