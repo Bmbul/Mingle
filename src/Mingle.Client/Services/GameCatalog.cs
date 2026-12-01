@@ -10,6 +10,9 @@ public sealed record GameInfo(string Id, string NameKey, string Icon, string Col
 {
     /// <summary>Text key of the one-line description on the tile.</summary>
     public string LineKey => $"Tile_{Id}";
+
+    /// <summary>The description for a couple or a group: a few games read differently for two.</summary>
+    public string LineFor(bool couple) => couple && GameCatalog.CoupleLines.Contains(Id) ? $"Tile_{Id}_couple" : LineKey;
 }
 
 public static class GameCatalog
@@ -58,6 +61,25 @@ public static class GameCatalog
         Mingle.Engine.DeckStyle.Closest => "closest",
         _ => "questions",
     })!;
+
+    /// <summary>Games whose tile text changes for a couple (<c>Tile_{id}_couple</c>).</summary>
+    internal static readonly HashSet<string> CoupleLines = ["questions", "guess", "mirror", "auction"];
+
+    // Who is playing comes first: a couple sees no 3+ games and the best games for two on top; a group sees the party
+    // games on top. Each list is in the order its screen shows it.
+    private static readonly string[] CouplePhone = ["questions", "guess", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
+    private static readonly string[] CoupleOnline = ["questions", "guess", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
+    private static readonly string[] GroupPhone =
+        ["handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
+    private static readonly string[] GroupOnline =
+        ["match", "odd", "whosefact", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+
+    /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
+    public static IEnumerable<GameInfo> For(bool online, bool couple) =>
+        (couple ? online ? CoupleOnline : CouplePhone : online ? GroupOnline : GroupPhone).Select(id => Find(id)!).Where(g => g.Plays(online));
+
+    /// <summary>The <c>who</c> query value: "couple" or "group".</summary>
+    public static bool IsCouple(string? who) => who == "couple";
 
     /// <summary>Whether the game can be played this way.</summary>
     public static bool Plays(this GameInfo game, bool online) => online ? game.Online : game.Phone;

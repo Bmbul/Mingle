@@ -20,14 +20,23 @@
         </a>
     }
 
-    @* One way in: the games screen asks one phone or online. *@
-    <a class="play-tile" href="games">
-        <Icon Name="play" Size="40" />
-        <span class="play-tile-text">
-            <span class="play-tile-title">@T["Home_NewGame"]</span>
-            <span class="play-tile-sub">@T["Home_PlaySub"]</span>
-        </span>
-    </a>
+    @* Who is playing comes first; the games screen then asks one phone or online. *@
+    <div class="play-split">
+        <a class="play-tile couple" href="games?who=couple">
+            <Icon Name="heart" Size="40" />
+            <span class="play-tile-text">
+                <span class="play-tile-title">@T["Home_Couple"]</span>
+                <span class="play-tile-sub">@T["Home_CoupleSub"]</span>
+            </span>
+        </a>
+        <a class="play-tile group" href="games?who=group">
+            <Icon Name="people" Size="40" />
+            <span class="play-tile-text">
+                <span class="play-tile-title">@T["Home_Group"]</span>
+                <span class="play-tile-sub">@T["Home_GroupSub"]</span>
+            </span>
+        </a>
+    </div>
 
     <form class="join-bar" @onsubmit="Join" @onsubmit:preventDefault>
         <label for="home-code">@T["Home_HaveCode"]</label>
@@ -44,7 +53,7 @@
                 @foreach (var entry in recent.Take(4))
                 {
                     var game = GameCatalog.Find(entry.Game)!;
-                    <a class="recent-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(entry.Online ? "&online=true" : "")}")">
+                    <a class="recent-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(entry.Who is { } who ? $"&who={who}" : "")}{(entry.Online ? "&online=true" : "")}")">
                         <Icon Name="@game.Icon" Size="26" />
                         <span class="recent-tile-text">
                             <span class="recent-tile-name">@T[game.NameKey]</span>

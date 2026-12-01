@@ -57,23 +57,13 @@
     </section>
 
     @* Choose the game first; each game then shows its own options below. Online has the games played on everyone's phone. *@
-    @if (Chosen is { } chosen)
+    @if (Chosen is not null)
     {
-    @* Opened from the games screen: the game is set; "Change" goes back to the list. *@
-    <section class="stack">
-        <div class="chosen-game" style="--tile:@chosen.Color">
-            <span class="chosen-game-icon"><Icon Name="@chosen.Icon" Size="24" /></span>
-            <span class="grow">
-                <span class="row-title">@T[chosen.NameKey]</span>
-                <span class="muted small">@T[chosen.LineKey]</span>
-            </span>
-            <a class="text-btn" href="@BackTo">@T["Setup_ChangeGame"]</a>
-        </div>
-        @if (!Online || !Questions)
-        {
-            <p class="muted small">@HowToPlayLine</p>
-        }
-    </section>
+    @* Opened from the games screen: the title names the game and Back returns to the list. *@
+    @if (!Online || !Questions)
+    {
+        <p class="muted small">@HowToPlayLine</p>
+    }
     }
     else
     {
@@ -286,7 +276,7 @@
         }
         @* Colour tiles like the games screen; each deck keeps its colour, and a picked deck fills with it. *@
         <div class="pick-grid">
-            @foreach (var (deck, i) in decks.Where(d => Readable(d) > 0).Select((d, i) => (d, i)))
+            @foreach (var (deck, i) in ShownDecks.Select((d, i) => (d, i)))
             {
                 var on = deckIds.Contains(deck.Id);
                 <button type="button" class="pick-tile @(on ? "on" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
@@ -414,10 +404,33 @@
     /// <summary>The game picked on the games screen (<c>setup?game=closest</c>); the game list is then hidden.</summary>
     [SupplyParameterFromQuery(Name = "game")] public string? PickedGame { get; set; }
 
+    /// <summary>Who is playing, from the home screen: "couple" or "group" (none when opened from an older link).</summary>
+    [SupplyParameterFromQuery(Name = "who")] public string? Who { get; set; }
+
+    private bool Couple => GameCatalog.IsCouple(Who);
+    private bool Group => Who == "group";
+
     private GameInfo? Chosen => GameCatalog.Find(PickedGame) is { } g && g.Plays(Online) ? g : null;
 
-    /// <summary>Back and "Change" return to the games screen for the same way of playing.</summary>
-    private string BackTo => Chosen is null ? "" : Online ? "games?online=true" : "games";
+    /// <summary>Back returns to the games screen for the same people and way of playing.</summary>
+    private string BackTo => Chosen is null ? "" : $"games?who={(Couple ? "couple" : "group")}{(Online ? "&online=true" : "")}";
+
+    /// <summary>Decks to show: a couple sees the couples decks first, a group sees them last.</summary>
+    private IEnumerable<Deck> ShownDecks
+    {
+        get
+        {
+            var shown = decks.Where(d => Readable(d) > 0);
+            return Couple ? shown.OrderBy(d => !IsCouplesDeck(d)) : Group ? shown.OrderBy(IsCouplesDeck) : shown;
+        }
+    }
+
+    /// <summary>Topics that make a deck one for couples.</summary>
+    private static readonly HashSet<string> CoupleTopics = ["love", "dates", "us", "conflict", "long-distance"];
+
+    /// <summary>A deck for couples: most of its cards are about love and the two of you (deck ids say nothing).</summary>
+    private static bool IsCouplesDeck(Deck deck) =>
+        !deck.Cards.IsEmpty && deck.Cards.Count(c => c.Topics.Any(CoupleTopics.Contains)) * 2 > deck.Cards.Length;
 
     private string Title => Chosen is { } g ? T[g.NameKey] : Online ? T["Online_NewRoom"] : T["Setup_Title"];
     private bool busy;
@@ -569,6 +582,12 @@
         if (!Online && Recent.Rows.Count > 0)
             players = [.. Recent.Rows.Select(r => new PlayerRow { Name = r.Name, Lang = r.Lang })];
 
+        // A couple starts with two seats and a group with three; last game's players stay when they fit.
+        if (!Online && Couple && players.Count != 2)
+            players = [new PlayerRow(), new PlayerRow()];
+        else if (!Online && Group)
+            while (players.Count < 3) players.Add(new PlayerRow());
+
         if (Online && await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName && string.IsNullOrWhiteSpace(players[0].Name))
             players[0].Name = savedName;
 
@@ -674,7 +693,7 @@
     private async Task Start()
     {
         if (!CanStart) return;
-        await Recents.AddAsync(GameId, Online);
+        await Recents.AddAsync(GameId, Online, Couple ? "couple" : Group ? "group" : null);
         if (!Online)
         {
             Recent.Remember(players.Select(p => new RecentPlayers.Row(p.Name.Trim(), p.Lang)));

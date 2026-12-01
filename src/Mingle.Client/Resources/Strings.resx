@@ -660,13 +660,21 @@
   <data name="Games_Title" xml:space="preserve"><value>Choose a game</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>One phone</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Games_PhoneHint" xml:space="preserve"><value>Everyone on one phone: pass it around.</value></data>
-  <data name="Games_OnlineHint" xml:space="preserve"><value>Everyone on their own phone; you'll get a room to invite the others.</value></data>
-  <data name="Home_PlaySub" xml:space="preserve"><value>One phone or online</value></data>
+  <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Everyone on one phone: pass it around.</value></data>
+  <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Everyone on their own phone; you'll get a room to invite the others.</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Have a code?</value></data>
   <data name="Home_JoinShort" xml:space="preserve"><value>Join</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Recently played</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 phone</value></data>
   <data name="Home_ModeOnline" xml:space="preserve"><value>online</value></data>
-  <data name="Setup_ChangeGame" xml:space="preserve"><value>Change</value></data>
+  <data name="Home_Couple" xml:space="preserve"><value>As a couple</value></data>
+  <data name="Home_CoupleSub" xml:space="preserve"><value>Just the two of you</value></data>
+  <data name="Home_Group" xml:space="preserve"><value>As a group</value></data>
+  <data name="Home_GroupSub" xml:space="preserve"><value>Friends, 3 or more</value></data>
+  <data name="Games_CouplePhoneHint" xml:space="preserve"><value>One phone, sitting together.</value></data>
+  <data name="Games_CoupleOnlineHint" xml:space="preserve"><value>Each on your own phone, even far apart.</value></data>
+  <data name="Tile_questions_couple" xml:space="preserve"><value>Questions for couples, light to deep</value></data>
+  <data name="Tile_guess_couple" xml:space="preserve"><value>How well do you know each other?</value></data>
+  <data name="Tile_mirror_couple" xml:space="preserve"><value>Place each other on a scale</value></data>
+  <data name="Tile_auction_couple" xml:space="preserve"><value>100 coins: what would you spend them on?</value></data>
 </root>

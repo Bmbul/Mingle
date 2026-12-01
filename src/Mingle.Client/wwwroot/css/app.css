@@ -831,6 +831,12 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .play-tile:hover { background: #FF8D70; color: #1A0E09; }
 .play-tile .ic { stroke-width: 2; }
+.play-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.play-split .play-tile { justify-content: flex-start; gap: 28px; min-height: 196px; padding: 20px 18px; }
+.play-split .play-tile-title { font-size: clamp(22px, 6.6vw, 26px); }
+.play-split .play-tile-sub { font-size: 14px; }
+.play-tile.couple { background: #FF6FB5; color: #2A0A1B; }
+.play-tile.couple:hover { background: #FF85C1; color: #2A0A1B; }
 .play-tile-text { display: flex; flex-direction: column; gap: 4px; }
 .play-tile-title { font-size: 28px; font-weight: 800; line-height: 1.15; }
 .play-tile-sub { font-size: 15px; font-weight: 600; }
@@ -884,8 +890,6 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .game-tile-players { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: rgba(20, 17, 15, 0.14); }
 .game-tile-name { font-size: clamp(14px, 4.1vw, 17px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
 .game-tile-line { font-size: 13px; line-height: 1.35; font-weight: 500; }
-.chosen-game { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
-.chosen-game-icon { flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tile); color: #14110F; display: flex; align-items: center; justify-content: center; }
 
 /* My collections: a create tile, and each deck in its game's colour */
 .create-tile {

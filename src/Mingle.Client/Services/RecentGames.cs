@@ -9,8 +9,9 @@ public sealed class RecentGames(IJSRuntime js)
     private const string Key = "mingle.recentGames";
     private const int Keep = 6;
 
-    /// <summary>A game started on one phone or online.</summary>
-    public sealed record Entry(string Game, bool Online);
+    /// <summary>A game started on one phone or online, by a couple or a group (<see cref="Who"/> is the games screen's
+    /// <c>who</c>; older entries have none).</summary>
+    public sealed record Entry(string Game, bool Online, string? Who = null);
 
     public async Task<IReadOnlyList<Entry>> GetAsync()
     {
@@ -26,10 +27,11 @@ public sealed class RecentGames(IJSRuntime js)
         }
     }
 
-    /// <summary>Puts a game first (or moves it there); the same game played the other way is its own entry.</summary>
-    public async Task AddAsync(string game, bool online)
+    /// <summary>Puts a game first (or moves it there); the same game played another way, or by a couple instead of a group, is its own entry.</summary>
+    public async Task AddAsync(string game, bool online, string? who)
     {
-        var list = (await GetAsync()).Where(e => e != new Entry(game, online)).Prepend(new Entry(game, online)).Take(Keep).ToList();
+        var entry = new Entry(game, online, who);
+        var list = (await GetAsync()).Where(e => e != entry).Prepend(entry).Take(Keep).ToList();
         try
         {
             await js.InvokeVoidAsync("mingle.set", Key, JsonSerializer.Serialize(list, RecentJson.Default.ListEntry));

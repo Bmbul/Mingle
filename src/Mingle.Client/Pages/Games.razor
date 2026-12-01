@@ -2,13 +2,13 @@
 @inject Text T
 @inject NavigationManager Nav
 
-@* Choose a game: one phone or online first (their games and flows differ), then a tile per game. *@
+@* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game. *@
 
-<PageTitle>@T["Games_Title"] · Mingle</PageTitle>
+<PageTitle>@T[Couple ? "Home_Couple" : "Home_Group"] · Mingle</PageTitle>
 
 <header class="top">
     <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
-    <h1 class="h1">@T["Games_Title"]</h1>
+    <h1 class="h1">@T[Couple ? "Home_Couple" : "Home_Group"]</h1>
 </header>
 
 <main class="main">
@@ -20,18 +20,20 @@
             <Icon Name="people" Size="18" />@T["Games_Online"]
         </button>
     </div>
-    <p class="muted small">@T[Online ? "Games_OnlineHint" : "Games_PhoneHint"]</p>
+    <p class="muted small">@T[$"Games_{(Couple ? "Couple" : "Group")}{(Online ? "Online" : "Phone")}Hint"]</p>
 
     <div class="game-grid">
-        @foreach (var game in GameCatalog.For(Online))
+        @foreach (var (game, i) in GameCatalog.For(Online, Couple).Select((g, i) => (g, i)))
         {
-            <a class="game-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(Online ? "&online=true" : "")}")">
+            @* Colours go by place in the list, so neighbours never share one. *@
+            <a class="game-tile" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+               href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}")">
                 <span class="game-tile-top">
                     <Icon Name="@game.Icon" Size="30" />
-                    <span class="game-tile-players">@game.Players</span>
+                    <span class="game-tile-players">@(Couple ? "2" : game.Players)</span>
                 </span>
                 <span class="game-tile-name">@T[game.NameKey]</span>
-                <span class="game-tile-line">@T[game.LineKey]</span>
+                <span class="game-tile-line">@T[game.LineFor(Couple)]</span>
             </a>
         }
     </div>
@@ -40,6 +42,12 @@
 @code {
     [SupplyParameterFromQuery] public bool Online { get; set; }
 
+    /// <summary>"couple" or "group" (the default).</summary>
+    [SupplyParameterFromQuery(Name = "who")] public string? WhoParam { get; set; }
+
+    private bool Couple => GameCatalog.IsCouple(WhoParam);
+    private string Who => Couple ? "couple" : "group";
+
     /// <summary>Switching keeps the choice in the address, so Back returns to the same list.</summary>
-    private void Show(bool online) => Nav.NavigateTo(online ? "games?online=true" : "games", replace: true);
+    private void Show(bool online) => Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}", replace: true);
 }

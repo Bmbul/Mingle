@@ -669,13 +669,21 @@
   <data name="Games_Title" xml:space="preserve"><value>Выбери игру</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
-  <data name="Games_PhoneHint" xml:space="preserve"><value>Все на одном телефоне — передавайте его друг другу.</value></data>
-  <data name="Games_OnlineHint" xml:space="preserve"><value>Каждый на своём телефоне — вы получите комнату, чтобы позвать остальных.</value></data>
-  <data name="Home_PlaySub" xml:space="preserve"><value>На одном телефоне или онлайн</value></data>
+  <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Все на одном телефоне — передавайте его друг другу.</value></data>
+  <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Каждый на своём телефоне — вы получите комнату, чтобы позвать остальных.</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
   <data name="Home_JoinShort" xml:space="preserve"><value>Войти</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Недавно играли</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 телефон</value></data>
   <data name="Home_ModeOnline" xml:space="preserve"><value>онлайн</value></data>
-  <data name="Setup_ChangeGame" xml:space="preserve"><value>Сменить</value></data>
+  <data name="Home_Couple" xml:space="preserve"><value>Вдвоём</value></data>
+  <data name="Home_CoupleSub" xml:space="preserve"><value>Только ты и он или она</value></data>
+  <data name="Home_Group" xml:space="preserve"><value>Компанией</value></data>
+  <data name="Home_GroupSub" xml:space="preserve"><value>С друзьями, от 3 человек</value></data>
+  <data name="Games_CouplePhoneHint" xml:space="preserve"><value>Один телефон, сидите рядом.</value></data>
+  <data name="Games_CoupleOnlineHint" xml:space="preserve"><value>Каждый на своём телефоне, даже на расстоянии.</value></data>
+  <data name="Tile_questions_couple" xml:space="preserve"><value>Вопросы для пар, от лёгких к глубоким</value></data>
+  <data name="Tile_guess_couple" xml:space="preserve"><value>Насколько хорошо вы знаете друг друга?</value></data>
+  <data name="Tile_mirror_couple" xml:space="preserve"><value>Поставь друг друга на шкалу</value></data>
+  <data name="Tile_auction_couple" xml:space="preserve"><value>100 монет: на что вы их потратите?</value></data>
 </root>
