@@ -142,6 +142,7 @@
   <data name="Home_MyDecks" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_New" xml:space="preserve"><value>New deck</value></data>
+  <data name="Decks_NewSub" xml:space="preserve"><value>Write your own cards and play them with friends</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>No decks yet. Make one, or open a deck link a friend sent you.</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Deck no longer exists</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>view only</value></data>
@@ -642,4 +643,30 @@
   <data name="Closest_Thousands" xml:space="preserve"><value>{0}K</value></data>
   <data name="Closest_Millions" xml:space="preserve"><value>{0}M</value></data>
   <data name="Closest_Billions" xml:space="preserve"><value>{0}B</value></data>
+  <data name="Tile_questions" xml:space="preserve"><value>Talk and get to know each other</value></data>
+  <data name="Tile_closest" xml:space="preserve"><value>Guess the number; the closest wins</value></data>
+  <data name="Tile_never" xml:space="preserve"><value>Own up if you've done it</value></data>
+  <data name="Tile_blitz" xml:space="preserve"><value>60 seconds, as fast as you can</value></data>
+  <data name="Tile_guess" xml:space="preserve"><value>How well do you know your friend?</value></data>
+  <data name="Tile_handoff" xml:space="preserve"><value>Secretly hand over the phone; they guess why</value></data>
+  <data name="Tile_odd" xml:space="preserve"><value>One question is different; find whose</value></data>
+  <data name="Tile_onetruth" xml:space="preserve"><value>Three facts, only one is true</value></data>
+  <data name="Tile_whosefact" xml:space="preserve"><value>Guess who wrote the fact</value></data>
+  <data name="Tile_trueorfalse" xml:space="preserve"><value>Real or made up?</value></data>
+  <data name="Tile_stories" xml:space="preserve"><value>Fill in the words, read it out, laugh</value></data>
+  <data name="Tile_match" xml:space="preserve"><value>Write the same as the others</value></data>
+  <data name="Tile_mirror" xml:space="preserve"><value>Put your friend on a scale</value></data>
+  <data name="Tile_auction" xml:space="preserve"><value>100 coins: what will you spend them on?</value></data>
+  <data name="Games_Title" xml:space="preserve"><value>Choose a game</value></data>
+  <data name="Games_Phone" xml:space="preserve"><value>One phone</value></data>
+  <data name="Games_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Games_PhoneHint" xml:space="preserve"><value>Everyone on one phone: pass it around.</value></data>
+  <data name="Games_OnlineHint" xml:space="preserve"><value>Everyone on their own phone; you'll get a room to invite the others.</value></data>
+  <data name="Home_PlaySub" xml:space="preserve"><value>One phone or online</value></data>
+  <data name="Home_HaveCode" xml:space="preserve"><value>Have a code?</value></data>
+  <data name="Home_JoinShort" xml:space="preserve"><value>Join</value></data>
+  <data name="Home_Recent" xml:space="preserve"><value>Recently played</value></data>
+  <data name="Home_ModePhone" xml:space="preserve"><value>1 phone</value></data>
+  <data name="Home_ModeOnline" xml:space="preserve"><value>online</value></data>
+  <data name="Setup_ChangeGame" xml:space="preserve"><value>Change</value></data>
 </root>

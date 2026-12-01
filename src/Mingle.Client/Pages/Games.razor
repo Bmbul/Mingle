@@ -1,0 +1,45 @@
+@page "/games"
+@inject Text T
+@inject NavigationManager Nav
+
+@* Choose a game: one phone or online first (their games and flows differ), then a tile per game. *@
+
+<PageTitle>@T["Games_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Games_Title"]</h1>
+</header>
+
+<main class="main">
+    <div class="mode-switch" role="group" aria-label="@T["Games_Title"]">
+        <button type="button" class="@(Online ? "" : "on")" aria-pressed="@(Online ? "false" : "true")" @onclick="() => Show(false)">
+            <Icon Name="phone" Size="18" />@T["Games_Phone"]
+        </button>
+        <button type="button" class="@(Online ? "on" : "")" aria-pressed="@(Online ? "true" : "false")" @onclick="() => Show(true)">
+            <Icon Name="people" Size="18" />@T["Games_Online"]
+        </button>
+    </div>
+    <p class="muted small">@T[Online ? "Games_OnlineHint" : "Games_PhoneHint"]</p>
+
+    <div class="game-grid">
+        @foreach (var game in GameCatalog.For(Online))
+        {
+            <a class="game-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(Online ? "&online=true" : "")}")">
+                <span class="game-tile-top">
+                    <Icon Name="@game.Icon" Size="30" />
+                    <span class="game-tile-players">@game.Players</span>
+                </span>
+                <span class="game-tile-name">@T[game.NameKey]</span>
+                <span class="game-tile-line">@T[game.LineKey]</span>
+            </a>
+        }
+    </div>
+</main>
+
+@code {
+    [SupplyParameterFromQuery] public bool Online { get; set; }
+
+    /// <summary>Switching keeps the choice in the address, so Back returns to the same list.</summary>
+    private void Show(bool online) => Nav.NavigateTo(online ? "games?online=true" : "games", replace: true);
+}

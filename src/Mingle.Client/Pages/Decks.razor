@@ -12,7 +12,13 @@
 </header>
 
 <main class="main">
-    <a class="btn" href="decks/new"><Icon Name="plus" Size="18" />@T["Decks_New"]</a>
+    <a class="create-tile" href="decks/new">
+        <span class="create-tile-icon"><Icon Name="plus" Size="28" /></span>
+        <span class="play-tile-text">
+            <span class="create-tile-title">@T["Decks_New"]</span>
+            <span class="play-tile-sub">@T["Decks_NewSub"]</span>
+        </span>
+    </a>
 
     @if (loading)
     {
@@ -20,7 +26,10 @@
     }
     else if (rows.Count == 0)
     {
-        <p class="muted">@T["Decks_Empty"]</p>
+        <div class="empty-card">
+            <Icon Name="layers" Size="32" />
+            <p>@T["Decks_Empty"]</p>
+        </div>
     }
     else
     {
@@ -48,17 +57,18 @@
                             </button>
                         }
                     </div>
-                    <a class="check-row swipe-content" href="d/@e.Id" draggable="false">
-                        @if (deck is not null)
-                        {
-                            <DeckBadge Style="deck.Style" />
-                        }
+                    <a class="deck-tile swipe-content @(deck is null ? "missing" : "")" draggable="false" href="d/@e.Id"
+                       style="@(deck is null ? "" : $"--tile:{GameCatalog.ForStyle(deck.Style).Color}")">
+                        <span class="deck-tile-icon">
+                            <Icon Name="@(deck is null ? "close" : GameCatalog.ForStyle(deck.Style).Icon)" Size="24" />
+                        </span>
                         <span class="grow">
-                            <span class="row-title">@name</span>
-                            <span class="muted small">
-                                @(deck is null ? "" : T.Plural("Cards", deck.Cards.Length))@(e.CanEdit ? "" : $" · {T["Decks_ViewOnly"]}")
+                            <span class="deck-tile-name">@name</span>
+                            <span class="deck-tile-meta">
+                                @(deck is null ? "" : $"{T[$"Editor_Game_{deck.Style}"]} · {T.Plural("Cards", deck.Cards.Length)}")@(e.CanEdit ? "" : $" · {T["Decks_ViewOnly"]}")
                             </span>
                         </span>
+                        <Icon Name="forward" Size="20" />
                     </a>
                 </div>
             }

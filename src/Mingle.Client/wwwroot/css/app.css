@@ -822,3 +822,118 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .closest-tag { font-size: 12px; font-weight: 700; color: var(--accent-soft-text); white-space: nowrap; }
 .closest-note { gap: 4px; }
 .closest-story { margin: 0; font-weight: 600; color: var(--accent-text); text-align: center; }
+
+/* Home and the games screen: bold colour tiles, dark text on every tile colour. */
+.brand-dot { color: #FF7A59; }
+.play-tile {
+    display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 28px;
+    background: #FF7A59; color: #1A0E09; text-decoration: none;
+}
+.play-tile:hover { background: #FF8D70; color: #1A0E09; }
+.play-tile .ic { stroke-width: 2; }
+.play-tile-text { display: flex; flex-direction: column; gap: 4px; }
+.play-tile-title { font-size: 28px; font-weight: 800; line-height: 1.15; }
+.play-tile-sub { font-size: 15px; font-weight: 600; }
+.join-bar {
+    display: flex; gap: 8px; align-items: center; padding: 8px 8px 8px 16px; border-radius: 22px;
+    background: var(--surface); border: 1px solid var(--border);
+}
+.join-bar label { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.join-bar input {
+    flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text);
+    font: inherit; font-size: 20px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+}
+.join-bar input:focus { outline: none; }
+.join-bar:focus-within { border-color: #4CC9F0; }
+.join-bar button {
+    min-height: 44px; padding: 0 16px; border-radius: 16px; border: 0; cursor: pointer;
+    background: #4CC9F0; color: #06212C; font: inherit; font-size: 15px; font-weight: 800;
+}
+.recent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.recent-tile {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 104px; padding: 14px;
+    border-radius: 22px; background: var(--tile); color: #14110F; text-decoration: none;
+}
+.recent-tile:hover { color: #14110F; filter: brightness(1.06); }
+.recent-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recent-tile-name { font-size: 16px; font-weight: 800; line-height: 1.15; overflow-wrap: break-word; }
+.recent-tile-mode { font-size: 12px; font-weight: 700; }
+.link-row {
+    display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 18px; border-radius: 20px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 16px; font-weight: 700;
+}
+.link-row:hover { background: var(--surface-hover); color: var(--text); }
+.mode-switch {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 18px;
+    background: var(--surface); border: 1px solid var(--border);
+}
+.mode-switch button {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 6px; border-radius: 14px; border: 0;
+    background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.mode-switch button.on { background: var(--text); color: var(--bg); }
+.mode-switch button .ic { flex-shrink: 0; }
+.game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.game-tile {
+    display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 16px 12px; border-radius: 24px;
+    background: var(--tile); color: #14110F; text-decoration: none;
+}
+.game-tile:hover { color: #14110F; filter: brightness(1.06); }
+.game-tile-top { display: flex; align-items: center; justify-content: space-between; }
+.game-tile-top .ic { stroke-width: 2.2; }
+.game-tile-players { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: rgba(20, 17, 15, 0.14); }
+.game-tile-name { font-size: clamp(14px, 4.1vw, 17px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.game-tile-line { font-size: 13px; line-height: 1.35; font-weight: 500; }
+.chosen-game { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+.chosen-game-icon { flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tile); color: #14110F; display: flex; align-items: center; justify-content: center; }
+
+/* My collections: a create tile, and each deck in its game's colour */
+.create-tile {
+    display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 24px;
+    background: #4CC9F0; color: #06212C; text-decoration: none;
+}
+.create-tile:hover { background: #66D3F3; color: #06212C; }
+.create-tile-icon {
+    flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center;
+    background: rgba(6, 33, 44, 0.14);
+}
+.create-tile-icon .ic { stroke-width: 2.4; }
+.create-tile-title { font-size: 21px; font-weight: 800; line-height: 1.2; }
+.empty-card {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 28px 22px; text-align: center;
+    border-radius: 24px; border: 2px dashed var(--border); color: var(--muted);
+}
+.empty-card p { margin: 0; line-height: 1.45; }
+.deck-tile {
+    display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; border-radius: var(--radius);
+    background: var(--tile, var(--surface)); color: #14110F; text-decoration: none;
+}
+.deck-tile:hover { color: #14110F; filter: brightness(1.06); }
+.deck-tile.missing { color: var(--muted); border: 1px solid var(--border); }
+.deck-tile.missing:hover { color: var(--muted); }
+.deck-tile-icon {
+    flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+    background: rgba(20, 17, 15, 0.14);
+}
+.deck-tile .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.deck-tile-name { font-size: 17px; font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.deck-tile-meta { font-size: 13px; font-weight: 600; opacity: 0.8; }
+
+/* Setup: decks to play, as colour tiles. Unpicked tiles are tinted with their colour; a picked one fills with it. */
+.pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pick-tile {
+    display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 104px; padding: 14px 12px;
+    border-radius: 22px; border: 2px solid color-mix(in srgb, var(--tile) 40%, transparent);
+    background: color-mix(in srgb, var(--tile) 12%, var(--surface)); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.pick-tile:hover { border-color: var(--tile); }
+.pick-tile.on { background: var(--tile); border-color: var(--tile); color: #14110F; }
+.pick-tile-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.pick-tile-check {
+    flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    border: 2px solid color-mix(in srgb, var(--tile) 60%, transparent);
+}
+.pick-tile.on .pick-tile-check { background: #14110F; border-color: #14110F; color: var(--tile); }
+.pick-tile-name { min-width: 0; font-size: clamp(13px, 4vw, 16px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.pick-tile-count { font-size: 13px; font-weight: 600; opacity: 0.75; }

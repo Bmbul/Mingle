@@ -146,6 +146,7 @@
   <data name="Home_MyDecks" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
+  <data name="Decks_NewSub" xml:space="preserve"><value>Напиши свои карточки и играй с друзьями</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>Колод пока нет. Создай свою или открой ссылку на колоду от друзей.</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Колода больше не существует</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>только просмотр</value></data>
@@ -651,4 +652,30 @@
   <data name="Closest_Thousands" xml:space="preserve"><value>{0} тыс.</value></data>
   <data name="Closest_Millions" xml:space="preserve"><value>{0} млн</value></data>
   <data name="Closest_Billions" xml:space="preserve"><value>{0} млрд</value></data>
+  <data name="Tile_questions" xml:space="preserve"><value>Говорите и узнавайте друг друга</value></data>
+  <data name="Tile_closest" xml:space="preserve"><value>Угадай число — побеждает самый близкий</value></data>
+  <data name="Tile_never" xml:space="preserve"><value>Признайся, если было</value></data>
+  <data name="Tile_blitz" xml:space="preserve"><value>60 секунд — как можно быстрее</value></data>
+  <data name="Tile_guess" xml:space="preserve"><value>Насколько хорошо ты знаешь друга?</value></data>
+  <data name="Tile_handoff" xml:space="preserve"><value>Тайно передай телефон — пусть угадает почему</value></data>
+  <data name="Tile_odd" xml:space="preserve"><value>У одного вопрос другой — найдите его</value></data>
+  <data name="Tile_onetruth" xml:space="preserve"><value>Три факта, правдив только один</value></data>
+  <data name="Tile_whosefact" xml:space="preserve"><value>Угадайте, чей это факт</value></data>
+  <data name="Tile_trueorfalse" xml:space="preserve"><value>Правда или выдумка?</value></data>
+  <data name="Tile_stories" xml:space="preserve"><value>Вставьте слова, прочитайте и посмейтесь</value></data>
+  <data name="Tile_match" xml:space="preserve"><value>Напишите то же, что и другие</value></data>
+  <data name="Tile_mirror" xml:space="preserve"><value>Отметь друга на шкале</value></data>
+  <data name="Tile_auction" xml:space="preserve"><value>100 монет — на что потратишь?</value></data>
+  <data name="Games_Title" xml:space="preserve"><value>Выбери игру</value></data>
+  <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
+  <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
+  <data name="Games_PhoneHint" xml:space="preserve"><value>Все на одном телефоне — передавайте его друг другу.</value></data>
+  <data name="Games_OnlineHint" xml:space="preserve"><value>Каждый на своём телефоне — вы получите комнату, чтобы позвать остальных.</value></data>
+  <data name="Home_PlaySub" xml:space="preserve"><value>На одном телефоне или онлайн</value></data>
+  <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
+  <data name="Home_JoinShort" xml:space="preserve"><value>Войти</value></data>
+  <data name="Home_Recent" xml:space="preserve"><value>Недавно играли</value></data>
+  <data name="Home_ModePhone" xml:space="preserve"><value>1 телефон</value></data>
+  <data name="Home_ModeOnline" xml:space="preserve"><value>онлайн</value></data>
+  <data name="Setup_ChangeGame" xml:space="preserve"><value>Сменить</value></data>
 </root>

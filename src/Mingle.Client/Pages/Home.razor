@@ -1,15 +1,16 @@
 ﻿@page "/"
 @inject Text T
 @inject GameSession Session
+@inject RecentGames Recents
+@inject NavigationManager Nav
 
 <PageTitle>Mingle</PageTitle>
 
 <main class="main">
     <header class="home-top">
-        <h1 class="brand">Mingle</h1>
+        <h1 class="brand">Mingle<span class="brand-dot">.</span></h1>
         <LangPicker />
     </header>
-    <p class="muted lead">@T["AppTagline"]</p>
 
     @if (Session.InProgress)
     {
@@ -19,19 +20,58 @@
         </a>
     }
 
-    <div class="stack">
-        <a class="btn" href="setup">@T["Home_NewGame"]</a>
-        <p class="muted center">@T["Home_PassAndPlay"]</p>
-    </div>
+    @* One way in: the games screen asks one phone or online. *@
+    <a class="play-tile" href="games">
+        <Icon Name="play" Size="40" />
+        <span class="play-tile-text">
+            <span class="play-tile-title">@T["Home_NewGame"]</span>
+            <span class="play-tile-sub">@T["Home_PlaySub"]</span>
+        </span>
+    </a>
 
-    <section class="stack">
-        <h2 class="label">@T["Home_PlayOnline"]</h2>
-        <p class="muted">@T["Home_PlayOnlineDesc"]</p>
-        <div class="row gap">
-            <a class="btn2 grow" href="setup?online=true">@T["Home_CreateRoom"]</a>
-            <a class="btn2 grow" href="join">@T["Home_JoinRoom"]</a>
-        </div>
-    </section>
+    <form class="join-bar" @onsubmit="Join" @onsubmit:preventDefault>
+        <label for="home-code">@T["Home_HaveCode"]</label>
+        <input id="home-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               @bind="code" @bind:event="oninput" />
+        <button type="submit">@T["Home_JoinShort"]</button>
+    </form>
 
-    <a class="btn2" href="decks">@T["Home_MyDecks"]</a>
+    @if (recent.Count > 0)
+    {
+        <section class="stack">
+            <h2 class="h2">@T["Home_Recent"]</h2>
+            <div class="recent-grid">
+                @foreach (var entry in recent.Take(4))
+                {
+                    var game = GameCatalog.Find(entry.Game)!;
+                    <a class="recent-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(entry.Online ? "&online=true" : "")}")">
+                        <Icon Name="@game.Icon" Size="26" />
+                        <span class="recent-tile-text">
+                            <span class="recent-tile-name">@T[game.NameKey]</span>
+                            <span class="recent-tile-mode">@T[entry.Online ? "Home_ModeOnline" : "Home_ModePhone"]</span>
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    <a class="link-row push-down" href="decks">
+        <span>@T["Home_MyDecks"]</span>
+        <Icon Name="forward" Size="20" />
+    </a>
 </main>
+
+@code {
+    private string code = "";
+    private IReadOnlyList<RecentGames.Entry> recent = [];
+
+    protected override async Task OnInitializedAsync() => recent = await Recents.GetAsync();
+
+    /// <summary>A whole code goes straight to that room; anything else opens the join page to finish it.</summary>
+    private void Join()
+    {
+        var c = code.Trim().ToUpperInvariant();
+        Nav.NavigateTo(c.Length == 4 ? $"join/{c}" : "join");
+    }
+}

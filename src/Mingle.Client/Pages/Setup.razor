@@ -15,11 +15,12 @@
 @inject IJSRuntime JS
 @inject RecentPlayers Recent
 @inject ClosestSession ClosestGames
+@inject RecentGames Recents
 
 <PageTitle>@Title · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@BackTo" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     <h1 class="h1">@Title</h1>
 </header>
 
@@ -56,6 +57,26 @@
     </section>
 
     @* Choose the game first; each game then shows its own options below. Online has the games played on everyone's phone. *@
+    @if (Chosen is { } chosen)
+    {
+    @* Opened from the games screen: the game is set; "Change" goes back to the list. *@
+    <section class="stack">
+        <div class="chosen-game" style="--tile:@chosen.Color">
+            <span class="chosen-game-icon"><Icon Name="@chosen.Icon" Size="24" /></span>
+            <span class="grow">
+                <span class="row-title">@T[chosen.NameKey]</span>
+                <span class="muted small">@T[chosen.LineKey]</span>
+            </span>
+            <a class="text-btn" href="@BackTo">@T["Setup_ChangeGame"]</a>
+        </div>
+        @if (!Online || !Questions)
+        {
+            <p class="muted small">@HowToPlayLine</p>
+        }
+    </section>
+    }
+    else
+    {
     <section class="stack">
         <h2 class="label">@T["Setup_Game"]</h2>
         <div class="seg grid2" role="group" aria-label="@T["Setup_Game"]">
@@ -73,6 +94,7 @@
             <p class="muted small">@HowToPlayLine</p>
         }
     </section>
+    }
 
     @if (oneTruth)
     {
@@ -262,18 +284,21 @@
         {
             <p class="muted">@T["Setup_Loading"]</p>
         }
-        @foreach (var deck in decks.Where(d => Readable(d) > 0))
-        {
-            var on = deckIds.Contains(deck.Id);
-            <button class="check-row @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => Toggle(deckIds, deck.Id)">
-                <span class="box @(on ? "on" : "")" aria-hidden="true">@if (on) { <Icon Name="check" Size="14" Stroke="3" /> }</span>
-                <DeckBadge Style="deck.Style" />
-                <span class="grow">
-                    <span class="row-title">@deck.NameFor(Text.UiLang)</span>
-                    <span class="muted small">@T.Plural("Cards", Readable(deck))</span>
-                </span>
-            </button>
-        }
+        @* Colour tiles like the games screen; each deck keeps its colour, and a picked deck fills with it. *@
+        <div class="pick-grid">
+            @foreach (var (deck, i) in decks.Where(d => Readable(d) > 0).Select((d, i) => (d, i)))
+            {
+                var on = deckIds.Contains(deck.Id);
+                <button type="button" class="pick-tile @(on ? "on" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+                        aria-pressed="@(on ? "true" : "false")" @onclick="() => Toggle(deckIds, deck.Id)">
+                    <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
+                    <span class="pick-tile-bottom">
+                        <span class="pick-tile-count">@T.Plural("Cards", Readable(deck))</span>
+                        <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> }</span>
+                    </span>
+                </button>
+            }
+        </div>
     </section>
 
     @if (Questions)
@@ -386,7 +411,15 @@
     /// <summary>True when creating an online room: only your own name; everyone joins from their phone.</summary>
     [SupplyParameterFromQuery] public bool Online { get; set; }
 
-    private string Title => Online ? T["Online_NewRoom"] : T["Setup_Title"];
+    /// <summary>The game picked on the games screen (<c>setup?game=closest</c>); the game list is then hidden.</summary>
+    [SupplyParameterFromQuery(Name = "game")] public string? PickedGame { get; set; }
+
+    private GameInfo? Chosen => GameCatalog.Find(PickedGame) is { } g && g.Plays(Online) ? g : null;
+
+    /// <summary>Back and "Change" return to the games screen for the same way of playing.</summary>
+    private string BackTo => Chosen is null ? "" : Online ? "games?online=true" : "games";
+
+    private string Title => Chosen is { } g ? T[g.NameKey] : Online ? T["Online_NewRoom"] : T["Setup_Title"];
     private bool busy;
     private string? createError;
 
@@ -538,6 +571,8 @@
 
         if (Online && await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName && string.IsNullOrWhiteSpace(players[0].Name))
             players[0].Name = savedName;
+
+        if (Chosen is { } chosen) PickMode(chosen.Id);
     }
 
     /// <summary>
@@ -639,6 +674,7 @@
     private async Task Start()
     {
         if (!CanStart) return;
+        await Recents.AddAsync(GameId, Online);
         if (!Online)
         {
             Recent.Remember(players.Select(p => new RecentPlayers.Row(p.Name.Trim(), p.Lang)));

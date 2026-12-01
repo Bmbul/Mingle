@@ -1,0 +1,64 @@
+namespace Mingle.Client.Services;
+
+/// <summary>
+/// A game as the home and games screens show it: its tile colour and icon, how many players it needs, and whether
+/// it plays on one phone, online, or both. <see cref="Id"/> is the game id the setup page takes (<c>setup?game=…</c>).
+/// </summary>
+/// <param name="NameKey">Text key of the game's name.</param>
+/// <param name="Color">The tile's colour; tile text is dark on every one of them.</param>
+public sealed record GameInfo(string Id, string NameKey, string Icon, string Color, string Players, bool Phone, bool Online)
+{
+    /// <summary>Text key of the one-line description on the tile.</summary>
+    public string LineKey => $"Tile_{Id}";
+}
+
+public static class GameCatalog
+{
+    private const string Green = "#3DDC97", Yellow = "#FFD23F", Pink = "#FF6FB5", Sky = "#4CC9F0", Violet = "#A78BFA", Coral = "#FF7A59";
+
+    /// <summary>The tile colours in turn, for lists whose items have no colour of their own (decks in setup).</summary>
+    public static readonly IReadOnlyList<string> Palette = [Green, Yellow, Pink, Sky, Violet, Coral];
+
+    /// <summary>Every game, in the order the games screen lists them.</summary>
+    public static readonly IReadOnlyList<GameInfo> All =
+    [
+        new("questions", "Setup_Questions", "chat", Green, "2+", Phone: true, Online: true),
+        new("closest", "Closest_Game", "hash", Yellow, "2+", Phone: true, Online: true),
+        new("never", "Never_Game", "flame", Pink, "2+", Phone: true, Online: true),
+        new("blitz", "Setup_Blitz", "bolt", Sky, "2+", Phone: true, Online: false),
+        new("guess", "Guess_Game", "target", Violet, "2+", Phone: true, Online: true),
+        new("handoff", "Setup_Handoff", "secret", Coral, "3+", Phone: true, Online: false),
+        new("odd", "Odd_Game", "eye", Green, "3+", Phone: true, Online: true),
+        new("onetruth", "Facts_OneTruth", "idea", Yellow, "2+", Phone: true, Online: true),
+        new("whosefact", "Facts_WhoseFact", "people", Pink, "3+", Phone: true, Online: true),
+        new("trueorfalse", "Facts_TrueOrFalse", "check", Sky, "2+", Phone: true, Online: true),
+        new("stories", "Setup_Stories", "book", Violet, "2+", Phone: true, Online: false),
+        new("match", "Match_Game", "layers", Sky, "2+", Phone: false, Online: true),
+        new("mirror", "Mirror_Game", "scale", Violet, "2+", Phone: false, Online: true),
+        new("auction", "Auction_Game", "coin", Coral, "2+", Phone: false, Online: true),
+    ];
+
+    public static GameInfo? Find(string? id) => All.FirstOrDefault(g => g.Id == id);
+
+    /// <summary>The games for one phone, or for online rooms.</summary>
+    public static IEnumerable<GameInfo> For(bool online) => All.Where(g => online ? g.Online : g.Phone);
+
+    /// <summary>The game a deck is for, so its row wears that game's colour and icon.</summary>
+    public static GameInfo ForStyle(Mingle.Engine.DeckStyle style) => Find(style switch
+    {
+        Mingle.Engine.DeckStyle.Blitz => "blitz",
+        Mingle.Engine.DeckStyle.Handoff => "handoff",
+        Mingle.Engine.DeckStyle.Facts => "onetruth",
+        Mingle.Engine.DeckStyle.Guess => "guess",
+        Mingle.Engine.DeckStyle.Odd => "odd",
+        Mingle.Engine.DeckStyle.Match => "match",
+        Mingle.Engine.DeckStyle.Never => "never",
+        Mingle.Engine.DeckStyle.Mirror => "mirror",
+        Mingle.Engine.DeckStyle.Auction => "auction",
+        Mingle.Engine.DeckStyle.Closest => "closest",
+        _ => "questions",
+    })!;
+
+    /// <summary>Whether the game can be played this way.</summary>
+    public static bool Plays(this GameInfo game, bool online) => online ? game.Online : game.Phone;
+}
