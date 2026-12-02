@@ -1,7 +1,9 @@
 @inject Text T
 @* The "Closest wins" scoreboard; at the end, with the award for the sharpest eye (most exact or closest guesses). *@
 
-<section class="stack-tight">
+@if (!Scores.IsEmpty)
+{
+<section class="stack-tight scoreboard">
     <h2 class="label">@T["Closest_Scores"]</h2>
     @foreach (var s in Scores)
     {
@@ -15,6 +17,7 @@
         </div>
     }
 </section>
+}
 
 @code {
     [Parameter, EditorRequired] public ImmutableArray<ClosestScore> Scores { get; set; }

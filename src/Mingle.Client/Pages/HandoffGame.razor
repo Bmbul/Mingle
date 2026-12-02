@@ -9,13 +9,13 @@
 {
     <main class="main center-screen">
         <p class="muted">@T["Handoff_NotStarted"]</p>
-        <a class="btn" href="setup">@T["Home_NewGame"]</a>
+        <a class="btn" href="">@T["End_Home"]</a>
     </main>
 }
 else if (stage == Stage.Trail)
 {
     <main class="main">
-        <h1 class="h1 big">@T["Handoff_Trail"]</h1>
+        <EndHero Game="handoff" Title="@T["Handoff_Trail"]" />
         <section class="stack">
             @foreach (var (player, received, right) in Game.Trail())
             {

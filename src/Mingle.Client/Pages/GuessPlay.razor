@@ -8,7 +8,7 @@
 {
     <main class="main center-screen">
         <p class="muted">@T["Handoff_NotStarted"]</p>
-        <a class="btn" href="setup">@T["Home_NewGame"]</a>
+        <a class="btn" href="">@T["End_Home"]</a>
     </main>
 }
 else if (game.Stage != GuessStage.Ended)
@@ -18,7 +18,17 @@ else if (game.Stage != GuessStage.Ended)
     var last = game.Index + 1 >= game.Count;
     <header class="top spread">
         <span class="muted">@T["Facts_ItemOf", game.Index + 1, game.Count]</span>
-        <button class="text-btn" @onclick="game.End">@T["Play_End"]</button>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="() => { confirmEnd = false; game.End(); }">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
     </header>
     <main class="main">
         @*
@@ -55,7 +65,7 @@ else if (game.Stage != GuessStage.Ended)
 else
 {
     <main class="main">
-        <h1 class="h1 big">@T["End_Title"]</h1>
+        <EndHero Game="guess" />
         <GuessScores Scores="game.Scores" NameOf="id => Session.PlayerById(id).Name" Awards="true" />
     </main>
     <footer class="foot">
@@ -65,6 +75,8 @@ else
 }
 
 @code {
+    private bool confirmEnd;
+
     /// <summary>The next card as it will look, under the top one: its question and the next guessers.</summary>
     private RenderFragment? NextFace(GuessGame game)
     {

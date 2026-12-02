@@ -8,13 +8,13 @@
 {
     <main class="main center-screen">
         <p class="muted">@T["Handoff_NotStarted"]</p>
-        <a class="btn" href="setup">@T["Home_NewGame"]</a>
+        <a class="btn" href="">@T["End_Home"]</a>
     </main>
 }
 else if (game.Stage == OddStage.Ended)
 {
     <main class="main center-screen">
-        <h1 class="h1 big">@T["End_Title"]</h1>
+        <EndHero Game="odd" />
         <p class="muted">@T["Odd_EndHint"]</p>
     </main>
     <footer class="foot">
@@ -26,7 +26,17 @@ else
 {
     <header class="top spread">
         <span class="muted">@T["Odd_RoundOf", game.Index + 1, game.Count]</span>
-        <button class="text-btn" @onclick="game.End">@T["Play_End"]</button>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="() => { confirmEnd = false; game.End(); }">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
     </header>
     @if (game.Stage == OddStage.Answering && Session.Read < Session.Players.Length)
     {
@@ -99,6 +109,8 @@ else
 }
 
 @code {
+    private bool confirmEnd;
+
     private bool showing;
     private readonly HashSet<string> accused = [];
 

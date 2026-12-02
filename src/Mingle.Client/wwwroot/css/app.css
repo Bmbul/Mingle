@@ -34,8 +34,8 @@
     --text: #F2F1EE;
     --text-soft: #D6D5DC;
     --muted: #A8A7B0;
-    --accent: #FF8A65;
-    --accent-hover: #FF9A7A;
+    --accent: #FF7A59;
+    --accent-hover: #FF8D70;
     --accent-text: #FF9A76;
     --on-accent: #1A1210;
     --accent-tint: #24191A;
@@ -158,15 +158,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 :lang(hy) .label, :lang(hy) .kind { text-transform: none; letter-spacing: .02em; }
 
 .row.gap { display: flex; gap: 8px; }
-.confirm {
-    margin: 8px 20px 0; padding: 16px; border-radius: var(--radius); display: flex; flex-direction: column; gap: 12px;
-    background: var(--surface); border: 1px solid var(--accent);
-}
+
 
 /* Online rooms */
 .code-field { font-size: 28px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; text-align: center; }
-.room-code-card { align-items: stretch; gap: 10px; }
-.room-code { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: .18em; text-align: center; }
 .player-line { display: flex; align-items: center; gap: 12px; min-height: 52px; }
 .player-line.away { opacity: 0.55; }
 .lang-tag { font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--border-strong); border-radius: 8px; padding: 3px 7px; }
@@ -840,21 +835,27 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .play-tile-text { display: flex; flex-direction: column; gap: 4px; }
 .play-tile-title { font-size: 28px; font-weight: 800; line-height: 1.15; }
 .play-tile-sub { font-size: 15px; font-weight: 600; }
-.join-bar {
-    display: flex; gap: 8px; align-items: center; padding: 8px 8px 8px 16px; border-radius: 22px;
+.join-card {
+    display: flex; flex-direction: column; gap: 10px; padding: 8px 16px; border-radius: 22px;
     background: var(--surface); border: 1px solid var(--border);
 }
-.join-bar label { font-size: 14px; color: var(--muted); white-space: nowrap; }
-.join-bar input {
-    flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text);
-    font: inherit; font-size: 20px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+.join-card:focus-within { border-color: #4CC9F0; }
+.join-card.open { padding: 8px 16px 16px; }
+.join-card label { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.join-card input {
+    flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--text); font: inherit;
 }
-.join-bar input:focus { outline: none; }
-.join-bar:focus-within { border-color: #4CC9F0; }
-.join-bar button {
-    min-height: 44px; padding: 0 16px; border-radius: 16px; border: 0; cursor: pointer;
-    background: #4CC9F0; color: #06212C; font: inherit; font-size: 15px; font-weight: 800;
+.join-card input:focus { outline: none; }
+.join-card-code, .join-card-name { display: flex; gap: 12px; align-items: center; }
+.join-card-code input { font-size: 20px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+.join-card-name { border-top: 1px solid var(--border); padding-top: 8px; }
+.join-card-name input { font-size: 17px; font-weight: 700; }
+.join-card .error-inline { margin: 0; }
+.join-card-go {
+    min-height: 52px; border-radius: 16px; border: 0; cursor: pointer;
+    background: #4CC9F0; color: #06212C; font: inherit; font-size: 17px; font-weight: 800;
 }
+.join-card-go:disabled { opacity: 0.45; cursor: default; }
 .recent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .recent-tile {
     display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 104px; padding: 14px;
@@ -941,3 +942,106 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .pick-tile.on .pick-tile-check { background: #14110F; border-color: #14110F; color: var(--tile); }
 .pick-tile-name { min-width: 0; font-size: clamp(13px, 4vw, 16px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
 .pick-tile-count { font-size: 13px; font-weight: 600; opacity: 0.75; }
+
+/* Online lobby: the code on a bright card, the game in its colour, players with coloured initials */
+.room-code-card {
+    display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 18px; border-radius: 26px;
+    background: #4CC9F0; color: #06212C;
+}
+.room-code-label { margin: 0; font-size: 14px; font-weight: 700; text-align: center; opacity: 0.8; }
+.room-code { margin: 0 0 6px; font-size: 52px; font-weight: 800; letter-spacing: .18em; text-align: center; color: #06212C; }
+.room-share {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border-radius: 16px; border: 0;
+    background: #06212C; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+}
+.lobby-game {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px;
+    background: color-mix(in srgb, var(--tile) 14%, var(--surface)); border: 2px solid color-mix(in srgb, var(--tile) 45%, transparent);
+}
+.lobby-game-icon {
+    flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+    background: var(--tile); color: #14110F;
+}
+.player-line .avatar { background: var(--tile, var(--accent-soft)); color: #14110F; font-weight: 800; }
+
+/* New look for every "picked" state (option cards, chips, switches): a light fill with dark text, like the
+   one phone / online switch, instead of the old coral outline on brown. */
+.option.on, .tile.on, .check-row.on { background: var(--text); border: 2px solid var(--text); color: var(--bg); }
+.option.on .muted, .tile.on .muted, .check-row.on .muted { color: rgba(15, 15, 20, 0.7); }
+.option { border-radius: 20px; }
+.chip { font-weight: 700; }
+.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.seg { border-radius: 18px; padding: 4px; background: var(--surface); }
+.seg button { border-radius: 14px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.seg button.on { background: var(--text); color: var(--bg); }
+.seg.on { background: var(--text); color: var(--bg); }
+
+/* Finish screens: a trophy card in the game's colour, colour award cards, and a ranked scoreboard */
+.end-hero {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 18px 22px; border-radius: 28px;
+    background: var(--tile); color: #14110F; text-align: center;
+}
+.end-hero-icon {
+    width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center; background: rgba(20, 17, 15, 0.14);
+}
+.end-hero-icon .ic { stroke-width: 2; }
+.end-hero-title { margin: 0; font-size: 30px; font-weight: 800; line-height: 1.15; }
+.end-hero-game {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 12px;
+    background: rgba(20, 17, 15, 0.14); font-size: 14px; font-weight: 700;
+}
+.center-screen .end-hero { align-self: stretch; }
+
+.card.award {
+    --tile: #FFD23F; gap: 2px; padding: 14px 16px; border: 0; border-radius: 20px;
+    background: var(--tile); color: #14110F;
+}
+.card.award:nth-of-type(6n+2) { --tile: #FF6FB5; }
+.card.award:nth-of-type(6n+3) { --tile: #4CC9F0; }
+.card.award:nth-of-type(6n+4) { --tile: #A78BFA; }
+.card.award:nth-of-type(6n+5) { --tile: #3DDC97; }
+.card.award:nth-of-type(6n+6) { --tile: #FF7A59; }
+.card.award .label { color: rgba(20, 17, 15, 0.72); }
+.card.award .h2 { color: #14110F; font-weight: 800; }
+.card.award .muted { color: rgba(20, 17, 15, 0.72); }
+
+.scoreboard { counter-reset: rank; }
+.scoreboard .score-line { counter-increment: rank; min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border); font-weight: 700; }
+.scoreboard .score-line::before {
+    content: counter(rank); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 800;
+}
+.scoreboard .score-line:first-of-type { background: color-mix(in srgb, #FFD23F 16%, var(--surface)); border-color: color-mix(in srgb, #FFD23F 55%, transparent); }
+.scoreboard .score-line:first-of-type::before { background: #FFD23F; color: #14110F; }
+.scoreboard .score-points { font-size: 20px; }
+
+/* "End the game?": a bottom sheet over a dimmed screen, in the new look */
+.confirm {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 560px; margin: 0 auto;
+    display: flex; flex-direction: column; align-items: stretch; gap: 18px; text-align: center;
+    padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0;
+    background: var(--surface);
+    animation: confirm-up 0.18s ease-out;
+}
+/* A full-screen layer behind the sheet: dims the game and catches every tap, so nothing under it can be pressed. */
+.confirm::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.6); }
+.confirm::before {
+    content: "🏁"; align-self: center; width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center;
+    font-size: 32px; background: #FFD23F;
+}
+.confirm .h2 { font-size: 24px; font-weight: 800; }
+.confirm .row { flex-direction: column; gap: 10px; }
+.confirm .btn2, .confirm .btn { min-height: 54px; border-radius: 18px; font-size: 17px; font-weight: 800; }
+.confirm .btn2 { background: var(--text); color: var(--bg); border: 0; }
+@keyframes confirm-up { from { bottom: -40px; opacity: 0; } to { bottom: 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .confirm { animation: none; } }
+
+/* Other bottom sheets (save a deck, delete a deck, the deck editor's helpers): same look as "End the game?" */
+.sheet-backdrop { background: rgba(0, 0, 0, 0.6); }
+.sheet {
+    gap: 16px; padding: 24px 20px calc(22px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0;
+    animation: confirm-up 0.18s ease-out;
+}
+.sheet .h2 { font-size: 22px; font-weight: 800; }
+.sheet .btn, .sheet .btn2 { min-height: 54px; border-radius: 18px; font-weight: 800; }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }

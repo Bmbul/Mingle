@@ -672,7 +672,6 @@
   <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Все на одном телефоне — передавайте его друг другу.</value></data>
   <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Каждый на своём телефоне — вы получите комнату, чтобы позвать остальных.</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
-  <data name="Home_JoinShort" xml:space="preserve"><value>Войти</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Недавно играли</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 телефон</value></data>
   <data name="Home_ModeOnline" xml:space="preserve"><value>онлайн</value></data>

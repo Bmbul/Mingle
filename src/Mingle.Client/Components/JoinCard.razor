@@ -1,0 +1,87 @@
+@inject Text T
+@inject RoomClient Rooms
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@* Join a room from one card: the code first; once there is one, your name and Join appear below it. *@
+<form class="join-card @(Open ? "open" : "")" @onsubmit="JoinRoom" @onsubmit:preventDefault>
+    <div class="join-card-code">
+        <label for="join-code">@T["Home_HaveCode"]</label>
+        <input id="join-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"
+               @bind="code" @bind:event="oninput" />
+    </div>
+    @if (Open)
+    {
+        <div class="join-card-name">
+            <label for="join-name">@T["Setup_YourName"]</label>
+            <input id="join-name" maxlength="24" autocomplete="nickname"
+                   @bind="name" @bind:event="oninput" />
+        </div>
+        @if (error is not null)
+        {
+            <p class="error-inline" role="alert">@error</p>
+        }
+        <button type="submit" class="join-card-go" disabled="@(!CanJoin || busy)">@T["Join_Button"]</button>
+    }
+</form>
+
+@code {
+    /// <summary>A code from an invite link; the name field shows straight away.</summary>
+    [Parameter] public string? Code { get; set; }
+
+    private string code = "";
+    private string name = "";
+    private bool busy;
+    private string? error;
+
+    private string Clean => code.Trim().ToUpperInvariant();
+    private bool Open => Clean.Length > 0;
+    private bool CanJoin => Clean.Length == 4 && !string.IsNullOrWhiteSpace(name);
+
+    protected override async Task OnInitializedAsync()
+    {
+        code = (Code ?? "").ToUpperInvariant();
+        name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") ?? "";
+
+        // Already sitting in this room on this device: go straight back in.
+        if (Clean.Length == 4 && await TryRejoin()) Nav.NavigateTo($"room/{Clean}", replace: true);
+    }
+
+    private async Task<bool> TryRejoin()
+    {
+        try { return await Rooms.RejoinSaved(Clean); }
+        catch (Exception) { return false; }
+    }
+
+    private async Task JoinRoom()
+    {
+        if (!CanJoin || busy) return;
+        busy = true;
+        error = null;
+        try
+        {
+            if (await TryRejoin())
+            {
+                Nav.NavigateTo($"room/{Clean}");
+                return;
+            }
+            await JS.InvokeVoidAsync("mingle.set", "mingle.name", name.Trim());
+            var result = await Rooms.JoinRoom(Clean, name.Trim(), Text.UiLang);
+            Nav.NavigateTo($"room/{result.RoomCode}");
+        }
+        catch (Microsoft.AspNetCore.SignalR.HubException ex)
+        {
+            error = ex.Message.Contains("Room not found", StringComparison.Ordinal) ? T["Online_RoomNotFound"]
+                : ex.Message.Contains("already started", StringComparison.Ordinal) ? T["Join_Started"]
+                : T["Online_ConnectFailed"];
+        }
+        catch (Exception)
+        {
+            error = T["Online_ConnectFailed"];
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

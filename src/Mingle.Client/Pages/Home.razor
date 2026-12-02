@@ -2,7 +2,6 @@
 @inject Text T
 @inject GameSession Session
 @inject RecentGames Recents
-@inject NavigationManager Nav
 
 <PageTitle>Mingle</PageTitle>
 
@@ -38,12 +37,7 @@
         </a>
     </div>
 
-    <form class="join-bar" @onsubmit="Join" @onsubmit:preventDefault>
-        <label for="home-code">@T["Home_HaveCode"]</label>
-        <input id="home-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"
-               @bind="code" @bind:event="oninput" />
-        <button type="submit">@T["Home_JoinShort"]</button>
-    </form>
+    <JoinCard />
 
     @if (recent.Count > 0)
     {
@@ -72,15 +66,7 @@
 </main>
 
 @code {
-    private string code = "";
     private IReadOnlyList<RecentGames.Entry> recent = [];
 
     protected override async Task OnInitializedAsync() => recent = await Recents.GetAsync();
-
-    /// <summary>A whole code goes straight to that room; anything else opens the join page to finish it.</summary>
-    private void Join()
-    {
-        var c = code.Trim().ToUpperInvariant();
-        Nav.NavigateTo(c.Length == 4 ? $"join/{c}" : "join");
-    }
 }

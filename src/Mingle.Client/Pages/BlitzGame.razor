@@ -11,19 +11,19 @@
 {
     <main class="main center-screen">
         <p class="muted">@T["Blitz_NotStarted"]</p>
-        <a class="btn" href="setup">@T["Home_NewGame"]</a>
+        <a class="btn" href="">@T["End_Home"]</a>
     </main>
 }
 else if (Game.Finished)
 {
     <main class="main">
-        <h1 class="h1 big">@T["Blitz_Results"]</h1>
-        <section class="stack">
+        <EndHero Game="blitz" Title="@T["Blitz_Results"]" />
+        <section class="stack-tight scoreboard">
             @foreach (var (player, answered) in Game.Ranking())
             {
-                <div class="card blitz-score">
-                    <span class="row-title grow">@player.Name</span>
-                    <span class="blitz-count">@answered</span>
+                <div class="score-line">
+                    <span class="grow">@player.Name</span>
+                    <span class="score-points">@answered</span>
                 </div>
             }
         </section>

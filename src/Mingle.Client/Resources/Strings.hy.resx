@@ -663,7 +663,6 @@
   <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Բոլորը մեկ հեռախոսով. փոխանցեք այն իրար։</value></data>
   <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Ամեն մեկն իր հեռախոսով. կստանաք սենյակ՝ մյուսներին հրավիրելու համար։</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Ունե՞ս կոդ</value></data>
-  <data name="Home_JoinShort" xml:space="preserve"><value>Միանալ</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Վերջերս խաղացել եք</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 հեռախոս</value></data>
   <data name="Home_ModeOnline" xml:space="preserve"><value>առցանց</value></data>

@@ -14,11 +14,11 @@
     if (state.Phase == GamePhase.Ended)
     {
         <main class="main">
-            <h1 class="h1 big">@T["End_Title"]</h1>
+            <EndHero Game="questions" />
             <p class="muted lead">@T.Plural("End_Played", state.History.Count)</p>
         </main>
         <footer class="foot">
-            <a class="btn" href="setup">@T["End_NewGame"]</a>
+            <a class="btn" href="setup?game=questions">@T["End_PlayAgain"]</a>
             <a class="btn2" href="" @onclick="Session.Clear">@T["End_Home"]</a>
         </footer>
     }

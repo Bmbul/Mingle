@@ -25,52 +25,25 @@ else if (room.Stage == RoomStage.Lobby)
         <button class="text-btn" @onclick="LeaveRoom">@T["Online_Leave"]</button>
     </header>
     <main class="main">
-        <div class="card room-code-card">
-            <p class="label">@T["Join_Code"]</p>
+        @{ var game = LobbyGame(room); }
+        <div class="room-code-card">
+            <p class="room-code-label">@T["Join_Code"]</p>
             <p class="room-code" aria-label="@string.Join(" ", room.Code.ToCharArray())">@room.Code</p>
-            <button class="btn2" @onclick="Share">@T["Lobby_Share"]</button>
+            <button class="room-share" @onclick="Share"><Icon Name="share" Size="18" />@T["Lobby_Share"]</button>
             @if (shareNote is not null)
             {
-                <p class="muted small center" role="status">@shareNote</p>
+                <p class="small center" role="status">@shareNote</p>
             }
         </div>
+        <div class="lobby-game" style="--tile:@game.Color">
+            <span class="lobby-game-icon"><Icon Name="@game.Icon" Size="22" /></span>
+            <span class="row-title">@T[game.NameKey]</span>
+        </div>
 
-        @if (room.Settings.Facts is { } factGame)
-        {
-            <p class="muted center"><Icon Name="idea" Size="16" /> @T[$"Facts_{factGame.Kind}"]</p>
-        }
-        @if (room.Settings.Guess is not null)
-        {
-            <p class="muted center"><Icon Name="target" Size="16" /> @T["Guess_Game"]</p>
-        }
-        @if (room.Settings.Odd is not null)
-        {
-            <p class="muted center"><Icon Name="eye" Size="16" /> @T["Odd_Game"]</p>
-        }
-        @if (room.Settings.Never is not null)
-        {
-            <p class="muted center"><Icon Name="flame" Size="16" /> @T["Never_Game"]</p>
-        }
-        @if (room.Settings.Closest is not null)
-        {
-            <p class="muted center"><Icon Name="hash" Size="16" /> @T["Closest_Game"]</p>
-        }
-        @if (room.Settings.Mirror is not null)
-        {
-            <p class="muted center"><Icon Name="scale" Size="16" /> @T["Mirror_Game"]</p>
-        }
-        @if (room.Settings.Auction is not null)
-        {
-            <p class="muted center"><Icon Name="coin" Size="16" /> @T["Auction_Game"]</p>
-        }
-        @if (room.Settings.Match is not null)
-        {
-            <p class="muted center"><Icon Name="layers" Size="16" /> @T["Match_Game"]</p>
-        }
         <h2 class="label">@T["Setup_Players"] · @room.Players.Length</h2>
-        @foreach (var player in room.Players)
+        @foreach (var (player, i) in room.Players.Select((p, i) => (p, i)))
         {
-            <div class="player-line @(player.Connected ? "" : "away")">
+            <div class="player-line @(player.Connected ? "" : "away")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]">
                 <span class="avatar" aria-hidden="true">@player.Name[..1].ToUpperInvariant()</span>
                 <span class="grow">
                     <span class="row-title">@player.Name@(player.Id == room.YouId ? $" ({T["Online_You"]})" : "")</span>
@@ -106,18 +79,20 @@ else if (room.Stage == RoomStage.Lobby)
             <h2 class="label">@T["Lobby_YourDeck"]</h2>
             <p class="muted small">@T["Lobby_YourDeckHint"]</p>
             @* Only decks with cards everyone in the room can read. *@
-            @foreach (var deck in decks.Where(d => d.Style == DeckStyle.Questions && (d.CountReadableBy(RoomLanguages(room)) > 0 || room.You?.DeckId == d.Id)))
-            {
-                var on = room.You?.DeckId == deck.Id;
-                <button class="check-row @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
-                        @onclick="() => Rooms.BringDeck(on ? null : deck.Id)">
-                    <span class="box round @(on ? "on" : "")" aria-hidden="true">@if (on) { <Icon Name="check" Size="14" Stroke="3" /> }</span>
-                    <span class="grow">
-                        <span class="row-title">@deck.NameFor(Text.UiLang)</span>
-                        <span class="muted small">@T.Plural("Cards", deck.CountReadableBy(RoomLanguages(room)))</span>
-                    </span>
-                </button>
-            }
+            <div class="pick-grid">
+                @foreach (var (deck, i) in decks.Where(d => d.Style == DeckStyle.Questions && (d.CountReadableBy(RoomLanguages(room)) > 0 || room.You?.DeckId == d.Id)).Select((d, i) => (d, i)))
+                {
+                    var on = room.You?.DeckId == deck.Id;
+                    <button type="button" class="pick-tile @(on ? "on" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+                            aria-pressed="@(on ? "true" : "false")" @onclick="() => Rooms.BringDeck(on ? null : deck.Id)">
+                        <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
+                        <span class="pick-tile-bottom">
+                            <span class="pick-tile-count">@T.Plural("Cards", deck.CountReadableBy(RoomLanguages(room)))</span>
+                            <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> }</span>
+                        </span>
+                    </button>
+                }
+            </div>
         }
     </main>
     <footer class="foot">
@@ -230,7 +205,7 @@ else if (room.Stage == RoomStage.Playing && room.Game is { } game)
 else if (room.Summary is { } summary)
 {
     <main class="main">
-        <h1 class="h1 big">@T["End_Title"]</h1>
+        <EndHero Game="questions" />
         <p class="muted lead">@T.Plural("End_Played", summary.Played + summary.Passed)</p>
     </main>
     <footer class="foot">
@@ -279,6 +254,18 @@ else if (room.Summary is { } summary)
 }
 
 @code {
+    /// <summary>The room's game as the games screen shows it, for its colour, icon and name.</summary>
+    private static GameInfo LobbyGame(RoomView room) => GameCatalog.Find(
+        room.Settings.Facts is { } f ? f.Kind switch { FactGameKind.WhoseFact => "whosefact", FactGameKind.TrueOrFalse => "trueorfalse", _ => "onetruth" }
+        : room.Settings.Guess is not null ? "guess"
+        : room.Settings.Odd is not null ? "odd"
+        : room.Settings.Never is not null ? "never"
+        : room.Settings.Closest is not null ? "closest"
+        : room.Settings.Mirror is not null ? "mirror"
+        : room.Settings.Auction is not null ? "auction"
+        : room.Settings.Match is not null ? "match"
+        : "questions")!;
+
     [Parameter] public string Code { get; set; } = "";
 
     private bool confirmEnd;

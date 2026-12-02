@@ -174,7 +174,7 @@ else if (view.Item is { } item && view.Stage is FactStage.Showing or FactStage.R
 else
 {
     <main class="main">
-        <h1 class="h1 big">@T["End_Title"]</h1>
+        <EndHero Game="@(settings.Kind switch { FactGameKind.WhoseFact => "whosefact", FactGameKind.TrueOrFalse => "trueorfalse", _ => "onetruth" })" />
         @foreach (var (title, who) in Awards(view))
         {
             <div class="card award">

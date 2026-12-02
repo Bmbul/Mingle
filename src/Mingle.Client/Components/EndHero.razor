@@ -1,0 +1,21 @@
+@inject Text T
+
+@* The top of every finish screen: a card in the game's colour with a trophy, the title and the game's name. *@
+<header class="end-hero" style="--tile:@(Info?.Color ?? "#FF7A59")">
+    <span class="end-hero-icon"><Icon Name="trophy" Size="34" /></span>
+    <h1 class="end-hero-title">@(Title ?? T["End_Title"])</h1>
+    @if (Info is { } game)
+    {
+        <span class="end-hero-game"><Icon Name="@game.Icon" Size="16" />@T[game.NameKey]</span>
+    }
+</header>
+
+@code {
+    /// <summary>The game id as the games screen knows it (<c>closest</c>, <c>never</c>…), for its colour and name.</summary>
+    [Parameter] public string? Game { get; set; }
+
+    /// <summary>A title other than "Good game".</summary>
+    [Parameter] public string? Title { get; set; }
+
+    private GameInfo? Info => GameCatalog.Find(Game);
+}
