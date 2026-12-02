@@ -7,7 +7,9 @@
     <h2 class="label">@T["Closest_Scores"]</h2>
     @foreach (var s in Scores)
     {
-        <div class="score-line">
+        var rank = Scores.Count(x => x.Points > s.Points) + 1;
+        <div class="score-line @(rank == 1 && s.Points > 0 ? "lead" : "")">
+            <span class="rank" aria-hidden="true">@rank</span>
             <span class="grow">@NameOf(s.PlayerId)</span>
             @if (Awards && s == Sharpest)
             {

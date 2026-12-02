@@ -27,9 +27,15 @@
 
     @if (slider)
     {
+        @* Our own track and thumb (same size in every browser), so each label sits exactly where its number is. *@
         <input class="numpick-slider" type="range" min="0" max="1000" step="1" aria-label="@T["Closest_YourGuess"]" disabled="@Disabled"
-               value="@SliderPos" @oninput="Slid" />
-        <div class="numpick-ticks muted small" aria-hidden="true"><span>0</span><span>10</span><span>100</span><span>1K</span><span>10K</span><span>100K</span><span>1M</span><span>10M</span></div>
+               value="@SliderPos" @oninput="Slid" style="--p:@((SliderPos / 1000.0).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture))" />
+        <div class="numpick-ticks muted small" aria-hidden="true">
+            @foreach (var (label, k) in TickLabels.Select((l, k) => (l, k)))
+            {
+                <span style="--k:@k">@label</span>
+            }
+        </div>
     }
     else
     {
@@ -48,6 +54,9 @@
     private static readonly string[] Keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "."];
     private const int MaxDigits = 10;
     private const double Decades = 7; // the slider runs from 0 to 10 million
+
+    /// <summary>One label per power of ten: label k marks 10^k, a seventh of the track further each time.</summary>
+    private static readonly string[] TickLabels = ["0", "10", "100", "1K", "10K", "100K", "1M", "10M"];
     private const string ModeKey = "mingle.numberInput";
 
     /// <summary>The way this phone enters numbers, once read (shared by every picker on the page).</summary>
@@ -130,7 +139,15 @@
     private void Slid(ChangeEventArgs e)
     {
         if (!int.TryParse(e.Value?.ToString(), out var pos)) return;
-        digits = Plain(Nice(Math.Pow(10, pos / 1000.0 * Decades) - 1));
+        // On a tick (within a few steps of it) the slider gives that tick's round number: 10 000, not 9 900.
+        var decade = pos / 1000.0 * Decades;
+        var tick = Math.Round(decade);
+        if (Math.Abs(decade - tick) < 0.03)
+        {
+            digits = tick == 0 ? "0" : Plain(Math.Pow(10, tick));
+            return;
+        }
+        digits = Plain(Nice(Math.Pow(10, decade) - 1));
     }
 
     private void Step(int direction)

@@ -19,9 +19,12 @@ else if (Game.Finished)
     <main class="main">
         <EndHero Game="blitz" Title="@T["Blitz_Results"]" />
         <section class="stack-tight scoreboard">
-            @foreach (var (player, answered) in Game.Ranking())
+            @{ var ranking = Game.Ranking(); }
+            @foreach (var (player, answered) in ranking)
             {
-                <div class="score-line">
+                var rank = ranking.Count(x => x.Item2 > answered) + 1;
+                <div class="score-line @(rank == 1 && answered > 0 ? "lead" : "")">
+                    <span class="rank" aria-hidden="true">@rank</span>
                     <span class="grow">@player.Name</span>
                     <span class="score-points">@answered</span>
                 </div>

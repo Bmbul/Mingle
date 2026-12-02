@@ -449,7 +449,7 @@
   <data name="Guess_YourAnswer" xml:space="preserve"><value>Your answer</value></data>
   <data name="Guess_YourGuess" xml:space="preserve"><value>Your guess</value></data>
   <data name="Guess_Send" xml:space="preserve"><value>Send</value></data>
-  <data name="Guess_ShowNow" xml:space="preserve"><value>Show the answers now</value></data>
+  <data name="Guess_ShowNow" xml:space="preserve"><value>Reveal now</value></data>
   <data name="Guess_RealAnswer" xml:space="preserve"><value>{0}'s answer</value></data>
   <data name="Guess_NoGuess" xml:space="preserve"><value>no guess written</value></data>
   <data name="Guess_AwardKnowsAll" xml:space="preserve"><value>🧠 Knows everyone best</value></data>

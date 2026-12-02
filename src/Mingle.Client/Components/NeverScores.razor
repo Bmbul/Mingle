@@ -31,7 +31,9 @@
     <h2 class="label">@T[ShowPoints ? "Facts_Scores" : "Never_Tally"]</h2>
     @foreach (var score in ShowPoints ? Scores : [.. Scores.OrderByDescending(s => s.Done)])
     {
-        <div class="score-line">
+        var rank = Scores.Count(x => (ShowPoints ? x.Points : x.Done) > (ShowPoints ? score.Points : score.Done)) + 1;
+        <div class="score-line @(rank == 1 && (ShowPoints ? score.Points : score.Done) > 0 ? "lead" : "")">
+            <span class="rank" aria-hidden="true">@rank</span>
             <span class="grow">@NameOf(score.PlayerId)</span>
             <span class="muted small">@T["Never_DoneCount", score.Done]</span>
             @if (ShowPoints)

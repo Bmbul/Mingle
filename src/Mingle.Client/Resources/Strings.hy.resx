@@ -449,7 +449,7 @@
   <data name="Guess_YourAnswer" xml:space="preserve"><value>Քո պատասխանը</value></data>
   <data name="Guess_YourGuess" xml:space="preserve"><value>Քո կռահումը</value></data>
   <data name="Guess_Send" xml:space="preserve"><value>Ուղարկել</value></data>
-  <data name="Guess_ShowNow" xml:space="preserve"><value>Ցույց տալ պատասխանները հիմա</value></data>
+  <data name="Guess_ShowNow" xml:space="preserve"><value>Բացել հիմա</value></data>
   <data name="Guess_RealAnswer" xml:space="preserve"><value>Պատասխանը՝ {0}</value></data>
   <data name="Guess_NoGuess" xml:space="preserve"><value>կռահում չի գրել</value></data>
   <data name="Guess_AwardKnowsAll" xml:space="preserve"><value>🧠 Բոլորին ամենալավն է ճանաչում</value></data>

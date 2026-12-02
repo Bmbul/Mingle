@@ -455,7 +455,7 @@
   <data name="Guess_YourAnswer" xml:space="preserve"><value>Твой ответ</value></data>
   <data name="Guess_YourGuess" xml:space="preserve"><value>Твоя догадка</value></data>
   <data name="Guess_Send" xml:space="preserve"><value>Отправить</value></data>
-  <data name="Guess_ShowNow" xml:space="preserve"><value>Показать ответы сейчас</value></data>
+  <data name="Guess_ShowNow" xml:space="preserve"><value>Открыть сейчас</value></data>
   <data name="Guess_RealAnswer" xml:space="preserve"><value>Ответ: {0}</value></data>
   <data name="Guess_NoGuess" xml:space="preserve"><value>без догадки</value></data>
   <data name="Guess_AwardKnowsAll" xml:space="preserve"><value>🧠 Знает всех лучше всех</value></data>

@@ -19,13 +19,15 @@
         </div>
     }
 }
-@if (!Scores.IsEmpty)
+@if (!Scores.IsEmpty && (Awards || Scores.Any(s => s.Points > 0)))
 {
     <section class="stack-tight scoreboard" aria-label="@T["Facts_Scores"]">
         <h2 class="label">@T["Facts_Scores"]</h2>
         @foreach (var score in Scores)
         {
-            <div class="score-line">
+            var rank = Scores.Count(x => x.Points > score.Points) + 1;
+        <div class="score-line @(rank == 1 && score.Points > 0 ? "lead" : "")">
+            <span class="rank" aria-hidden="true">@rank</span>
                 <span class="grow">@NameOf(score.PlayerId)</span>
                 <span class="score-points">@score.Points</span>
             </div>

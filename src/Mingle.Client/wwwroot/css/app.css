@@ -70,6 +70,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .app {
     max-width: 480px;
+    min-height: 100vh;
     min-height: 100dvh;
     margin: 0 auto;
     display: flex;
@@ -570,7 +571,7 @@ button.guess-answer { cursor: pointer; }
 .swipe-stack::before { transform: translateY(26px) scale(0.9); opacity: 0.45; color: transparent; }
 .swipe-stack .swipe-card { position: relative; z-index: 1; }
 .swipe-deck .card-face { position: relative; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35); }
-.swipe-deck .card-face:not(.compact) { min-height: min(56dvh, 520px); justify-content: center; padding: 56px 24px 28px; gap: 18px; }
+.swipe-deck .card-face:not(.compact) { min-height: min(56vh, 520px); min-height: min(56dvh, 520px); justify-content: center; padding: 56px 24px 28px; gap: 18px; }
 .swipe-deck .card-face:not(.compact) .kind { position: absolute; top: 24px; left: 24px; right: 24px; }
 .swipe-deck .card-face:not(.compact) .prompt { font-size: 30px; }
 /* The first card ever: a gentle side-to-side nudge, until the first real swipe. */
@@ -666,11 +667,11 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
     /* From the cool end (1) to the warm end (10), so the scale reads at a glance. */
     --c: color-mix(in srgb, #8c7bff calc((1 - var(--t)) * 100%), var(--accent));
     min-height: 52px; padding: 0; border-radius: 10px; cursor: pointer; font: inherit; font-size: 17px; font-weight: 800;
-    color: var(--text); background: color-mix(in srgb, var(--c) 18%, var(--surface)); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
+    color: var(--text); background: var(--surface); background: color-mix(in srgb, var(--c) 18%, var(--surface)); border: 1px solid var(--border); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent);
     transition: transform .12s ease, background .12s ease;
 }
 .mirror-step:hover { border-color: var(--c); }
-.mirror-step.on { background: var(--c); color: var(--on-accent); transform: scale(1.12); box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 45%, transparent); }
+.mirror-step.on { background: var(--c); color: var(--on-accent); transform: scale(1.12); box-shadow: none; box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 45%, transparent); }
 .mirror-legend { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
 .mirror-legend span:last-child { text-align: right; }
 .mirror-track { position: relative; height: 84px; margin: 4px 14px 0; }
@@ -742,8 +743,8 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .admin-text .lang-tag { flex: none; }
 .admin-text.suggest { color: var(--accent-soft-text); }
 .admin-issue { margin: 0; font-size: 13px; padding: 4px 8px; border-radius: 8px; }
-.admin-issue.err { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); }
-.admin-issue.warn { color: #F2C66D; background: color-mix(in srgb, #F2C66D 10%, transparent); }
+.admin-issue.err { color: var(--danger); background: var(--surface); background: color-mix(in srgb, var(--danger) 12%, transparent); }
+.admin-issue.warn { color: #F2C66D; background: var(--surface); background: color-mix(in srgb, #F2C66D 10%, transparent); }
 .admin-err { color: var(--danger); }
 .admin-review { border-left: 3px solid var(--accent); padding: 4px 0 4px 10px; display: flex; flex-direction: column; gap: 4px; }
 .admin-review .small { margin: 0; color: var(--text-soft); }
@@ -928,8 +929,8 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .pick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pick-tile {
     display: flex; flex-direction: column; align-items: stretch; gap: 10px; min-height: 104px; padding: 14px 12px;
-    border-radius: 22px; border: 2px solid color-mix(in srgb, var(--tile) 40%, transparent);
-    background: color-mix(in srgb, var(--tile) 12%, var(--surface)); color: var(--text);
+    border-radius: 22px; border: 2px solid var(--tile, var(--border)); border: 2px solid color-mix(in srgb, var(--tile) 40%, transparent);
+    background: var(--surface); background: color-mix(in srgb, var(--tile) 12%, var(--surface)); color: var(--text);
     font: inherit; text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s;
 }
 .pick-tile:hover { border-color: var(--tile); }
@@ -937,7 +938,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .pick-tile-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
 .pick-tile-check {
     flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-    border: 2px solid color-mix(in srgb, var(--tile) 60%, transparent);
+    border: 2px solid var(--tile, var(--border)); border: 2px solid color-mix(in srgb, var(--tile) 60%, transparent);
 }
 .pick-tile.on .pick-tile-check { background: #14110F; border-color: #14110F; color: var(--tile); }
 .pick-tile-name { min-width: 0; font-size: clamp(13px, 4vw, 16px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
@@ -956,7 +957,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .lobby-game {
     display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px;
-    background: color-mix(in srgb, var(--tile) 14%, var(--surface)); border: 2px solid color-mix(in srgb, var(--tile) 45%, transparent);
+    background: var(--surface); background: color-mix(in srgb, var(--tile) 14%, var(--surface)); border: 2px solid var(--tile, var(--border)); border: 2px solid color-mix(in srgb, var(--tile) 45%, transparent);
 }
 .lobby-game-icon {
     flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
@@ -1005,14 +1006,19 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .card.award .h2 { color: #14110F; font-weight: 800; }
 .card.award .muted { color: rgba(20, 17, 15, 0.72); }
 
-.scoreboard { counter-reset: rank; }
-.scoreboard .score-line { counter-increment: rank; min-height: 56px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--border); font-weight: 700; }
-.scoreboard .score-line::before {
-    content: counter(rank); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+.scoreboard .score-line { min-height: 52px; padding: 8px 14px; border-radius: 16px; border: 1px solid var(--border); font-weight: 700; }
+/* Equal points share a rank; only a leader with points gets the gold row. */
+.score-line .rank {
+    flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
     background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 800;
 }
-.scoreboard .score-line:first-of-type { background: color-mix(in srgb, #FFD23F 16%, var(--surface)); border-color: color-mix(in srgb, #FFD23F 55%, transparent); }
-.scoreboard .score-line:first-of-type::before { background: #FFD23F; color: #14110F; }
+.scoreboard .score-line.lead { background: var(--surface); background: color-mix(in srgb, #FFD23F 16%, var(--surface)); border-color: #FFD23F; border-color: color-mix(in srgb, #FFD23F 55%, transparent); }
+.score-line.lead .rank { background: #FFD23F; color: #14110F; }
+/* During a game the list sits under the card: smaller rows, so twelve players take half the room. */
+.card-face .scoreboard { gap: 4px; }
+.card-face .scoreboard .score-line { min-height: 40px; padding: 4px 10px; border-radius: 12px; font-size: 15px; }
+.card-face .scoreboard .score-line .rank { width: 24px; height: 24px; font-size: 12px; }
+.card-face .scoreboard .score-points { font-size: 16px; }
 .scoreboard .score-points { font-size: 20px; }
 
 /* "End the game?": a bottom sheet over a dimmed screen, in the new look */
@@ -1045,3 +1051,83 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .sheet .h2 { font-size: 22px; font-weight: 800; }
 .sheet .btn, .sheet .btn2 { min-height: 54px; border-radius: 18px; font-weight: 800; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+/* Two-button switches built from .segs > .seg (keypad / slider): centred pills, not the framed icon switches. */
+.segs { border-radius: 18px; padding: 4px; gap: 4px; }
+.segs > .seg {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 44px; padding: 0 10px;
+    border: 0; border-radius: 14px; background: transparent; color: var(--muted); font: inherit; font-size: 15px; font-weight: 700;
+    white-space: nowrap;
+}
+.segs > .seg.on { background: var(--text); color: var(--bg); }
+
+/* Card questions keep whole words and shrink a little on narrow phones, so a long word never splits. */
+.prompt { overflow-wrap: break-word; }
+.swipe-deck .card-face:not(.compact) .prompt, .swipe-next .prompt { font-size: clamp(22px, 7.2vw, 30px); }
+.swipe-deck .card-face.swipe-panel .prompt { font-size: clamp(19px, 6vw, 24px); }
+.swipe-deck .swipe-panel .card-face .prompt, .swipe-next .swipe-panel .prompt { font-size: clamp(20px, 6.4vw, 26px); }
+
+/* Player buttons (pick who it was): a long name wraps onto two lines instead of running past the edges. */
+.handoff-players .btn2 {
+    white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; font-size: 15px; font-weight: 700;
+    min-height: 52px; padding: 6px 8px; overflow-wrap: anywhere; text-align: center;
+}
+
+/* Auction: quick bids share the row and wrap if they must; wallet names get the room they need. */
+.auction-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.auction-chips .chip { flex: 1 0 auto; justify-content: center; min-width: 48px; padding: 0 12px; }
+.auction-row-name { max-width: 70%; }
+
+/* Older Android browsers without color-mix(): the mirror scale steps keep a plain colour. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+    .mirror-step { --c: var(--accent); }
+}
+
+/* In-game top bar: the card count and the end button as two pills, not a bare coloured link. */
+.top.spread { padding: 10px 16px 4px; }
+.top.spread > span.muted:first-child {
+    padding: 6px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 14px; font-weight: 700;
+}
+.top.spread > .text-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 20px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 14px; font-weight: 700;
+}
+.top.spread > .text-btn[aria-expanded]::before { content: "🏁"; font-size: 14px; }
+.top.spread > .text-btn:hover { border-color: var(--border-strong); }
+
+/* Narrow Android phones (360px) and larger system text */
+.top.spread > span.muted:first-child, .top.spread > .text-btn { white-space: nowrap; flex: none; }
+.play-split .play-tile-title { font-size: clamp(20px, 6vw, 26px); }
+.recent-tile-name { font-size: clamp(13px, 3.9vw, 16px); }
+.mode-switch button { font-size: clamp(12px, 3.8vw, 14px); min-width: 0; }
+@media (max-width: 380px) {
+    .mode-switch button .ic { display: none; }
+    .top.spread { gap: 8px; padding-left: 12px; padding-right: 12px; }
+}
+
+/* The picked step no longer grows or glows outside its box: Safari left that glow behind as a ghost after a
+   swipe. A ring drawn inside the button marks it instead. */
+.mirror-step { transition: background .12s ease; }
+.mirror-step.on { transform: none; box-shadow: inset 0 0 0 2px var(--text); border-color: var(--text); }
+
+/* Number slider: our own track and a 28px thumb in every browser. The thumb's centre runs from 14px to
+   100% − 14px, and each tick label is placed on that same line at its power of ten (k / 7). */
+.numpick-slider {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 36px; margin: 0;
+    background: transparent; cursor: pointer;
+}
+.numpick-slider::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(to right, var(--accent) calc(14px + (100% - 28px) * var(--p, 0)), var(--surface-2) 0);
+}
+.numpick-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--surface-2); }
+.numpick-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+.numpick-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.numpick-slider::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); }
+.numpick-slider:disabled { opacity: 0.5; }
+.numpick-ticks { display: block; position: relative; height: 18px; margin-top: 2px; }
+.numpick-ticks span { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--k) / 7); transform: translateX(-50%); white-space: nowrap; }

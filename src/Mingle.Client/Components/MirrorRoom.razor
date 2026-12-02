@@ -136,10 +136,6 @@
         {
             <button class="btn2" @onclick="Rooms.RevealMirror">@T["Guess_ShowNow"]</button>
         }
-        @if (view.Stage == MirrorStage.Revealed)
-        {
-            <button class="btn" @onclick="Rooms.NextMirror">@T["Facts_Next"]</button>
-        }
     </footer>
 }
 else

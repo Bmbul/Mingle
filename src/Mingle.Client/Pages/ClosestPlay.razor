@@ -45,67 +45,65 @@ else
         }
     </header>
     <main class="main">
-        <div class="card-face swipe-panel">
-            @if (view.Live && subject is not null)
-            {
-                <div class="mirror-who">
-                    <span class="avatar big" aria-hidden="true">@Initial(subject)</span>
-                    <span class="stack-tight">
-                        <span class="label">@T["Kind_live"]</span>
-                        <span class="h2">@Session.NameOf(subject)</span>
-                    </span>
-                </div>
-            }
-            else
-            {
-                <span class="label">@T["Kind_number"]</span>
-            }
-            <p class="prompt" lang="@Text.UiLang.Code()">@view.Prompt</p>
+        <SwipeCard OnSwipe="@((view.Stage == ClosestStage.Revealed) ? EventCallback.Factory.Create(this, Next) : default)" Last="@(view.Round >= view.Rounds)">
+            <div class="card-face swipe-panel">
+                @if (view.Live && subject is not null)
+                {
+                    <div class="mirror-who">
+                        <span class="avatar big" aria-hidden="true">@Initial(subject)</span>
+                        <span class="stack-tight">
+                            <span class="label">@T["Kind_live"]</span>
+                            <span class="h2">@Session.NameOf(subject)</span>
+                        </span>
+                    </div>
+                }
+                else
+                {
+                    <span class="label">@T["Kind_number"]</span>
+                }
+                <p class="prompt" lang="@Text.UiLang.Code()">@view.Prompt</p>
 
-            @if (view.Stage == ClosestStage.Guessing && !askingAnswer)
-            {
-                var guessers = game.Guessers.ToList();
-                var current = guessers.FirstOrDefault(p => p.Id == selected) ?? guessers.FirstOrDefault(p => !guesses.ContainsKey(p.Id)) ?? guessers[0];
-                <p class="muted small">@T["Closest_EnterGuesses"]</p>
-                <div class="closest-players" role="group">
-                    @foreach (var player in guessers)
-                    {
-                        var p = player;
-                        <button type="button" class="closest-player @(p.Id == current.Id ? "on" : "") @(guesses.ContainsKey(p.Id) ? "done" : "")"
-                                aria-pressed="@(p.Id == current.Id ? "true" : "false")" @onclick="() => selected = p.Id">
-                            <span class="grow">@p.Name</span>
-                            <span class="closest-player-num">@(guesses.TryGetValue(p.Id, out var g) ? NumberPicker.Format(g) : "—")</span>
-                        </button>
-                    }
-                </div>
-                <NumberPicker @key="@($"{view.Round}-{current.Id}")" Value="@(guesses.TryGetValue(current.Id, out var v) ? v : null)"
-                              Button="Closest_SetFor" OnPick="@(x => SetGuess(current.Id, x))" />
-                <p class="muted small center">@T["Closest_PointsHint"]</p>
-            }
-            else if (view.Stage == ClosestStage.Guessing && askingAnswer && subject is not null)
-            {
-                <p class="h2">@T["Closest_EnterReal", Session.NameOf(subject)]</p>
-                <NumberPicker @key="@($"a{view.Round}")" Button="Closest_Lock" OnPick="RealNumber" />
-            }
-            else if (view.Reveal is { } reveal)
-            {
-                <ClosestResult Reveal="reveal" NameOf="Session.NameOf" SubjectName="@(view.Live ? Session.NameOf(subject) : null)" />
-            }
+                @if (view.Stage == ClosestStage.Guessing && !askingAnswer)
+                {
+                    var guessers = game.Guessers.ToList();
+                    var current = guessers.FirstOrDefault(p => p.Id == selected) ?? guessers.FirstOrDefault(p => !guesses.ContainsKey(p.Id)) ?? guessers[0];
+                    <p class="muted small">@T["Closest_EnterGuesses"]</p>
+                    <div class="closest-players" role="group">
+                        @foreach (var player in guessers)
+                        {
+                            var p = player;
+                            <button type="button" class="closest-player @(p.Id == current.Id ? "on" : "") @(guesses.ContainsKey(p.Id) ? "done" : "")"
+                                    aria-pressed="@(p.Id == current.Id ? "true" : "false")" @onclick="() => selected = p.Id">
+                                <span class="grow">@p.Name</span>
+                                <span class="closest-player-num">@(guesses.TryGetValue(p.Id, out var g) ? NumberPicker.Format(g) : "—")</span>
+                            </button>
+                        }
+                    </div>
+                    <NumberPicker @key="@($"{view.Round}-{current.Id}")" Value="@(guesses.TryGetValue(current.Id, out var v) ? v : null)"
+                                  Button="Closest_SetFor" OnPick="@(x => SetGuess(current.Id, x))" />
+                    <p class="muted small center">@T["Closest_PointsHint"]</p>
+                }
+                else if (view.Stage == ClosestStage.Guessing && askingAnswer && subject is not null)
+                {
+                    <p class="h2">@T["Closest_EnterReal", Session.NameOf(subject)]</p>
+                    <NumberPicker @key="@($"a{view.Round}")" Button="Closest_Lock" OnPick="RealNumber" />
+                }
+                else if (view.Reveal is { } reveal)
+                {
+                    <ClosestResult Reveal="reveal" NameOf="Session.NameOf" SubjectName="@(view.Live ? Session.NameOf(subject) : null)" />
+                }
 
-            @if (!view.Scores.IsEmpty && view.Stage == ClosestStage.Guessing && !askingAnswer)
-            {
-                <ClosestScores Scores="view.Scores" NameOf="Session.NameOf" />
-            }
-        </div>
+                @if (!view.Scores.IsEmpty && view.Stage == ClosestStage.Guessing && !askingAnswer)
+                {
+                    <ClosestScores Scores="view.Scores" NameOf="Session.NameOf" />
+                }
+            </div>
+        </SwipeCard>
     </main>
     <footer class="foot">
         @if (view.Stage == ClosestStage.Guessing && !askingAnswer)
         {
             <button class="btn" disabled="@(guesses.Count == 0)" @onclick="Done">@T["Closest_Reveal"]</button>
-        }
-        @if (view.Stage == ClosestStage.Revealed)
-        {
-            <button class="btn" @onclick="Next">@T["Facts_Next"]</button>
         }
     </footer>
 }
