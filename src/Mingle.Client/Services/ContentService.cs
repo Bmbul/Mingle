@@ -230,7 +230,7 @@ public sealed class ContentService(HttpClient http, IJSRuntime js, DeviceDeckSto
     private static async Task<DeckSaveResult> Failed(HttpResponseMessage response)
     {
         string? message = null;
-        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.ServiceUnavailable)
+        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.ServiceUnavailable or HttpStatusCode.TooManyRequests)
         {
             try
             {

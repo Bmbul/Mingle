@@ -92,6 +92,21 @@ public class CardWriterTests
     }
 
     [Fact]
+    public void Each_visitor_has_their_own_share_of_the_day()
+    {
+        var clock = new ManualClock();
+        var limit = new DailyLimit(clock);
+
+        Assert.True(limit.TryTakeFor("1.1.1.1", 2));
+        Assert.True(limit.TryTakeFor("1.1.1.1", 2));
+        Assert.False(limit.TryTakeFor("1.1.1.1", 2)); // this visitor is done for today
+        Assert.True(limit.TryTakeFor("2.2.2.2", 2));  // someone else still has theirs
+
+        clock.Now = clock.Now.AddDays(1);
+        Assert.True(limit.TryTakeFor("1.1.1.1", 2));
+    }
+
+    [Fact]
     public void Quotes_around_the_opening_words_are_removed()
     {
         var likely = new { kind = "likely", depth = 1, topic = "food",

@@ -15,7 +15,8 @@ namespace Mingle.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/decks")]
-public sealed class DecksController(IDeckSource starterDecks, UserDeckStore userDecks, ITopicSource topicSource, ICardWriter writer, ILogger<DecksController> log) : ControllerBase
+public sealed class DecksController(IDeckSource starterDecks, UserDeckStore userDecks, ITopicSource topicSource, ICardWriter writer,
+    DailyLimit limit, Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<DecksController> log) : ControllerBase
 {
     public const string EditKeyHeader = "X-Edit-Key";
     public const string WritePolicy = "deck-writes";
@@ -104,6 +105,7 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
         var known = (await topicSource.GetPickableTopicsAsync(ct)).Where(t => codes.Contains(t.Code)).ToList();
         if (known.Count != codes.Count) return BadRequest(new { error = "Unknown topic." });
         if (!writer.IsAvailable) return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Card generation is not available." });
+        if (!TakeVisitorShare()) return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "You have used today's AI cards. Try again tomorrow." });
 
         try
         {
@@ -136,6 +138,9 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
     public async Task<IActionResult> Delete(Guid id, [FromHeader(Name = EditKeyHeader)] string? key, CancellationToken ct) =>
         ToResult(await userDecks.DeleteAsync(id, key, ct));
 
+    private bool TakeVisitorShare() =>
+        limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", ai.Value.MaxGenerationsPerVisitor);
+
     private IActionResult ToResult(DeckChange change) => change switch
     {
         DeckChange.Done => NoContent(),
@@ -161,6 +166,7 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
             languages.Add(lang);
         }
         if (!writer.IsAvailable) return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "Card generation is not available." });
+        if (!TakeVisitorShare()) return StatusCode(StatusCodes.Status429TooManyRequests, new { error = "You have used today's AI cards. Try again tomorrow." });
 
         try
         {

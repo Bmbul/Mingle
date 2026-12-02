@@ -12,7 +12,8 @@ namespace Mingle.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/stories")]
-public sealed class StoriesController(IStoryWriter writer, IStorySource library, ILogger<StoriesController> log) : ControllerBase
+public sealed class StoriesController(IStoryWriter writer, IStorySource library, DailyLimit limit,
+    Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<StoriesController> log) : ControllerBase
 {
     /// <param name="Theme">The players' own words, if they typed any.</param>
     /// <param name="Topic">A theme chip (travel, love, work, family, fairy, misc) or "random".</param>
@@ -32,7 +33,8 @@ public sealed class StoriesController(IStoryWriter writer, IStorySource library,
         if (theme is { Length: > CardRequest.MaxThemeLength }) return BadRequest(new { error = "The theme is too long." });
         var longStory = body.Length == "long";
 
-        if (!string.IsNullOrWhiteSpace(theme) && writer.IsAvailable)
+        if (!string.IsNullOrWhiteSpace(theme) && writer.IsAvailable
+            && limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", ai.Value.MaxGenerationsPerVisitor))
         {
             var names = (body.Names ?? []).Select(n => n.Trim()).Where(n => n.Length is > 0 and <= 24).Take(8).ToList();
             try

@@ -12,7 +12,8 @@ namespace Mingle.API.Hubs;
 /// Real-time rooms. The server holds the game; each connection is bound to one seat, and after
 /// every change each player receives only their own view.
 /// </summary>
-public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
+    DailyLimit limit, Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -92,6 +93,9 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             var fromLibrary = false;
             try
             {
+                var visitor = Context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                if (writer.IsAvailable && !limit.TryTakeFor(visitor, ai.Value.MaxGenerationsPerVisitor))
+                    throw new CardWriterException("This visitor's AI share for today is used up.");
                 // Not tied to the host's connection: if the host drops, the room still gets its cards.
                 var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Depths: depths), CancellationToken.None);
                 cards = new Deck("topics", ImmutableDictionary<Lang, string>.Empty, written);

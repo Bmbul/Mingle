@@ -38,4 +38,7 @@ public sealed class AiOptions
 
     /// <summary>Generations allowed per day across the whole server; a simple cost cap until accounts exist.</summary>
     public int MaxGenerationsPerDay { get; set; } = 100;
+
+    /// <summary>Generations one visitor (one IP address) may start per day, so nobody uses up the whole day.</summary>
+    public int MaxGenerationsPerVisitor { get; set; } = 10;
 }
