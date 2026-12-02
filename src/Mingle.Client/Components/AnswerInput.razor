@@ -24,7 +24,8 @@
         break;
 
     case InputMode.PlayerVote:
-        <div class="stack" role="group">
+        @* Two names a row, so a full room fits on the screen. *@
+        <div class="grid2" role="group">
             @foreach (var player in Players)
             {
                 <button class="choice" @onclick="() => OnAnswer.InvokeAsync(Answer.ForPlayer(player.Id))">@player.Name</button>

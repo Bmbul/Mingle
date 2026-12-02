@@ -1131,3 +1131,8 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .numpick-slider:disabled { opacity: 0.5; }
 .numpick-ticks { display: block; position: relative; height: 18px; margin-top: 2px; }
 .numpick-ticks span { position: absolute; top: 0; left: calc(14px + (100% - 28px) * var(--k) / 7); transform: translateX(-50%); white-space: nowrap; }
+
+/* A score row's detail (guessed · fooled, done N) sits under the name, so long names never run into it. */
+.score-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.score-name .small { font-weight: 600; }
+.grid2 > .choice { overflow-wrap: anywhere; }
