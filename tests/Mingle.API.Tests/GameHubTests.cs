@@ -99,6 +99,35 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
     }
 
     [Fact]
+    public async Task Two_players_swiping_at_once_move_on_one_card_only()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var settings = new RoomSettings(new GameSettings(), ["numbers"], Closest: new ClosestSettings(5));
+        var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, settings);
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
+        await ani.WaitFor(v => v.Players.Length == 2);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await arman.WaitFor(v => v.Closest?.Round == 1);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.GuessClosest), 1.0);
+        await arman.Hub.InvokeAsync(nameof(IGameHub.GuessClosest), 2.0);
+        await ani.WaitFor(v => v.Closest!.Stage == ClosestStage.Revealed);
+
+        // Both swipe the revealed card; the second "Next" arrives after the card has changed.
+        await Task.WhenAll(
+            ani.Hub.InvokeAsync(nameof(IGameHub.NextClosest)),
+            arman.Hub.InvokeAsync(nameof(IGameHub.NextClosest)));
+        await ani.Hub.InvokeAsync(nameof(IGameHub.NextClosest)); // a late one more, for good measure
+
+        var now = await arman.WaitFor(v => v.Closest!.Round == 2);
+        Assert.Equal(ClosestStage.Guessing, now.Closest!.Stage);
+        Assert.Equal(2, ani.Latest!.Closest!.Round);
+    }
+
+    [Fact]
     public async Task After_a_game_the_host_starts_a_new_one_with_the_same_group()
     {
         await using var ani = new Player(app);

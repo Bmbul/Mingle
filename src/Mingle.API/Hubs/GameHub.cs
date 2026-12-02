@@ -120,29 +120,31 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task EndGame() => Change((room, me) => room.Act(me, new EndGame(me)));
     public Task BackToLobby() => Change((room, me) => room.BackToLobby(me));
 
+    // Swipe-driven "Next" calls only move on from the revealed card. Several players can swipe at once; the late ones
+    // arrive after the card has changed and must do nothing, not skip the new card.
     public Task WriteFacts(ImmutableArray<string> facts, int marked) =>
         Change((room, me) => room.ActOnFacts(me, f => f.Write(me, facts.IsDefault ? [] : facts, marked)));
     public Task SwapPrompt() => Change((room, me) => room.ActOnFacts(me, f => f.SwapPrompt(me)));
     public Task BeginFacts() => Change((room, me) => room.ActOnFacts(me, f => f.Begin(), hostOnly: true));
     public Task VoteFact(string choice) => Change((room, me) => room.ActOnFacts(me, f => f.Vote(me, choice ?? "")));
     public Task RevealFact() => Change((room, me) => room.ActOnFacts(me, f => f.Reveal(), hostOnly: true));
-    public Task NextFact() => Change((room, me) => room.ActOnFacts(me, f => f.Next()));
+    public Task NextFact() => Change((room, me) => room.ActOnFacts(me, f => { if (f.Stage == FactStage.Revealed) f.Next(); }));
 
     public Task WriteGuess(string text) => Change((room, me) => room.ActOnGuess(me, g => g.Write(me, text ?? "")));
     public Task RevealGuesses() => Change((room, me) => room.ActOnGuess(me, g => g.Reveal(), hostOnly: true));
     public Task MarkGuess(string playerId, bool right) => Change((room, me) => room.ActOnGuess(me, g => g.Mark(playerId ?? "", right), turnOrHost: true));
-    public Task NextGuess() => Change((room, me) => room.ActOnGuess(me, g => g.Next(), turnOrHost: true));
+    public Task NextGuess() => Change((room, me) => room.ActOnGuess(me, g => { if (g.Stage == GuessStage.Marking) g.Next(); }, turnOrHost: true));
 
     public Task AnswerOdd(string text) => Change((room, me) => room.ActOnOdd(me, g => g.Answer(me, text ?? "")));
     public Task StartOddVote() => Change((room, me) => room.ActOnOdd(me, g => g.StartVoting(), hostOnly: true));
     public Task VoteOdd(string playerId) => Change((room, me) => room.ActOnOdd(me, g => g.Vote(me, playerId ?? "")));
     public Task RevealOdd() => Change((room, me) => room.ActOnOdd(me, g => g.Reveal(), hostOnly: true));
-    public Task NextOdd() => Change((room, me) => room.ActOnOdd(me, g => g.Next()));
+    public Task NextOdd() => Change((room, me) => room.ActOnOdd(me, g => { if (g.Stage == OddStage.Revealed) g.Next(); }));
 
     public Task AnswerMatch(string text) => Change((room, me) => room.ActOnMatch(me, g => g.Answer(me, text ?? "")));
     public Task RevealMatch() => Change((room, me) => room.ActOnMatch(me, g => g.Reveal(), hostOnly: true));
     public Task JoinMatch(string key, string intoKey) => Change((room, me) => room.ActOnMatch(me, g => g.Join(key ?? "", intoKey ?? ""), hostOnly: true));
-    public Task NextMatch() => Change((room, me) => room.ActOnMatch(me, g => g.Next()));
+    public Task NextMatch() => Change((room, me) => room.ActOnMatch(me, g => { if (g.Stage == MatchStage.Revealed) g.Next(); }));
 
     public Task AnswerNever(bool has) => Change((room, me) => room.ActOnNever(me, g => g.Answer(me, has)));
     public Task GuessNever(ImmutableArray<string> playerIds) =>
@@ -152,20 +154,20 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (g.Stage == NeverStage.Answering) g.StartGuessing();
         else g.Reveal();
     }, hostOnly: true));
-    public Task NextNever() => Change((room, me) => room.ActOnNever(me, g => g.Next()));
+    public Task NextNever() => Change((room, me) => room.ActOnNever(me, g => { if (g.Stage == NeverStage.Revealed) g.Next(); }));
 
     public Task PlaceMirror(int value) => Change((room, me) => room.ActOnMirror(me, g => g.Place(me, value)));
     public Task RevealMirror() => Change((room, me) => room.ActOnMirror(me, g => g.Reveal(), hostOnly: true));
-    public Task NextMirror() => Change((room, me) => room.ActOnMirror(me, g => g.Next()));
+    public Task NextMirror() => Change((room, me) => room.ActOnMirror(me, g => { if (g.Stage == MirrorStage.Revealed) g.Next(); }));
 
     public Task BidAuction(int amount) => Change((room, me) => room.ActOnAuction(me, g => g.Bid(me, amount)));
     public Task RevealAuction() => Change((room, me) => room.ActOnAuction(me, g => g.Reveal(), hostOnly: true));
-    public Task NextAuction() => Change((room, me) => room.ActOnAuction(me, g => g.Next()));
+    public Task NextAuction() => Change((room, me) => room.ActOnAuction(me, g => { if (g.Stage == AuctionStage.Revealed) g.Next(); }));
 
     public Task GuessClosest(double value) => Change((room, me) => room.ActOnClosest(me, g => g.Guess(me, value)));
     public Task AnswerClosest(double value) => Change((room, me) => room.ActOnClosest(me, g => g.Answer(me, value)));
     public Task RevealClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Reveal(), hostOnly: true));
-    public Task NextClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Next()));
+    public Task NextClosest() => Change((room, me) => room.ActOnClosest(me, g => { if (g.Stage == ClosestStage.Revealed) g.Next(); }));
 
     public async Task Leave()
     {

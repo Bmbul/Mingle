@@ -15,7 +15,15 @@ internal sealed class TestDecks : IDeckSource
             $"finish-{i}", "finish", 1, [],
             Langs.All.ToImmutableDictionary(l => l, l => new CardText($"Card {i} in {l.Code()}"))))]);
 
-    public static readonly ImmutableArray<Deck> All = [Deck];
+    /// <summary>"Closest wins" number cards: the answer is the card number.</summary>
+    public static readonly Deck Numbers = new(
+        "numbers",
+        ImmutableDictionary<Lang, string>.Empty.Add(Lang.En, "Numbers"),
+        [.. Enumerable.Range(1, 5).Select(i => new Card(
+            $"number-{i}", "number", 1, [],
+            Langs.All.ToImmutableDictionary(l => l, l => new CardText($"How many {i}?", [$"{i}", "Did you know"]))))]);
+
+    public static readonly ImmutableArray<Deck> All = [Deck, Numbers];
 
     public Task<ImmutableArray<Deck>> GetDecksAsync(CancellationToken ct = default) => Task.FromResult(All);
 }
