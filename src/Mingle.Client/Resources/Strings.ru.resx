@@ -685,4 +685,20 @@
   <data name="Tile_guess_couple" xml:space="preserve"><value>Насколько хорошо вы знаете друг друга?</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Поставь друг друга на шкалу</value></data>
   <data name="Tile_auction_couple" xml:space="preserve"><value>100 монет: на что вы их потратите?</value></data>
+  <data name="Blitz_How" xml:space="preserve"><value>Как играть</value></data>
+  <data name="Blitz_Style_Sprint" xml:space="preserve"><value>⚡ Спринт</value></data>
+  <data name="Blitz_Style_Bomb" xml:space="preserve"><value>💣 Бомба</value></data>
+  <data name="Blitz_Style_Clock" xml:space="preserve"><value>⏱ Свои часы</value></data>
+  <data name="Blitz_Line_Bomb" xml:space="preserve"><value>Одна карточка, телефон передают после каждого ответа. Бомба взрывается в случайный момент — у кого она, тот выбывает</value></data>
+  <data name="Blitz_Line_Clock" xml:space="preserve"><value>У каждого {0} секунд, которые идут, только пока телефон у него. Время вышло — выбываешь</value></data>
+  <data name="Blitz_RoundStarts" xml:space="preserve"><value>Раунд {0}. Начинает</value></data>
+  <data name="Blitz_Rules_Bomb" xml:space="preserve"><value>Скажи ответ вслух и передай. Неверно или повтор — не передавай. Бомба может взорваться в любой момент.</value></data>
+  <data name="Blitz_Rules_Clock" xml:space="preserve"><value>Твои {0} секунд идут, только пока телефон у тебя. Скажи ответ и передай.</value></data>
+  <data name="Blitz_Out" xml:space="preserve"><value>{0} выбывает</value></data>
+  <data name="Blitz_OutShort" xml:space="preserve"><value>выбывает</value></data>
+  <data name="Blitz_NextRound" xml:space="preserve"><value>Следующий раунд</value></data>
+  <data name="Blitz_Left" xml:space="preserve"><value>Осталось: {0}</value></data>
+  <data name="Blitz_BombHint" xml:space="preserve"><value>Называйте по очереди, пока не рванёт</value></data>
+  <data name="Blitz_Holder" xml:space="preserve"><value>Телефон у:</value></data>
+  <data name="Blitz_PassTo" xml:space="preserve"><value>Передать: {0}</value></data>
 </root>

@@ -415,7 +415,7 @@ a.check-row { text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .edge-timer .bar { animation-timing-function: steps(5); filter: none; } }
 .blitz-name { font-size: 40px; font-weight: 800; margin: 0; }
 .blitz-countdown { font-size: 96px; font-weight: 800; margin: 0; color: var(--accent); }
-.blitz-card { font-size: 44px; font-weight: 800; text-align: center; margin: 0; line-height: 1.15; overflow-wrap: anywhere; }
+.blitz-card { font-size: clamp(28px, 9vw, 44px); font-weight: 800; text-align: center; margin: 0; line-height: 1.15; overflow-wrap: break-word; }
 .blitz-clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .blitz-score { flex-direction: row; align-items: center; }
 .blitz-letter { font-size: 72px; font-weight: 800; line-height: 1; color: var(--accent); margin: 4px 0 0; }
@@ -1136,3 +1136,14 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .score-name { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .score-name .small { font-weight: 600; }
 .grid2 > .choice { overflow-wrap: anywhere; }
+
+/* Blitz bomb: who holds the phone, a ticking bomb, a big pass button, and the blast */
+.bomb-holder { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 18px; text-align: center; }
+.bomb-holder .blitz-name { margin: 0; }
+.bomb-fuse { font-size: 44px; animation: bomb-tick 0.9s ease-in-out infinite; }
+.bomb-fuse.clock { animation-duration: 1.4s; }
+@keyframes bomb-tick { 0%, 100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.12) rotate(4deg); } }
+.foot .bomb-pass { min-height: 64px; font-size: 19px; font-weight: 800; }
+.bomb-blast { margin: 0; font-size: 96px; animation: bomb-blast 0.5s ease-out; }
+@keyframes bomb-blast { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .bomb-fuse, .bomb-blast { animation: none; } }

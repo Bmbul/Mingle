@@ -676,4 +676,20 @@
   <data name="Tile_guess_couple" xml:space="preserve"><value>Որքա՞ն լավ եք ճանաչում իրար</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Դիր նրան սանդղակի վրա</value></data>
   <data name="Tile_auction_couple" xml:space="preserve"><value>100 մետաղադրամ. ինչի՞ վրա կծախսեք</value></data>
+  <data name="Blitz_How" xml:space="preserve"><value>Ինչպես խաղալ</value></data>
+  <data name="Blitz_Style_Sprint" xml:space="preserve"><value>⚡ Սպրինտ</value></data>
+  <data name="Blitz_Style_Bomb" xml:space="preserve"><value>💣 Ռումբ</value></data>
+  <data name="Blitz_Style_Clock" xml:space="preserve"><value>⏱ Ժամացույց</value></data>
+  <data name="Blitz_Line_Bomb" xml:space="preserve"><value>Մեկ քարտ, հեռախոսը փոխանցում եք ամեն պատասխանից հետո։ Ռումբը պայթում է անսպասելի պահին. ում մոտ է, դուրս է</value></data>
+  <data name="Blitz_Line_Clock" xml:space="preserve"><value>Ամեն մեկն ունի {0} վայրկյան, որ գնում է միայն իր ձեռքում։ Ժամանակը վերջացավ՝ դուրս ես</value></data>
+  <data name="Blitz_RoundStarts" xml:space="preserve"><value>Ռաունդ {0}. սկսում է</value></data>
+  <data name="Blitz_Rules_Bomb" xml:space="preserve"><value>Ասա պատասխանը բարձրաձայն և փոխանցիր։ Սխալ կամ կրկնված պատասխան՝ մի՛ փոխանցիր։ Ռումբը պայթում է ցանկացած պահի։</value></data>
+  <data name="Blitz_Rules_Clock" xml:space="preserve"><value>Քո {0} վայրկյանը գնում է միայն, երբ հեռախոսը քո ձեռքում է։ Ասա պատասխանը և փոխանցիր։</value></data>
+  <data name="Blitz_Out" xml:space="preserve"><value>{0}-ը դուրս է</value></data>
+  <data name="Blitz_OutShort" xml:space="preserve"><value>դուրս է</value></data>
+  <data name="Blitz_NextRound" xml:space="preserve"><value>Հաջորդ ռաունդ</value></data>
+  <data name="Blitz_Left" xml:space="preserve"><value>Մնացել է՝ {0}</value></data>
+  <data name="Blitz_BombHint" xml:space="preserve"><value>Անվանեք հերթով, մինչև պայթի</value></data>
+  <data name="Blitz_Holder" xml:space="preserve"><value>Հեռախոսը՝</value></data>
+  <data name="Blitz_PassTo" xml:space="preserve"><value>Փոխանցել {0}-ին</value></data>
 </root>

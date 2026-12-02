@@ -242,6 +242,20 @@
         </section>
     }
 
+    @if (blitz)
+    {
+        <section class="stack">
+            <h2 class="label">@T["Blitz_How"]</h2>
+            <div class="chips" role="group" aria-label="@T["Blitz_How"]">
+                @foreach (var style in Enum.GetValues<BlitzStyle>())
+                {
+                    var s = style;
+                    <button class="chip @(blitzStyle == s ? "on" : "")" aria-pressed="@(blitzStyle == s ? "true" : "false")" @onclick="() => PickBlitzStyle(s)">@T[$"Blitz_Style_{s}"]</button>
+                }
+            </div>
+        </section>
+    }
+
     @if (handoff)
     {
         <section class="stack">
@@ -375,7 +389,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -451,6 +465,14 @@
     private bool passThePhone;
     /// <summary>Blitz: 60-second hot-seat turns of quick association cards (see Pages/Blitz.razor).</summary>
     private bool blitz;
+    private BlitzStyle blitzStyle = BlitzStyle.Sprint;
+
+    /// <summary>A different way to play shows different decks; a picked deck that no longer fits is dropped.</summary>
+    private void PickBlitzStyle(BlitzStyle style)
+    {
+        blitzStyle = style;
+        deckIds.RemoveWhere(id => decks.FirstOrDefault(d => d.Id == id) is not { } d || Readable(d) == 0);
+    }
     /// <summary>Fill-in stories: Blind (words first) or Live (read along); see Pages/StoryGame.razor.</summary>
     private bool stories;
     /// <summary>"Give it to…": secretly hand the phone to someone, who guesses why; see Pages/HandoffGame.razor.</summary>
@@ -630,7 +652,7 @@
             else if (oneTruth) parts.Add(T[Online ? "Facts_OneTruthOnlineLine" : "Facts_OneTruthLine"]);
             else if (trueOrFalse) parts.Add(T[Online ? "Facts_TrueOrFalseOnlineLine" : "Facts_TrueOrFalseLine"]);
             else if (whoseFact) parts.Add(T[Online ? "Facts_WhoseFactLine" : "Facts_WhoseFactLocalLine"]);
-            else if (!Online) parts.Add(stories ? T["Setup_StoriesLine"] : handoff ? T[handoffSecret ? "Setup_HandoffLine" : "Setup_HandoffAloudLine"] : blitz ? T["Setup_BlitzLine", Blitz.TurnSeconds] : passThePhone ? T["Setup_PassLine"] : T["Setup_OutLoudLine"]);
+            else if (!Online) parts.Add(stories ? T["Setup_StoriesLine"] : handoff ? T[handoffSecret ? "Setup_HandoffLine" : "Setup_HandoffAloudLine"] : blitz ? (blitzStyle == BlitzStyle.Sprint ? T["Setup_BlitzLine", Blitz.TurnSeconds] : T[$"Blitz_Line_{blitzStyle}", (int)BombGame.ClockSeconds]) : passThePhone ? T["Setup_PassLine"] : T["Setup_OutLoudLine"]);
             if (Questions && (Online || passThePhone))
             {
                 parts.Add(mode == AnswerMode.Written ? T["Setup_WriteLine"] : T["Setup_TalkLine"]);
@@ -648,6 +670,8 @@
     private int Readable(Deck deck) => deck.Cards.IsEmpty || deck.Style != ModeStyle ? 0
         : neverGame ? deck.Cards.Count(c => neverDepths.Contains(c.Depth) && TableLanguages.Any(c.Supports))
         : closestGame ? deck.Cards.Count(c => ClosestGame.Playable(c) && TableLanguages.Any(c.Supports))
+        // A bomb round keeps one card until it goes off, so a sentence to finish does not fit; categories do.
+        : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);
@@ -741,7 +765,7 @@
             }
             if (blitz)
             {
-                Blitzes.Start(NamedPlayers, [.. decks.Where(d => deckIds.Contains(d.Id))]);
+                Blitzes.Start(NamedPlayers, [.. decks.Where(d => deckIds.Contains(d.Id))], blitzStyle);
                 Nav.NavigateTo("blitz");
                 return;
             }

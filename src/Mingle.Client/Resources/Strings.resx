@@ -676,4 +676,20 @@
   <data name="Tile_guess_couple" xml:space="preserve"><value>How well do you know each other?</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Place each other on a scale</value></data>
   <data name="Tile_auction_couple" xml:space="preserve"><value>100 coins: what would you spend them on?</value></data>
+  <data name="Blitz_How" xml:space="preserve"><value>How to play</value></data>
+  <data name="Blitz_Style_Sprint" xml:space="preserve"><value>⚡ Sprint</value></data>
+  <data name="Blitz_Style_Bomb" xml:space="preserve"><value>💣 Bomb</value></data>
+  <data name="Blitz_Style_Clock" xml:space="preserve"><value>⏱ Own clock</value></data>
+  <data name="Blitz_Line_Bomb" xml:space="preserve"><value>One card; pass the phone after every answer. The bomb goes off at a random moment: whoever holds it is out</value></data>
+  <data name="Blitz_Line_Clock" xml:space="preserve"><value>Everyone has {0} seconds that only run while they hold the phone. Run out and you are out</value></data>
+  <data name="Blitz_RoundStarts" xml:space="preserve"><value>Round {0} starts with</value></data>
+  <data name="Blitz_Rules_Bomb" xml:space="preserve"><value>Say an answer out loud and pass. Wrong or repeated? Don’t pass. The bomb can go off any moment.</value></data>
+  <data name="Blitz_Rules_Clock" xml:space="preserve"><value>Your {0} seconds only run while you hold the phone. Say an answer and pass.</value></data>
+  <data name="Blitz_Out" xml:space="preserve"><value>{0} is out</value></data>
+  <data name="Blitz_OutShort" xml:space="preserve"><value>is out</value></data>
+  <data name="Blitz_NextRound" xml:space="preserve"><value>Next round</value></data>
+  <data name="Blitz_Left" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Blitz_BombHint" xml:space="preserve"><value>Take turns naming until it blows</value></data>
+  <data name="Blitz_Holder" xml:space="preserve"><value>Holding the phone:</value></data>
+  <data name="Blitz_PassTo" xml:space="preserve"><value>Pass to {0}</value></data>
 </root>

@@ -14,12 +14,26 @@
         <a class="btn" href="">@T["End_Home"]</a>
     </main>
 }
-else if (Game.Finished)
+@* The last blast shows before the results. *@
+else if (Game.Finished && stage != Stage.Boom)
 {
     <main class="main">
         <EndHero Game="blitz" Title="@T["Blitz_Results"]" />
         <section class="stack-tight scoreboard">
-            @{ var ranking = Game.Ranking(); }
+            @if (Game.Bomb is { } done)
+            {
+                @foreach (var (player, place) in done.Places.Select((p, i) => (p, i + 1)))
+                {
+                    <div class="score-line @(place == 1 ? "lead" : "")">
+                        <span class="rank" aria-hidden="true">@place</span>
+                        <span class="grow">@player.Name</span>
+                        <span class="score-points">@(place == 1 ? "🏆" : "💥")</span>
+                    </div>
+                }
+            }
+            else
+            {
+            var ranking = Game.Ranking();
             @foreach (var (player, answered) in ranking)
             {
                 var rank = ranking.Count(x => x.Item2 > answered) + 1;
@@ -29,12 +43,77 @@ else if (Game.Finished)
                     <span class="score-points">@answered</span>
                 </div>
             }
+            }
         </section>
     </main>
     <footer class="foot">
         <button class="btn" @onclick="PlayAgain">@T["Blitz_Again"]</button>
         <a class="btn2" href="">@T["End_Home"]</a>
     </footer>
+}
+else if (Game.Bomb is { } bomb)
+{
+    @* Bomb and own clock: one card a round, the phone passed after every answer, one life each. *@
+    @if (stage == Stage.Ready)
+    {
+        <main class="main center-screen">
+            <p class="muted">@T["Blitz_RoundStarts", bomb.Round]</p>
+            <p class="blitz-name">@bomb.Holder.Name</p>
+            <p class="muted center">@T[$"Blitz_Rules_{bomb.Style}", (int)BombGame.ClockSeconds]</p>
+            @if (lastOut is not null)
+            {
+                <p class="muted small">💥 @T["Blitz_Out", lastOut]</p>
+            }
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="BeginRound">@T["Blitz_Go"]</button>
+        </footer>
+    }
+    else if (stage == Stage.Countdown)
+    {
+        <main class="main center-screen" aria-live="assertive">
+            <p class="blitz-countdown">@countdown</p>
+        </main>
+    }
+    else if (stage == Stage.Boom)
+    {
+        <main class="main center-screen bomb-boom" aria-live="assertive">
+            <p class="bomb-blast" aria-hidden="true">💥</p>
+            <p class="blitz-name">@lastOut</p>
+            <p class="muted">@T["Blitz_OutShort"]</p>
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="() => stage = Stage.Ready">@T[bomb.Over ? "Blitz_Results" : "Blitz_NextRound"]</button>
+        </footer>
+    }
+    else if (card is { } roundCard)
+    {
+        <header class="top spread">
+            <span class="muted">@T["Blitz_Left", bomb.Alive.Length]</span>
+            @if (bomb.Style == BlitzStyle.Clock)
+            {
+                <span class="blitz-clock">@Math.Ceiling(bomb.SecondsLeft(bomb.Holder))</span>
+            }
+        </header>
+        <main class="main">
+            <div class="card-face blitz-face">
+                <p class="blitz-card" lang="@roundLang.Code()">@CardText(roundCard, roundLang)</p>
+                @if (letter is not null)
+                {
+                    <p class="blitz-letter" lang="@roundLang.Code()">@letter</p>
+                }
+                <p class="blitz-hint">@T["Blitz_BombHint"]</p>
+            </div>
+            <div class="bomb-holder">
+                <span class="bomb-fuse @(bomb.Style == BlitzStyle.Clock ? "clock" : "")" aria-hidden="true">💣</span>
+                <span class="muted">@T["Blitz_Holder"]</span>
+                <span class="blitz-name">@bomb.Holder.Name</span>
+            </div>
+        </main>
+        <footer class="foot">
+            <button class="btn bomb-pass" @onclick="Pass">@T["Blitz_PassTo", bomb.NextHolder.Name]</button>
+        </footer>
+    }
 }
 else if (stage == Stage.Ready)
 {
@@ -85,7 +164,7 @@ else if (stage == Stage.Running && card is { } current)
 }
 
 @code {
-    private enum Stage { Ready, Countdown, Running }
+    private enum Stage { Ready, Countdown, Running, Boom }
 
     private Stage stage = Stage.Ready;
     private int countdown;
@@ -121,9 +200,11 @@ else if (stage == Stage.Running && card is { } current)
 
     private string TurnLeft => Math.Max(0, (int)Math.Ceiling((turnEnds - DateTime.UtcNow).TotalSeconds)).ToString();
 
-    private string CardText(Card c)
+    private string CardText(Card c) => CardText(c, Game.Current!.Lang);
+
+    private static string CardText(Card c, Lang lang)
     {
-        var text = c.TextFor(Game.Current!.Lang);
+        var text = c.TextFor(lang);
         return text.Options.IsEmpty ? text.Text : string.Join(" / ", text.Options);
     }
 
@@ -214,7 +295,66 @@ else if (stage == Stage.Running && card is { } current)
     {
         Game.Restart();
         lastTurn = null;
+        lastOut = null;
         stage = Stage.Ready;
+    }
+
+    // Bomb rounds: the card is in the language of the player who starts the round.
+    private Lang roundLang;
+    private string? lastOut;
+    private DateTime fuseEnds;
+    private DateTime lastTick;
+
+    private async Task BeginRound()
+    {
+        var bomb = Game.Bomb!;
+        stage = Stage.Countdown;
+        for (countdown = 3; countdown > 0; countdown--)
+        {
+            StateHasChanged();
+            await Task.Delay(700);
+        }
+        roundLang = bomb.Holder.Lang;
+        card = Game.RoundCard(roundLang);
+        letter = card?.Kind == CardKinds.LetterCategory ? Game.LetterFor(roundLang) : null;
+        fuseEnds = DateTime.UtcNow.AddSeconds(Game.Fuse());
+        lastTick = DateTime.UtcNow;
+        stage = Stage.Running;
+        ticking = new CancellationTokenSource();
+        _ = TickBomb(ticking.Token);
+    }
+
+    private void Pass()
+    {
+        if (stage == Stage.Running && Game.Bomb is { Over: false } bomb) bomb.Pass();
+    }
+
+    /// <summary>Ten times a second: the hidden fuse burns down, or the holder's own seconds do.</summary>
+    private async Task TickBomb(CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(ct))
+            {
+                var bomb = Game.Bomb!;
+                var now = DateTime.UtcNow;
+                var loser = bomb.Style == BlitzStyle.Clock ? bomb.Spend((now - lastTick).TotalSeconds)
+                    : now >= fuseEnds ? bomb.Explode() : null;
+                lastTick = now;
+                if (loser is not null)
+                {
+                    ticking?.Cancel();
+                    lastOut = loser.Name;
+                    card = null;
+                    stage = Stage.Boom;
+                    await JS.InvokeVoidAsync("mingle.buzz");
+                }
+                await InvokeAsync(StateHasChanged);
+                if (loser is not null) return;
+            }
+        }
+        catch (OperationCanceledException) { }
     }
 
     public ValueTask DisposeAsync()
