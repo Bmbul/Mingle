@@ -101,6 +101,9 @@ public static class CardKinds
     public static readonly CardKind NameThree = new("name3", ResponseType.Free, Audience.FollowTurnStyle, DeckStyle.Blitz);
     /// <summary>Blitz: a category ("Fruit"); the app draws a letter each time ("Fruit: K").</summary>
     public static readonly CardKind LetterCategory = new("letter", ResponseType.Free, Audience.FollowTurnStyle, DeckStyle.Blitz);
+    /// <summary>Blitz bomb only: a word chain. The text is the category ("Countries and cities"), the one option the
+    /// first word ("Paris"); every answer starts with the last letter of the one before.</summary>
+    public static readonly CardKind WordChain = new("chain", ResponseType.Free, Audience.FollowTurnStyle, DeckStyle.Blitz, Extras: 1);
     /// <summary>"Give the phone to…": who it describes, written to follow those words ("the best cook here").</summary>
     public static readonly CardKind Handoff = new("handoff", ResponseType.PlayerVote, Audience.Everyone, DeckStyle.Handoff);
     /// <summary>The fact games: a prompt for a fact about yourself ("Something about your childhood").</summary>
@@ -125,7 +128,7 @@ public static class CardKinds
     public static ImmutableArray<CardKind> All { get; } =
         [OpenQuestion, FinishSentence, WouldYouRather, MostLikelyTo, GuessMyAnswer, RateIt, CringeOrFine,
          Association, NameThree, LetterCategory, Handoff, FactPrompt, RankIt, OddPair, MatchPrompt, NeverHaveI,
-         MirrorScale, AuctionLot, LiveNumber, NumberFact];
+         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain];
 
     /// <summary>The kinds normal games play.</summary>
     public static ImmutableArray<CardKind> Regular { get; } = [.. All.Where(k => k.IsQuestion)];

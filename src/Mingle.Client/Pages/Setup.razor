@@ -672,6 +672,7 @@
         : closestGame ? deck.Cards.Count(c => ClosestGame.Playable(c) && TableLanguages.Any(c.Supports))
         // A bomb round keeps one card until it goes off, so a sentence to finish does not fit; categories do.
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
+        : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
         : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);

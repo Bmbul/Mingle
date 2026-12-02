@@ -178,7 +178,7 @@
             <section class="stack">
                 <h2 class="label">@T["Editor_AiFormats"]</h2>
                 <div class="chips" role="group" aria-label="@T["Editor_AiFormats"]">
-                    @foreach (var kind in CardKinds.Blitz)
+                    @foreach (var kind in CardKinds.Blitz.Where(k => k != CardKinds.WordChain))
                     {
                         var k = kind.Id;
                         var on = blitzKinds.Contains(k);
@@ -478,7 +478,7 @@
     private readonly HashSet<string> pickedTopics = [];
     private readonly HashSet<int> depths = [1, 2, 3];
     private readonly HashSet<string> kinds = [.. CardKinds.Regular.Select(k => k.Id)];
-    private readonly HashSet<string> blitzKinds = [.. CardKinds.Blitz.Select(k => k.Id)];
+    private readonly HashSet<string> blitzKinds = [.. CardKinds.Blitz.Where(k => k != CardKinds.WordChain).Select(k => k.Id)];
     private readonly HashSet<Lang> languages = [Text.UiLang];
     private string setting = "couple";
     /// <summary>The game picked for a new, still empty deck.</summary>

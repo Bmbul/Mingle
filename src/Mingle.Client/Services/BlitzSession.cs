@@ -45,7 +45,8 @@ public sealed class BlitzSession
     }
 
     /// <summary>The next card for the player in the hot seat, in their language.</summary>
-    public Card? NextCard() => Current is { } player ? Blitz.Next(pools[player.Lang], seen, random) : null;
+    public Card? NextCard() =>
+        Current is { } player ? Blitz.Next([.. pools[player.Lang].Where(c => c.KindId != CardKinds.WordChain.Id)], seen, random) : null;
 
     /// <summary>
     /// A bomb round's card, in the language of the player who starts it: a category everyone names things from

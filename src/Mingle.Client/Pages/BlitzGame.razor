@@ -100,9 +100,9 @@ else if (Game.Bomb is { } bomb)
                 <p class="blitz-card" lang="@roundLang.Code()">@CardText(roundCard, roundLang)</p>
                 @if (letter is not null)
                 {
-                    <p class="blitz-letter" lang="@roundLang.Code()">@letter</p>
+                    <p class="blitz-letter @(roundCard.Kind == CardKinds.WordChain ? "word" : "")" lang="@roundLang.Code()">@letter</p>
                 }
-                <p class="blitz-hint">@T["Blitz_BombHint"]</p>
+                <p class="blitz-hint">@T[roundCard.Kind == CardKinds.WordChain ? "Blitz_Hint_chain" : "Blitz_BombHint"]</p>
             </div>
             <div class="bomb-holder">
                 <span class="bomb-fuse @(bomb.Style == BlitzStyle.Clock ? "clock" : "")" aria-hidden="true">💣</span>
@@ -205,7 +205,7 @@ else if (stage == Stage.Running && card is { } current)
     private static string CardText(Card c, Lang lang)
     {
         var text = c.TextFor(lang);
-        return text.Options.IsEmpty ? text.Text : string.Join(" / ", text.Options);
+        return text.Options.IsEmpty || c.Kind == CardKinds.WordChain ? text.Text : string.Join(" / ", text.Options);
     }
 
     private async Task MeasureScreen()
@@ -316,7 +316,9 @@ else if (stage == Stage.Running && card is { } current)
         }
         roundLang = bomb.Holder.Lang;
         card = Game.RoundCard(roundLang);
-        letter = card?.Kind == CardKinds.LetterCategory ? Game.LetterFor(roundLang) : null;
+        letter = card?.Kind == CardKinds.LetterCategory ? Game.LetterFor(roundLang)
+            : card?.Kind == CardKinds.WordChain ? card.TextFor(roundLang).Options.FirstOrDefault()
+            : null;
         fuseEnds = DateTime.UtcNow.AddSeconds(Game.Fuse());
         lastTick = DateTime.UtcNow;
         stage = Stage.Running;

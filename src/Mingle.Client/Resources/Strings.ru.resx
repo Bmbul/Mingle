@@ -701,4 +701,6 @@
   <data name="Blitz_BombHint" xml:space="preserve"><value>Называйте по очереди, пока не рванёт</value></data>
   <data name="Blitz_Holder" xml:space="preserve"><value>Телефон у:</value></data>
   <data name="Blitz_PassTo" xml:space="preserve"><value>Передать: {0}</value></data>
+  <data name="Kind_chain" xml:space="preserve"><value>Цепочка слов</value></data>
+  <data name="Blitz_Hint_chain" xml:space="preserve"><value>Начните с этого слова: каждый ответ начинается на последнюю букву предыдущего</value></data>
 </root>
