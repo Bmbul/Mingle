@@ -281,6 +281,13 @@ namespace Mingle.DAL.Migrations
                             Audience = "FollowTurnStyle",
                             Code = "chain",
                             ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)22,
+                            Audience = "Everyone",
+                            Code = "trait",
+                            ResponseType = "Scale"
                         });
                 });
 

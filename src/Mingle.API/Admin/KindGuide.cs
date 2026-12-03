@@ -23,6 +23,7 @@ public static class KindGuide
         new("word", "Blitz", "A word or short phrase; the player says the first word it brings to mind.", "none", "Summer"),
         new("name3", "Blitz", "A challenge to name three things fast.", "none", "Name 3 Armenian dishes"),
         new("letter", "Blitz", "A category; the app draws a letter each time (\"Fruit: K\").", "none", "Fruit"),
+        new("trait", "Higher or lower", "A trait everyone rates themselves on from 1 to 10, as a noun so it reads the same for everyone (\"Patience\", not \"How patient are you?\").", "none", "Patience"),
         new("chain", "Blitz (bomb only)", "A word chain: the category, and the first word as the one option. Each answer starts with the last letter of the one before.", "exactly 1: the first word", "Countries and cities | Paris"),
         new("handoff", "Give it to…", "Who to give the phone to, written to follow \"Give the phone to…\".", "none", "the best cook here"),
         new("fact", "Facts", "A prompt for a fact about yourself, for One truth and Whose fact?", "none", "Something about your childhood"),

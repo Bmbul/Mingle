@@ -107,6 +107,12 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task PlaceMirror(int value) => Send(nameof(IGameHub.PlaceMirror), value);
     public Task RevealMirror() => Send(nameof(IGameHub.RevealMirror));
     public Task NextMirror() => Send(nameof(IGameHub.NextMirror));
+    public Task RateHigher(ImmutableArray<int> scores) => Send(nameof(IGameHub.RateHigher), scores);
+    public Task GuessHigher(HigherGuess guess) => Send(nameof(IGameHub.GuessHigher), guess);
+    public Task GuessHigherDifference(int difference) => Send(nameof(IGameHub.GuessHigherDifference), difference);
+    public Task OpenHigher() => Send(nameof(IGameHub.OpenHigher));
+    public Task RevealHigher() => Send(nameof(IGameHub.RevealHigher));
+    public Task NextHigher() => Send(nameof(IGameHub.NextHigher));
     public Task BidAuction(int amount) => Send(nameof(IGameHub.BidAuction), amount);
     public Task RevealAuction() => Send(nameof(IGameHub.RevealAuction));
     public Task NextAuction() => Send(nameof(IGameHub.NextAuction));

@@ -31,6 +31,7 @@ public sealed class Room(string code, TimeProvider clock)
     private NeverGame? never;
     /// <summary>"How you see me", when the settings ask for it.</summary>
     private MirrorGame? mirror;
+    private HigherGame? higher;
     /// <summary>"Life auction", when the settings ask for it.</summary>
     private AuctionGame? auction;
     /// <summary>"Closest wins", when the settings ask for it.</summary>
@@ -293,6 +294,23 @@ public sealed class Room(string code, TimeProvider clock)
                 Touch();
                 return;
             }
+            if (settings.Higher is { } higherSettings)
+            {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
+                try
+                {
+                    higher = new HigherGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.Higher && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        higherSettings, seed);
+                }
+                catch (HigherRuleException ex)
+                {
+                    throw new RoomException(ex.Message);
+                }
+                Stage = RoomStage.Playing;
+                Touch();
+                return;
+            }
             if (settings.Mirror is { } mirrorSettings)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
@@ -480,6 +498,10 @@ public sealed class Room(string code, TimeProvider clock)
     public void ActOnMirror(string playerId, Action<MirrorGame> move, bool hostOnly = false) =>
         ActOn<MirrorGame, MirrorRuleException>(playerId, () => mirror, move, g => g.Stage == MirrorStage.Ended, hostOnly);
 
+    /// <summary>One move in "Higher or lower"; <paramref name="hostOnly"/> for the host's moves.</summary>
+    public void ActOnHigher(string playerId, Action<HigherGame> move, bool hostOnly = false) =>
+        ActOn<HigherGame, HigherRuleException>(playerId, () => higher, move, g => g.Stage == HigherStage.Ended, hostOnly);
+
     /// <summary>One move in "Closest wins"; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnClosest(string playerId, Action<ClosestGame> move, bool hostOnly = false) =>
         ActOn<ClosestGame, ClosestRuleException>(playerId, () => closest, move, g => g.Stage == ClosestStage.Ended, hostOnly);
@@ -528,7 +550,7 @@ public sealed class Room(string code, TimeProvider clock)
     {
         lock (gate)
         {
-            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null) && action is EndGame)
+            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null || higher is not null) && action is EndGame)
             {
                 EndSideGame(playerId);
                 return;
@@ -568,6 +590,7 @@ public sealed class Room(string code, TimeProvider clock)
             match = null;
             never = null;
             mirror = null;
+            higher = null;
             auction = null;
             closest = null;
             libraryCards = false;
@@ -587,6 +610,7 @@ public sealed class Room(string code, TimeProvider clock)
         match?.End();
         never?.End();
         mirror?.End();
+        higher?.End();
         auction?.End();
         closest?.End();
         Stage = RoomStage.Ended;
@@ -636,8 +660,9 @@ public sealed class Room(string code, TimeProvider clock)
         var mirrorView = Stage is RoomStage.Playing or RoomStage.Ended ? mirror?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var auctionView = Stage is RoomStage.Playing or RoomStage.Ended ? auction?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var closestView = Stage is RoomStage.Playing or RoomStage.Ended ? closest?.ForPlayer(viewer.Id, viewer.Lang) : null;
+        var higherView = Stage is RoomStage.Playing or RoomStage.Ended ? higher?.ForPlayer(viewer.Id, viewer.Lang) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView);
+            mirrorView, auctionView, closestView, higherView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

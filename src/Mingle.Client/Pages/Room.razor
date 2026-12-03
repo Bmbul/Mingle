@@ -94,13 +94,25 @@ else if (room.Stage == RoomStage.Lobby)
             <button type="button" class="ghost" aria-expanded="@(suggesting ? "true" : "false")" @onclick="() => suggesting = !suggesting">🎲 @T["Lobby_Suggest"]</button>
             @if (suggesting)
             {
-                <div class="chips" role="group" aria-label="@T["Lobby_Suggest"]">
-                    @foreach (var choice in GameCatalog.For(online: true, couple: false))
-                    {
-                        var id = choice.Id;
-                        <button type="button" class="chip @(mine == id ? "on" : "")" aria-pressed="@(mine == id ? "true" : "false")"
-                                @onclick="async () => { suggesting = false; await Rooms.SuggestGame(mine == id ? null : id); }">@T[choice.NameKey]</button>
-                    }
+                @* A sheet over the screen, so the list is in view wherever the button sits. *@
+                <div class="sheet-backdrop" @onclick="() => suggesting = false"></div>
+                <div class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="suggest-title">
+                    <div class="row gap">
+                        <h2 id="suggest-title" class="h2 grow">🎲 @T["Lobby_Suggest"]</h2>
+                        <button class="icon" aria-label="@T["End_Close"]" @onclick="() => suggesting = false"><Icon Name="close" /></button>
+                    </div>
+                    <div class="game-grid">
+                        @foreach (var (choice, i) in GameCatalog.For(online: true, couple: false).Select((g, i) => (g, i)))
+                        {
+                            var id = choice.Id;
+                            <button type="button" class="game-tile suggest-tile @(mine == id ? "picked" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+                                    aria-pressed="@(mine == id ? "true" : "false")"
+                                    @onclick="async () => { suggesting = false; await Rooms.SuggestGame(mine == id ? null : id); }">
+                                <span class="game-tile-top"><Icon Name="@choice.Icon" Size="26" />@if (mine == id) { <span class="game-tile-players">✓</span> }</span>
+                                <span class="game-tile-name">@T[choice.NameKey]</span>
+                            </button>
+                        }
+                    </div>
                 </div>
             }
         }
@@ -175,6 +187,10 @@ else if (room.Never is { } neverView)
 else if (room.Closest is { } closestView)
 {
     <ClosestRoom Room="room" Closest="closestView" OnHome="LeaveRoom" />
+}
+else if (room.Higher is { } higherView)
+{
+    <HigherRoom Room="room" Higher="higherView" OnHome="LeaveRoom" />
 }
 else if (room.Mirror is { } mirrorView)
 {
@@ -308,6 +324,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Never is not null ? "never"
         : room.Settings.Closest is not null ? "closest"
         : room.Settings.Mirror is not null ? "mirror"
+        : room.Settings.Higher is not null ? "higher"
         : room.Settings.Auction is not null ? "auction"
         : room.Settings.Match is not null ? "match"
         : "questions")!;
@@ -350,6 +367,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Match is not null ? MatchGame.MinPlayers
         : room.Settings.Closest is not null ? ClosestGame.MinPlayers
         : room.Settings.Mirror is not null ? MirrorGame.MinPlayers
+        : room.Settings.Higher is not null ? HigherGame.MinPlayers
         : room.Settings.Auction is not null ? AuctionGame.MinPlayers
         : Game.MinPlayers;
 

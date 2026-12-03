@@ -699,4 +699,32 @@
   <data name="Lobby_Suggest" xml:space="preserve"><value>Suggest a game</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>suggests {0}</value></data>
   <data name="Lobby_Emojis" xml:space="preserve"><value>Emojis</value></data>
+  <data name="Higher_Game" xml:space="preserve"><value>Higher or lower</value></data>
+  <data name="Tile_higher" xml:space="preserve"><value>Rate yourself, then guess who gave themselves more</value></data>
+  <data name="Higher_Line" xml:space="preserve"><value>Everyone secretly rates themselves from 1 to 10; then, two by two, guess who rated themselves higher, or by how much</value></data>
+  <data name="Higher_Traits" xml:space="preserve"><value>Number of traits</value></data>
+  <data name="Higher_RateTitle" xml:space="preserve"><value>Rate yourself</value></data>
+  <data name="Higher_RateHint" xml:space="preserve"><value>From 1 to 10. Nobody sees it until it comes up in the game.</value></data>
+  <data name="Higher_Ready" xml:space="preserve"><value>Ready</value></data>
+  <data name="Higher_Rated" xml:space="preserve"><value>You have rated yourself</value></data>
+  <data name="Higher_Waiting" xml:space="preserve"><value>Waiting for {0}</value></data>
+  <data name="Higher_YourCard" xml:space="preserve"><value>This card is yours: let the others guess.</value></data>
+  <data name="Higher_Guessed" xml:space="preserve"><value>Guessed: {0}/{1}</value></data>
+  <data name="Higher_Results" xml:space="preserve"><value>What everyone gave themselves</value></data>
+  <data name="Editor_Game_Higher" xml:space="preserve"><value>Higher or lower</value></data>
+  <data name="Kind_trait" xml:space="preserve"><value>Trait</value></data>
+  <data name="Higher_WhoQuestion" xml:space="preserve"><value>Who rated themselves higher on «{0}»?</value></data>
+  <data name="Higher_Equal" xml:space="preserve"><value>Equal</value></data>
+  <data name="Higher_DifferenceQuestion" xml:space="preserve"><value>How much higher did {0} rate themselves than {1}?</value></data>
+  <data name="Higher_Guess" xml:space="preserve"><value>Guess</value></data>
+  <data name="Higher_Open" xml:space="preserve"><value>Open the first card (half points)</value></data>
+  <data name="Higher_Half" xml:space="preserve"><value>You know one card: a right guess is worth half.</value></data>
+  <data name="Higher_Mode" xml:space="preserve"><value>What you guess</value></data>
+  <data name="Higher_ModeWho" xml:space="preserve"><value>Who is higher</value></data>
+  <data name="Higher_ModeDifference" xml:space="preserve"><value>The difference</value></data>
+  <data name="Higher_FirstCard" xml:space="preserve"><value>First card</value></data>
+  <data name="Higher_FirstHidden" xml:space="preserve"><value>Face down</value></data>
+  <data name="Higher_FirstOpen" xml:space="preserve"><value>Open</value></data>
+  <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Both cards are face down. Anyone can open the first one, for half the points.</value></data>
+  <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Everyone sees the first card; the player on the second card sits that round out.</value></data>
 </root>

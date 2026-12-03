@@ -699,4 +699,32 @@
   <data name="Lobby_Suggest" xml:space="preserve"><value>Առաջարկել խաղ</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>առաջարկում է՝ {0}</value></data>
   <data name="Lobby_Emojis" xml:space="preserve"><value>Էմոջիներ</value></data>
+  <data name="Higher_Game" xml:space="preserve"><value>Բարձր, թե՞ ցածր</value></data>
+  <data name="Tile_higher" xml:space="preserve"><value>Գնահատիր քեզ, գուշակիր՝ ով ինչքան տվեց</value></data>
+  <data name="Higher_Line" xml:space="preserve"><value>Ամեն մեկը գաղտնի գնահատում է իրեն 1-ից 10, հետո զույգ առ զույգ գուշակեք՝ ով է իրեն ավելի բարձր գնահատել, կամ որքանով</value></data>
+  <data name="Higher_Traits" xml:space="preserve"><value>Հատկությունների քանակը</value></data>
+  <data name="Higher_RateTitle" xml:space="preserve"><value>Գնահատիր ինքդ քեզ</value></data>
+  <data name="Higher_RateHint" xml:space="preserve"><value>1-ից 10. ոչ ոք չի տեսնի, մինչև խաղի ընթացքում չբացվի։</value></data>
+  <data name="Higher_Ready" xml:space="preserve"><value>Պատրաստ է</value></data>
+  <data name="Higher_Rated" xml:space="preserve"><value>Դու արդեն գնահատել ես</value></data>
+  <data name="Higher_Waiting" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
+  <data name="Higher_YourCard" xml:space="preserve"><value>Այս քարտը քոնն է․ թող մյուսները գուշակեն։</value></data>
+  <data name="Higher_Guessed" xml:space="preserve"><value>Գուշակել են՝ {0}/{1}</value></data>
+  <data name="Higher_Results" xml:space="preserve"><value>Ով իրեն ինչքան տվեց</value></data>
+  <data name="Editor_Game_Higher" xml:space="preserve"><value>Բարձր, թե՞ ցածր</value></data>
+  <data name="Kind_trait" xml:space="preserve"><value>Հատկություն</value></data>
+  <data name="Higher_WhoQuestion" xml:space="preserve"><value>Ո՞վ է իրեն ավելի բարձր գնահատել «{0}»-ում</value></data>
+  <data name="Higher_Equal" xml:space="preserve"><value>Հավասար</value></data>
+  <data name="Higher_DifferenceQuestion" xml:space="preserve"><value>{0} — որքանո՞վ է իրեն ավելի բարձր գնահատել, քան {1}</value></data>
+  <data name="Higher_Guess" xml:space="preserve"><value>Գուշակել</value></data>
+  <data name="Higher_Open" xml:space="preserve"><value>Բացել առաջին քարտը (կես միավոր)</value></data>
+  <data name="Higher_Half" xml:space="preserve"><value>Դու գիտես մեկ քարտը․ ճիշտ գուշակությունը կես միավոր է։</value></data>
+  <data name="Higher_Mode" xml:space="preserve"><value>Ինչ եք գուշակում</value></data>
+  <data name="Higher_ModeWho" xml:space="preserve"><value>Ով է ավելի բարձր</value></data>
+  <data name="Higher_ModeDifference" xml:space="preserve"><value>Տարբերությունը</value></data>
+  <data name="Higher_FirstCard" xml:space="preserve"><value>Առաջին քարտը</value></data>
+  <data name="Higher_FirstHidden" xml:space="preserve"><value>Փակ</value></data>
+  <data name="Higher_FirstOpen" xml:space="preserve"><value>Բաց</value></data>
+  <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Երկու քարտն էլ փակ են։ Ցանկացածը կարող է բացել առաջինը՝ կես միավորի դիմաց։</value></data>
+  <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Բոլորը տեսնում են առաջին քարտը, երկրորդ քարտի խաղացողը այդ փուլում չի գուշակում։</value></data>
 </root>

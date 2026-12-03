@@ -338,6 +338,31 @@
         </div>
     </section>
     }
+    @if (higherGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Higher_Mode"]</h2>
+        <div class="chips">
+            <button class="chip @(!higherDifference ? "on" : "")" aria-pressed="@(!higherDifference ? "true" : "false")" @onclick="() => higherDifference = false">@T["Higher_ModeWho"]</button>
+            <button class="chip @(higherDifference ? "on" : "")" aria-pressed="@(higherDifference ? "true" : "false")" @onclick="() => higherDifference = true">@T["Higher_ModeDifference"]</button>
+        </div>
+        <h2 class="label">@T["Higher_FirstCard"]</h2>
+        <div class="chips">
+            <button class="chip @(!higherFirstOpen ? "on" : "")" aria-pressed="@(!higherFirstOpen ? "true" : "false")" @onclick="() => higherFirstOpen = false">@T["Higher_FirstHidden"]</button>
+            <button class="chip @(higherFirstOpen ? "on" : "")" aria-pressed="@(higherFirstOpen ? "true" : "false")" @onclick="() => higherFirstOpen = true">@T["Higher_FirstOpen"]</button>
+        </div>
+        <p class="muted small">@T[higherFirstOpen ? "Higher_FirstOpenHint" : "Higher_FirstHiddenHint"]</p>
+        <h2 class="label">@T["Higher_Traits"]</h2>
+        <div class="chips">
+            @foreach (var count in new[] { 3, 5, 7 })
+            {
+                var c = count;
+                <button class="chip @(higherTraits == c ? "on" : "")" aria-pressed="@(higherTraits == c ? "true" : "false")" @onclick="() => higherTraits = c">@c</button>
+            }
+        </div>
+    </section>
+    }
+
     @if (mirrorGame || auctionGame)
     {
     <section class="stack">
@@ -393,7 +418,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -507,6 +532,11 @@
     private bool neverGame => game == "never";
     /// <summary>"How you see me" and "Life auction", online only.</summary>
     private bool mirrorGame => game == "mirror";
+    /// <summary>"Higher or lower", online only: everyone rates themselves, then guesses higher or lower card by card.</summary>
+    private bool higherGame => game == "higher";
+    private int higherTraits = 5;
+    private bool higherDifference;
+    private bool higherFirstOpen;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -535,7 +565,7 @@
     private IEnumerable<(string Id, string Icon, string Label)> GameChoices => Online
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
-           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game")]
+           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -553,7 +583,7 @@
     }
 
     /// <summary>The kind of deck the chosen game plays.</summary>
-    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
+    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
     private bool storyBlind = true;
     private bool storyLong;
     private string storyTheme = "random";
@@ -646,6 +676,7 @@
             else if (oddGame) parts.Add(T[Online ? "Odd_OnlineLine" : "Odd_Line"]);
             else if (matchGame) parts.Add(T["Match_Line"]);
             else if (mirrorGame) parts.Add(T["Mirror_Line"]);
+            else if (higherGame) parts.Add(T["Higher_Line"]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
             else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
@@ -673,11 +704,11 @@
         // A bomb round keeps one card until it goes off, so a sentence to finish does not fit; categories do.
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
-        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
+        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);
 
-    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame
+    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame
         ? decks.Where(d => deckIds.Contains(d.Id)).Sum(Readable)
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
@@ -784,7 +815,7 @@
                 oddGame ? new OddSettings(oddRounds, twoOdd) : null, matchGame ? new MatchSettings(matchRounds) : null,
                 neverGame ? new NeverSettings(cardCount, [.. neverDepths.Order()]) : null,
                 mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
-                closestGame ? new ClosestSettings(closestCards) : null);
+                closestGame ? new ClosestSettings(closestCards) : null, higherGame ? new HigherSettings(higherTraits, higherDifference, higherFirstOpen) : null);
             if (ForRoom)
             {
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.

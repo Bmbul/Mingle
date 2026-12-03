@@ -53,7 +53,7 @@ public sealed record TopicChoice(ImmutableArray<TopicOption> Offer, ImmutableArr
 public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> DeckIds, DeckSource Source = DeckSource.Chosen,
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
-    ClosestSettings? Closest = null)
+    ClosestSettings? Closest = null, HigherSettings? Higher = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -91,7 +91,8 @@ public sealed record RoomView(
     NeverView? Never = null,
     MirrorView? Mirror = null,
     AuctionView? Auction = null,
-    ClosestView? Closest = null)
+    ClosestView? Closest = null,
+    HigherView? Higher = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -176,6 +177,17 @@ public interface IGameHub
     /// <summary>Host: show the placements before everyone has placed.</summary>
     Task RevealMirror();
     Task NextMirror();
+
+    // "Higher or lower".
+    /// <summary>Your own score on every trait, in the game's order.</summary>
+    Task RateHigher(ImmutableArray<int> scores);
+    Task GuessHigher(HigherGuess guess);
+    /// <summary>The difference game: second − first, from −9 to +9.</summary>
+    Task GuessHigherDifference(int difference);
+    /// <summary>Open the first card for yourself, for half the points this round.</summary>
+    Task OpenHigher();
+    Task RevealHigher();
+    Task NextHigher();
 
     // "Life auction".
     /// <summary>Your secret bid on this lot; 0 passes.</summary>

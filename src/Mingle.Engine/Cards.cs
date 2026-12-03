@@ -60,7 +60,7 @@ public enum InputMode { Spoken, Text, Choice, PlayerVote, Scale }
 /// Which game a card belongs to. Question games play only question cards; blitz and "Give it to…" have their own
 /// cards and their own decks, and a deck never mixes styles.
 /// </summary>
-public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest }
+public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher }
 
 /// <param name="Style">The game the kind belongs to: normal games, mixes and fallbacks use only question kinds.</param>
 /// <param name="FixedOptions">Two answers the kind always offers ("Cringe" / "Fine"), so its cards hold only a text.</param>
@@ -104,6 +104,9 @@ public static class CardKinds
     /// <summary>Blitz bomb only: a word chain. The text is the category ("Countries and cities"), the one option the
     /// first word ("Paris"); every answer starts with the last letter of the one before.</summary>
     public static readonly CardKind WordChain = new("chain", ResponseType.Free, Audience.FollowTurnStyle, DeckStyle.Blitz, Extras: 1);
+    /// <summary>"Higher or lower": a trait everyone rates themselves on from 1 to 10 ("Patience"), as a noun so it
+    /// reads the same for everyone.</summary>
+    public static readonly CardKind Trait = new("trait", ResponseType.Scale, Audience.Everyone, DeckStyle.Higher);
     /// <summary>"Give the phone to…": who it describes, written to follow those words ("the best cook here").</summary>
     public static readonly CardKind Handoff = new("handoff", ResponseType.PlayerVote, Audience.Everyone, DeckStyle.Handoff);
     /// <summary>The fact games: a prompt for a fact about yourself ("Something about your childhood").</summary>
@@ -128,7 +131,7 @@ public static class CardKinds
     public static ImmutableArray<CardKind> All { get; } =
         [OpenQuestion, FinishSentence, WouldYouRather, MostLikelyTo, GuessMyAnswer, RateIt, CringeOrFine,
          Association, NameThree, LetterCategory, Handoff, FactPrompt, RankIt, OddPair, MatchPrompt, NeverHaveI,
-         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain];
+         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait];
 
     /// <summary>The kinds normal games play.</summary>
     public static ImmutableArray<CardKind> Regular { get; } = [.. All.Where(k => k.IsQuestion)];
