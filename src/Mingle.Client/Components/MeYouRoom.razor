@@ -1,0 +1,101 @@
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Ես, թե՞ դու» in an online room for two: each points at "me" or "you", both flip at once; agreeing raises the
+   couple's score, and the cards get trickier with it. *@
+@{
+    var view = MeYou;
+    var partner = Room.Players.FirstOrDefault(p => p.Id != Room.YouId);
+}
+
+@if (view.Stage == MeYouStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="meyou" />
+        <div class="card meyou-final center">
+            <span class="meyou-final-score">@view.Score</span>
+            <span class="muted">@T["MeYou_Final", view.Best]</span>
+        </div>
+        <section class="stack-tight">
+            <h2 class="label">@T["MeYou_Played"]</h2>
+            @foreach (var card in view.Played)
+            {
+                <div class="card meyou-line @(card.Same ? "" : "split")">
+                    <span>@(card.Same ? "✓" : "✗") @card.Text</span>
+                    <span class="muted small">@Picks(card)</span>
+                </div>
+            }
+        </section>
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    var revealed = view.Stage == MeYouStage.Revealed;
+    <header class="top spread">
+        <span class="muted">@T["Odd_RoundOf", view.Round, view.Rounds]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        <SwipeCard OnSwipe="@(revealed ? EventCallback.Factory.Create(this, Rooms.NextMeYou) : default)" Last="@(view.Round >= view.Rounds)">
+            <div class="card-face swipe-panel">
+                <div class="meyou-top">
+                    <p class="kind">@T[$"MeYou_Level{view.Level}"]</p>
+                    <span class="meyou-score" aria-label="@T["MeYou_Score"]">❤️ @view.Score</span>
+                </div>
+                <p class="prompt">@(revealed ? view.Reveal!.Text : view.Text)</p>
+                @if (!revealed)
+                {
+                    <div class="two meyou-pick">
+                        <button class="option @(view.MyPick == Room.YouId ? "on" : "")" aria-pressed="@(view.MyPick == Room.YouId ? "true" : "false")"
+                                @onclick="() => Rooms.PickMeYou(Room.YouId)"><span class="row-title">@T["MeYou_Me"]</span></button>
+                        <button class="option @(view.MyPick == partner?.Id ? "on" : "")" aria-pressed="@(view.MyPick == partner?.Id ? "true" : "false")"
+                                @onclick="() => Rooms.PickMeYou(partner?.Id ?? Room.YouId)"><span class="row-title">@T["MeYou_You"]</span></button>
+                    </div>
+                    <p class="muted small center" role="status">
+                        @(view.MyPick is null ? (view.PickedIds.Contains(partner?.Id ?? "") ? T["MeYou_PartnerPicked", partner?.Name ?? ""] : "")
+                          : T["MeYou_Waiting", partner?.Name ?? ""])
+                    </p>
+                }
+                else
+                {
+                    var r = view.Reveal!;
+                    <p class="meyou-result @(r.Same ? "same" : "split") center" role="status">@(r.Same ? T["MeYou_Same"] : T["MeYou_Split"])</p>
+                    <p class="muted center">@Picks(r)</p>
+                }
+            </div>
+        </SwipeCard>
+    </main>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public MeYouView MeYou { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+
+    private string NameOf(string? id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    /// <summary>"Ani → Arman · Arman → Arman": whom each one pointed at.</summary>
+    private string Picks(MeYouPlayed card) => string.Join(" · ", card.Picks.Select(p => $"{NameOf(p.PlayerId)} → {NameOf(p.ChosenId)}"));
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

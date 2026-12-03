@@ -288,6 +288,20 @@ namespace Mingle.DAL.Migrations
                             Audience = "Everyone",
                             Code = "trait",
                             ResponseType = "Scale"
+                        },
+                        new
+                        {
+                            Id = (short)23,
+                            Audience = "Everyone",
+                            Code = "meyou",
+                            ResponseType = "PlayerVote"
+                        },
+                        new
+                        {
+                            Id = (short)24,
+                            Audience = "Everyone",
+                            Code = "idea",
+                            ResponseType = "Free"
                         });
                 });
 

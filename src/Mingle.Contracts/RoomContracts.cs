@@ -53,7 +53,8 @@ public sealed record TopicChoice(ImmutableArray<TopicOption> Offer, ImmutableArr
 public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> DeckIds, DeckSource Source = DeckSource.Chosen,
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
-    ClosestSettings? Closest = null, HigherSettings? Higher = null)
+    ClosestSettings? Closest = null, HigherSettings? Higher = null,
+    MeYouSettings? MeYou = null, PickSettings? Pick = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -92,7 +93,9 @@ public sealed record RoomView(
     MirrorView? Mirror = null,
     AuctionView? Auction = null,
     ClosestView? Closest = null,
-    HigherView? Higher = null)
+    HigherView? Higher = null,
+    MeYouView? MeYou = null,
+    PickView? Pick = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -188,6 +191,17 @@ public interface IGameHub
     Task OpenHigher();
     Task RevealHigher();
     Task NextHigher();
+
+    // «Ես, թե՞ դու» (Me or you?).
+    /// <summary>The player you point at: yourself or your partner.</summary>
+    Task PickMeYou(string playerId);
+    Task NextMeYou();
+
+    // «Մեր ընտրությունը» (Our pick).
+    /// <summary>The cards you keep from the deal.</summary>
+    Task ChoosePick(ImmutableArray<string> cardIds);
+    /// <summary>Your card in the bracket match being played.</summary>
+    Task VotePick(string cardId);
 
     // "Life auction".
     /// <summary>Your secret bid on this lot; 0 passes.</summary>

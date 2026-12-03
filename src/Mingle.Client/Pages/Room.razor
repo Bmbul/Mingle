@@ -159,8 +159,10 @@ else if (room.Stage == RoomStage.Lobby)
             var noDecks = EveryoneBrings(room) && room.Players.All(p => p.DeckId is null);
             var noTopics = room.Settings.Source == DeckSource.Topics && room.Players.All(p => !p.PickedTopics);
             var tooFew = room.Players.Length < MinPlayers(room);
-            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : T["Lobby_EveryoneIn"])</p>
-            <button class="btn" disabled="@(tooFew || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
+            // The couple games are for exactly two.
+            var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null) && room.Players.Length > 2;
+            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : T["Lobby_EveryoneIn"])</p>
+            <button class="btn" disabled="@(tooFew || tooMany || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
         }
         else
         {
@@ -187,6 +189,14 @@ else if (room.Never is { } neverView)
 else if (room.Closest is { } closestView)
 {
     <ClosestRoom Room="room" Closest="closestView" OnHome="LeaveRoom" />
+}
+else if (room.MeYou is { } meYouView)
+{
+    <MeYouRoom Room="room" MeYou="meYouView" OnHome="LeaveRoom" />
+}
+else if (room.Pick is { } pickView)
+{
+    <PickRoom Room="room" Pick="pickView" OnHome="LeaveRoom" />
 }
 else if (room.Higher is { } higherView)
 {
@@ -325,6 +335,8 @@ else if (room.Summary is { } summary)
         : room.Settings.Closest is not null ? "closest"
         : room.Settings.Mirror is not null ? "mirror"
         : room.Settings.Higher is not null ? "higher"
+        : room.Settings.MeYou is not null ? "meyou"
+        : room.Settings.Pick is not null ? "pick"
         : room.Settings.Auction is not null ? "auction"
         : room.Settings.Match is not null ? "match"
         : "questions")!;

@@ -418,7 +418,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -537,6 +537,10 @@
     private int higherTraits = 5;
     private bool higherDifference;
     private bool higherFirstOpen;
+    /// <summary>«Ես, թե՞ դու», online, for two: both point at "me" or "you"; the cards get trickier as you agree.</summary>
+    private bool meYouGame => game == "meyou";
+    /// <summary>«Մեր ընտրությունը», online, for two: each keeps 10 of 20 cards, then a bracket to one winner.</summary>
+    private bool pickGame => game == "pick";
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -565,7 +569,8 @@
     private IEnumerable<(string Id, string Icon, string Label)> GameChoices => Online
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
-           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game")]
+           ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -583,7 +588,7 @@
     }
 
     /// <summary>The kind of deck the chosen game plays.</summary>
-    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
+    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : meYouGame ? DeckStyle.MeYou : pickGame ? DeckStyle.Pick : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
     private bool storyBlind = true;
     private bool storyLong;
     private string storyTheme = "random";
@@ -677,6 +682,8 @@
             else if (matchGame) parts.Add(T["Match_Line"]);
             else if (mirrorGame) parts.Add(T["Mirror_Line"]);
             else if (higherGame) parts.Add(T["Higher_Line"]);
+            else if (meYouGame) parts.Add(T["MeYou_Line"]);
+            else if (pickGame) parts.Add(T["Pick_Line"]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
             else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
@@ -704,11 +711,11 @@
         // A bomb round keeps one card until it goes off, so a sentence to finish does not fit; categories do.
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
-        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
+        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame || meYouGame || pickGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);
 
-    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame
+    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame
         ? decks.Where(d => deckIds.Contains(d.Id)).Sum(Readable)
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
@@ -815,7 +822,8 @@
                 oddGame ? new OddSettings(oddRounds, twoOdd) : null, matchGame ? new MatchSettings(matchRounds) : null,
                 neverGame ? new NeverSettings(cardCount, [.. neverDepths.Order()]) : null,
                 mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
-                closestGame ? new ClosestSettings(closestCards) : null, higherGame ? new HigherSettings(higherTraits, higherDifference, higherFirstOpen) : null);
+                closestGame ? new ClosestSettings(closestCards) : null, higherGame ? new HigherSettings(higherTraits, higherDifference, higherFirstOpen) : null,
+                meYouGame ? new MeYouSettings(cardCount) : null, pickGame ? new PickSettings() : null);
             if (ForRoom)
             {
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.

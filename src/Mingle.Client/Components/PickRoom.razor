@@ -1,0 +1,167 @@
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Մեր ընտրությունը» in an online room for two: each keeps 10 of 20 cards; the cards both kept play a bracket, and a
+   card goes through only when both choose it. *@
+@{
+    var view = Pick;
+    var partner = Room.Players.FirstOrDefault(p => p.Id != Room.YouId);
+}
+
+@if (view.Stage == PickStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="pick" Title="@T["Pick_Winner"]" />
+        @if (view.Winner is { } winner)
+        {
+            <div class="card pick-winner center">🏆 @winner.Text</div>
+        }
+        @Bracket(view)
+        @if (!view.Both.IsEmpty)
+        {
+            <section class="stack-tight">
+                <h2 class="label">@T["Pick_BothKept", view.Both.Length]</h2>
+                <div class="pick-both">
+                    @foreach (var item in view.Both)
+                    {
+                        <span class="chip">@item.Text</span>
+                    }
+                </div>
+            </section>
+        }
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@(view.Stage == PickStage.Choosing ? T["Pick_Game"] : T["Pick_RoundOf", view.RoundIndex + 1])</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+
+    @if (view.Stage == PickStage.Choosing)
+    {
+        var sent = !view.MyChoices.IsEmpty;
+        <main class="main">
+            @if (!sent)
+            {
+                <section class="stack">
+                    <h1 class="h1">@T["Pick_ChooseTitle", view.Picks]</h1>
+                    <p class="muted small">@T["Pick_ChooseHint"]</p>
+                    <div class="pick-grid" role="group" aria-label="@T["Pick_ChooseTitle", view.Picks]">
+                        @foreach (var item in view.Dealt)
+                        {
+                            var id = item.Id;
+                            var on = kept.Contains(id);
+                            <button class="pick-tile @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
+                                    disabled="@(!on && kept.Count >= view.Picks)" @onclick="() => Toggle(id)">@item.Text</button>
+                        }
+                    </div>
+                </section>
+            }
+            else
+            {
+                <div class="card waiting center" role="status">
+                    <span class="h2">@T["Pick_Chosen"]</span>
+                    <span class="muted">@T["MeYou_Waiting", partner?.Name ?? ""]</span>
+                </div>
+            }
+        </main>
+        @if (!sent)
+        {
+            <footer class="foot">
+                <button class="btn" disabled="@(kept.Count != view.Picks)" @onclick="Send">@T["Pick_Ready", kept.Count, view.Picks]</button>
+            </footer>
+        }
+    }
+    else
+    {
+        var match = view.Rounds[view.RoundIndex].Matches[view.MatchIndex];
+        <main class="main">
+            <section class="card-face stack">
+                <p class="kind">@T["Pick_Which"]</p>
+                <div class="pick-match">
+                    @foreach (var item in match.Items)
+                    {
+                        var id = item.Id;
+                        <button class="option @(view.MyVote == id ? "on" : "")" aria-pressed="@(view.MyVote == id ? "true" : "false")"
+                                @onclick="() => Rooms.VotePick(id)"><span class="row-title">@item.Text</span></button>
+                    }
+                </div>
+                @if (!view.Split.IsEmpty)
+                {
+                    <p class="pick-split center" role="status">@T["Pick_Split"]<br />
+                        <span class="muted small">@string.Join(" · ", view.Split.Select(v => $"{NameOf(v.PlayerId)} → {match.Items.FirstOrDefault(i => i.Id == v.ItemId)?.Text}"))</span>
+                    </p>
+                }
+                else if (view.MyVote is not null)
+                {
+                    <p class="muted small center" role="status">@T["MeYou_Waiting", partner?.Name ?? ""]</p>
+                }
+            </section>
+            @Bracket(view)
+        </main>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public PickView Pick { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    // The cards I keep while choosing; sent together with "Ready".
+    private readonly HashSet<string> kept = [];
+
+    private void Toggle(string id)
+    {
+        if (!kept.Remove(id)) kept.Add(id);
+    }
+
+    private Task Send() => Rooms.ChoosePick([.. Pick.Dealt.Where(d => kept.Contains(d.Id)).Select(d => d.Id)]);
+
+    private string NameOf(string? id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+
+    /// <summary>The tournament table: every round so far, each match with its winner marked.</summary>
+    private RenderFragment Bracket(PickView view) => @<section class="stack-tight pick-bracket">
+        <h2 class="label">@T["Pick_Bracket"]</h2>
+        @for (var r = 0; r < view.Rounds.Length; r++)
+        {
+            var round = r;
+            <div class="pick-round">
+                <span class="muted small">@T["Pick_RoundOf", round + 1]</span>
+                @for (var m = 0; m < view.Rounds[round].Matches.Length; m++)
+                {
+                    var match = view.Rounds[round].Matches[m];
+                    var current = view.Stage == PickStage.Bracket && round == view.RoundIndex && m == view.MatchIndex;
+                    <div class="pick-pair @(current ? "current" : "")">
+                        @foreach (var item in match.Items)
+                        {
+                            var state = match.WinnerId is null ? "" : match.WinnerId == item.Id ? "won" : "lost";
+                            <span class="pick-entry @state">@(state == "won" ? "✓ " : "")@item.Text</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>;
+}

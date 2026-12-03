@@ -32,6 +32,8 @@ public sealed class Room(string code, TimeProvider clock)
     /// <summary>"How you see me", when the settings ask for it.</summary>
     private MirrorGame? mirror;
     private HigherGame? higher;
+    private MeYouGame? meYou;
+    private PickGame? pick;
     /// <summary>"Life auction", when the settings ask for it.</summary>
     private AuctionGame? auction;
     /// <summary>"Closest wins", when the settings ask for it.</summary>
@@ -294,6 +296,40 @@ public sealed class Room(string code, TimeProvider clock)
                 Touch();
                 return;
             }
+            if (settings.MeYou is { } meYouSettings)
+            {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
+                try
+                {
+                    meYou = new MeYouGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.MeYou && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        meYouSettings, seed);
+                }
+                catch (MeYouRuleException ex)
+                {
+                    throw new RoomException(ex.Message);
+                }
+                Stage = RoomStage.Playing;
+                Touch();
+                return;
+            }
+            if (settings.Pick is { } pickSettings)
+            {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
+                try
+                {
+                    pick = new PickGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.Pick && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        pickSettings, seed);
+                }
+                catch (PickRuleException ex)
+                {
+                    throw new RoomException(ex.Message);
+                }
+                Stage = RoomStage.Playing;
+                Touch();
+                return;
+            }
             if (settings.Higher is { } higherSettings)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
@@ -502,6 +538,14 @@ public sealed class Room(string code, TimeProvider clock)
     public void ActOnHigher(string playerId, Action<HigherGame> move, bool hostOnly = false) =>
         ActOn<HigherGame, HigherRuleException>(playerId, () => higher, move, g => g.Stage == HigherStage.Ended, hostOnly);
 
+    /// <summary>One move in «Ես, թե՞ դու».</summary>
+    public void ActOnMeYou(string playerId, Action<MeYouGame> move) =>
+        ActOn<MeYouGame, MeYouRuleException>(playerId, () => meYou, move, g => g.Stage == MeYouStage.Ended, false);
+
+    /// <summary>One move in «Մեր ընտրությունը».</summary>
+    public void ActOnPick(string playerId, Action<PickGame> move) =>
+        ActOn<PickGame, PickRuleException>(playerId, () => pick, move, g => g.Stage == PickStage.Ended, false);
+
     /// <summary>One move in "Closest wins"; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnClosest(string playerId, Action<ClosestGame> move, bool hostOnly = false) =>
         ActOn<ClosestGame, ClosestRuleException>(playerId, () => closest, move, g => g.Stage == ClosestStage.Ended, hostOnly);
@@ -550,7 +594,7 @@ public sealed class Room(string code, TimeProvider clock)
     {
         lock (gate)
         {
-            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null || higher is not null) && action is EndGame)
+            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null || higher is not null || meYou is not null || pick is not null) && action is EndGame)
             {
                 EndSideGame(playerId);
                 return;
@@ -591,6 +635,8 @@ public sealed class Room(string code, TimeProvider clock)
             never = null;
             mirror = null;
             higher = null;
+            meYou = null;
+            pick = null;
             auction = null;
             closest = null;
             libraryCards = false;
@@ -611,6 +657,8 @@ public sealed class Room(string code, TimeProvider clock)
         never?.End();
         mirror?.End();
         higher?.End();
+        meYou?.End();
+        pick?.End();
         auction?.End();
         closest?.End();
         Stage = RoomStage.Ended;
@@ -661,8 +709,10 @@ public sealed class Room(string code, TimeProvider clock)
         var auctionView = Stage is RoomStage.Playing or RoomStage.Ended ? auction?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var closestView = Stage is RoomStage.Playing or RoomStage.Ended ? closest?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var higherView = Stage is RoomStage.Playing or RoomStage.Ended ? higher?.ForPlayer(viewer.Id, viewer.Lang) : null;
+        var meYouView = Stage is RoomStage.Playing or RoomStage.Ended ? meYou?.ForPlayer(viewer.Id, viewer.Lang) : null;
+        var pickView = Stage is RoomStage.Playing or RoomStage.Ended ? pick?.ForPlayer(viewer.Id, viewer.Lang) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

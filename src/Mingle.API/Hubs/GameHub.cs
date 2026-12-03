@@ -172,6 +172,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task GuessHigherDifference(int difference) => Change((room, me) => room.ActOnHigher(me, g => g.GuessDifference(me, difference)));
     public Task OpenHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Open(me)));
     public Task RevealHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Reveal(), hostOnly: true));
+    public Task PickMeYou(string playerId) => Change((room, me) => room.ActOnMeYou(me, g => g.Pick(me, playerId)));
+    public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));
+    public Task ChoosePick(ImmutableArray<string> cardIds) =>
+        Change((room, me) => room.ActOnPick(me, g => g.Choose(me, cardIds.IsDefault ? [] : cardIds)));
+    public Task VotePick(string cardId) => Change((room, me) => room.ActOnPick(me, g => g.Vote(me, cardId)));
     public Task NextHigher() => Change((room, me) => room.ActOnHigher(me, g => { if (g.Stage == HigherStage.Revealed) g.Next(); }));
 
     public Task NextMirror() => Change((room, me) => room.ActOnMirror(me, g => { if (g.Stage == MirrorStage.Revealed) g.Next(); }));

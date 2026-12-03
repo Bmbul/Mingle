@@ -727,4 +727,37 @@
   <data name="Higher_FirstOpen" xml:space="preserve"><value>Բաց</value></data>
   <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Երկու քարտն էլ փակ են։ Ցանկացածը կարող է բացել առաջինը՝ կես միավորի դիմաց։</value></data>
   <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Բոլորը տեսնում են առաջին քարտը, երկրորդ քարտի խաղացողը այդ փուլում չի գուշակում։</value></data>
+  <data name="MeYou_Game" xml:space="preserve"><value>Ես, թե՞ դու</value></data>
+  <data name="MeYou_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը գաղտնի ընտրում է «Ես» կամ «Դու»․ համընկնելու դեպքում +1, տարբերվելու դեպքում −1։ Որքան շատ համընկնեք, այնքան բարդ կլինեն հարցերը</value></data>
+  <data name="Tile_meyou" xml:space="preserve"><value>Ընտրեք «Ես» կամ «Դու»․ որքան համընկնեք, այնքան բարդ կլինի</value></data>
+  <data name="Editor_Game_MeYou" xml:space="preserve"><value>Ես, թե՞ դու</value></data>
+  <data name="Kind_meyou" xml:space="preserve"><value>Ես, թե՞ դու</value></data>
+  <data name="MeYou_Me" xml:space="preserve"><value>Ես</value></data>
+  <data name="MeYou_You" xml:space="preserve"><value>Դու</value></data>
+  <data name="MeYou_Level1" xml:space="preserve"><value>Թեթև</value></data>
+  <data name="MeYou_Level2" xml:space="preserve"><value>Միջին</value></data>
+  <data name="MeYou_Level3" xml:space="preserve"><value>Խորամանկ</value></data>
+  <data name="MeYou_Score" xml:space="preserve"><value>Ձեր միավորները</value></data>
+  <data name="MeYou_Waiting" xml:space="preserve"><value>Սպասում ենք՝ {0}…</value></data>
+  <data name="MeYou_PartnerPicked" xml:space="preserve"><value>{0} — ընտրել է</value></data>
+  <data name="MeYou_Same" xml:space="preserve"><value>Համընկավ։ +1</value></data>
+  <data name="MeYou_Split" xml:space="preserve"><value>Չհամընկավ։ −1</value></data>
+  <data name="MeYou_Final" xml:space="preserve"><value>Խաղի լավագույն արդյունքը՝ {0}</value></data>
+  <data name="MeYou_Played" xml:space="preserve"><value>Բոլոր քարտերը</value></data>
+  <data name="Pick_Game" xml:space="preserve"><value>Մեր ընտրությունը</value></data>
+  <data name="Pick_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը 20 քարտից պահում է 10-ը, հետո երկուսիդ ընտրածները մրցում են, մինչև մեկը մնա</value></data>
+  <data name="Tile_pick" xml:space="preserve"><value>Պահեք սիրելիները, հետո դուրս թողեք, մինչև մեկը մնա</value></data>
+  <data name="Editor_Game_Pick" xml:space="preserve"><value>Մեր ընտրությունը</value></data>
+  <data name="Kind_idea" xml:space="preserve"><value>Միասին անելու բան</value></data>
+  <data name="Pick_ChooseTitle" xml:space="preserve"><value>Ընտրիր քեզ դուր եկած {0}-ը</value></data>
+  <data name="Pick_ChooseHint" xml:space="preserve"><value>Զուգընկերդ նույնն է անում։ Երկուսիդ ընտրածներն անցնում են մրցաշար։</value></data>
+  <data name="Pick_Ready" xml:space="preserve"><value>Պատրաստ է ({0}/{1})</value></data>
+  <data name="Pick_Chosen" xml:space="preserve"><value>Քո քարտերն ուղարկված են</value></data>
+  <data name="Pick_RoundOf" xml:space="preserve"><value>Փուլ {0}</value></data>
+  <data name="Pick_Which" xml:space="preserve"><value>Ո՞րն է անցնում հաջորդ փուլ</value></data>
+  <data name="Pick_Split" xml:space="preserve"><value>Տարբեր բաներ ընտրեցիք․ քննարկեք ու նորից ընտրեք։</value></data>
+  <data name="Pick_Bracket" xml:space="preserve"><value>Մրցաշար</value></data>
+  <data name="Pick_Winner" xml:space="preserve"><value>Եվ հաղթում է…</value></data>
+  <data name="Pick_BothKept" xml:space="preserve"><value>Երկուսդ էլ ընտրել եք՝ {0}</value></data>
+  <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Այս խաղը երկու խաղացողի համար է։</value></data>
 </root>

@@ -736,4 +736,37 @@
   <data name="Higher_FirstOpen" xml:space="preserve"><value>Открыта</value></data>
   <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Обе карты закрыты. Любой может открыть первую за половину очков.</value></data>
   <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Все видят первую карту; игрок второй карты в этом раунде не угадывает.</value></data>
+  <data name="MeYou_Game" xml:space="preserve"><value>Я или ты?</value></data>
+  <data name="MeYou_Line" xml:space="preserve"><value>Для двоих: каждый тайно выбирает «Я» или «Ты»; совпали — +1, нет — −1. Чем больше совпадений, тем каверзнее вопросы</value></data>
+  <data name="Tile_meyou" xml:space="preserve"><value>Выбирайте «Я» или «Ты»; чем больше совпадений, тем сложнее</value></data>
+  <data name="Editor_Game_MeYou" xml:space="preserve"><value>Я или ты?</value></data>
+  <data name="Kind_meyou" xml:space="preserve"><value>Я или ты</value></data>
+  <data name="MeYou_Me" xml:space="preserve"><value>Я</value></data>
+  <data name="MeYou_You" xml:space="preserve"><value>Ты</value></data>
+  <data name="MeYou_Level1" xml:space="preserve"><value>Лёгкий</value></data>
+  <data name="MeYou_Level2" xml:space="preserve"><value>Средний</value></data>
+  <data name="MeYou_Level3" xml:space="preserve"><value>Каверзный</value></data>
+  <data name="MeYou_Score" xml:space="preserve"><value>Ваши очки</value></data>
+  <data name="MeYou_Waiting" xml:space="preserve"><value>Ждём: {0}…</value></data>
+  <data name="MeYou_PartnerPicked" xml:space="preserve"><value>{0}: выбор сделан</value></data>
+  <data name="MeYou_Same" xml:space="preserve"><value>Совпало! +1</value></data>
+  <data name="MeYou_Split" xml:space="preserve"><value>Не совпало! −1</value></data>
+  <data name="MeYou_Final" xml:space="preserve"><value>Лучший счёт за игру: {0}</value></data>
+  <data name="MeYou_Played" xml:space="preserve"><value>Все карты</value></data>
+  <data name="Pick_Game" xml:space="preserve"><value>Наш выбор</value></data>
+  <data name="Pick_Line" xml:space="preserve"><value>Для двоих: каждый оставляет 10 из 20 карт, потом общие сражаются, пока не останется одна</value></data>
+  <data name="Tile_pick" xml:space="preserve"><value>Оставьте любимое и выбывайте, пока не останется одно</value></data>
+  <data name="Editor_Game_Pick" xml:space="preserve"><value>Наш выбор</value></data>
+  <data name="Kind_idea" xml:space="preserve"><value>Дело на двоих</value></data>
+  <data name="Pick_ChooseTitle" xml:space="preserve"><value>Оставьте {0}, что нравится</value></data>
+  <data name="Pick_ChooseHint" xml:space="preserve"><value>Партнёр делает то же самое. Общие карты попадут в турнир.</value></data>
+  <data name="Pick_Ready" xml:space="preserve"><value>Готово ({0}/{1})</value></data>
+  <data name="Pick_Chosen" xml:space="preserve"><value>Ваши карты отправлены</value></data>
+  <data name="Pick_RoundOf" xml:space="preserve"><value>Раунд {0}</value></data>
+  <data name="Pick_Which" xml:space="preserve"><value>Что проходит дальше?</value></data>
+  <data name="Pick_Split" xml:space="preserve"><value>Вы выбрали разное: обсудите и выберите снова.</value></data>
+  <data name="Pick_Bracket" xml:space="preserve"><value>Турнир</value></data>
+  <data name="Pick_Winner" xml:space="preserve"><value>И побеждает…</value></data>
+  <data name="Pick_BothKept" xml:space="preserve"><value>Вы оба оставили: {0}</value></data>
+  <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Эта игра для двоих.</value></data>
 </root>
