@@ -694,4 +694,9 @@
   <data name="Blitz_PassTo" xml:space="preserve"><value>Փոխանցել {0}-ին</value></data>
   <data name="Kind_chain" xml:space="preserve"><value>Բառաշղթա</value></data>
   <data name="Blitz_Hint_chain" xml:space="preserve"><value>Սկսեք այս բառից. ամեն պատասխանը սկսվում է նախորդի վերջին տառով</value></data>
+  <data name="Setup_ChangeGame" xml:space="preserve"><value>Փոխել խաղը</value></data>
+  <data name="Setup_UseGame" xml:space="preserve"><value>Ընտրել այս խաղը</value></data>
+  <data name="Lobby_Suggest" xml:space="preserve"><value>Առաջարկել խաղ</value></data>
+  <data name="Lobby_Suggests" xml:space="preserve"><value>առաջարկում է՝ {0}</value></data>
+  <data name="Lobby_Emojis" xml:space="preserve"><value>Էմոջիներ</value></data>
 </root>

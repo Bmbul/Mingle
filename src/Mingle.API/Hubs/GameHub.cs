@@ -57,6 +57,10 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public Task PickTopics(ImmutableArray<string> codes) => Change((room, me) => room.PickTopics(me, codes.IsDefault ? [] : codes));
 
+    public Task SendEmoji(string emoji) => Change((room, me) => room.SendEmoji(me, emoji ?? ""));
+
+    public Task SuggestGame(string? gameId) => Change((room, me) => room.SuggestGame(me, gameId));
+
     public async Task StartGame()
     {
         var (room, me) = Seat();

@@ -7,11 +7,14 @@
 <PageTitle>@T[Couple ? "Home_Couple" : "Home_Group"] · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@(RoomCode is { Length: > 0 } ? $"room/{RoomCode}" : "")" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     <h1 class="h1">@T[Couple ? "Home_Couple" : "Home_Group"]</h1>
 </header>
 
 <main class="main">
+    @* Picking a room's next game: online games only. *@
+    @if (RoomCode is not { Length: > 0 })
+    {
     <div class="mode-switch" role="group" aria-label="@T["Games_Title"]">
         <button type="button" class="@(Online ? "" : "on")" aria-pressed="@(Online ? "false" : "true")" @onclick="() => Show(false)">
             <Icon Name="phone" Size="18" />@T["Games_Phone"]
@@ -20,6 +23,7 @@
             <Icon Name="people" Size="18" />@T["Games_Online"]
         </button>
     </div>
+    }
     <p class="muted small">@T[$"Games_{(Couple ? "Couple" : "Group")}{(Online ? "Online" : "Phone")}Hint"]</p>
 
     <div class="game-grid">
@@ -27,7 +31,7 @@
         {
             @* Colours go by place in the list, so neighbours never share one. *@
             <a class="game-tile" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
-               href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}")">
+               href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}{RoomPart}")">
                 <span class="game-tile-top">
                     <Icon Name="@game.Icon" Size="30" />
                     <span class="game-tile-players">@(Couple ? "2" : game.Players)</span>
@@ -49,5 +53,10 @@
     private string Who => Couple ? "couple" : "group";
 
     /// <summary>Switching keeps the choice in the address, so Back returns to the same list.</summary>
-    private void Show(bool online) => Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}", replace: true);
+    private void Show(bool online) => Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}{RoomPart}", replace: true);
+
+    /// <summary>A room's host picking its next game: the choice goes back to that room.</summary>
+    [SupplyParameterFromQuery(Name = "room")] public string? RoomCode { get; set; }
+
+    private string RoomPart => RoomCode is { Length: > 0 } ? $"&room={RoomCode}" : "";
 }

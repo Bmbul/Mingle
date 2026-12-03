@@ -18,6 +18,13 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
     /// <summary>The player pressed Leave (not just lost the connection); a new game in the room goes on without them.</summary>
     public bool Left { get; set; }
 
+    /// <summary>Lobby: the last emoji sent, and how many so far (each new one shows again).</summary>
+    public string? Emoji { get; set; }
+    public int EmojiCount { get; set; }
+
+    /// <summary>Lobby: the game this player suggests next.</summary>
+    public string? Suggestion { get; set; }
+
     /// <summary>The deck this player brings when everyone brings a deck.</summary>
     public string? DeckId { get; set; }
 

@@ -231,12 +231,41 @@ public sealed class Room(string code, TimeProvider clock)
         }
     }
 
+    /// <summary>Lobby: an emoji from <see cref="LobbyEmojis"/>, shown next to the player on every phone.</summary>
+    public void SendEmoji(string playerId, string emoji)
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Lobby) throw new RoomException("Emojis are for the waiting room.");
+            if (!LobbyEmojis.All.Contains(emoji)) throw new RoomException("Unknown emoji.");
+            var member = Member(playerId);
+            member.Emoji = emoji;
+            member.EmojiCount++;
+            Touch();
+        }
+    }
+
+    /// <summary>Lobby: suggest the next game by its games-screen id ("closest"), or null to take it back.</summary>
+    public void SuggestGame(string playerId, string? gameId)
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Lobby) throw new RoomException("Suggest a game in the waiting room.");
+            if (gameId is not null && (gameId.Length is < 2 or > 16 || !gameId.All(char.IsAsciiLetterLower)))
+                throw new RoomException("Unknown game.");
+            Member(playerId).Suggestion = gameId;
+            Touch();
+        }
+    }
+
     public void Start(string playerId, IEnumerable<Deck> decks, int seed)
     {
         lock (gate)
         {
             RequireHost(playerId);
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
+            // Suggestions were for this choice; the next lobby starts fresh.
+            foreach (var m in members) m.Suggestion = null;
             if (settings.Facts is { } factSettings)
             {
                 StartFacts(factSettings, decks, seed);
@@ -432,171 +461,64 @@ public sealed class Room(string code, TimeProvider clock)
     /// One move in "Guess the answer". <paramref name="turnOrHost"/>: only the player whose turn it is may make it, or
     /// the host (so a game goes on when that player drops).
     /// </summary>
-    public void ActOnGuess(string playerId, Action<GuessGame> move, bool turnOrHost = false, bool hostOnly = false)
-    {
-        lock (gate)
+    public void ActOnGuess(string playerId, Action<GuessGame> move, bool turnOrHost = false, bool hostOnly = false) =>
+        ActOn<GuessGame, GuessRuleException>(playerId, () => guess, move, g => g.Stage == GuessStage.Ended, hostOnly, g =>
         {
-            if (Stage != RoomStage.Playing || guess is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            if (turnOrHost && guess.TurnPlayer.Id != playerId && hostId != playerId)
+            if (turnOrHost && g.TurnPlayer.Id != playerId && hostId != playerId)
                 throw new RoomException("Only the player whose turn it is can do that.");
-            try
-            {
-                move(guess);
-            }
-            catch (GuessRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (guess.Stage == GuessStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+        });
 
     /// <summary>One move in "Who got a different question?"; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnOdd(string playerId, Action<OddGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || odd is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(odd);
-            }
-            catch (OddRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (odd.Stage == OddStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnOdd(string playerId, Action<OddGame> move, bool hostOnly = false) =>
+        ActOn<OddGame, OddRuleException>(playerId, () => odd, move, g => g.Stage == OddStage.Ended, hostOnly);
 
     /// <summary>One move in «Ես երբեք…»; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnNever(string playerId, Action<NeverGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || never is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(never);
-            }
-            catch (NeverRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (never.Stage == NeverStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnNever(string playerId, Action<NeverGame> move, bool hostOnly = false) =>
+        ActOn<NeverGame, NeverRuleException>(playerId, () => never, move, g => g.Stage == NeverStage.Ended, hostOnly);
 
     /// <summary>One move in "How you see me"; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnMirror(string playerId, Action<MirrorGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || mirror is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(mirror);
-            }
-            catch (MirrorRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (mirror.Stage == MirrorStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnMirror(string playerId, Action<MirrorGame> move, bool hostOnly = false) =>
+        ActOn<MirrorGame, MirrorRuleException>(playerId, () => mirror, move, g => g.Stage == MirrorStage.Ended, hostOnly);
 
     /// <summary>One move in "Closest wins"; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnClosest(string playerId, Action<ClosestGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || closest is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(closest);
-            }
-            catch (ClosestRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (closest.Stage == ClosestStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnClosest(string playerId, Action<ClosestGame> move, bool hostOnly = false) =>
+        ActOn<ClosestGame, ClosestRuleException>(playerId, () => closest, move, g => g.Stage == ClosestStage.Ended, hostOnly);
 
     /// <summary>One move in "Life auction"; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnAuction(string playerId, Action<AuctionGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || auction is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(auction);
-            }
-            catch (AuctionRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (auction.Stage == AuctionStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnAuction(string playerId, Action<AuctionGame> move, bool hostOnly = false) =>
+        ActOn<AuctionGame, AuctionRuleException>(playerId, () => auction, move, g => g.Stage == AuctionStage.Ended, hostOnly);
 
     /// <summary>One move in "Same wavelength"; <paramref name="hostOnly"/> for the host's moves.</summary>
-    public void ActOnMatch(string playerId, Action<MatchGame> move, bool hostOnly = false)
-    {
-        lock (gate)
-        {
-            if (Stage != RoomStage.Playing || match is null) throw new RoomException("No game is in progress.");
-            Member(playerId);
-            if (hostOnly) RequireHost(playerId);
-            try
-            {
-                move(match);
-            }
-            catch (MatchRuleException ex)
-            {
-                throw new RoomException(ex.Message);
-            }
-            if (match.Stage == MatchStage.Ended) Stage = RoomStage.Ended;
-            Touch();
-        }
-    }
+    public void ActOnMatch(string playerId, Action<MatchGame> move, bool hostOnly = false) =>
+        ActOn<MatchGame, MatchRuleException>(playerId, () => match, move, g => g.Stage == MatchStage.Ended, hostOnly);
 
     /// <summary>One move in the fact game; <paramref name="hostOnly"/> for moves only the host may make.</summary>
-    public void ActOnFacts(string playerId, Action<FactGame> move, bool hostOnly = false)
+    public void ActOnFacts(string playerId, Action<FactGame> move, bool hostOnly = false) =>
+        ActOn<FactGame, FactRuleException>(playerId, () => facts, move, g => g.Stage == FactStage.Ended, hostOnly);
+
+    /// <summary>
+    /// One move in a side game, under the lock: the game must be running and the player in the room (the host, for
+    /// host-only moves); the game's own rule errors become room errors, and a game that ends ends the room's game.
+    /// </summary>
+    /// <param name="current">Reads the game field inside the lock, where it cannot change underneath.</param>
+    private void ActOn<TGame, TRule>(string playerId, Func<TGame?> current, Action<TGame> move, Func<TGame, bool> ended,
+        bool hostOnly, Action<TGame>? check = null) where TGame : class where TRule : Exception
     {
         lock (gate)
         {
-            if (Stage != RoomStage.Playing || facts is null) throw new RoomException("No game is in progress.");
+            if (Stage != RoomStage.Playing || current() is not { } game) throw new RoomException("No game is in progress.");
             Member(playerId);
             if (hostOnly) RequireHost(playerId);
+            check?.Invoke(game);
             try
             {
-                move(facts);
+                move(game);
             }
-            catch (FactRuleException ex)
+            catch (TRule ex)
             {
                 throw new RoomException(ex.Message);
             }
-            if (facts.Stage == FactStage.Ended) Stage = RoomStage.Ended;
+            if (ended(game)) Stage = RoomStage.Ended;
             Touch();
         }
     }
@@ -688,7 +610,8 @@ public sealed class Room(string code, TimeProvider clock)
     private RoomView BuildView(RoomMember viewer)
     {
         var players = members
-            .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty))
+            .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty,
+                m.Emoji, m.EmojiCount, m.Suggestion))
             .ToImmutableArray();
 
         GameView? gameView = Stage == RoomStage.Playing && game is not null ? GameViews.ForPlayer(game, viewer.Id) : null;

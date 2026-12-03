@@ -17,7 +17,17 @@ public enum RoomStage { Lobby, Playing, Ended, Writing }
 
 /// <param name="DeckId">The deck this player brings to an "Everyone's decks" game, if chosen yet.</param>
 /// <param name="PickedTopics">Whether this player has picked topics; never which ones.</param>
-public sealed record RoomPlayer(string Id, string Name, Lang Lang, bool IsHost, bool Connected, string? DeckId = null, bool PickedTopics = false);
+/// <param name="Emoji">The last emoji this player sent in the lobby; <paramref name="EmojiCount"/> goes up with each one,
+/// so a phone shows it for a moment each time it changes.</param>
+/// <param name="Suggestion">The game (games-screen id) this player suggests playing next.</param>
+/// <summary>The emojis players can send in the lobby; nothing else is accepted.</summary>
+public static class LobbyEmojis
+{
+    public static readonly ImmutableArray<string> All = ["😂", "🔥", "👍", "🥳", "😴", "❤️"];
+}
+
+public sealed record RoomPlayer(string Id, string Name, Lang Lang, bool IsHost, bool Connected, string? DeckId = null, bool PickedTopics = false,
+    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null);
 
 /// <summary>Where a room's cards come from.</summary>
 public enum DeckSource
@@ -98,6 +108,10 @@ public interface IGameHub
     Task BringDeck(string? deckId);
     /// <summary>Sets your topic picks (up to three, from your offer) in an "Our topics" lobby.</summary>
     Task PickTopics(ImmutableArray<string> codes);
+    /// <summary>Lobby only: one of <see cref="LobbyEmojis"/>, shown next to the player for a moment.</summary>
+    Task SendEmoji(string emoji);
+    /// <summary>Lobby only: suggest the next game (a games-screen id), or null to take it back.</summary>
+    Task SuggestGame(string? gameId);
     Task StartGame();
     Task SubmitAnswer(Answer answer);
     Task Pass();

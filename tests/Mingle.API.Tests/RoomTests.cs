@@ -29,6 +29,26 @@ public class RoomTests
     }
 
     [Fact]
+    public void Lobby_emojis_and_suggestions_reach_everyone_and_reject_anything_else()
+    {
+        var (room, ani, arman) = Lobby();
+
+        room.SendEmoji(arman.Id, "🔥");
+        room.SendEmoji(arman.Id, "🔥");
+        room.SuggestGame(arman.Id, "closest");
+        var seen = room.ViewFor(ani.Id).Players.Single(p => p.Id == arman.Id);
+        Assert.Equal(("🔥", 2, "closest"), (seen.Emoji, seen.EmojiCount, seen.Suggestion));
+
+        Assert.Throws<RoomException>(() => room.SendEmoji(arman.Id, "<script>"));
+        Assert.Throws<RoomException>(() => room.SuggestGame(arman.Id, "Closest Wins!"));
+
+        // Starting the game clears the suggestions, and emojis wait for the next lobby.
+        room.Start(ani.Id, TestDecks.All, 1);
+        Assert.Null(room.ViewFor(ani.Id).Players.Single(p => p.Id == arman.Id).Suggestion);
+        Assert.Throws<RoomException>(() => room.SendEmoji(arman.Id, "🔥"));
+    }
+
+    [Fact]
     public void Only_the_host_can_change_settings_or_start()
     {
         var (room, _, arman) = Lobby();

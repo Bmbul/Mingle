@@ -25,6 +25,9 @@
 </header>
 
 <main class="main">
+    @* Changing the game of a room you are already in: everyone is there, so no names. *@
+    @if (!ForRoom)
+    {
     <section class="stack">
         <h2 class="label">@(Online ? T["Setup_YourName"] : T["Setup_Players"])</h2>
         @foreach (var row in Online ? players.Take(1) : players)
@@ -55,6 +58,7 @@
             <button class="ghost" @onclick="AddPlayer"><Icon Name="plus" Size="18" />@T["Setup_AddPlayer"]</button>
         }
     </section>
+    }
 
     @* Choose the game first; each game then shows its own options below. Online has the games played on everyone's phone. *@
     @if (Chosen is not null)
@@ -406,7 +410,7 @@
 
 <footer class="foot">
     <p class="muted center" role="status">@Summary</p>
-    <button class="btn" disabled="@(!CanStart || busy)" @onclick="Start">@(Online ? T["Setup_CreateRoom"] : T["Setup_Start"])</button>
+    <button class="btn" disabled="@(!CanStart || busy)" @onclick="Start">@(ForRoom ? T["Setup_UseGame"] : Online ? T["Setup_CreateRoom"] : T["Setup_Start"])</button>
 </footer>
 
 @code {
@@ -427,7 +431,13 @@
     private GameInfo? Chosen => GameCatalog.Find(PickedGame) is { } g && g.Plays(Online) ? g : null;
 
     /// <summary>Back returns to the games screen for the same people and way of playing.</summary>
-    private string BackTo => Chosen is null ? "" : $"games?who={(Couple ? "couple" : "group")}{(Online ? "&online=true" : "")}";
+    private string BackTo => Chosen is null ? (ForRoom ? $"room/{RoomCode}" : "")
+        : $"games?who={(Couple ? "couple" : "group")}{(Online ? "&online=true" : "")}{(ForRoom ? $"&room={RoomCode}" : "")}";
+
+    /// <summary>The lobby of a room whose host is picking the next game ("New game, same group").</summary>
+    [SupplyParameterFromQuery(Name = "room")] public string? RoomCode { get; set; }
+
+    private bool ForRoom => Online && !string.IsNullOrEmpty(RoomCode);
 
     /// <summary>Decks to show: a couple sees the couples decks first, a group sees them last.</summary>
     private IEnumerable<Deck> ShownDecks
@@ -463,8 +473,10 @@
     private AnswerMode mode = AnswerMode.Written;
     private TurnStyle turnStyle = TurnStyle.Everyone;
     private bool passThePhone;
+    /// <summary>The chosen game, by its games-screen id ("questions", "blitz", "closest"…); the flags below read it.</summary>
+    private string game = "questions";
     /// <summary>Blitz: 60-second hot-seat turns of quick association cards (see Pages/Blitz.razor).</summary>
-    private bool blitz;
+    private bool blitz => game == "blitz";
     private BlitzStyle blitzStyle = BlitzStyle.Sprint;
 
     /// <summary>A different way to play shows different decks; a picked deck that no longer fits is dropped.</summary>
@@ -474,29 +486,29 @@
         deckIds.RemoveWhere(id => decks.FirstOrDefault(d => d.Id == id) is not { } d || Readable(d) == 0);
     }
     /// <summary>Fill-in stories: Blind (words first) or Live (read along); see Pages/StoryGame.razor.</summary>
-    private bool stories;
+    private bool stories => game == "stories";
     /// <summary>"Give it to…": secretly hand the phone to someone, who guesses why; see Pages/HandoffGame.razor.</summary>
-    private bool handoff;
+    private bool handoff => game == "handoff";
     private bool handoffSecret = true;
     // One extra at most: a coin that hides the reason right after a guess would waste the guess.
     private bool handoffGuess = true;
     private bool handoffCoin;
 
     /// <summary>The fact games, on one phone or online: "One truth" and "Whose fact?".</summary>
-    private bool oneTruth;
-    private bool whoseFact;
-    private bool trueOrFalse;
+    private bool oneTruth => game == "onetruth";
+    private bool whoseFact => game == "whosefact";
+    private bool trueOrFalse => game == "trueorfalse";
     /// <summary>"Guess the answer": cards about the player whose turn it is; the others guess, with points.</summary>
-    private bool guessGame;
+    private bool guessGame => game == "guess";
     /// <summary>"Who got a different question?" (one phone or online) and "Same wavelength" (online only).</summary>
-    private bool oddGame;
-    private bool matchGame;
+    private bool oddGame => game == "odd";
+    private bool matchGame => game == "match";
     /// <summary>«Ես երբեք…»: open on one phone, secret with guessing online; levels light, personal, bold.</summary>
-    private bool neverGame;
+    private bool neverGame => game == "never";
     /// <summary>"How you see me" and "Life auction", online only.</summary>
-    private bool mirrorGame;
-    private bool auctionGame;
-    private bool closestGame;
+    private bool mirrorGame => game == "mirror";
+    private bool auctionGame => game == "auction";
+    private bool closestGame => game == "closest";
     private int closestCards = 20;
     private int mirrorLaps = 5;
     private int auctionLots = 10;
@@ -515,9 +527,9 @@
         : null;
 
     /// <summary>The questions game: out loud or with secret answers (passThePhone), and always online.</summary>
-    private bool Questions => !blitz && !stories && !handoff && !Facts && !guessGame && !oddGame && !matchGame && !neverGame && !mirrorGame && !auctionGame && !closestGame;
+    private bool Questions => game == "questions";
 
-    private string GameId => blitz ? "blitz" : stories ? "stories" : handoff ? "handoff" : oneTruth ? "onetruth" : whoseFact ? "whosefact" : trueOrFalse ? "trueorfalse" : guessGame ? "guess" : oddGame ? "odd" : matchGame ? "match" : neverGame ? "never" : mirrorGame ? "mirror" : auctionGame ? "auction" : closestGame ? "closest" : "questions";
+    private string GameId => game;
 
     /// <summary>One phone has every game; online has the games where everyone uses their own phone.</summary>
     private IEnumerable<(string Id, string Icon, string Label)> GameChoices => Online
@@ -531,19 +543,7 @@
 
     private void PickMode(string which)
     {
-        blitz = which == "blitz";
-        stories = which == "stories";
-        handoff = which == "handoff";
-        oneTruth = which == "onetruth";
-        whoseFact = which == "whosefact";
-        trueOrFalse = which == "trueorfalse";
-        guessGame = which == "guess";
-        oddGame = which == "odd";
-        matchGame = which == "match";
-        neverGame = which == "never";
-        mirrorGame = which == "mirror";
-        auctionGame = which == "auction";
-        closestGame = which == "closest";
+        game = which;
         while (oddGame && !Online && players.Count < OddGame.MinPlayers) players.Add(new PlayerRow());
         // A deck picked for one game is no use in another.
         deckIds.RemoveWhere(id => decks.FirstOrDefault(d => d.Id == id)?.Style != ModeStyle);
@@ -682,7 +682,7 @@
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
 
-    private int NeededPlayers => Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : Game.MinPlayers;
+    private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : Game.MinPlayers;
 
     private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
@@ -779,16 +779,22 @@
         createError = null;
         try
         {
+            var settings = new RoomSettings(Settings, [.. deckIds], Questions ? source : DeckSource.Chosen, [.. depths.Order()], FactChoice,
+                guessGame ? new GuessSettings(cardCount) : null,
+                oddGame ? new OddSettings(oddRounds, twoOdd) : null, matchGame ? new MatchSettings(matchRounds) : null,
+                neverGame ? new NeverSettings(cardCount, [.. neverDepths.Order()]) : null,
+                mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
+                closestGame ? new ClosestSettings(closestCards) : null);
+            if (ForRoom)
+            {
+                // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.
+                await Rooms.UpdateSettings(settings);
+                Nav.NavigateTo($"room/{RoomCode}");
+                return;
+            }
             var me = NamedPlayers[0] with { Lang = Text.UiLang };
             await JS.InvokeVoidAsync("mingle.set", "mingle.name", me.Name);
-            var factSettings = FactChoice;
-            var guessSettings = guessGame ? new GuessSettings(cardCount) : null;
-            var room = await Rooms.CreateRoom(me.Name, me.Lang,
-                new RoomSettings(Settings, [.. deckIds], Questions ? source : DeckSource.Chosen, [.. depths.Order()], factSettings, guessSettings,
-                    oddGame ? new OddSettings(oddRounds, twoOdd) : null, matchGame ? new MatchSettings(matchRounds) : null,
-                    neverGame ? new NeverSettings(cardCount, [.. neverDepths.Order()]) : null,
-                    mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
-                    closestGame ? new ClosestSettings(closestCards) : null));
+            var room = await Rooms.CreateRoom(me.Name, me.Lang, settings);
             Nav.NavigateTo($"room/{room.RoomCode}");
         }
         catch (Exception ex) when (ex is HttpRequestException or Microsoft.AspNetCore.SignalR.HubException or InvalidOperationException)
