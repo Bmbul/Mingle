@@ -156,6 +156,7 @@ else if (view.Item is { } item && view.Stage is FactStage.Showing or FactStage.R
                 @if (!revealed)
                 {
                     <p class="muted small center" role="status">@T["Facts_Voted", item.VotedIds.Count(item.VoterIds.Contains), item.VoterIds.Length]</p>
+                    <WaitingFor Names="@(Room.Players.Where(p => item.VoterIds.Contains(p.Id) && !item.VotedIds.Contains(p.Id)).Select(p => p.Name))" />
                 }
                 @if (revealed && !view.Scores.IsEmpty)
                 {

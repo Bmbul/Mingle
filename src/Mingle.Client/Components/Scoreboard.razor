@@ -8,6 +8,11 @@
         <div class="score-line @(rank == 1 && score.Points > 0 ? "lead" : "")">
             <span class="rank" aria-hidden="true">@rank</span>
             <span class="grow score-name">@NameOf(score.PlayerId)<span class="muted small">@T["Facts_ScoreParts", score.RightGuesses, score.Fooled]</span></span>
+            @if (score.Round is { } round)
+            {
+                @* This round's points, while its result is showing. *@
+                <span class="score-round @(round > 0 ? "up" : "")">+@round</span>
+            }
             <span class="score-points">@score.Points</span>
         </div>
     }

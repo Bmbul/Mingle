@@ -12,9 +12,10 @@ public sealed record NeverSettings(int Rounds = 20, ImmutableArray<int> Depths =
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefaultOrEmpty ? [1, 2] : Depths;
 }
 
-/// <param name="Points">Online: a point for every player rightly guessed to have done it.</param>
+/// <param name="Points">Online: a point for owning up to having done it, and one for every player rightly guessed to have done it.</param>
 /// <param name="Done">How many of the statements this player has done (for 🔥 and 😇 at the end).</param>
-public sealed record NeverScore(string PlayerId, int Points, int Done);
+/// <param name="Round">After a reveal: the points this statement earned; null at other times.</param>
+public sealed record NeverScore(string PlayerId, int Points, int Done, int? Round = null);
 
 /// <summary>Everything one player's screen needs; online nobody sees who has done it until the reveal.</summary>
 /// <param name="HaveCount">Online, once everyone has answered: how many have done it.</param>
@@ -39,7 +40,12 @@ public sealed record NeverView(
     string? Storyteller,
     ImmutableArray<NeverScore> Scores,
     bool Pair = false,
-    ImmutableArray<string> RightIds = default);
+    ImmutableArray<string> RightIds = default,
+    ImmutableArray<string> GuesserIds = default)
+{
+    /// <summary>While guessing: who has someone to guess, so the others can see who is still at it.</summary>
+    public ImmutableArray<string> GuesserIds { get; init; } = GuesserIds.IsDefault ? [] : GuesserIds;
+}
 
 public sealed class NeverRuleException(string message) : Exception(message);
 
@@ -63,6 +69,8 @@ public sealed class NeverGame
     private readonly Dictionary<string, int> points;
     private readonly Dictionary<string, int> done;
     private string? storyteller;
+    /// <summary>What the revealed statement earned each player; null until the reveal.</summary>
+    private Dictionary<string, int>? roundGain;
 
     public bool Secret { get; }
 
@@ -166,17 +174,21 @@ public sealed class NeverGame
     {
         if (Stage is not (NeverStage.Answering or NeverStage.Guessing)) throw new NeverRuleException("Not now.");
         var have = HaveIds;
-        foreach (var id in have) done[id]++;
+        var gain = players.ToDictionary(p => p.Id, _ => 0);
+        // Owning up is worth a point too, so having done it is never a loss.
+        foreach (var id in have) { done[id]++; gain[id]++; }
         if (Pair)
         {
             foreach (var guesser in picks.Keys)
-                if (GuessedRight(guesser) == true) points[guesser]++;
+                if (GuessedRight(guesser) == true) gain[guesser]++;
         }
         else
         {
             foreach (var (guesser, chosen) in picks)
-                points[guesser] += chosen.Count(have.Contains);
+                gain[guesser] += chosen.Count(have.Contains);
         }
+        foreach (var (id, n) in gain) points[id] += n;
+        roundGain = gain;
         storyteller = have.IsEmpty ? null : have[random.Next(have.Length)];
         Stage = NeverStage.Revealed;
     }
@@ -189,13 +201,18 @@ public sealed class NeverGame
         answers.Clear();
         picks.Clear();
         storyteller = null;
+        roundGain = null;
         Stage = Index < cards.Length ? NeverStage.Answering : NeverStage.Ended;
     }
 
-    public void End() => Stage = NeverStage.Ended;
+    public void End()
+    {
+        roundGain = null;
+        Stage = NeverStage.Ended;
+    }
 
     public ImmutableArray<NeverScore> Scores =>
-        [.. players.Select(p => new NeverScore(p.Id, points[p.Id], done[p.Id])).OrderByDescending(s => s.Points).ThenByDescending(s => s.Done)];
+        [.. players.Select(p => new NeverScore(p.Id, points[p.Id], done[p.Id], roundGain?[p.Id])).OrderByDescending(s => s.Points).ThenByDescending(s => s.Done)];
 
     public NeverView ForPlayer(string playerId, Lang lang)
     {
@@ -218,7 +235,8 @@ public sealed class NeverGame
             revealed ? storyteller : null,
             Scores,
             Pair,
-            revealed && Pair ? [.. players.Where(p => GuessedRight(p.Id) == true).Select(p => p.Id)] : []);
+            revealed && Pair ? [.. players.Where(p => GuessedRight(p.Id) == true).Select(p => p.Id)] : [],
+            Stage == NeverStage.Guessing ? Guessers : []);
     }
 
     private void RequireStage(NeverStage stage)

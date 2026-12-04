@@ -58,6 +58,7 @@
                             <div class="card waiting" role="status">
                                 <span class="h2">@T["Closest_YouAnswered", myAnswer is { } a ? NumberPicker.Format(a) : "…"]</span>
                                 <span class="muted">@T["Closest_Guessed", view.GuessedIds.Length, view.GuesserIds.Length]</span>
+                                <WaitingFor Names="@(Room.Players.Where(p => view.GuesserIds.Contains(p.Id) && !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
                             </div>
                         }
                     }
@@ -66,6 +67,7 @@
                         <div class="card waiting" role="status">
                             <span class="h2">@T["Closest_YouGuessed", NumberPicker.Format(guessed)]</span>
                             <span class="muted">@T["Closest_Guessed", view.GuessedIds.Length, view.GuesserIds.Length]</span>
+                            <WaitingFor Names="@(Room.Players.Where(p => view.GuesserIds.Contains(p.Id) && !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
                             @if (view.Live && !view.AnswerGiven && subject is not null)
                             {
                                 <span class="muted small">@T["Closest_WaitingAnswer", NameOf(subject)]</span>

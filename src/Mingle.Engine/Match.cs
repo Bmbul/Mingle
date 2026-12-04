@@ -11,7 +11,8 @@ public sealed record MatchSettings(int Rounds = 8);
 
 /// <param name="Points">A point for every other player who wrote the same thing, round after round.</param>
 /// <param name="Unique">Rounds where nobody else wrote this player's answer.</param>
-public sealed record MatchScore(string PlayerId, int Points, int Unique);
+/// <param name="Round">After a reveal: the points this round earned; null at other times.</param>
+public sealed record MatchScore(string PlayerId, int Points, int Unique, int? Round = null);
 
 /// <summary>One answer as the group wrote it, with everyone who wrote it (or something the host counted as the same).</summary>
 public sealed record MatchGroup(string Key, string Text, ImmutableArray<string> PlayerIds);
@@ -158,11 +159,13 @@ public sealed class MatchGame
         get
         {
             var now = players.ToDictionary(p => p.Id, p => (Points: points[p.Id], Unique: unique[p.Id]));
-            if (Stage == MatchStage.Revealed)
+            var revealed = Stage == MatchStage.Revealed;
+            if (revealed)
                 foreach (var group in Groups)
                     foreach (var id in group.PlayerIds)
                         now[id] = (now[id].Points + group.PlayerIds.Length - 1, now[id].Unique + (group.PlayerIds.Length == 1 ? 1 : 0));
-            return [.. players.Select(p => new MatchScore(p.Id, now[p.Id].Points, now[p.Id].Unique)).OrderByDescending(s => s.Points)];
+            return [.. players.Select(p => new MatchScore(p.Id, now[p.Id].Points, now[p.Id].Unique,
+                revealed ? now[p.Id].Points - points[p.Id] : null)).OrderByDescending(s => s.Points)];
         }
     }
 

@@ -21,6 +21,7 @@ public class ViewTests
         Assert.Empty(table.RevealedAnswers);
         Assert.Null(table.MyAnswer);
         Assert.Equal(1, table.AnsweredCount);
+        Assert.Equal("ani", Assert.Single(arman.AnsweredIds)); // who answered, never what
     }
 
     [Fact]

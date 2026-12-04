@@ -32,7 +32,12 @@ public sealed record GameView(
     Answer? MyAnswer,
     ImmutableArray<AnswerView> RevealedAnswers,
     bool? MyReaction,
-    UpcomingCard? Next = null);
+    UpcomingCard? Next = null,
+    ImmutableArray<string> AnsweredIds = default)
+{
+    /// <summary>Who has answered this card (not what), so the others can see who is still thinking.</summary>
+    public ImmutableArray<string> AnsweredIds { get; init; } = AnsweredIds.IsDefault ? [] : AnsweredIds;
+}
 
 /// <summary>The next card, shown under the top one so a swipe uncovers it. Null on the last card.</summary>
 public sealed record UpcomingCard(string KindId, int Depth, string Prompt, ImmutableArray<string> Options);
@@ -97,7 +102,8 @@ public static class GameViews
             reaction,
             Game.Upcoming(state) is { } next
                 ? new UpcomingCard(next.KindId, next.Depth, next.TextFor(lang).Text, next.TextFor(lang).Options)
-                : null);
+                : null,
+            [.. round.Answers.Keys]);
     }
 
     private static AnswerView Describe(GameState state, Round round, string playerId, Answer answer, CardText text) =>

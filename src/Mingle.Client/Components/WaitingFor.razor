@@ -1,0 +1,11 @@
+@inject Text T
+
+@* Who still has to answer, by name, so the group can nudge them. Shows nothing once everyone is in. *@
+@if (Names.Any())
+{
+    <span class="muted small waiting-for" role="status">@T["Play_WaitingFor", string.Join(", ", Names)]</span>
+}
+
+@code {
+    [Parameter] public IEnumerable<string> Names { get; set; } = [];
+}

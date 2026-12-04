@@ -61,6 +61,7 @@
                         <div class="card waiting" role="status">
                             <span class="h2">@T["Mirror_YouPut", placed]</span>
                             <span class="muted">@T["Mirror_Placed", view.PlacedIds.Length, Room.Players.Length]</span>
+                            <WaitingFor Names="@(Room.Players.Where(p => !view.PlacedIds.Contains(p.Id)).Select(p => p.Name))" />
                             @if (!self && subject is not null)
                             {
                                 <span class="muted small">@T["Mirror_WaitingSelf", NameOf(subject)]</span>

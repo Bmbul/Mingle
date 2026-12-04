@@ -58,6 +58,8 @@ public class GuessTests
         game.Mark(Arman.Id, true);
         game.Mark(Lilit.Id, true);
         game.Mark(Lilit.Id, false);
+        Assert.Equal(1, game.Scores.Single(s => s.PlayerId == Arman.Id).Round); // counts while marking
+        Assert.Equal(1, game.Scores.Single(s => s.PlayerId == Arman.Id).Points);
         game.Next();
         Assert.Equal(GuessStage.Marking, game.Stage);
 

@@ -9,7 +9,8 @@ public enum GuessStage { Asking, Marking, Ended }
 public sealed record GuessSettings(int Rounds = 20);
 
 /// <summary>Points so far: right guesses, and how many guessers missed on this player's cards.</summary>
-public sealed record GuessScore(string PlayerId, int Points, int Missed);
+/// <param name="Round">While the card is being marked: the points it earns; null at other times.</param>
+public sealed record GuessScore(string PlayerId, int Points, int Missed, int? Round = null);
 
 /// <summary>A written answer, shown once the answer is out: the player's own first, then the guesses.</summary>
 /// <param name="Order">"Rank it": the order given, as positions into the card's items.</param>
@@ -197,8 +198,13 @@ public sealed class GuessGame
         missed[TurnPlayer.Id] += Guessers.Length - right.Count;
     }
 
+    /// <summary>Points so far; while a card is being marked, its points count already (they are added for good on Next).</summary>
     public ImmutableArray<GuessScore> Scores =>
-        [.. players.Select(p => new GuessScore(p.Id, points[p.Id], missed[p.Id])).OrderByDescending(s => s.Points)];
+        [.. players.Select(p =>
+        {
+            int? round = Stage != GuessStage.Marking ? null : p.Id == TurnPlayer.Id ? 0 : AutoScored ? Matches(p.Id) : right.Contains(p.Id) ? 1 : 0;
+            return new GuessScore(p.Id, points[p.Id] + (round ?? 0), missed[p.Id], round);
+        }).OrderByDescending(s => s.Points)];
 
     public ImmutableArray<string> RightIds => [.. players.Where(p => right.Contains(p.Id)).Select(p => p.Id)];
 

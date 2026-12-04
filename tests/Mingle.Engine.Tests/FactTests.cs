@@ -68,6 +68,8 @@ public class FactTests
         Assert.Equal(1, scores[voters[0]].RightGuesses);
         Assert.Equal(1, scores[item.AuthorId].Fooled);
         Assert.Equal(0, scores[voters[1]].Points);
+        Assert.Equal(1, scores[item.AuthorId].Round); // fooled one voter with this fact
+        Assert.Equal(0, scores[voters[1]].Round);
         // The texts were shuffled, but the marked one is still the true fact.
         Assert.EndsWith("true", item.Texts[item.Marked]);
     }

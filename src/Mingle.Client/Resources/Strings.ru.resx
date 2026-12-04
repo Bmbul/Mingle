@@ -519,7 +519,7 @@
   <data name="Kind_never" xml:space="preserve"><value>Утверждение</value></data>
   <data name="Editor_Hint_never" xml:space="preserve"><value>Мне ни разу не доводилось уснуть в кинотеатре</value></data>
   <data name="Never_Line" xml:space="preserve"><value>Прочитайте утверждение: кто это делал, признаётся и рассказывает</value></data>
-  <data name="Never_OnlineLine" xml:space="preserve"><value>Ответь тайно, узнай, сколько человек это делали, и угадай кто</value></data>
+  <data name="Never_OnlineLine" xml:space="preserve"><value>Ответь тайно, узнай, сколько человек это делали, и угадай кто. Очко за признание и по очку за каждое верное имя</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Уровни</value></data>
   <data name="Never_LevelsHint" xml:space="preserve"><value>Смелый уровень — для друзей и вечеринок. Игра идёт от лёгкого к смелому.</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Лёгкий</value></data>
@@ -769,4 +769,5 @@
   <data name="Pick_Winner" xml:space="preserve"><value>И побеждает…</value></data>
   <data name="Pick_BothKept" xml:space="preserve"><value>Вы оба оставили: {0}</value></data>
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Эта игра для двоих.</value></data>
+  <data name="Play_WaitingFor" xml:space="preserve"><value>Ждём: {0}</value></data>
 </root>

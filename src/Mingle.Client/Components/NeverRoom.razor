@@ -50,6 +50,7 @@
                         </div>
                     }
                     <p class="muted small center" role="status">@T["Facts_Written", view.AnsweredIds.Length, Room.Players.Length]</p>
+                    <WaitingFor Names="@(Room.Players.Where(p => !view.AnsweredIds.Contains(p.Id)).Select(p => p.Name))" />
                 }
                 else if (view.Stage == NeverStage.Guessing)
                 {
@@ -72,6 +73,7 @@
                         <div class="card waiting" role="status">
                             <span class="h2">@T["Online_WaitingOthers"]</span>
                             <span class="muted small">@T[view.PicksNeeded > 0 ? "Never_YourGuessIn" : "Never_NothingToGuess"]</span>
+                            <WaitingFor Names="@(Room.Players.Where(p => view.GuesserIds.Contains(p.Id) && !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
                         </div>
                     }
                 }

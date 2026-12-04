@@ -40,6 +40,7 @@ public class NeverTests
         Assert.Equal(1, game.ForPlayer("p1", Lang.En).PicksNeeded); // p1 knows about themselves
         Assert.Empty(p3.HaveIds);
         Assert.Throws<NeverRuleException>(() => game.Guess("p3", ["p1"]));
+        Assert.Contains("p3", game.ForPlayer("p1", Lang.En).GuesserIds); // so the others see p3 is still guessing
 
         game.Guess("p1", ["p2"]);
         game.Guess("p2", ["p3"]);
@@ -51,8 +52,9 @@ public class NeverTests
         var scores = game.Scores.ToDictionary(s => s.PlayerId);
         Assert.Equal(2, scores["p3"].Points);
         Assert.Equal(1, scores["p4"].Points);
-        Assert.Equal(1, scores["p1"].Points);
-        Assert.Equal(0, scores["p2"].Points);
+        Assert.Equal(2, scores["p1"].Points); // owned up (+1) and named p2 (+1)
+        Assert.Equal(1, scores["p2"].Points); // owned up
+        Assert.Equal(2, scores["p1"].Round); // this statement's points, shown with the reveal
         Assert.Equal(1, scores["p1"].Done);
     }
 
@@ -105,7 +107,7 @@ public class NeverTests
         Assert.Equal(["aram"], view.RightIds.ToArray()); // Ani thought Aram had; he hadn't
         Assert.Equal("ani", view.Storyteller);
         Assert.Equal(1, view.Scores.Single(s => s.PlayerId == "aram").Points);
-        Assert.Equal(0, view.Scores.Single(s => s.PlayerId == "ani").Points);
+        Assert.Equal(1, view.Scores.Single(s => s.PlayerId == "ani").Points); // owned up
     }
 
     [Fact]

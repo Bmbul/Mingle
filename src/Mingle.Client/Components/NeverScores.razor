@@ -37,6 +37,11 @@
             <span class="grow score-name">@NameOf(score.PlayerId)<span class="muted small">@T["Never_DoneCount", score.Done]</span></span>
             @if (ShowPoints)
             {
+                @if (score.Round is { } round)
+                {
+                    @* This round's points, while its result is showing. *@
+                    <span class="score-round @(round > 0 ? "up" : "")">+@round</span>
+                }
                 <span class="score-points">@score.Points</span>
             }
         </div>

@@ -69,6 +69,7 @@
                         }
                     </div>
                     <p class="muted small center" role="status">@T["Facts_Voted", view.VotedIds.Length, Room.Players.Length]</p>
+                    <WaitingFor Names="@(Room.Players.Where(p => !view.VotedIds.Contains(p.Id)).Select(p => p.Name))" />
                 }
                 else
                 {

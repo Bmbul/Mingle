@@ -35,6 +35,8 @@ public class MatchTests
         Assert.Equal(2, scores["p1"].Points);
         Assert.Equal(0, scores["p4"].Points);
         Assert.Equal(1, scores["p4"].Unique);
+        Assert.Equal(2, scores["p1"].Round); // shown with the reveal
+        Assert.Equal(0, scores["p4"].Round);
     }
 
     [Fact]

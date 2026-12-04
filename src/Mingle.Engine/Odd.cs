@@ -11,7 +11,8 @@ public sealed record OddSettings(int Rounds = 5, bool TwoOdd = false);
 
 /// <param name="Points">A point for each vote that found a different-question player, two for escaping the vote.</param>
 /// <param name="Escaped">Rounds this player had the different question and the group did not catch them.</param>
-public sealed record OddScore(string PlayerId, int Points, int Found, int Escaped);
+/// <param name="Round">After a reveal: the points this round earned; null at other times.</param>
+public sealed record OddScore(string PlayerId, int Points, int Found, int Escaped, int? Round = null);
 
 public sealed record OddAnswer(string PlayerId, string Text);
 
@@ -66,6 +67,8 @@ public sealed class OddGame
     private readonly Dictionary<string, int> escaped;
     private ImmutableArray<string> oddIds = [];
     private ImmutableArray<string> accused = [];
+    /// <summary>The totals before the revealed round, to show what it earned; null until the reveal.</summary>
+    private Dictionary<string, int>? before;
 
     public OddSettings Settings { get; }
     public bool Votes { get; }
@@ -164,6 +167,7 @@ public sealed class OddGame
     public void Reveal()
     {
         RequireStage(OddStage.Voting);
+        before = Scores.ToDictionary(s => s.PlayerId, s => s.Points);
         if (Votes)
         {
             // The group's pick: the most-voted players, as many as there are different-question players.
@@ -183,6 +187,7 @@ public sealed class OddGame
     {
         if (Stage == OddStage.Ended) throw new OddRuleException("The game is over.");
         if (Stage != OddStage.Revealed) throw new OddRuleException("Reveal the answer first.");
+        before = null;
         Index++;
         if (Index < cards.Length)
         {
@@ -198,7 +203,8 @@ public sealed class OddGame
     public void End() => Stage = OddStage.Ended;
 
     public ImmutableArray<OddScore> Scores =>
-        [.. players.Select(p => new OddScore(p.Id, found[p.Id] + 2 * escaped[p.Id], found[p.Id], escaped[p.Id])).OrderByDescending(s => s.Points)];
+        [.. players.Select(p => new OddScore(p.Id, found[p.Id] + 2 * escaped[p.Id], found[p.Id], escaped[p.Id],
+            Stage == OddStage.Revealed && before is not null ? found[p.Id] + 2 * escaped[p.Id] - before[p.Id] : null)).OrderByDescending(s => s.Points)];
 
     public ImmutableArray<string> Accused => accused;
 

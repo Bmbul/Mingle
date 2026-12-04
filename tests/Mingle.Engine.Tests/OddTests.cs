@@ -44,6 +44,8 @@ public class OddTests
         var scores = game.Scores.ToDictionary(s => s.PlayerId);
         Assert.Equal(1, scores[others[0]].Points);
         Assert.Equal(2, scores[odd].Points);
+        Assert.Equal(2, scores[odd].Round);
+        Assert.Equal(0, scores[others[1]].Round);
         Assert.Equal([odd], game.ForPlayer(others[1], Lang.En).OddIds.ToArray());
     }
 

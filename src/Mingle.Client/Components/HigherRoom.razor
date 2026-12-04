@@ -142,6 +142,7 @@ else
                             }
                         }
                         <p class="muted small center">@T["Higher_Guessed", view.GuessedIds.Length, guessers]</p>
+                        <WaitingFor Names="@(Room.Players.Where(p => (!view.FirstOpen || p.Id != view.SecondId) && !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
                     }
                     else
                     {

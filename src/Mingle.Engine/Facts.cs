@@ -45,7 +45,8 @@ public sealed record FactVote(string VoterId, string Choice, bool Right);
 
 /// <param name="RightGuesses">Votes that found the answer.</param>
 /// <param name="Fooled">Players who voted wrong on this player's facts.</param>
-public sealed record FactScore(string PlayerId, int Points, int RightGuesses, int Fooled);
+/// <param name="Round">After a reveal: the points this fact earned; null at other times.</param>
+public sealed record FactScore(string PlayerId, int Points, int RightGuesses, int Fooled, int? Round = null);
 
 /// <summary>The item on screen as one player may see it.</summary>
 /// <param name="AuthorId">Null while it is a secret (Whose fact, before the reveal).</param>
@@ -299,18 +300,22 @@ public sealed class FactGame
     {
         var right = playing.ToDictionary(id => id, _ => 0);
         var fooled = playing.ToDictionary(id => id, _ => 0);
+        var round = playing.ToDictionary(id => id, _ => 0);
+        var showRound = !includeHidden && Stage == FactStage.Revealed && Index < items.Count;
         for (var i = 0; i < items.Count; i++)
         {
             var counted = Stage == FactStage.Ended || includeHidden || i < Index || (i == Index && Stage == FactStage.Revealed);
             if (!counted) continue;
             foreach (var vote in VotesOn(i).Where(v => v.VoterId != items[i].AuthorId))
             {
-                if (vote.Right) right[vote.VoterId]++;
-                else fooled[items[i].AuthorId]++;
+                var earner = vote.Right ? vote.VoterId : items[i].AuthorId;
+                if (vote.Right) right[earner]++;
+                else fooled[earner]++;
+                if (showRound && i == Index) round[earner]++;
             }
         }
         return [.. playing
-            .Select(id => new FactScore(id, right[id] + fooled[id], right[id], fooled[id]))
+            .Select(id => new FactScore(id, right[id] + fooled[id], right[id], fooled[id], showRound ? round[id] : null))
             .OrderByDescending(s => s.Points)];
     }
 

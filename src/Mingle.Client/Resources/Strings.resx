@@ -513,7 +513,7 @@
   <data name="Kind_never" xml:space="preserve"><value>Statement</value></data>
   <data name="Editor_Hint_never" xml:space="preserve"><value>I have never fallen asleep in a cinema</value></data>
   <data name="Never_Line" xml:space="preserve"><value>Read the statement; whoever has done it owns up and tells the story</value></data>
-  <data name="Never_OnlineLine" xml:space="preserve"><value>Answer in secret, see how many have done it, then guess who</value></data>
+  <data name="Never_OnlineLine" xml:space="preserve"><value>Answer in secret, see how many have done it, then guess who. A point for owning up, and one for each right name</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Levels</value></data>
   <data name="Never_LevelsHint" xml:space="preserve"><value>Bold is for friends and parties. The game goes from light to bold.</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Light</value></data>
@@ -760,4 +760,5 @@
   <data name="Pick_Winner" xml:space="preserve"><value>And the winner is…</value></data>
   <data name="Pick_BothKept" xml:space="preserve"><value>You both kept {0}</value></data>
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>This game is for two players.</value></data>
+  <data name="Play_WaitingFor" xml:space="preserve"><value>Waiting for {0}</value></data>
 </root>

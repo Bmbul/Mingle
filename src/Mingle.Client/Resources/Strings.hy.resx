@@ -513,7 +513,7 @@
   <data name="Kind_never" xml:space="preserve"><value>Պնդում</value></data>
   <data name="Editor_Hint_never" xml:space="preserve"><value>Ես երբեք չեմ քնել կինոթատրոնում</value></data>
   <data name="Never_Line" xml:space="preserve"><value>Կարդացեք պնդումը. ով արել է, խոստովանում է ու պատմում</value></data>
-  <data name="Never_OnlineLine" xml:space="preserve"><value>Պատասխանիր գաղտնի, տես, թե քանիսն են արել, հետո գուշակիր՝ ովքեր</value></data>
+  <data name="Never_OnlineLine" xml:space="preserve"><value>Պատասխանիր գաղտնի, տես, թե քանիսն են արել, հետո գուշակիր՝ ովքեր։ Մեկ միավոր՝ խոստովանելու համար, և մեկական՝ ամեն ճիշտ անվան համար</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Մակարդակներ</value></data>
   <data name="Never_LevelsHint" xml:space="preserve"><value>Համարձակը ընկերների ու խնջույքների համար է։ Խաղը թեթևից գնում է դեպի համարձակը։</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Թեթև</value></data>
@@ -760,4 +760,5 @@
   <data name="Pick_Winner" xml:space="preserve"><value>Եվ հաղթում է…</value></data>
   <data name="Pick_BothKept" xml:space="preserve"><value>Երկուսդ էլ ընտրել եք՝ {0}</value></data>
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Այս խաղը երկու խաղացողի համար է։</value></data>
+  <data name="Play_WaitingFor" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
 </root>
