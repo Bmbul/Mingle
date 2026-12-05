@@ -762,5 +762,5 @@
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Այս խաղը երկու խաղացողի համար է։</value></data>
   <data name="Play_WaitingFor" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Բաց թողնել՝ {0}</value></data>
-  <data name="Race_Title" xml:space="preserve"><value>Ինչպես ընթացավ խաղը</value></data>
+  <data name="Race_Title" xml:space="preserve"><value>Մրցավազքը</value></data>
 </root>

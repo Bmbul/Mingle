@@ -1,12 +1,21 @@
 @* The bar behind a score row: as long as the player's total compared with the leader's, with this round's points as
    the lighter end, so a glance shows who is ahead and who just jumped. *@
-<span class="score-bar" aria-hidden="true"
-      style="--total:@Share(Points, Max);--gain:@Share(Round ?? 0, Points)"></span>
+@inject ConfigService Configs
+@if (show)
+{
+    <span class="score-bar" aria-hidden="true"
+          style="--total:@Share(Points, Max);--gain:@Share(Round ?? 0, Points)"></span>
+}
 
 @code {
     [Parameter] public int Points { get; set; }
     [Parameter] public int Max { get; set; }
     [Parameter] public int? Round { get; set; }
+
+    // Unless the admin picked the plain list (Settings › Scoreboards).
+    private bool show = true;
+
+    protected override async Task OnInitializedAsync() => show = (await Configs.GetAsync()).Scoreboard == ScoreStyle.Bars;
 
     private static string Share(int part, int whole) =>
         (whole <= 0 ? 0 : Math.Clamp((double)part / whole, 0, 1)).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);

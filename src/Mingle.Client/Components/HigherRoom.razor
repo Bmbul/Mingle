@@ -11,8 +11,8 @@
 {
     <main class="main">
         <EndHero Game="higher" />
-        @Scores(view.Scores, NameOf)
         <RaceChart Race="view.Race" NameOf="NameOf" />
+        @Scores(view.Scores, NameOf)
         <section class="stack-tight">
             <h2 class="label">@T["Higher_Results"]</h2>
             @foreach (var trait in view.Results)

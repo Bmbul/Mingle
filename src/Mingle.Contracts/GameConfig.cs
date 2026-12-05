@@ -2,6 +2,15 @@ using System.Collections.Immutable;
 
 namespace Mingle.Contracts;
 
+/// <summary>How the score list looks in every scored game.</summary>
+public enum ScoreStyle
+{
+    /// <summary>Names and points.</summary>
+    List,
+    /// <summary>Each row a bar as long as the player's total; this round's points are its lighter end.</summary>
+    Bars,
+}
+
 /// <summary>A count the setup screen offers as chips ("10 · 20 · 30"), and the one picked at first.</summary>
 public sealed record CountChoice(ImmutableArray<int> Options, int Default)
 {
@@ -29,6 +38,11 @@ public sealed record GameConfig
     public int AiPerDay { get; init; } = 100;
     /// <summary>AI writing per visitor per day, so one person cannot use up the day.</summary>
     public int AiPerVisitor { get; init; } = 10;
+
+    /// <summary>How score lists look in every scored game.</summary>
+    public ScoreStyle Scoreboard { get; init; } = ScoreStyle.Bars;
+    /// <summary>At the end of a game, a chart of everyone's total round by round, in place of the score list.</summary>
+    public bool RaceChart { get; init; } = true;
 
     // Per game: the counts the setup screen offers.
     public CountChoice QuestionsCards { get; init; } = new([10, 20, 30], 20);
@@ -62,6 +76,7 @@ public sealed record GameConfig
             if (!choice.Options.Contains(choice.Default)) yield return $"{name}: the default must be one of the options.";
         }
         return [
+            .. (Enum.IsDefined(Scoreboard) ? [] : new[] { "Pick a score list style." }),
             .. Range("Players per room", MaxPlayers, 2, 20),
             .. Range("Cards the AI writes", TopicCards, 5, 60),
             .. Range("Topics offered", TopicOffer, 3, 20),

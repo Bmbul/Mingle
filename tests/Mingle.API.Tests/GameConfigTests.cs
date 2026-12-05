@@ -29,6 +29,12 @@ public class GameConfigTests
     }
 
     [Fact]
+    public void An_unknown_score_list_style_is_refused()
+    {
+        Assert.Contains(new GameConfig { Scoreboard = (ScoreStyle)7 }.Problems(), p => p.Contains("score list style"));
+    }
+
+    [Fact]
     public void A_room_takes_as_many_players_as_the_settings_allow()
     {
         var room = new Room("ABCD", new ManualClock(), new GameConfig { MaxPlayers = 2 });

@@ -160,7 +160,7 @@ public sealed class MirrorGame
             .Select(r => new MirrorMoment(r.SubjectId, Left(cards[r.Card], lang), Right(cards[r.Card], lang), r.Self, r.Average))];
 
     public MirrorView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == MirrorStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private MirrorView Build(string playerId, Lang lang)
     {

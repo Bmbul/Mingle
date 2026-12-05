@@ -174,7 +174,7 @@ public sealed class ClosestGame
         }).OrderByDescending(s => s.Points).ThenByDescending(s => s.Wins)];
 
     public ClosestView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == ClosestStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private ClosestView Build(string playerId, Lang lang)
     {

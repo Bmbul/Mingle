@@ -216,7 +216,7 @@ public sealed class GuessGame
     public ImmutableArray<string> RightIds => [.. players.Where(p => right.Contains(p.Id)).Select(p => p.Id)];
 
     public GuessView ForPlayer(string? playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == GuessStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private GuessView Build(string? playerId, Lang lang)
     {

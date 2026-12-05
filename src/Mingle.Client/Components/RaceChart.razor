@@ -1,17 +1,20 @@
 @inject Text T
+@inject ConfigService Configs
 
-@* The finish screen's race: one line per player, their total after every round, so the comebacks show. The top
-   three get colours and names; the rest stay grey so eight lines don't turn into a tangle. *@
-@if (Race is { Rounds.Length: > 1 } race)
+@* The race: one line per player, their total after every round from 0, so the comebacks show. When the admin picks
+   it (Settings › Scoreboards) it replaces the score list, so every player's line carries their name and points. *@
+@if (show && Race is { Rounds.Length: > 0 } race)
 {
     var max = Math.Max(1, race.Rounds.Max(r => r.Totals.Max()));
     var n = race.Rounds.Length;
-    // Points are drawn left of the name column; round 0 is everyone at zero.
+    // Tall enough for every name at the right, one under the other when totals are close.
+    var height = Math.Max(MinHeight, Top + LabelGap * race.PlayerIds.Length + Bottom);
     double X(int round) => Left + (Width - Left - Labels) * round / n;
-    double Y(int total) => Top + (Height - Top - Bottom) * (1 - (double)total / max);
+    double Y(int total) => Top + (height - Top - Bottom) * (1 - (double)total / max);
+    var labelY = LabelPositions(race, Y, height - Bottom + 4);
     <section class="stack-tight race" aria-label="@T["Race_Title"]">
         <h2 class="label">@T["Race_Title"]</h2>
-        <svg viewBox="0 0 @Width @Height" class="race-chart" role="img" aria-label="@Summary(race)">
+        <svg viewBox="0 0 @Width @height" class="race-chart" role="img" aria-label="@Summary(race)">
             <line x1="@Left" y1="@Y(0)" x2="@(Width - Labels)" y2="@Y(0)" class="race-axis" />
             @for (var i = race.PlayerIds.Length - 1; i >= 0; i--)
             {
@@ -19,17 +22,17 @@
                 var p = i;
                 var points = string.Join(" ", Enumerable.Range(0, n + 1).Select(r =>
                     F(X(r)) + "," + F(Y(r == 0 ? 0 : race.Rounds[r - 1].Totals[p]))));
-                <polyline points="@points" class="race-line" style="stroke:@ColorOf(p)" stroke-width="@(p < Colors.Length ? 3 : 1.5)" />
+                <polyline points="@points" class="race-line" style="stroke:@ColorOf(p)" stroke-width="@(p < 3 ? 3 : 2)" />
             }
-            @for (var i = 0; i < Math.Min(Colors.Length, race.PlayerIds.Length); i++)
+            @for (var i = 0; i < race.PlayerIds.Length; i++)
             {
                 var p = i;
                 var total = race.Rounds[^1].Totals[p];
                 <circle cx="@F(X(n))" cy="@F(Y(total))" r="3.5" style="fill:@ColorOf(p)" />
-                @Label(X(n) + 8, LabelY(race, p, Y), "race-name", $"fill:{ColorOf(p)}", $"{Short(NameOf(race.PlayerIds[p]))} {total}")
+                @Label(X(n) + 8, labelY[p], "race-name", $"fill:{ColorOf(p)}", $"{Short(NameOf(race.PlayerIds[p]))} {total}")
             }
-            @Label(Left, Height - 4, "race-round", "", "1")
-            @Label(X(n), Height - 4, "race-round", "text-anchor:end", n.ToString())
+            @Label(Left, height - 4, "race-round", "", "0")
+            @Label(X(n), height - 4, "race-round", "text-anchor:end", n.ToString())
         </svg>
     </section>
 }
@@ -38,10 +41,17 @@
     [Parameter] public ScoreRace? Race { get; set; }
     [Parameter] public Func<string, string> NameOf { get; set; } = id => id;
 
-    private const int Width = 340, Height = 190, Left = 6, Top = 10, Bottom = 22, Labels = 96;
-    private static readonly string[] Colors = ["#FF6FB5", "#3DDC97", "#A78BFA"];
+    // Unless the admin switched it off (Settings › Scoreboards); hidden until that is known.
+    private bool show;
 
-    private static string ColorOf(int place) => place < Colors.Length ? Colors[place] : "rgba(160,160,170,0.45)";
+    protected override async Task OnInitializedAsync() => show = (await Configs.GetAsync()).RaceChart;
+
+    private const int Width = 340, MinHeight = 190, Left = 6, Top = 10, Bottom = 22, Labels = 96, LabelGap = 14;
+    // One colour per place; past twelve players the colours repeat.
+    private static readonly string[] Colors =
+        ["#FF6FB5", "#3DDC97", "#A78BFA", "#FFD23F", "#4CC9F0", "#FF7A59", "#90BE6D", "#C77DFF", "#F4A261", "#80ED99", "#E5E5EA", "#F15BB5"];
+
+    private static string ColorOf(int place) => Colors[place % Colors.Length];
 
     private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 
@@ -51,12 +61,17 @@
 
     private static string Short(string name) => name.Length > 9 ? name[..8] + "…" : name;
 
-    /// <summary>The name beside each of the top three, pushed apart when their totals are close.</summary>
-    private static double LabelY(ScoreRace race, int place, Func<int, double> y)
+    /// <summary>
+    /// Each name beside its line's end: pushed down below the one above when totals are close, then back up from
+    /// <paramref name="lowest"/> so the last names stay inside the chart.
+    /// </summary>
+    private static double[] LabelPositions(ScoreRace race, Func<int, double> y, double lowest)
     {
-        var at = y(race.Rounds[^1].Totals[place]) + 4;
-        for (var above = 0; above < place; above++)
-            at = Math.Max(at, LabelY(race, above, y) + 14);
+        var at = new double[race.PlayerIds.Length];
+        for (var p = 0; p < at.Length; p++)
+            at[p] = Math.Max(y(race.Rounds[^1].Totals[p]) + 4, p == 0 ? 0 : at[p - 1] + LabelGap);
+        for (var p = at.Length - 1; p >= 0; p--)
+            at[p] = Math.Min(at[p], p == at.Length - 1 ? lowest : at[p + 1] - LabelGap);
         return at;
     }
 

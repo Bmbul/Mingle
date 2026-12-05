@@ -1237,7 +1237,17 @@ a.lobby-suggestion { text-decoration: underline; }
 .race-round { font-size: 11px; fill: var(--muted); }
 
 /* Admin game settings: one row per number, a count list and its default side by side. */
-.admin-settings summary { cursor: pointer; }
-.admin-setting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.admin-setting .field { min-height: 40px; padding: 8px 10px; font-size: 15px; width: 150px; }
+.admin-tabs { display: flex; gap: 8px; }
+/* One box per group; each number sits right beside its label, with what it means underneath. */
+.admin-settings-group { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; max-width: 680px; }
+.admin-settings-group .h2 { margin: 0 0 4px; font-size: 17px; }
+.admin-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
+.admin-setting + .admin-setting { border-top: 1px solid var(--border); }
+.admin-setting-text { display: flex; flex-direction: column; gap: 2px; }
+.admin-setting .field { min-height: 40px; padding: 8px 10px; font-size: 15px; }
 .admin-setting .admin-setting-num { width: 80px; }
+.admin-setting .admin-setting-list { width: 140px; }
+.admin-setting .admin-setting-pick { width: 240px; }
+
+/* With the race chart picked, the chart is the scoreboard: the list that follows it is not shown. */
+.race ~ .scoreboard { display: none; }

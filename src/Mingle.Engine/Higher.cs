@@ -247,7 +247,7 @@ public sealed class HigherGame
             [.. players.Where(p => ratings.ContainsKey(p.Id)).Select(p => new HigherSelfScore(p.Id, ratings[p.Id][i])).OrderByDescending(x => x.Score)]))];
 
     public HigherView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == HigherStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private HigherView Build(string playerId, Lang lang)
     {

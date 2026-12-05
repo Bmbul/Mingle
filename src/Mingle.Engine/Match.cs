@@ -175,7 +175,7 @@ public sealed class MatchGame
     }
 
     public MatchView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == MatchStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private MatchView Build(string playerId, Lang lang) => new(
         Stage,

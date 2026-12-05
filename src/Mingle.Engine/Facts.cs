@@ -334,7 +334,7 @@ public sealed class FactGame
     public bool ScoresShown => Votes && (Stage == FactStage.Ended || Settings.RevealEachFact);
 
     public FactView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == FactStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private FactView Build(string playerId, Lang lang)
     {

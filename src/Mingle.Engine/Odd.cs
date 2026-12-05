@@ -213,7 +213,7 @@ public sealed class OddGame
     public ImmutableArray<string> Accused => accused;
 
     public OddView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == OddStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private OddView Build(string playerId, Lang lang)
     {

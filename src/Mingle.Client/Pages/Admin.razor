@@ -9,7 +9,7 @@
 
 <div class="admin">
     <header class="top spread">
-        <h1 class="h1">Admin · decks</h1>
+        <h1 class="h1">Admin</h1>
         @if (Api.SignedIn)
         {
             <button class="text-btn" @onclick="SignOut">Sign out</button>
@@ -17,6 +17,14 @@
     </header>
 
     <main class="main">
+        @if (Api.SignedIn)
+        {
+            @* Two parts: the starter decks (import, checks, review, publish) and the game settings. *@
+            <nav class="admin-tabs" aria-label="Admin sections">
+                <button class="chip @(tab == "decks" ? "on" : "")" aria-pressed="@(tab == "decks" ? "true" : "false")" @onclick="@(() => tab = "decks")">Decks</button>
+                <button class="chip @(tab == "settings" ? "on" : "")" aria-pressed="@(tab == "settings" ? "true" : "false")" @onclick="@(() => tab = "settings")">Settings</button>
+            </nav>
+        }
         @if (error is not null)
         {
             <p class="error-inline" role="alert">@error</p>
@@ -33,6 +41,10 @@
                 <input id="admin-password" class="field" type="password" autocomplete="current-password" @bind="password" />
                 <button class="btn" type="submit" disabled="@busy">Sign in</button>
             </form>
+        }
+        else if (tab == "settings")
+        {
+            <AdminSettings />
         }
         else if (reviewing is { } rv)
         {
@@ -356,8 +368,6 @@
                 </section>
             }
 
-            <AdminSettings />
-
             <h2 class="h2">Decks in the game</h2>
             @if (decks is null)
             {
@@ -402,6 +412,9 @@
 </div>
 
 @code {
+    // Which part of the admin panel is shown: "decks" or "settings".
+    private string tab = "decks";
+
     private const string Reviewing = "The AI is reading every card. A deck takes a minute or two…";
     private static readonly string[] Langs = ["hy", "ru", "en"];
 

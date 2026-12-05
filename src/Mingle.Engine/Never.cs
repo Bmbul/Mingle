@@ -219,7 +219,7 @@ public sealed class NeverGame
         [.. players.Select(p => new NeverScore(p.Id, points[p.Id], done[p.Id], roundGain?[p.Id])).OrderByDescending(s => s.Points).ThenByDescending(s => s.Done)];
 
     public NeverView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = Stage == NeverStage.Ended ? ScoreRace.From(race) : null };
+        Build(playerId, lang) with { Race = ScoreRace.From(race) };
 
     private NeverView Build(string playerId, Lang lang)
     {
