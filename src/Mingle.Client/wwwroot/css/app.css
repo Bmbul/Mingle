@@ -946,7 +946,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
     border: 2px solid var(--tile, var(--border)); border: 2px solid color-mix(in srgb, var(--tile) 60%, transparent);
 }
 .pick-tile.on .pick-tile-check { background: #14110F; border-color: #14110F; color: var(--tile); }
-.pick-tile-name { min-width: 0; font-size: clamp(13px, 4vw, 16px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
+.pick-tile-name { min-width: 0; font-size: clamp(13px, 3.8vw, 16px); font-weight: 800; line-height: 1.2; overflow-wrap: break-word; }
 .pick-tile-count { font-size: 13px; font-weight: 600; opacity: 0.75; }
 
 /* Online lobby: the code on a bright card, the game in its colour, players with coloured initials */
