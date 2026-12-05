@@ -7,12 +7,14 @@
 @if (Tab is { } tab)
 {
     <nav class="tab-bar" aria-label="@T["Tab_Label"]">
+        <div class="tab-strip">
         <a class="tab @(tab == "games" ? "on" : "")" href="" aria-current="@(tab == "games" ? "page" : null)">
-            <Icon Name="play" Size="22" /><span>@T["Tab_Games"]</span>
+            <span class="tab-icon"><Icon Name="play" Size="22" /></span><span>@T["Tab_Games"]</span>
         </a>
         <a class="tab @(tab == "profile" ? "on" : "")" href="account" aria-current="@(tab == "profile" ? "page" : null)">
-            <Icon Name="user" Size="22" /><span>@T["Account_Title"]</span>
+            <span class="tab-icon"><Icon Name="user" Size="22" /></span><span>@T["Account_Title"]</span>
         </a>
+        </div>
     </nav>
 }
 

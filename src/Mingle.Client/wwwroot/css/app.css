@@ -862,15 +862,20 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
     background: #4CC9F0; color: #06212C; font: inherit; font-size: 17px; font-weight: 800;
 }
 .join-card-go:disabled { opacity: 0.45; cursor: default; }
-.recent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* Recently played: one row of small pills that slides sideways, edge to edge, the next one peeking in. */
+.recent-row {
+    display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+    margin: 0 -20px; padding: 0 20px; scroll-padding: 0 20px; -webkit-overflow-scrolling: touch;
+}
+.recent-row::-webkit-scrollbar { display: none; }
 .recent-tile {
-    display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 104px; padding: 14px;
-    border-radius: 22px; background: var(--tile); color: #14110F; text-decoration: none;
+    flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 134px; height: 150px; padding: 14px 10px 12px;
+    border-radius: 20px; background: var(--tile); color: #14110F; text-decoration: none; scroll-snap-align: start;
 }
 .recent-tile:hover { color: #14110F; filter: brightness(1.06); }
 .recent-tile-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.recent-tile-name { font-size: 16px; font-weight: 800; line-height: 1.15; overflow-wrap: break-word; }
-.recent-tile-mode { font-size: 12px; font-weight: 700; }
+.recent-tile-name { font-size: 13px; font-weight: 800; line-height: 1.2; }
+.recent-tile-mode { font-size: 11px; font-weight: 700; }
 .link-row {
     display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 18px; border-radius: 20px;
     background: var(--surface); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: 16px; font-weight: 700;
@@ -1106,7 +1111,6 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 /* The label gives way ("…") so the End button always stays on screen. */
 .top.spread > span.muted:first-child { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .play-split .play-tile-title { font-size: clamp(20px, 6vw, 26px); }
-.recent-tile-name { font-size: clamp(13px, 3.9vw, 16px); }
 .mode-switch button { font-size: clamp(12px, 3.8vw, 14px); min-width: 0; }
 @media (max-width: 380px) {
     .mode-switch button .ic { display: none; }
@@ -1285,13 +1289,17 @@ a.lobby-suggestion { text-decoration: underline; }
 .profile-names { display: flex; flex-direction: column; gap: 2px; }
 .link-row.profile-link { gap: 12px; }
 
-/* The bottom bar: Games and Profile, on the main screens. */
-.tab-bar { position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr;
-    padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid #26262E; background: var(--bg); }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; min-height: 52px; justify-content: center;
-    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; border-radius: 12px; }
-.tab.on { color: var(--text); }
-.tab.on svg { color: var(--accent); }
+/* The bottom bar: Games and Profile, like folder tabs. The bar is a darker strip with a line along its top; the
+   selected tab is the page's own colour and covers that line, so it reads as part of the page above it. */
+.tab-bar { position: sticky; bottom: 0; z-index: 2; padding: 0;
+    background: var(--surface); border-top: 1px solid var(--border); }
+.tab-strip { display: grid; grid-template-columns: 1fr 1fr; }
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px;
+    margin-top: -1px; padding-bottom: env(safe-area-inset-bottom); color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700;
+    transition: background 0.15s, color 0.15s; }
+.tab-icon { display: inline-flex; }
+.tab.on { background: var(--bg); color: var(--text); font-weight: 800; }
+.tab.on .tab-icon { color: var(--accent); }
 .fixed-field { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 /* Settings: one list of equal rows (buttons look like the links); deleting the account in red. */
 button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
@@ -1305,3 +1313,7 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .friend-row > button { flex: none; }
 /* «Մեր ընտրությունը»: tiles hold long ideas; on a 360px phone they shrink a little and never widen the grid. */
 .pick-grid > .pick-tile { min-width: 0; padding: 12px 10px; font-size: clamp(13px, 3.8vw, 16px); }
+.recent-tile > svg { flex: none; }
+/* Links turn orange on hover, and a phone keeps that after a tap: the tabs keep their own colours. */
+.tab:hover { color: var(--muted); }
+.tab.on:hover { color: var(--text); }

@@ -57,12 +57,12 @@
     {
         <section class="stack">
             <h2 class="h2">@T["Home_Recent"]</h2>
-            <div class="recent-grid">
-                @foreach (var entry in recent.Take(4))
+            <div class="recent-row">
+                @foreach (var entry in recent)
                 {
                     var game = GameCatalog.Find(entry.Game)!;
                     <a class="recent-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(entry.Who is { } who ? $"&who={who}" : "")}{(entry.Online ? "&online=true" : "")}")">
-                        <Icon Name="@game.Icon" Size="26" />
+                        <Icon Name="@game.Icon" Size="22" />
                         <span class="recent-tile-text">
                             <span class="recent-tile-name">@T[game.NameKey]</span>
                             <span class="recent-tile-mode">@T[entry.Online ? "Home_ModeOnline" : "Home_ModePhone"]</span>
