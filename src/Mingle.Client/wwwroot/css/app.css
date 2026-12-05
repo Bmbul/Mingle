@@ -1290,3 +1290,4 @@ a.lobby-suggestion { text-decoration: underline; }
 /* Settings: one list of equal rows (buttons look like the links); deleting the account in red. */
 button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
 .link-row.danger-row { color: #FF8A8A; }
+.settings-gap { margin-top: 16px; }

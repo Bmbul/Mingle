@@ -847,5 +847,4 @@
   <data name="Account_Error_bad-name" xml:space="preserve"><value>Имя — от 1 до 24 символов.</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Игры</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
-  <data name="Account_Edit" xml:space="preserve"><value>Редактировать профиль</value></data>
 </root>

@@ -834,5 +834,4 @@
   <data name="Account_Error_bad-name" xml:space="preserve"><value>A name needs 1 to 24 characters.</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Games</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Main sections</value></data>
-  <data name="Account_Edit" xml:space="preserve"><value>Edit profile</value></data>
 </root>

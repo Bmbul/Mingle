@@ -3,7 +3,8 @@
 @inject AccountService Accounts
 @inject NavigationManager Nav
 
-@* Settings, from the gear on the profile: privacy, and at the end signing out and deleting the account. *@
+@* The account page, from the gear on the profile: the name in games (editable), the username and email (locked),
+   privacy, signing out and deleting the account. *@
 
 <PageTitle>@T["Account_Settings"] · Mingle</PageTitle>
 
@@ -13,15 +14,31 @@
 </header>
 
 <main class="main">
-    @if (Accounts.Me is not null)
+    @if (Accounts.Me is { } me)
     {
+        @* Everything about the account in one place: who you are, then privacy, signing out and deleting. *@
+        <form class="stack" @onsubmit="SaveName" @onsubmit:preventDefault>
+            <label class="label" for="edit-name">@T["Account_Name"]</label>
+            <div class="row gap">
+                <input id="edit-name" class="field grow" maxlength="24" @bind="name" @bind:event="oninput" />
+                @if (name.Trim() != me.Name)
+                {
+                    <button class="btn small-btn" type="submit" disabled="@busy">@T["Account_Save"]</button>
+                }
+            </div>
+            <label class="label" for="edit-user">@T["Account_Username"]</label>
+            <div class="field fixed-field" id="edit-user"><Icon Name="lock" Size="16" />@me.Username</div>
+            <label class="label" for="edit-email">@T["Account_Email"]</label>
+            <div class="field fixed-field" id="edit-email"><Icon Name="lock" Size="16" />@me.Email</div>
+        </form>
+
         @if (message is not null)
         {
             <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
         }
 
         @* One list, every item the same kind of row; only deleting the account is red. *@
-        <div class="stack-tight settings-list">
+        <div class="stack-tight settings-list settings-gap">
             <a class="link-row" href="privacy"><span class="grow">@T["Privacy_Title"]</span><Icon Name="forward" Size="20" /></a>
             <button class="link-row" disabled="@busy" @onclick="() => Logout(false)"><span class="grow">@T["Account_SignOut"]</span></button>
             <button class="link-row" disabled="@busy" @onclick="() => Logout(true)"><span class="grow">@T["Account_SignOutAll"]</span></button>
@@ -51,12 +68,23 @@
     private bool busy;
     private bool confirmDelete;
     private string deletePassword = "";
+    private string name = "";
     private string? message;
     private bool failed;
 
     protected override async Task OnInitializedAsync()
     {
-        if (await Accounts.GetAsync() is null) Nav.NavigateTo("account", replace: true);
+        if (await Accounts.GetAsync() is not { } me) { Nav.NavigateTo("account", replace: true); return; }
+        name = me.Name;
+    }
+
+    private async Task SaveName()
+    {
+        busy = true;
+        var error = await Accounts.ChangeNameAsync(name.Trim());
+        (message, failed) = error is null ? (null, false) : (T[$"Account_Error_{error}"], true);
+        if (error is null) name = Accounts.Me?.Name ?? name;
+        busy = false;
     }
 
     private async Task Logout(bool everywhere)

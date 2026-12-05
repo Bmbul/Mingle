@@ -834,5 +834,4 @@
   <data name="Account_Error_bad-name" xml:space="preserve"><value>Անունը պետք է լինի 1-ից 24 նիշ։</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Խաղեր</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Հիմնական բաժիններ</value></data>
-  <data name="Account_Edit" xml:space="preserve"><value>Խմբագրել պրոֆիլը</value></data>
 </root>
