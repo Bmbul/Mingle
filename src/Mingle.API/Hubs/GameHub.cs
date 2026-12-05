@@ -249,6 +249,15 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task OpenHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Open(me)));
     public Task RevealHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Reveal(), hostOnly: true));
     public Task PickMeYou(string playerId) => Change((room, me) => room.ActOnMeYou(me, g => g.Pick(me, playerId)));
+    public Task SetCode(string code) => Change((room, me) => room.ActOnCode(me, g => g.SetCode(me, code ?? "")));
+
+    public Task AnswerCode(ImmutableArray<int> aboutMe, ImmutableArray<int> guessOther) =>
+        Change((room, me) => room.ActOnCode(me, g => g.Answer(me, aboutMe.IsDefault ? [] : aboutMe, guessOther.IsDefault ? [] : guessOther)));
+
+    public Task MoveCode(CodeMove move) => Change((room, me) => room.ActOnCode(me, g => g.Move(me, move ?? throw new CodeRuleException("No move."))));
+
+    public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
+
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));
     public Task ChoosePick(ImmutableArray<string> cardIds) =>
         Change((room, me) => room.ActOnPick(me, g => g.Choose(me, cardIds.IsDefault ? [] : cardIds)));

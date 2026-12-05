@@ -799,4 +799,56 @@
   <data name="Played_Title" xml:space="preserve"><value>Сыгранные карточки</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Начать заново</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Точно?</value></data>
+  <data name="Code_Game" xml:space="preserve"><value>Код</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>Для двоих: у каждого секретный код из 6 цифр. Ответьте на вопрос друг о друге, потом угадывайте код или проверяйте цифру. Побеждает тот, кто первым взломает код другого</value></data>
+  <data name="Tile_code" xml:space="preserve"><value>Взломайте секретный код друг друга</value></data>
+  <data name="Code_Both" xml:space="preserve"><value>Вы оба взломали код!</value></data>
+  <data name="Code_Won" xml:space="preserve"><value>Код взломан!</value></data>
+  <data name="Code_Lost" xml:space="preserve"><value>Первым код взломал: {0}</value></data>
+  <data name="Code_Their" xml:space="preserve"><value>Код: {0}</value></data>
+  <data name="Code_Yours" xml:space="preserve"><value>Твой код</value></data>
+  <data name="Code_SetTitle" xml:space="preserve"><value>Твой секретный код</value></data>
+  <data name="Code_SetButton" xml:space="preserve"><value>Готово</value></data>
+  <data name="Code_SuddenDeath" xml:space="preserve"><value>⏳ Каждый раунд открывается по цифре каждого кода</value></data>
+  <data name="Code_Stakes" xml:space="preserve"><value>⚠️ Раунд риска: за неверный ответ другой может поменять 2 цифры</value></data>
+  <data name="Code_AboutYou" xml:space="preserve"><value>Твой ответ</value></data>
+  <data name="Code_GuessThem" xml:space="preserve"><value>Угадай ответ: {0}</value></data>
+  <data name="Code_Right" xml:space="preserve"><value>✓ Верно · награды: {0}</value></data>
+  <data name="Code_Wrong" xml:space="preserve"><value>✗ Неверно</value></data>
+  <data name="Code_TheirAnswer" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Code_Rewards" xml:space="preserve"><value>Выбери награду ({0})</value></data>
+  <data name="Code_Reward_Shield" xml:space="preserve"><value>🛡 Спрятать цифру</value></data>
+  <data name="Code_Reward_Spot" xml:space="preserve"><value>📍 Где</value></data>
+  <data name="Code_Reward_Count" xml:space="preserve"><value>🎯 Сколько на месте</value></data>
+  <data name="Code_PickShield" xml:space="preserve"><value>Нажми свою цифру, чтобы спрятать</value></data>
+  <data name="Code_Change" xml:space="preserve"><value>Поменяй до 2 цифр</value></data>
+  <data name="Code_MoveGuess" xml:space="preserve"><value>Угадать код</value></data>
+  <data name="Code_MoveCheck" xml:space="preserve"><value>Проверить цифру</value></data>
+  <data name="Code_Lock" xml:space="preserve"><value>Закрепить место</value></data>
+  <data name="Code_LockPick" xml:space="preserve"><value>Нажми место в коде другого</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>Совпадений: {0}</value></data>
+  <data name="Code_Has" xml:space="preserve"><value>{0}: да, есть</value></data>
+  <data name="Code_HasNot" xml:space="preserve"><value>{0}: нет</value></data>
+  <data name="Code_SpotNone" xml:space="preserve"><value>📍 Ни одной на месте</value></data>
+  <data name="Code_Spot" xml:space="preserve"><value>📍 На месте {0} стоит {1}</value></data>
+  <data name="Code_Times" xml:space="preserve"><value>🎯 В коде {0} раз(а)</value></data>
+  <data name="Code_Exact" xml:space="preserve"><value>🎯 На месте: {0}</value></data>
+  <data name="Code_Shielded" xml:space="preserve"><value>🛡 {0}: одна цифра спрятана</value></data>
+  <data name="Code_Changed" xml:space="preserve"><value>⚠️ {0}: код изменён</value></data>
+  <data name="Code_History" xml:space="preserve"><value>Твои ходы</value></data>
+  <data name="Code_Yes" xml:space="preserve"><value>да</value></data>
+  <data name="Code_No" xml:space="preserve"><value>нет</value></data>
+  <data name="Code_Clue_Sum" xml:space="preserve"><value>Сумма цифр: {0}</value></data>
+  <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Чётных цифр: {0}</value></data>
+  <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Из двух средних цифр догадки верны: {0}</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>В первых 3 цифрах есть повтор</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Первые 3 цифры не повторяются</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>В последних 3 цифрах есть повтор</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Последние 3 цифры не повторяются</value></data>
+  <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>Первая цифра больше последней</value></data>
+  <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>Первая цифра не больше последней</value></data>
+  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}: {1} → совпадений {2}</value></data>
+  <data name="Code_TheyChecked" xml:space="preserve"><value>{0}: проверка цифры {1}</value></data>
+  <data name="Code_AboutYouRank" xml:space="preserve"><value>Твой порядок: нажимай с первого до последнего</value></data>
+  <data name="Code_GuessThemRank" xml:space="preserve"><value>Угадай порядок: {0}</value></data>
 </root>

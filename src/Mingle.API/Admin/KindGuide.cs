@@ -25,6 +25,8 @@ public static class KindGuide
         new("letter", "Blitz", "A category; the app draws a letter each time (\"Fruit: K\").", "none", "Fruit"),
         new("meyou", "Me or you?", "A \"who of us\" question for a couple; each partner taps Me or You. Depth is how tricky it is to agree on: 1 plain facts, 2 habits and opinions, 3 things both would argue about.", "none", "Who apologizes first?"),
         new("idea", "Our pick", "Something a couple could do together, as a short noun phrase.", "none", "A picnic at sunrise"),
+        new("codepick", "The code", "A question about the other partner, named with {@}, with four short answers; they pick theirs, the other guesses it.", "exactly 4: the answers", "What would {@} order first at a café? | Coffee | Tea | Juice | Dessert"),
+        new("coderank", "The code", "Four things the other partner, named with {@}, puts in their order; the other guesses the order.", "exactly 4: the things to order", "What does {@} do first in the morning? | Coffee | Phone | Shower | Breakfast"),
         new("trait", "Higher or lower", "A trait everyone rates themselves on from 1 to 10, as a noun so it reads the same for everyone (\"Patience\", not \"How patient are you?\").", "none", "Patience"),
         new("chain", "Blitz (bomb only)", "A word chain: the category, and the first word as the one option. Each answer starts with the last letter of the one before.", "exactly 1: the first word", "Countries and cities | Paris"),
         new("handoff", "Give it to…", "Who to give the phone to, written to follow \"Give the phone to…\".", "none", "the best cook here"),

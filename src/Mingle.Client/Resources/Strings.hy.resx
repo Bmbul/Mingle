@@ -788,4 +788,56 @@
   <data name="Played_Title" xml:space="preserve"><value>Խաղացված քարտեր</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Սկսել նորից</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Համոզվա՞ծ եք</value></data>
+  <data name="Code_Game" xml:space="preserve"><value>Կոդը</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը պահում է 6 թվանշանից գաղտնի կոդ։ Պատասխանեք իրար մասին հարցի, հետո գուշակեք կոդը կամ ստուգեք մեկ թվանշան։ Հաղթում է նա, ով առաջինը կբացի մյուսի կոդը</value></data>
+  <data name="Tile_code" xml:space="preserve"><value>Բացիր իրար գաղտնի կոդը</value></data>
+  <data name="Code_Both" xml:space="preserve"><value>Երկուսդ էլ բացեցիք կոդը</value></data>
+  <data name="Code_Won" xml:space="preserve"><value>Դու բացեցիր կոդը</value></data>
+  <data name="Code_Lost" xml:space="preserve"><value>Առաջինը բացեց՝ {0}</value></data>
+  <data name="Code_Their" xml:space="preserve"><value>Կոդը՝ {0}</value></data>
+  <data name="Code_Yours" xml:space="preserve"><value>Քո կոդը</value></data>
+  <data name="Code_SetTitle" xml:space="preserve"><value>Քո գաղտնի կոդը</value></data>
+  <data name="Code_SetButton" xml:space="preserve"><value>Պահել</value></data>
+  <data name="Code_SuddenDeath" xml:space="preserve"><value>⏳ Ամեն փուլ յուրաքանչյուր կոդից մեկ թվանշան է բացվում</value></data>
+  <data name="Code_Stakes" xml:space="preserve"><value>⚠️ Ռիսկային փուլ․ սխալ պատասխանի դեպքում մյուսը կարող է փոխել 2 թվանշան</value></data>
+  <data name="Code_AboutYou" xml:space="preserve"><value>Քո պատասխանը</value></data>
+  <data name="Code_GuessThem" xml:space="preserve"><value>Գուշակիր պատասխանը՝ {0}</value></data>
+  <data name="Code_Right" xml:space="preserve"><value>✓ Ճիշտ է · պարգև՝ {0}</value></data>
+  <data name="Code_Wrong" xml:space="preserve"><value>✗ Սխալ է</value></data>
+  <data name="Code_TheirAnswer" xml:space="preserve"><value>{0}՝ {1}</value></data>
+  <data name="Code_Rewards" xml:space="preserve"><value>Ընտրիր պարգևը ({0})</value></data>
+  <data name="Code_Reward_Shield" xml:space="preserve"><value>🛡 Թաքցնել թվանշան</value></data>
+  <data name="Code_Reward_Spot" xml:space="preserve"><value>📍 Որտեղ</value></data>
+  <data name="Code_Reward_Count" xml:space="preserve"><value>🎯 Քանիսն են տեղում</value></data>
+  <data name="Code_PickShield" xml:space="preserve"><value>Սեղմիր քո թվանշանը, որ թաքցնես</value></data>
+  <data name="Code_Change" xml:space="preserve"><value>Փոխիր մինչև 2 թվանշան</value></data>
+  <data name="Code_MoveGuess" xml:space="preserve"><value>Գուշակել կոդը</value></data>
+  <data name="Code_MoveCheck" xml:space="preserve"><value>Ստուգել թվանշան</value></data>
+  <data name="Code_Lock" xml:space="preserve"><value>Կողպել տեղը</value></data>
+  <data name="Code_LockPick" xml:space="preserve"><value>Սեղմիր մյուսի կոդի տեղերից մեկը</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>{0} համընկնում</value></data>
+  <data name="Code_Has" xml:space="preserve"><value>{0}՝ այո, կա</value></data>
+  <data name="Code_HasNot" xml:space="preserve"><value>{0}՝ չկա</value></data>
+  <data name="Code_SpotNone" xml:space="preserve"><value>📍 Ոչ մեկը տեղում չէ</value></data>
+  <data name="Code_Spot" xml:space="preserve"><value>📍 {0}-րդ տեղում՝ {1}</value></data>
+  <data name="Code_Times" xml:space="preserve"><value>🎯 Կոդում {0} անգամ</value></data>
+  <data name="Code_Exact" xml:space="preserve"><value>🎯 Տեղում են՝ {0}</value></data>
+  <data name="Code_Shielded" xml:space="preserve"><value>🛡 Թաքցրեց մեկ թվանշան՝ {0}</value></data>
+  <data name="Code_Changed" xml:space="preserve"><value>⚠️ Կոդը փոխեց՝ {0}</value></data>
+  <data name="Code_History" xml:space="preserve"><value>Քո քայլերը</value></data>
+  <data name="Code_Yes" xml:space="preserve"><value>այո</value></data>
+  <data name="Code_No" xml:space="preserve"><value>ոչ</value></data>
+  <data name="Code_Clue_Sum" xml:space="preserve"><value>Թվանշանների գումարը {0} է</value></data>
+  <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Զույգ թվանշաններ՝ {0}</value></data>
+  <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Գուշակության մեջտեղի երկուսից ճիշտ է {0}-ը</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>Առաջին 3 թվանշաններում կրկնություն կա</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Առաջին 3 թվանշանները չեն կրկնվում</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>Վերջին 3 թվանշաններում կրկնություն կա</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Վերջին 3 թվանշանները չեն կրկնվում</value></data>
+  <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>Առաջին թվանշանը մեծ է վերջինից</value></data>
+  <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>Առաջին թվանշանը մեծ չէ վերջինից</value></data>
+  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}՝ {1} → {2} համընկնում</value></data>
+  <data name="Code_TheyChecked" xml:space="preserve"><value>{0}՝ ստուգեց թվանշանը {1}</value></data>
+  <data name="Code_AboutYouRank" xml:space="preserve"><value>Քո հերթականությունը՝ սեղմիր առաջինից վերջին</value></data>
+  <data name="Code_GuessThemRank" xml:space="preserve"><value>Գուշակիր հերթականությունը՝ {0}</value></data>
 </root>

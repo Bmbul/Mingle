@@ -788,4 +788,56 @@
   <data name="Played_Title" xml:space="preserve"><value>Cards played</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Start over</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Sure? Tap again</value></data>
+  <data name="Code_Game" xml:space="preserve"><value>The code</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>For two: each keeps a secret 6-digit code. Answer a question about each other, then guess the code or check a digit. Whoever cracks the other's code first wins</value></data>
+  <data name="Tile_code" xml:space="preserve"><value>Crack each other's secret code</value></data>
+  <data name="Code_Both" xml:space="preserve"><value>You both cracked it!</value></data>
+  <data name="Code_Won" xml:space="preserve"><value>You cracked the code!</value></data>
+  <data name="Code_Lost" xml:space="preserve"><value>{0} cracked it first</value></data>
+  <data name="Code_Their" xml:space="preserve"><value>{0}'s code</value></data>
+  <data name="Code_Yours" xml:space="preserve"><value>Your code</value></data>
+  <data name="Code_SetTitle" xml:space="preserve"><value>Your secret code</value></data>
+  <data name="Code_SetButton" xml:space="preserve"><value>Lock it in</value></data>
+  <data name="Code_SuddenDeath" xml:space="preserve"><value>⏳ A digit of each code opens every round</value></data>
+  <data name="Code_Stakes" xml:space="preserve"><value>⚠️ Stakes round: a wrong answer lets the other change 2 digits</value></data>
+  <data name="Code_AboutYou" xml:space="preserve"><value>Your answer</value></data>
+  <data name="Code_GuessThem" xml:space="preserve"><value>Guess {0}'s answer</value></data>
+  <data name="Code_Right" xml:space="preserve"><value>✓ Right · rewards: {0}</value></data>
+  <data name="Code_Wrong" xml:space="preserve"><value>✗ Wrong</value></data>
+  <data name="Code_TheirAnswer" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Code_Rewards" xml:space="preserve"><value>Pick your reward ({0})</value></data>
+  <data name="Code_Reward_Shield" xml:space="preserve"><value>🛡 Hide a digit</value></data>
+  <data name="Code_Reward_Spot" xml:space="preserve"><value>📍 Where</value></data>
+  <data name="Code_Reward_Count" xml:space="preserve"><value>🎯 How many in place</value></data>
+  <data name="Code_PickShield" xml:space="preserve"><value>Tap the digit of yours to hide</value></data>
+  <data name="Code_Change" xml:space="preserve"><value>Change up to 2 digits</value></data>
+  <data name="Code_MoveGuess" xml:space="preserve"><value>Guess the code</value></data>
+  <data name="Code_MoveCheck" xml:space="preserve"><value>Check a digit</value></data>
+  <data name="Code_Lock" xml:space="preserve"><value>Lock a place</value></data>
+  <data name="Code_LockPick" xml:space="preserve"><value>Tap a place of the other code</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>{0} match</value></data>
+  <data name="Code_Has" xml:space="preserve"><value>{0}: yes, it's there</value></data>
+  <data name="Code_HasNot" xml:space="preserve"><value>{0}: not there</value></data>
+  <data name="Code_SpotNone" xml:space="preserve"><value>📍 None in place</value></data>
+  <data name="Code_Spot" xml:space="preserve"><value>📍 Place {0} is {1}</value></data>
+  <data name="Code_Times" xml:space="preserve"><value>🎯 {0} times in the code</value></data>
+  <data name="Code_Exact" xml:space="preserve"><value>🎯 {0} in place</value></data>
+  <data name="Code_Shielded" xml:space="preserve"><value>🛡 {0} hid a digit</value></data>
+  <data name="Code_Changed" xml:space="preserve"><value>⚠️ {0} changed their code</value></data>
+  <data name="Code_History" xml:space="preserve"><value>Your moves</value></data>
+  <data name="Code_Yes" xml:space="preserve"><value>yes</value></data>
+  <data name="Code_No" xml:space="preserve"><value>no</value></data>
+  <data name="Code_Clue_Sum" xml:space="preserve"><value>The digits add up to {0}</value></data>
+  <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Even digits: {0}</value></data>
+  <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Middle two of your guess: {0} right</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>The first 3 digits have a repeat</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>The first 3 digits don't repeat</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>The last 3 digits have a repeat</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>The last 3 digits don't repeat</value></data>
+  <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>The first digit is bigger than the last</value></data>
+  <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>The first digit isn't bigger than the last</value></data>
+  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0} tried {1} on your code: {2} match</value></data>
+  <data name="Code_TheyChecked" xml:space="preserve"><value>{0} checked for a {1} in your code</value></data>
+  <data name="Code_AboutYouRank" xml:space="preserve"><value>Your order: tap first to last</value></data>
+  <data name="Code_GuessThemRank" xml:space="preserve"><value>Guess {0}'s order</value></data>
 </root>

@@ -54,7 +54,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -95,7 +95,8 @@ public sealed record RoomView(
     ClosestView? Closest = null,
     HigherView? Higher = null,
     MeYouView? MeYou = null,
-    PickView? Pick = null)
+    PickView? Pick = null,
+    CodeView? CodeGame = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -204,6 +205,14 @@ public interface IGameHub
     /// <summary>The player you point at: yourself or your partner.</summary>
     Task PickMeYou(string playerId);
     Task NextMeYou();
+
+    // «Կոդը» (The code).
+    /// <summary>Your secret six-digit code.</summary>
+    Task SetCode(string code);
+    /// <summary>Your answer to the question about you, and your guess at theirs: one choice, or all four in order.</summary>
+    Task AnswerCode(ImmutableArray<int> aboutMe, ImmutableArray<int> guessOther);
+    Task MoveCode(CodeMove move);
+    Task NextCode();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>

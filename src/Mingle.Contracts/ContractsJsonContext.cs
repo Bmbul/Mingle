@@ -23,6 +23,7 @@ namespace Mingle.Contracts;
 [JsonSerializable(typeof(System.Collections.Immutable.ImmutableArray<string>))]
 [JsonSerializable(typeof(System.Collections.Immutable.ImmutableArray<int>))]
 [JsonSerializable(typeof(HigherGuess))]
+[JsonSerializable(typeof(CodeMove))]
 [JsonSerializable(typeof(GameConfig))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext
 {

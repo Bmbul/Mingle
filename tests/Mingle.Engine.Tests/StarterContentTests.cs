@@ -43,12 +43,13 @@ public class StarterContentTests
     [MemberData(nameof(DeckFiles))]
     public void Only_guess_cards_name_the_player_and_every_slot_fills(string file)
     {
-        // "Guess my answer" and "Closest wins" live cards are about the player, with {@} (and an Armenian ending) for
+        // "Guess my answer", "Closest wins" live cards and «Կոդը» questions are about the player, with {@} (and an Armenian ending) for
         // the name; no other card uses a placeholder, and every slot must be one the game can fill.
         var deck = Load(file);
         Assert.All(deck.Cards, card =>
         {
-            var guess = card.KindId == CardKinds.GuessMyAnswer.Id || card.KindId == CardKinds.RankIt.Id || card.KindId == CardKinds.LiveNumber.Id;
+            var guess = card.KindId == CardKinds.GuessMyAnswer.Id || card.KindId == CardKinds.RankIt.Id || card.KindId == CardKinds.LiveNumber.Id
+                || card.Kind.Style == DeckStyle.Code;
             foreach (var (lang, text) in card.Texts)
             {
                 Assert.Equal(guess, PlayerSlot.In(text.Text));

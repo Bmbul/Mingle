@@ -1,0 +1,424 @@
+@using System.Collections.Immutable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Կոդը» in an online room for two: each keeps a secret six-digit code and cracks the other's. A round is a question
+   about each other (pick their answer, or put four things in their order), then one move: guess the code or check a
+   digit. A right answer buys a reward. *@
+@{
+    var view = Game;
+    var partner = Room.Players.FirstOrDefault(p => p.Id != Room.YouId);
+    var name = partner?.Name ?? "";
+    var done = view.DoneIds.Contains(Room.YouId);
+}
+
+@if (view.Stage == CodeStage.Ended)
+{
+    var won = view.WinnerIds.Contains(Room.YouId);
+    var title = view.WinnerIds.Length == 2 ? T["Code_Both"] : won ? T["Code_Won"] : view.WinnerIds.IsEmpty ? null : T["Code_Lost", name];
+    <main class="main">
+        <EndHero Game="code" Title="@title" />
+        <section class="stack-tight">
+            <h2 class="label">@T["Code_Their", name]</h2>
+            @Slots(view.Theirs)
+            <h2 class="label">@T["Code_Yours"]</h2>
+            @Slots(view.MyCode ?? "")
+        </section>
+        @History(view)
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@(view.Round == 0 ? T["Code_Game"] : T["Pick_RoundOf", view.Round])</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        @if (view.Stage == CodeStage.Setting)
+        {
+            @if (done)
+            {
+                <p class="muted center" role="status">@T["MeYou_Waiting", name]</p>
+            }
+            else
+            {
+                <h1 class="h1">@T["Code_SetTitle"]</h1>
+                @Slots(Pad(entry))
+                @Keypad(d => { if (entry.Length < view.Digits) entry += d; }, () => entry = entry[..Math.Max(0, entry.Length - 1)])
+                <button class="btn" disabled="@(entry.Length < view.Digits)" @onclick="SetCode">@T["Code_SetButton"]</button>
+            }
+        }
+        else
+        {
+            @Board(view, name)
+            @if (view.Stakes || view.SuddenDeath)
+            {
+                <p class="code-alert">@(view.SuddenDeath ? T["Code_SuddenDeath"] : T["Code_Stakes", name])</p>
+            }
+
+            @if (view.Stage == CodeStage.Answering && view.Question is { } q)
+            {
+                @if (done)
+                {
+                    <p class="muted center" role="status">@T["MeYou_Waiting", name]</p>
+                }
+                else
+                {
+                    <section class="card stack-tight">
+                        <p class="label">@T[q.Rank ? "Code_AboutYouRank" : "Code_AboutYou"]</p>
+                        <p class="code-question">@q.AboutMe</p>
+                        @Options(q, aboutMe)
+                    </section>
+                    <section class="card stack-tight">
+                        <p class="label">@T[q.Rank ? "Code_GuessThemRank" : "Code_GuessThem", name]</p>
+                        <p class="code-question">@q.Text</p>
+                        @Options(q, guessThem)
+                    </section>
+                    <button class="btn" disabled="@(!Complete(q, aboutMe) || !Complete(q, guessThem))" @onclick="() => Answer(q)">@T["Guess_Send"]</button>
+                }
+            }
+            else if (view.Stage == CodeStage.Moving && view.Answers is { } a && view.Question is { } mq)
+            {
+                <p class="code-answer @(a.Rewards > 0 ? "right" : "wrong")" role="status">
+                    @(a.Rewards > 0 ? T["Code_Right", a.Rewards] : T["Code_Wrong"]) · @T["Code_TheirAnswer", name, Said(mq, a.TheirAnswer)]
+                </p>
+                @if (done)
+                {
+                    <p class="muted center" role="status">@T["MeYou_Waiting", name]</p>
+                }
+                else
+                {
+                    @if (a.Rewards > 0)
+                    {
+                        <section class="stack-tight">
+                            <h2 class="label">@T["Code_Rewards", a.Rewards]</h2>
+                            <div class="chips">
+                                @foreach (var r in Enum.GetValues<CodeReward>())
+                                {
+                                    var reward = r;
+                                    var on = rewards.Contains(reward);
+                                    <button class="chip @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
+                                            disabled="@(!on && rewards.Count >= a.Rewards)" @onclick="() => ToggleReward(reward)">@T[$"Code_Reward_{reward}"]</button>
+                                }
+                            </div>
+                            @if (rewards.Contains(CodeReward.Shield))
+                            {
+                                <p class="muted small">@T["Code_PickShield"]</p>
+                            }
+                        </section>
+                    }
+                    @if (view.MayChange)
+                    {
+                        <section class="stack-tight">
+                            <h2 class="label">@T["Code_Change"]</h2>
+                            @Slots(changed ?? view.MyCode ?? "", i => changeAt = i, changeAt)
+                            @if (changeAt is { } at)
+                            {
+                                @Keypad(d => SetChange(view, at, d[0]), null)
+                            }
+                        </section>
+                    }
+                    <section class="stack-tight">
+                        <div class="mode-switch" role="group">
+                            <button type="button" class="@(check ? "" : "on")" @onclick="() => check = false">@T["Code_MoveGuess"]</button>
+                            <button type="button" class="@(check ? "on" : "")" @onclick="() => check = true">@T["Code_MoveCheck"]</button>
+                        </div>
+                        @if (check)
+                        {
+                            @Keypad(d => checkDigit = d[0] - '0', null, checkDigit)
+                        }
+                        else
+                        {
+                            @Slots(Pad(guess))
+                            @Keypad(d => { if (guess.Length < view.Digits) guess += d; }, () => guess = guess[..Math.Max(0, guess.Length - 1)])
+                        }
+                        @if (view.MyLock is null)
+                        {
+                            <button class="text-btn" aria-pressed="@(locking ? "true" : "false")" @onclick="() => { locking = !locking; lockAt = null; }">
+                                🔒 @(locking ? T["Code_LockPick"] : T["Code_Lock"])
+                            </button>
+                        }
+                    </section>
+                    <button class="btn" disabled="@(!CanMove(view))" @onclick="() => Move(view)">@T["Guess_Send"]</button>
+                }
+            }
+            else if (view.Stage == CodeStage.Results && view.History.FirstOrDefault() is { } last)
+            {
+                <section class="card stack-tight code-result">
+                    @Result(last, name)
+                </section>
+                @if (view.TheirLast is { } theirs)
+                {
+                    <p class="muted center">@TheirMove(theirs, name)</p>
+                }
+                @if (done)
+                {
+                    <p class="muted center" role="status">@T["MeYou_Waiting", name]</p>
+                }
+                else
+                {
+                    <button class="btn" @onclick="Rooms.NextCode">@T["Facts_Next"]</button>
+                }
+            }
+            @History(view)
+        }
+    </main>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public CodeView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    private string entry = "";
+    // The question: my answer about me and my guess at theirs (one choice, or the order tapped so far).
+    private readonly List<int> aboutMe = [], guessThem = [];
+    // The move.
+    private string guess = "";
+    private bool check;
+    private int? checkDigit;
+    private readonly List<CodeReward> rewards = [];
+    private int? shieldAt;
+    private bool locking;
+    private int? lockAt;
+    private string? changed;
+    private int? changeAt;
+    // Which round and stage the inputs above belong to; a new one clears them.
+    private (int, CodeStage) seen;
+
+    protected override void OnParametersSet()
+    {
+        var now = (Game.Round, Game.Stage);
+        if (now == seen) return;
+        seen = now;
+        aboutMe.Clear();
+        guessThem.Clear();
+        guess = "";
+        check = false;
+        checkDigit = null;
+        rewards.Clear();
+        shieldAt = lockAt = changeAt = null;
+        locking = false;
+        changed = null;
+    }
+
+    private static string Pad(string digits) => digits.PadRight(CodeGame.Digits, '·');
+
+    private RenderFragment Slots(string digits, Action<int>? onTap = null, int? selected = null) => __builder =>
+    {
+        <div class="code-slots">
+            @for (var i = 0; i < digits.Length; i++)
+            {
+                var at = i;
+                @if (onTap is null)
+                {
+                    <span class="code-slot">@digits[i]</span>
+                }
+                else
+                {
+                    <button type="button" class="code-slot tap @(selected == at ? "on" : "")" @onclick="() => onTap(at)">@digits[i]</button>
+                }
+            }
+        </div>
+    };
+
+    /// <summary>Their code as known so far (tap a place to lock it), and mine (tap a digit to hide it).</summary>
+    private RenderFragment Board(CodeView view, string name) => __builder =>
+    {
+        <section class="code-board">
+            <span class="label">@T["Code_Their", name]</span>
+            <div class="code-slots">
+                @for (var i = 0; i < view.Theirs.Length; i++)
+                {
+                    var at = i;
+                    var locked = view.MyLock == at || lockAt == at;
+                    <button type="button" class="code-slot small @(locked ? "locked" : "")" disabled="@(!locking)" @onclick="() => lockAt = at">
+                        @(locked ? "🔒" : view.Theirs[i].ToString())
+                    </button>
+                }
+            </div>
+            <span class="label">@T["Code_Yours"]</span>
+            <div class="code-slots">
+                @for (var i = 0; i < (view.MyCode?.Length ?? 0); i++)
+                {
+                    var at = i;
+                    var shielding = rewards.Contains(CodeReward.Shield);
+                    <button type="button" class="code-slot small mine @(shieldAt == at ? "shield" : "") @(view.MineKnown.Contains(at) ? "known" : "") @(view.MineLocked == at ? "locked" : "")"
+                            disabled="@(!shielding)" @onclick="() => shieldAt = at">@((changed ?? view.MyCode)![i])</button>
+                }
+            </div>
+        </section>
+    };
+
+    private RenderFragment Keypad(Action<string> onDigit, Action? onBack, int? selected = null) => __builder =>
+    {
+        <div class="code-keypad">
+            @for (var d = 1; d <= 10; d++)
+            {
+                var digit = (d % 10).ToString();
+                @if (d == 10)
+                {
+                    <span aria-hidden="true"></span>
+                }
+                <button type="button" class="code-key @(selected == d % 10 ? "on" : "")" @onclick="() => onDigit(digit)">@digit</button>
+                @if (d == 10 && onBack is not null)
+                {
+                    <button type="button" class="code-key" aria-label="⌫" @onclick="onBack">⌫</button>
+                }
+            }
+        </div>
+    };
+
+    private RenderFragment Options(CodeQuestion q, List<int> picked) => __builder =>
+    {
+        <div class="stack-tight">
+            @for (var i = 0; i < q.Options.Length; i++)
+            {
+                var item = i;
+                var place = picked.IndexOf(item);
+                <button type="button" class="guess-answer @(place >= 0 ? "right" : "")" aria-pressed="@(place >= 0 ? "true" : "false")"
+                        @onclick="() => Pick(q, picked, item)">
+                    <span class="row gap">@if (q.Rank) { <span class="fact-no">@(place >= 0 ? place + 1 : "·")</span> }<span class="grow">@q.Options[item]</span></span>
+                </button>
+            }
+            @if (q.Rank && picked.Count > 0)
+            {
+                <button type="button" class="text-btn" @onclick="picked.Clear">@T["Rank_StartOver"]</button>
+            }
+        </div>
+    };
+
+    private RenderFragment Result(CodeTurn t, string name) => __builder =>
+    {
+        @if (t.Guess is { } g)
+        {
+            @Slots(g)
+            <p class="h2 center">@T["Code_Matches", t.Matches ?? 0]</p>
+        }
+        else
+        {
+            <p class="h2 center">@T[t.Has == true ? "Code_Has" : "Code_HasNot", t.Check ?? 0]</p>
+        }
+        @if (t.Spot is { } spot)
+        {
+            <p class="center">@(spot < 0 ? T["Code_SpotNone"] : T["Code_Spot", spot + 1, t.Guess is { } sg ? sg[spot] : (char)('0' + (t.Check ?? 0))])</p>
+        }
+        @if (t.Exact is { } exact)
+        {
+            <p class="center">@T[t.Guess is null ? "Code_Times" : "Code_Exact", exact]</p>
+        }
+        @if (t.Clue is { } clue)
+        {
+            <p class="code-clue">💡 @Clue(clue)</p>
+        }
+        @if (t.Shielded)
+        {
+            <p class="muted small center">@T["Code_Shielded", name]</p>
+        }
+        @if (t.Changed)
+        {
+            <p class="muted small center">@T["Code_Changed", name]</p>
+        }
+    };
+
+    private RenderFragment History(CodeView view) => __builder =>
+    {
+        @if (view.History.Length > (view.Stage == CodeStage.Results ? 1 : 0))
+        {
+            <section class="stack-tight">
+                <h2 class="label">@T["Code_History"]</h2>
+                @foreach (var t in view.History.Skip(view.Stage == CodeStage.Results ? 1 : 0))
+                {
+                    <div class="code-line">
+                        <span class="muted">@t.Round</span>
+                        <span class="code-line-move">@(t.Guess ?? $"{t.Check}?")</span>
+                        <span class="grow">@Summary(t)</span>
+                    </div>
+                }
+            </section>
+        }
+    };
+
+    private string Summary(CodeTurn t)
+    {
+        var parts = new List<string> { t.Guess is null ? T[t.Has == true ? "Code_Yes" : "Code_No"] : T["Code_Matches", t.Matches ?? 0] };
+        if (t.Spot is { } s && s >= 0) parts.Add($"📍{s + 1}");
+        if (t.Exact is { } e) parts.Add($"🎯{e}");
+        if (t.Clue is { } c) parts.Add("💡 " + Clue(c));
+        return string.Join(" · ", parts);
+    }
+
+    private string Clue(CodeClue c) => c.Kind switch
+    {
+        CodeClueKind.Sum or CodeClueKind.EvenCount or CodeClueKind.MiddleMatch => T[$"Code_Clue_{c.Kind}", c.Value],
+        _ => T[$"Code_Clue_{c.Kind}_{c.Value}"],
+    };
+
+    private string TheirMove(CodeTurn t, string name) => t.Guess is { } g
+        ? T["Code_TheyGuessed", name, g, t.Matches ?? 0]
+        : T["Code_TheyChecked", name, t.Check ?? 0];
+
+    /// <summary>Their answer as shown: the choice, or the four in their order.</summary>
+    private static string Said(CodeQuestion q, ImmutableArray<int> answer) => string.Join(" › ", answer.Select(i => q.Options[i]));
+
+    private static bool Complete(CodeQuestion q, List<int> picked) => picked.Count == (q.Rank ? 4 : 1);
+
+    private static void Pick(CodeQuestion q, List<int> picked, int item)
+    {
+        if (!q.Rank) { picked.Clear(); picked.Add(item); return; }
+        if (!picked.Contains(item)) picked.Add(item);
+    }
+
+    private void ToggleReward(CodeReward reward)
+    {
+        if (!rewards.Remove(reward)) rewards.Add(reward);
+        if (!rewards.Contains(CodeReward.Shield)) shieldAt = null;
+    }
+
+    /// <summary>A stakes change: at most two places of my code differ from what it was.</summary>
+    private void SetChange(CodeView view, int at, char digit)
+    {
+        var next = (changed ?? view.MyCode!).ToCharArray();
+        next[at] = digit;
+        var differing = Enumerable.Range(0, next.Length).Count(i => next[i] != view.MyCode![i]);
+        if (differing <= CodeGame.MaxChanged) changed = new string(next);
+    }
+
+    private bool CanMove(CodeView view) =>
+        (check ? checkDigit is not null : guess.Length == view.Digits)
+        && (!rewards.Contains(CodeReward.Shield) || shieldAt is not null)
+        && (!locking || lockAt is not null);
+
+    private async Task SetCode()
+    {
+        await Rooms.SetCode(entry);
+        entry = "";
+    }
+
+    private Task Answer(CodeQuestion q) => Rooms.AnswerCode([.. aboutMe], [.. guessThem]);
+
+    private Task Move(CodeView view) => Rooms.MoveCode(new CodeMove(
+        check ? null : guess, check ? checkDigit : null, [.. rewards], shieldAt, locking ? lockAt : null,
+        changed is { } c && c != view.MyCode ? c : null));
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}
