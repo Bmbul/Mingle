@@ -789,7 +789,7 @@
   <data name="Played_StartOver" xml:space="preserve"><value>Start over</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Sure? Tap again</value></data>
   <data name="Code_Game" xml:space="preserve"><value>The code</value></data>
-  <data name="Code_Line" xml:space="preserve"><value>For two: each keeps a secret 6-digit code. Answer a question about each other, then guess the code or check a digit. Whoever cracks the other's code first wins</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>For two: each keeps a secret 4-digit code. Answer a question about each other, then guess the code or check a digit. Whoever cracks the other's code first wins</value></data>
   <data name="Tile_code" xml:space="preserve"><value>Crack each other's secret code</value></data>
   <data name="Code_Both" xml:space="preserve"><value>You both cracked it!</value></data>
   <data name="Code_Won" xml:space="preserve"><value>You cracked the code!</value></data>
@@ -830,10 +830,10 @@
   <data name="Code_Clue_Sum" xml:space="preserve"><value>The digits add up to {0}</value></data>
   <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Even digits: {0}</value></data>
   <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Middle two of your guess: {0} right</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>The first 3 digits have a repeat</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>The first 3 digits don't repeat</value></data>
-  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>The last 3 digits have a repeat</value></data>
-  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>The last 3 digits don't repeat</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>The first 2 digits are the same</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>The first 2 digits are different</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>The last 2 digits are the same</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>The last 2 digits are different</value></data>
   <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>The first digit is bigger than the last</value></data>
   <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>The first digit isn't bigger than the last</value></data>
   <data name="Code_TheyGuessed" xml:space="preserve"><value>{0} tried {1} on your code: {2} match</value></data>

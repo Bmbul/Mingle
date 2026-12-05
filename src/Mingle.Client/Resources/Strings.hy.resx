@@ -789,7 +789,7 @@
   <data name="Played_StartOver" xml:space="preserve"><value>Սկսել նորից</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Համոզվա՞ծ եք</value></data>
   <data name="Code_Game" xml:space="preserve"><value>Կոդը</value></data>
-  <data name="Code_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը պահում է 6 թվանշանից գաղտնի կոդ։ Պատասխանեք իրար մասին հարցի, հետո գուշակեք կոդը կամ ստուգեք մեկ թվանշան։ Հաղթում է նա, ով առաջինը կբացի մյուսի կոդը</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը պահում է 4 թվանշանից գաղտնի կոդ։ Պատասխանեք իրար մասին հարցի, հետո գուշակեք կոդը կամ ստուգեք մեկ թվանշան։ Հաղթում է նա, ով առաջինը կբացի մյուսի կոդը</value></data>
   <data name="Tile_code" xml:space="preserve"><value>Բացիր իրար գաղտնի կոդը</value></data>
   <data name="Code_Both" xml:space="preserve"><value>Երկուսդ էլ բացեցիք կոդը</value></data>
   <data name="Code_Won" xml:space="preserve"><value>Դու բացեցիր կոդը</value></data>
@@ -830,10 +830,10 @@
   <data name="Code_Clue_Sum" xml:space="preserve"><value>Թվանշանների գումարը {0} է</value></data>
   <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Զույգ թվանշաններ՝ {0}</value></data>
   <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Գուշակության մեջտեղի երկուսից ճիշտ է {0}-ը</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>Առաջին 3 թվանշաններում կրկնություն կա</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Առաջին 3 թվանշանները չեն կրկնվում</value></data>
-  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>Վերջին 3 թվանշաններում կրկնություն կա</value></data>
-  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Վերջին 3 թվանշանները չեն կրկնվում</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>Առաջին 2 թվանշանները նույնն են</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Առաջին 2 թվանշանները տարբեր են</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>Վերջին 2 թվանշանները նույնն են</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Վերջին 2 թվանշանները տարբեր են</value></data>
   <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>Առաջին թվանշանը մեծ է վերջինից</value></data>
   <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>Առաջին թվանշանը մեծ չէ վերջինից</value></data>
   <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}՝ {1} → {2} համընկնում</value></data>

@@ -12,8 +12,8 @@ public class CodeTests
     private static CodeGame Started(string kind = "codepick")
     {
         var game = new CodeGame(Two, [Q("q1", kind), Q("q2", kind)], seed: 1);
-        game.SetCode("a", "123456");
-        game.SetCode("b", "907912");
+        game.SetCode("a", "1234");
+        game.SetCode("b", "9079");
         return game;
     }
 
@@ -23,15 +23,15 @@ public class CodeTests
     public void Both_set_codes_then_a_question_about_the_other_names_them()
     {
         var game = new CodeGame(Two, [Q("q1", "codepick")], seed: 1);
-        Assert.Throws<CodeRuleException>(() => game.SetCode("a", "12345"));
-        game.SetCode("a", "112233"); // repeats are fine
+        Assert.Throws<CodeRuleException>(() => game.SetCode("a", "123"));
+        game.SetCode("a", "1122"); // repeats are fine
         Assert.Equal(CodeStage.Setting, game.Stage);
-        game.SetCode("b", "000000");
+        game.SetCode("b", "0000");
         Assert.Equal(CodeStage.Answering, game.Stage);
         var view = game.ForPlayer("a", Lang.En);
         Assert.Equal("What would Arman pick?", view.Question!.Text);
         Assert.Equal("What would Ani pick?", view.Question.AboutMe);
-        Assert.Equal("••••••", view.Theirs);
+        Assert.Equal("••••", view.Theirs);
     }
 
     [Fact]
@@ -42,13 +42,13 @@ public class CodeTests
         game.Answer("b", [1], [0]); // Arman picked 1 (Ani is right); he guesses 0 (wrong: Ani picked 2)
         Assert.Equal(CodeStage.Moving, game.Stage);
         Assert.Equal(1, game.ForPlayer("a", Lang.En).Answers!.Rewards);
-        Assert.Throws<CodeRuleException>(() => game.Move("b", Guess("111111", CodeReward.Count))); // he earned nothing
+        Assert.Throws<CodeRuleException>(() => game.Move("b", Guess("1111", CodeReward.Count))); // he earned nothing
 
-        game.Move("a", Guess("917000", CodeReward.Count)); // vs 907912: 9,1,7,0 are in it; 9 and 7 in place
+        game.Move("a", Guess("9700", CodeReward.Count)); // vs 9079: 9, 7 and one 0 are in it; only the 9 is in place
         game.Move("b", new CodeMove(null, 4, []));          // is there a 4 in 123456?
         var a = game.ForPlayer("a", Lang.En).History[0];
-        Assert.Equal(4, a.Matches);
-        Assert.Equal(2, a.Exact);
+        Assert.Equal(3, a.Matches);
+        Assert.Equal(1, a.Exact);
         Assert.True(game.ForPlayer("b", Lang.En).History[0].Has);
         Assert.Equal(CodeStage.Results, game.Stage);
     }
@@ -93,10 +93,10 @@ public class CodeTests
         game.Answer("b", [0], [0]);
         Assert.True(game.ForPlayer("b", Lang.En).MayChange);
         Assert.False(game.ForPlayer("a", Lang.En).MayChange);
-        Assert.Throws<CodeRuleException>(() => game.Move("b", new CodeMove(null, 1, [], NewCode: "917912"))); // place 1 is locked
-        Assert.Throws<CodeRuleException>(() => game.Move("b", new CodeMove(null, 1, [], NewCode: "807923"))); // three places
-        game.Move("b", new CodeMove(null, 1, [], NewCode: "902917")); // a swap of the last and fourth digits
-        game.Move("a", Guess("902917"));
+        Assert.Throws<CodeRuleException>(() => game.Move("b", new CodeMove(null, 1, [], NewCode: "9179"))); // place 1 is locked
+        Assert.Throws<CodeRuleException>(() => game.Move("b", new CodeMove(null, 1, [], NewCode: "8018"))); // three places
+        game.Move("b", new CodeMove(null, 1, [], NewCode: "9097")); // a swap of the last two digits
+        game.Move("a", Guess("9097"));
         Assert.Equal(CodeStage.Ended, game.Stage);
         Assert.Equal("a", Assert.Single(game.ForPlayer("b", Lang.En).WinnerIds));
         Assert.True(game.ForPlayer("a", Lang.En).History[0].Changed);
@@ -110,8 +110,8 @@ public class CodeTests
         {
             game.Answer("a", [0], [1]);
             game.Answer("b", [0], [1]);
-            game.Move("a", Guess("000000"));
-            game.Move("b", Guess("000000"));
+            game.Move("a", Guess("0000"));
+            game.Move("b", Guess("0000"));
             Assert.Equal(round % CodeGame.ClueEvery == 0, game.ForPlayer("a", Lang.En).History[0].Clue is not null);
             game.Next("a");
             game.Next("b");
@@ -119,8 +119,8 @@ public class CodeTests
         Assert.True(game.SuddenDeath);
         game.Answer("a", [0], [1]);
         game.Answer("b", [0], [1]);
-        game.Move("a", Guess("000000"));
-        game.Move("b", Guess("000000"));
+        game.Move("a", Guess("0000"));
+        game.Move("b", Guess("0000"));
         var view = game.ForPlayer("a", Lang.En);
         Assert.Equal(1, view.Theirs.Count(c => c != '•'));
         Assert.Single(game.ForPlayer("b", Lang.En).MineKnown);

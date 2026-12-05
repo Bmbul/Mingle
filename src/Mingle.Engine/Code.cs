@@ -14,11 +14,11 @@ public enum CodeClueKind { RepeatFirstHalf, RepeatLastHalf, MiddleMatch, FirstBi
 
 public sealed record CodeClue(CodeClueKind Kind, int Value);
 
-/// <summary>«Կոդը» has no options yet: six digits, two players.</summary>
+/// <summary>«Կոդը» has no options yet: four digits, two players.</summary>
 public sealed record CodeSettings;
 
 /// <summary>
-/// One player's move. Exactly one of <paramref name="Guess"/> (all six digits) or <paramref name="Check"/> (one digit).
+/// One player's move. Exactly one of <paramref name="Guess"/> (all four digits) or <paramref name="Check"/> (one digit).
 /// </summary>
 /// <param name="Rewards">What the right answer buys this round (at most as many as earned).</param>
 /// <param name="Shield">With <see cref="CodeReward.Shield"/>: the place of my own code that tells nothing this round.</param>
@@ -72,22 +72,22 @@ public sealed record CodeView(
 public sealed class CodeRuleException(string message) : Exception(message);
 
 /// <summary>
-/// «Կոդը», a game for two: each keeps a secret six-digit code and cracks the other's. Every round both answer a
+/// «Կոդը», a game for two: each keeps a secret four-digit code and cracks the other's. Every round both answer a
 /// question about each other (four answers to pick from, or four things to order; the one it is about answers first,
 /// secretly), then make one move: guess the whole code ("2 match") or check one digit ("is there a 7?"). A right
 /// answer buys a reward: hide one of your digits from their move, see where a matching digit sits, or how many are
 /// in place; an exact order buys two. Every second round brings a clue about the other code; on every fourth a wrong
 /// answer lets the other change two of their digits. Once a game each may lock a place of the other code so it can
-/// no longer change. From round 13, one more digit of each code opens every round. Cracking the code wins.
+/// no longer change. From round 9, one more digit of each code opens every round. Cracking the code wins.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
 public sealed class CodeGame : IPlaysCards
 {
     public const int Players = 2;
-    public const int Digits = 6;
+    public const int Digits = 4;
     public const int ClueEvery = 2;
     public const int StakesEvery = 4;
-    public const int SuddenDeathFrom = 13;
+    public const int SuddenDeathFrom = 9;
     public const int MaxChanged = 2;
 
     private sealed class Side(Player player)

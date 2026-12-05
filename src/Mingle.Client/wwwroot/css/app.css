@@ -1318,13 +1318,13 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .tab:hover { color: var(--muted); }
 .tab.on:hover { color: var(--text); }
 
-/* «Կոդը»: six slots per code, a number pad, the two codes on top. Sized so six slots fit a 360px phone. */
-.code-slots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+/* «Կոդը»: four slots per code, a number pad, the two codes on top. */
+.code-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .code-slot {
-    display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 12px; border: 1px solid var(--border);
-    background: var(--surface); color: var(--text); font: inherit; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; justify-content: center; height: 60px; border-radius: 14px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); font: inherit; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.code-slot.small { height: 40px; font-size: 18px; }
+.code-slot.small { height: 44px; font-size: 20px; }
 .code-slot.tap, .code-slot.small:not(:disabled) { cursor: pointer; }
 .code-slot.on, .code-slot.shield { border: 2px solid var(--accent); background: rgba(255, 122, 89, 0.18); }
 .code-slot.locked { border-style: dashed; }

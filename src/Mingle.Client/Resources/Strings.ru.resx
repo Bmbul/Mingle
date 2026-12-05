@@ -800,7 +800,7 @@
   <data name="Played_StartOver" xml:space="preserve"><value>Начать заново</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Точно?</value></data>
   <data name="Code_Game" xml:space="preserve"><value>Код</value></data>
-  <data name="Code_Line" xml:space="preserve"><value>Для двоих: у каждого секретный код из 6 цифр. Ответьте на вопрос друг о друге, потом угадывайте код или проверяйте цифру. Побеждает тот, кто первым взломает код другого</value></data>
+  <data name="Code_Line" xml:space="preserve"><value>Для двоих: у каждого секретный код из 4 цифр. Ответьте на вопрос друг о друге, потом угадывайте код или проверяйте цифру. Побеждает тот, кто первым взломает код другого</value></data>
   <data name="Tile_code" xml:space="preserve"><value>Взломайте секретный код друг друга</value></data>
   <data name="Code_Both" xml:space="preserve"><value>Вы оба взломали код!</value></data>
   <data name="Code_Won" xml:space="preserve"><value>Код взломан!</value></data>
@@ -841,10 +841,10 @@
   <data name="Code_Clue_Sum" xml:space="preserve"><value>Сумма цифр: {0}</value></data>
   <data name="Code_Clue_EvenCount" xml:space="preserve"><value>Чётных цифр: {0}</value></data>
   <data name="Code_Clue_MiddleMatch" xml:space="preserve"><value>Из двух средних цифр догадки верны: {0}</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>В первых 3 цифрах есть повтор</value></data>
-  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Первые 3 цифры не повторяются</value></data>
-  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>В последних 3 цифрах есть повтор</value></data>
-  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Последние 3 цифры не повторяются</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_1" xml:space="preserve"><value>Первые 2 цифры одинаковые</value></data>
+  <data name="Code_Clue_RepeatFirstHalf_0" xml:space="preserve"><value>Первые 2 цифры разные</value></data>
+  <data name="Code_Clue_RepeatLastHalf_1" xml:space="preserve"><value>Последние 2 цифры одинаковые</value></data>
+  <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Последние 2 цифры разные</value></data>
   <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>Первая цифра больше последней</value></data>
   <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>Первая цифра не больше последней</value></data>
   <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}: {1} → совпадений {2}</value></data>
