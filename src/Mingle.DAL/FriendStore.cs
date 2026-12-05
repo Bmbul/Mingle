@@ -3,9 +3,10 @@ using Mingle.DAL.Entities;
 
 namespace Mingle.DAL;
 
-public sealed record FriendRow(Guid Id, string Username);
+/// <param name="Name">The name they chose to show; <paramref name="Username"/> is their fixed handle.</param>
+public sealed record FriendRow(Guid Id, string Username, string Name);
 
-public sealed record PartnerRow(Guid Id, string Username, int Games);
+public sealed record PartnerRow(Guid Id, string Username, string Name, int Games);
 
 /// <param name="Friends">Accepted, both ways.</param>
 /// <param name="Incoming">Requests to me, waiting for my answer.</param>
@@ -53,13 +54,16 @@ public sealed class FriendStore(MingleDbContext db)
         partners = [.. partners.Where(p => !linked.Contains(p.PartnerId)).Take(MaxPlayedWith)];
 
         var ids = linked.Concat(partners.Select(p => p.PartnerId)).Distinct().ToList();
-        var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.UserName ?? "", ct);
-        FriendRow Row(Guid id) => new(id, names.GetValueOrDefault(id, ""));
+        var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id))
+            .ToDictionaryAsync(u => u.Id, u => (User: u.UserName ?? "", Shown: u.DisplayName), ct);
+        string UserOf(Guid id) => names.TryGetValue(id, out var n) ? n.User : "";
+        string NameOf(Guid id) => names.TryGetValue(id, out var n) && n.Shown.Length > 0 ? n.Shown : UserOf(id);
+        FriendRow Row(Guid id) => new(id, UserOf(id), NameOf(id));
         return new(
-            [.. rows.Where(f => f.Accepted).Select(f => Row(Other(f, me))).OrderBy(f => f.Username, StringComparer.CurrentCultureIgnoreCase)],
+            [.. rows.Where(f => f.Accepted).Select(f => Row(Other(f, me))).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)],
             [.. rows.Where(f => !f.Accepted && f.AddresseeId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.RequesterId))],
             [.. rows.Where(f => !f.Accepted && f.RequesterId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.AddresseeId))],
-            [.. partners.Select(p => new PartnerRow(p.PartnerId, names.GetValueOrDefault(p.PartnerId, ""), p.Games))]);
+            [.. partners.Select(p => new PartnerRow(p.PartnerId, UserOf(p.PartnerId), NameOf(p.PartnerId), p.Games))]);
     }
 
     /// <summary>Asks the account with this exact username (any letter case) to be friends.</summary>
@@ -130,7 +134,7 @@ public sealed class FriendStore(MingleDbContext db)
         var since = now - InviteLife;
         return await db.RoomInvites.AsNoTracking().Where(i => i.ToId == me && i.CreatedAt >= since)
             .OrderByDescending(i => i.CreatedAt)
-            .Join(db.Users, i => i.FromId, u => u.Id, (i, u) => new InviteRow(i.Id, u.UserName ?? "", i.RoomCode, i.CreatedAt))
+            .Join(db.Users, i => i.FromId, u => u.Id, (i, u) => new InviteRow(i.Id, u.DisplayName != "" ? u.DisplayName : u.UserName ?? "", i.RoomCode, i.CreatedAt))
             .Take(10).ToListAsync(ct);
     }
 

@@ -24,4 +24,13 @@ public class AccountRulesTests
     [InlineData("ani @example.com", false)]
     public void Emails_need_one_at_and_a_domain(string email, bool ok) =>
         Assert.Equal(ok, AccountController.IsEmail(email));
+
+    [Theory]
+    [InlineData("Ani", true)]
+    [InlineData("Անի ջան", true)] // spaces inside are fine for a shown name
+    [InlineData("", false)]
+    [InlineData(" Ani", false)]
+    [InlineData("averyveryverylongname1234", false)]
+    public void Shown_names_are_short_and_can_have_spaces(string name, bool ok) =>
+        Assert.Equal(ok, AccountController.IsName(name));
 }

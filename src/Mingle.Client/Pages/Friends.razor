@@ -10,7 +10,7 @@
 <PageTitle>@T["Friends_Title"] · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     <h1 class="h1">@T["Friends_Title"]</h1>
 </header>
 
@@ -29,8 +29,8 @@
                 {
                     var id = f.Id;
                     <div class="friend-row">
-                        <span class="friend-initial">@Initial(f.Username)</span>
-                        <span class="grow row-title">@f.Username</span>
+                        <span class="friend-initial">@Initial(f.Name)</span>
+                        <span class="grow"><span class="row-title">@f.Name</span> <span class="muted small">@@@f.Username</span></span>
                         <button class="btn2 small-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.RemoveAsync(id))">@T["Friends_Decline"]</button>
                         <button class="btn small-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.AcceptAsync(id))">@T["Friends_Accept"]</button>
                     </div>
@@ -48,8 +48,8 @@
             {
                 var id = f.Id;
                 <div class="friend-row">
-                    <span class="friend-initial on">@Initial(f.Username)</span>
-                    <span class="grow row-title">@f.Username</span>
+                    <span class="friend-initial on">@Initial(f.Name)</span>
+                    <span class="grow"><span class="row-title">@f.Name</span> <span class="muted small">@@@f.Username</span></span>
                     @if (confirmRemove == id)
                     {
                         <button class="text-btn" @onclick="() => confirmRemove = null">@T["End_Cancel"]</button>
@@ -65,8 +65,8 @@
             {
                 var id = f.Id;
                 <div class="friend-row">
-                    <span class="friend-initial">@Initial(f.Username)</span>
-                    <span class="grow"><span class="row-title">@f.Username</span> <span class="muted small">@T["Friends_Asked"]</span></span>
+                    <span class="friend-initial">@Initial(f.Name)</span>
+                    <span class="grow"><span class="row-title">@f.Name</span> <span class="muted small">@@@f.Username · @T["Friends_Asked"]</span></span>
                     <button class="text-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.RemoveAsync(id))">@T["Friends_TakeBack"]</button>
                 </div>
             }
@@ -80,8 +80,8 @@
                 {
                     var id = p.Id;
                     <div class="friend-row">
-                        <span class="friend-initial">@Initial(p.Username)</span>
-                        <span class="grow"><span class="row-title">@p.Username</span> <span class="muted small">@T.Plural("Friends_Games", p.Games)</span></span>
+                        <span class="friend-initial">@Initial(p.Name)</span>
+                        <span class="grow"><span class="row-title">@p.Name</span> <span class="muted small">@@@p.Username · @T.Plural("Friends_Games", p.Games)</span></span>
                         <button class="btn2 small-btn" disabled="@busy" @onclick="() => Add(id: id)">@T["Friends_Add"]</button>
                     </div>
                 }

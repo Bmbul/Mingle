@@ -60,7 +60,7 @@ else if (room.Stage == RoomStage.Lobby)
                             var id = f.Id;
                             var on = invitePicks.Contains(id);
                             <button class="check-row @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
-                                    @onclick="() => { if (!invitePicks.Remove(id)) invitePicks.Add(id); }">@f.Username</button>
+                                    @onclick="() => { if (!invitePicks.Remove(id)) invitePicks.Add(id); }">@f.Name</button>
                         }
                     </div>
                     @if (inviteNote is not null)

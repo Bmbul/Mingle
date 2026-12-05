@@ -1,0 +1,99 @@
+@page "/account/settings"
+@inject Text T
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* Account settings, off the main profile: the email, changing the password, signing out (here or everywhere) and
+   deleting the account. *@
+
+<PageTitle>@T["Account_Settings"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Account_Settings"]</h1>
+</header>
+
+<main class="main">
+    @if (Accounts.Me is { } me)
+    {
+        <section class="stack-tight">
+            <h2 class="label">@T["Account_Email"]</h2>
+            <span>@me.Email</span>
+        </section>
+
+        <section class="stack">
+            <h2 class="label">@T["Account_ChangePassword"]</h2>
+            <form class="stack" @onsubmit="ChangePassword" @onsubmit:preventDefault>
+                <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_CurrentPassword"]" aria-label="@T["Account_CurrentPassword"]" @bind="currentPassword" />
+                <input class="field" type="password" autocomplete="new-password" placeholder="@T["Account_NewPassword"]" aria-label="@T["Account_NewPassword"]" @bind="newPassword" />
+                <button class="btn2" type="submit" disabled="@busy">@T["Account_ChangePassword"]</button>
+            </form>
+        </section>
+
+        @if (message is not null)
+        {
+            <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
+        }
+
+        <section class="stack">
+            <button class="btn2" disabled="@busy" @onclick="() => Logout(false)">@T["Account_SignOut"]</button>
+            <button class="text-btn" disabled="@busy" @onclick="() => Logout(true)">@T["Account_SignOutAll"]</button>
+        </section>
+
+        <section class="stack account-danger">
+            @if (!confirmDelete)
+            {
+                <button class="text-btn account-delete" @onclick="() => confirmDelete = true">@T["Account_Delete"]</button>
+            }
+            else
+            {
+                <p class="small">@T["Account_DeleteWarning"]</p>
+                <form class="stack" @onsubmit="Delete" @onsubmit:preventDefault>
+                    <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_Password"]" aria-label="@T["Account_Password"]" @bind="deletePassword" />
+                    <div class="row gap">
+                        <button class="btn2 grow" type="button" @onclick="() => confirmDelete = false">@T["Play_KeepPlaying"]</button>
+                        <button class="btn grow danger" type="submit" disabled="@busy">@T["Account_DeleteForever"]</button>
+                    </div>
+                </form>
+            }
+        </section>
+    }
+</main>
+
+@code {
+    private bool busy;
+    private bool confirmDelete;
+    private string currentPassword = "", newPassword = "", deletePassword = "";
+    private string? message;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Accounts.GetAsync() is null) Nav.NavigateTo("account", replace: true);
+    }
+
+    private async Task ChangePassword()
+    {
+        busy = true;
+        var error = await Accounts.ChangePasswordAsync(currentPassword, newPassword);
+        (message, failed) = error is null ? (T["Account_PasswordChanged"], false) : (T[$"Account_Error_{error}"], true);
+        if (error is null) (currentPassword, newPassword) = ("", "");
+        busy = false;
+    }
+
+    private async Task Logout(bool everywhere)
+    {
+        busy = true;
+        await Accounts.LogoutAsync(everywhere);
+        Nav.NavigateTo("account");
+    }
+
+    private async Task Delete()
+    {
+        busy = true;
+        var error = await Accounts.DeleteAsync(deletePassword);
+        busy = false;
+        if (error is null) Nav.NavigateTo("account");
+        else (message, failed) = (T[$"Account_Error_{error}"], true);
+    }
+}

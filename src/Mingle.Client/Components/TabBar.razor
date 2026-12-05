@@ -1,0 +1,39 @@
+@implements IDisposable
+@inject NavigationManager Nav
+@inject Text T
+
+@* The two halves of the app, at the bottom of the main screens: the games, and your profile (decks, friends).
+   Hidden inside a game, a room or a setup, whose own buttons sit at the bottom. *@
+@if (Tab is { } tab)
+{
+    <nav class="tab-bar" aria-label="@T["Tab_Label"]">
+        <a class="tab @(tab == "games" ? "on" : "")" href="" aria-current="@(tab == "games" ? "page" : null)">
+            <Icon Name="play" Size="22" /><span>@T["Tab_Games"]</span>
+        </a>
+        <a class="tab @(tab == "profile" ? "on" : "")" href="account" aria-current="@(tab == "profile" ? "page" : null)">
+            <Icon Name="user" Size="22" /><span>@T["Account_Title"]</span>
+        </a>
+    </nav>
+}
+
+@code {
+    private static readonly HashSet<string> GamesPages = ["", "games"];
+    private static readonly HashSet<string> ProfilePages = ["account", "decks", "friends", "account/settings", "privacy"];
+
+    /// <summary>"games", "profile", or null on pages without the bar.</summary>
+    private string? Tab
+    {
+        get
+        {
+            var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
+            return GamesPages.Contains(path) ? "games" : ProfilePages.Contains(path) ? "profile" : null;
+        }
+    }
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocationChanged;
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) =>
+        InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Nav.LocationChanged -= OnLocationChanged;
+}

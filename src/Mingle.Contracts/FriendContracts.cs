@@ -3,10 +3,11 @@ using System.Text.Json.Serialization;
 
 namespace Mingle.Contracts;
 
-public sealed record FriendInfo(string Id, string Username);
+/// <param name="Name">The name they show; <paramref name="Username"/> is their fixed handle.</param>
+public sealed record FriendInfo(string Id, string Username, string Name);
 
 /// <param name="Games">How many online games we played together.</param>
-public sealed record PartnerInfo(string Id, string Username, int Games);
+public sealed record PartnerInfo(string Id, string Username, string Name, int Games);
 
 /// <param name="Incoming">Requests waiting for my answer.</param>
 /// <param name="Outgoing">My requests waiting for theirs.</param>

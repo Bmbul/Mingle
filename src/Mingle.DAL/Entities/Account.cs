@@ -9,4 +9,7 @@ namespace Mingle.DAL.Entities;
 public sealed class Account : IdentityUser<Guid>
 {
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    /// <summary>The name others see (friends, rooms); the username is the fixed sign-in handle. Starts as the username.</summary>
+    public string DisplayName { get; set; } = "";
 }

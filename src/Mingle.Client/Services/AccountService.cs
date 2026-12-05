@@ -53,9 +53,10 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
         Set(null);
     }
 
-    public async Task<string?> ChangeUsernameAsync(string username)
+    /// <summary>Changes the name others see; the username stays.</summary>
+    public async Task<string?> ChangeNameAsync(string name)
     {
-        using var response = await http.PutAsync("api/account/username", JsonContent.Create(new UsernameRequest(username), Json.UsernameRequest));
+        using var response = await http.PutAsync("api/account/name", JsonContent.Create(new NameRequest(name), Json.NameRequest));
         if (!response.IsSuccessStatusCode) return await ErrorAsync(response);
         Set(await response.Content.ReadFromJsonAsync(Json.AccountInfo));
         return null;

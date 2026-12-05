@@ -7,7 +7,11 @@ namespace Mingle.DAL.Configurations;
 
 internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
 {
-    public void Configure(EntityTypeBuilder<Account> account) => account.ToTable("accounts");
+    public void Configure(EntityTypeBuilder<Account> account)
+    {
+        account.ToTable("accounts");
+        account.Property(a => a.DisplayName).HasMaxLength(24);
+    }
 }
 
 /// <summary>Identity's other tables, named like ours instead of "AspNetUserClaims" and friends.</summary>

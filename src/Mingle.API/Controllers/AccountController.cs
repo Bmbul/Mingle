@@ -46,7 +46,7 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         if (await users.FindByEmailAsync(email) is not null) return Refuse(AccountErrors.EmailTaken);
         if (await users.FindByNameAsync(username) is not null) return Refuse(AccountErrors.UsernameTaken);
 
-        var account = new Account { Email = email, UserName = username };
+        var account = new Account { Email = email, UserName = username, DisplayName = username };
         var created = await users.CreateAsync(account, body.Password!);
         if (!created.Succeeded) return Refuse(ErrorFor(created));
         await signIn.SignInAsync(account, isPersistent: true);
@@ -86,19 +86,22 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         return NoContent();
     }
 
+    /// <summary>Changes the name others see (the username stays as it is).</summary>
     [Authorize]
-    [HttpPut("username")]
-    public async Task<IActionResult> ChangeUsername(UsernameRequest body)
+    [HttpPut("name")]
+    public async Task<IActionResult> ChangeName(NameRequest body)
     {
         if (await CurrentAsync() is not { } me) return Unauthorized();
-        var username = body.Username?.Trim() ?? "";
-        if (!IsUsername(username)) return Refuse(AccountErrors.BadUsername);
-        if (await users.FindByNameAsync(username) is { } other && other.Id != me.Id) return Refuse(AccountErrors.UsernameTaken);
-        var changed = await users.SetUserNameAsync(me, username);
-        if (!changed.Succeeded) return Refuse(ErrorFor(changed));
-        await signIn.RefreshSignInAsync(me);
-        return Ok(Info(me));
+        var name = body.Name?.Trim() ?? "";
+        if (!IsName(name)) return Refuse(AccountErrors.BadName);
+        me.DisplayName = name;
+        var changed = await users.UpdateAsync(me);
+        return changed.Succeeded ? Ok(Info(me)) : Refuse(AccountErrors.BadName);
     }
+
+    /// <summary>A shown name: 1 to 24 characters, spaces allowed inside, nothing invisible.</summary>
+    public static bool IsName(string name) =>
+        name.Length is >= 1 and <= MaxUsername && name == name.Trim() && !name.Any(char.IsControl);
 
     [Authorize]
     [HttpPut("password")]
@@ -153,7 +156,8 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     private async Task<Account?> CurrentAsync() =>
         User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(User) : null;
 
-    private static AccountInfo Info(Account a) => new(a.Id.ToString(), a.UserName ?? "", a.Email ?? "");
+    private static AccountInfo Info(Account a) =>
+        new(a.Id.ToString(), a.UserName ?? "", a.Email ?? "", a.DisplayName is { Length: > 0 } n ? n : a.UserName ?? "");
 
     private BadRequestObjectResult Refuse(string error) => BadRequest(new AccountError(error));
 

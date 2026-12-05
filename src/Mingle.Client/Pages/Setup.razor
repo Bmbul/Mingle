@@ -659,10 +659,10 @@
         else if (!Online && Group)
             while (players.Count < 3) players.Add(new PlayerRow());
 
-        // Your name in an online room: the last one used on this phone, or on a new phone your account's username.
+        // Your name in an online room: the last one used on this phone, or on a new phone the name your account shows.
         if (Online && string.IsNullOrWhiteSpace(players[0].Name))
             players[0].Name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName ? savedName
-                : (await Accounts.GetAsync())?.Username ?? "";
+                : (await Accounts.GetAsync())?.Name ?? "";
 
         if (Chosen is { } chosen) PickMode(chosen.Id);
     }

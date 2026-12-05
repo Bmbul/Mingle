@@ -11,20 +11,7 @@
 <main class="main">
     <header class="home-top">
         <h1 class="brand">Mingle<span class="brand-dot">.</span></h1>
-        <span class="home-top-right">
-            @* The account: an initial when signed in, an outline when not. *@
-            <a class="account-btn @(Accounts.Me is null ? "" : "on")" href="account" aria-label="@T["Account_Title"]">
-                @if (Accounts.Me is { } me)
-                {
-                    @me.Username[..1].ToUpperInvariant()
-                }
-                else
-                {
-                    <Icon Name="user" Size="20" />
-                }
-            </a>
-            <LangPicker />
-        </span>
+        <LangPicker />
     </header>
 
     @* Friends' invitations to their online rooms: tap to join. *@
@@ -86,37 +73,6 @@
         </section>
     }
 
-    @* Decks belong to an account: a guest sees the lock and signs in from here. *@
-    <a class="link-row push-down @(Accounts.Me is null ? "locked" : "")" href="@(Accounts.Me is null ? "account?next=decks" : "decks")">
-        @if (Accounts.Me is null)
-        {
-            <Icon Name="lock" Size="20" />
-            <span class="grow link-row-text">
-                <span>@T["Home_MyDecks"]</span>
-                <span class="muted small">@T["Home_DecksNeedAccount"]</span>
-            </span>
-        }
-        else
-        {
-            <span>@T["Home_MyDecks"]</span>
-        }
-        <Icon Name="forward" Size="20" />
-    </a>
-    <a class="link-row @(Accounts.Me is null ? "locked" : "")" href="@(Accounts.Me is null ? "account?next=friends" : "friends")">
-        @if (Accounts.Me is null)
-        {
-            <Icon Name="lock" Size="20" />
-            <span class="grow link-row-text">
-                <span>@T["Friends_Title"]</span>
-                <span class="muted small">@T["Home_FriendsNeedAccount"]</span>
-            </span>
-        }
-        else
-        {
-            <span>@T["Friends_Title"]</span>
-        }
-        <Icon Name="forward" Size="20" />
-    </a>
 </main>
 
 @code {
@@ -128,7 +84,7 @@
     protected override async Task OnInitializedAsync()
     {
         recent = await Recents.GetAsync();
-        if (await Accounts.GetAsync() is null) return; // the corner shows who is signed in once the server answers
+        if (await Accounts.GetAsync() is null) return; // invitations are only for signed-in players
         invites = await Friends.InvitesAsync();
         poll = new Timer(_ => InvokeAsync(async () => { invites = await Friends.InvitesAsync(); StateHasChanged(); }),
             null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));

@@ -3,15 +3,16 @@ using System.Text.Json.Serialization;
 
 namespace Mingle.Contracts;
 
-/// <summary>The signed-in player.</summary>
-public sealed record AccountInfo(string Id, string Username, string Email);
+/// <summary>The signed-in player: the fixed username they sign in with, and the name others see.</summary>
+public sealed record AccountInfo(string Id, string Username, string Email, string Name);
 
 public sealed record RegisterRequest(string Email, string Username, string Password);
 
 /// <param name="Login">The email or the username.</param>
 public sealed record LoginRequest(string Login, string Password);
 
-public sealed record UsernameRequest(string Username);
+/// <summary>The name others see; the username cannot change.</summary>
+public sealed record NameRequest(string Name);
 
 public sealed record PasswordRequest(string Current, string New);
 
@@ -26,6 +27,7 @@ public static class AccountErrors
 {
     public const string BadEmail = "bad-email";
     public const string BadUsername = "bad-username";
+    public const string BadName = "bad-name";
     public const string WeakPassword = "weak-password";
     public const string EmailTaken = "email-taken";
     public const string UsernameTaken = "username-taken";
@@ -42,7 +44,7 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(AccountInfo))]
 [JsonSerializable(typeof(RegisterRequest))]
 [JsonSerializable(typeof(LoginRequest))]
-[JsonSerializable(typeof(UsernameRequest))]
+[JsonSerializable(typeof(NameRequest))]
 [JsonSerializable(typeof(PasswordRequest))]
 [JsonSerializable(typeof(DeleteAccountRequest))]
 [JsonSerializable(typeof(List<DeckClaim>))]

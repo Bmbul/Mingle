@@ -42,9 +42,9 @@
     protected override async Task OnInitializedAsync()
     {
         code = (Code ?? "").ToUpperInvariant();
-        // The last name used in a room on this phone; on a new phone, the account's username.
+        // The last name used in a room on this phone; on a new phone, the name the account shows.
         name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } saved ? saved
-            : (await Accounts.GetAsync())?.Username ?? "";
+            : (await Accounts.GetAsync())?.Name ?? "";
 
         // Already sitting in this room on this device: go straight back in.
         if (Clean.Length == 4 && await TryRejoin()) Nav.NavigateTo($"room/{Clean}", replace: true);

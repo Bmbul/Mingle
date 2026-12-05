@@ -139,7 +139,6 @@
   <data name="Writing_Title" xml:space="preserve"><value>Writing your cards…</value></data>
   <data name="Writing_Hint" xml:space="preserve"><value>This can take up to a minute.</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Ready-made cards on your topics.</value></data>
-  <data name="Home_MyDecks" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_New" xml:space="preserve"><value>New deck</value></data>
   <data name="Decks_NewSub" xml:space="preserve"><value>Write your own cards and play them with friends</value></data>
@@ -147,7 +146,6 @@
   <data name="Decks_Missing" xml:space="preserve"><value>Deck no longer exists</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>view only</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Decks_DeviceNote" xml:space="preserve"><value>Decks you make can be edited only on this device; anyone with the link can play them.</value></data>
   <data name="Decks_NotFound" xml:space="preserve"><value>This deck doesn't exist anymore.</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Add to my decks</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Share deck link</value></data>
@@ -763,9 +761,7 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Waiting for {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Skip {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>The race</value></data>
-  <data name="Account_Title" xml:space="preserve"><value>Account</value></data>
-  <data name="Account_SignedInAs" xml:space="preserve"><value>Signed in as</value></data>
-  <data name="Account_DecksFollow" xml:space="preserve"><value>Your decks are in your account: sign in on another phone and they are there too.</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Profile</value></data>
   <data name="Account_Username" xml:space="preserve"><value>Username</value></data>
   <data name="Account_Save" xml:space="preserve"><value>Save</value></data>
   <data name="Account_ChangePassword" xml:space="preserve"><value>Change password</value></data>
@@ -784,7 +780,6 @@
   <data name="Account_Login" xml:space="preserve"><value>Email or username</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>At least 8 characters.</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Keep your password safe: resetting a forgotten password by email is not ready yet.</value></data>
-  <data name="Account_Saved" xml:space="preserve"><value>Saved.</value></data>
   <data name="Account_PasswordChanged" xml:space="preserve"><value>Password changed.</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Your account is deleted.</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>That email does not look right.</value></data>
@@ -807,7 +802,6 @@
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>
   <data name="Privacy_Delete" xml:space="preserve"><value>On the Account page you can delete your account at any time; your email, username and decks are deleted with it.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Sign in</value></data>
-  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Sign in to make your own decks</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Friends</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Friend requests</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Decline</value></data>
@@ -839,4 +833,9 @@
   <data name="Friends_Send" xml:space="preserve"><value>Invite</value></data>
   <data name="Friends_Invited_One" xml:space="preserve"><value>Invited {0} friend.</value></data>
   <data name="Friends_Invited_Other" xml:space="preserve"><value>Invited {0} friends.</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Name you appear with</value></data>
+  <data name="Account_Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Account_Error_bad-name" xml:space="preserve"><value>A name needs 1 to 24 characters.</value></data>
+  <data name="Tab_Games" xml:space="preserve"><value>Games</value></data>
+  <data name="Tab_Label" xml:space="preserve"><value>Main sections</value></data>
 </root>

@@ -1,18 +1,11 @@
-@page "/decks"
 @inject Text T
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
-@inject AccountService Accounts
 
-<PageTitle>@T["Decks_Title"] · Mingle</PageTitle>
-
-<header class="top">
-    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
-    <h1 class="h1">@T["Decks_Title"]</h1>
-</header>
-
-<main class="main">
+@* The signed-in player's decks, on their profile: make a new one, open, edit or delete their own, and remove ones
+   added from a link. *@
+<section class="stack">
     <a class="create-tile" href="decks/new">
         <span class="create-tile-icon"><Icon Name="plus" Size="28" /></span>
         <span class="play-tile-text">
@@ -81,9 +74,8 @@
                 <button class="text-btn" @onclick="UndoRemove">@T["Editor_Undo"]</button>
             </div>
         }
-        <p class="muted small">@T["Decks_DeviceNote"]</p>
     }
-</main>
+</section>
 
 @if (toDelete is { } doomed)
 {
@@ -116,12 +108,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // My decks are an account's decks: a guest signs in first and comes back here.
-        if (await Accounts.GetAsync() is null)
-        {
-            Nav.NavigateTo("account?next=decks", replace: true);
-            return;
-        }
         foreach (var entry in await DeviceDecks.ListAsync())
             rows.Add((entry, await Content.GetDeckAsync(entry.Id, savedFirst: true)));
         loading = false;

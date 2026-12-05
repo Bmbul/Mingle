@@ -139,7 +139,6 @@
   <data name="Writing_Title" xml:space="preserve"><value>Գրում ենք ձեր քարտերը…</value></data>
   <data name="Writing_Hint" xml:space="preserve"><value>Սա կարող է տևել մինչև մեկ րոպե։</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Պատրաստի քարտեր ձեր թեմաներով։</value></data>
-  <data name="Home_MyDecks" xml:space="preserve"><value>Իմ հավաքածուները</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Իմ հավաքածուները</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Նոր հավաքածու</value></data>
   <data name="Decks_NewSub" xml:space="preserve"><value>Գրիր քո քարտերը ու խաղա ընկերներիդ հետ</value></data>
@@ -147,7 +146,6 @@
   <data name="Decks_Missing" xml:space="preserve"><value>Հավաքածուն այլևս գոյություն չունի</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>միայն դիտելու</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Խմբագրել</value></data>
-  <data name="Decks_DeviceNote" xml:space="preserve"><value>Քո ստեղծած հավաքածուները կարող ես խմբագրել միայն այս սարքից, իսկ հղումն ունեցող ցանկացած մեկը կարող է խաղալ դրանցով։</value></data>
   <data name="Decks_NotFound" xml:space="preserve"><value>Այս հավաքածուն այլևս գոյություն չունի։</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Ավելացնել իմ հավաքածուներին</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Կիսվել հղումով</value></data>
@@ -763,9 +761,7 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Բաց թողնել՝ {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>Մրցավազքը</value></data>
-  <data name="Account_Title" xml:space="preserve"><value>Հաշիվ</value></data>
-  <data name="Account_SignedInAs" xml:space="preserve"><value>Մուտք եք գործել որպես</value></data>
-  <data name="Account_DecksFollow" xml:space="preserve"><value>Ձեր հավաքածուները ձեր հաշվում են․ մուտք գործեք այլ հեռախոսից, և դրանք այնտեղ էլ կլինեն։</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Պրոֆիլ</value></data>
   <data name="Account_Username" xml:space="preserve"><value>Օգտանուն</value></data>
   <data name="Account_Save" xml:space="preserve"><value>Պահպանել</value></data>
   <data name="Account_ChangePassword" xml:space="preserve"><value>Փոխել գաղտնաբառը</value></data>
@@ -784,7 +780,6 @@
   <data name="Account_Login" xml:space="preserve"><value>Էլ. փոստ կամ օգտանուն</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Առնվազն 8 նիշ։</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Պահեք գաղտնաբառը․ մոռացված գաղտնաբառը էլ. փոստով վերականգնելը դեռ պատրաստ չէ։</value></data>
-  <data name="Account_Saved" xml:space="preserve"><value>Պահպանված է։</value></data>
   <data name="Account_PasswordChanged" xml:space="preserve"><value>Գաղտնաբառը փոխված է։</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Ձեր հաշիվը ջնջված է։</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>Էլ. փոստի հասցեն ճիշտ չի թվում։</value></data>
@@ -807,7 +802,6 @@
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
   <data name="Privacy_Delete" xml:space="preserve"><value>«Հաշիվ» էջում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ դրա հետ կջնջվեն ձեր էլ. փոստը, օգտանունը և հավաքածուները։</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
-  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Մուտք գործեք՝ հավաքածուներ ստեղծելու համար</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Ընկերներ</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Ընկերության հարցումներ</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Մերժել</value></data>
@@ -839,4 +833,9 @@
   <data name="Friends_Send" xml:space="preserve"><value>Հրավիրել</value></data>
   <data name="Friends_Invited_One" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
   <data name="Friends_Invited_Other" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Անունը, որով երևում եք</value></data>
+  <data name="Account_Settings" xml:space="preserve"><value>Կարգավորումներ</value></data>
+  <data name="Account_Error_bad-name" xml:space="preserve"><value>Անունը պետք է լինի 1-ից 24 նիշ։</value></data>
+  <data name="Tab_Games" xml:space="preserve"><value>Խաղեր</value></data>
+  <data name="Tab_Label" xml:space="preserve"><value>Հիմնական բաժիններ</value></data>
 </root>

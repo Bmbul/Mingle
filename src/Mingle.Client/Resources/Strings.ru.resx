@@ -143,7 +143,6 @@
   <data name="Writing_Title" xml:space="preserve"><value>Пишем ваши карточки…</value></data>
   <data name="Writing_Hint" xml:space="preserve"><value>Это может занять до минуты.</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Готовые карточки на ваши темы.</value></data>
-  <data name="Home_MyDecks" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
   <data name="Decks_NewSub" xml:space="preserve"><value>Напиши свои карточки и играй с друзьями</value></data>
@@ -151,7 +150,6 @@
   <data name="Decks_Missing" xml:space="preserve"><value>Колода больше не существует</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>только просмотр</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Изменить</value></data>
-  <data name="Decks_DeviceNote" xml:space="preserve"><value>Свои колоды можно изменять только на этом устройстве; играть с ними может любой, у кого есть ссылка.</value></data>
   <data name="Decks_NotFound" xml:space="preserve"><value>Этой колоды больше нет.</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Добавить в мои колоды</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Поделиться ссылкой</value></data>
@@ -772,9 +770,7 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Ждём: {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Пропустить: {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>Гонка</value></data>
-  <data name="Account_Title" xml:space="preserve"><value>Аккаунт</value></data>
-  <data name="Account_SignedInAs" xml:space="preserve"><value>Вы вошли как</value></data>
-  <data name="Account_DecksFollow" xml:space="preserve"><value>Ваши колоды хранятся в аккаунте: войдите с другого телефона, и они будут там.</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Профиль</value></data>
   <data name="Account_Username" xml:space="preserve"><value>Имя пользователя</value></data>
   <data name="Account_Save" xml:space="preserve"><value>Сохранить</value></data>
   <data name="Account_ChangePassword" xml:space="preserve"><value>Сменить пароль</value></data>
@@ -793,7 +789,6 @@
   <data name="Account_Login" xml:space="preserve"><value>Эл. почта или имя пользователя</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Не меньше 8 символов.</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Берегите пароль: восстановление забытого пароля по почте пока не готово.</value></data>
-  <data name="Account_Saved" xml:space="preserve"><value>Сохранено.</value></data>
   <data name="Account_PasswordChanged" xml:space="preserve"><value>Пароль изменён.</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Ваш аккаунт удалён.</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>Похоже, адрес почты неверный.</value></data>
@@ -816,7 +811,6 @@
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
   <data name="Privacy_Delete" xml:space="preserve"><value>На странице «Аккаунт» вы в любой момент можете удалить аккаунт; вместе с ним удаляются ваша почта, имя и колоды.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
-  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Войдите, чтобы создавать свои колоды</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Друзья</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Заявки в друзья</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>
@@ -852,4 +846,9 @@
   <data name="Friends_Invited_Few" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
   <data name="Friends_Invited_Many" xml:space="preserve"><value>Приглашено {0} друзей.</value></data>
   <data name="Friends_Invited_Other" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Имя, под которым вас видят</value></data>
+  <data name="Account_Settings" xml:space="preserve"><value>Настройки</value></data>
+  <data name="Account_Error_bad-name" xml:space="preserve"><value>Имя — от 1 до 24 символов.</value></data>
+  <data name="Tab_Games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
 </root>
