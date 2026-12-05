@@ -15,6 +15,7 @@ builder.Services.AddLocalization();
 builder.Services.AddScoped<Text>();
 builder.Services.AddScoped<DeviceDeckStore>();
 builder.Services.AddScoped<ContentService>();
+builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<GameSession>();
 builder.Services.AddScoped<BlitzSession>();
 builder.Services.AddScoped<HandoffSession>();

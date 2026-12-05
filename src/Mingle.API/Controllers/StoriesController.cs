@@ -13,7 +13,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Route("api/stories")]
 public sealed class StoriesController(IStoryWriter writer, IStorySource library, DailyLimit limit,
-    Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<StoriesController> log) : ControllerBase
+    Admin.GameConfigStore config, ILogger<StoriesController> log) : ControllerBase
 {
     /// <param name="Theme">The players' own words, if they typed any.</param>
     /// <param name="Topic">A theme chip (travel, love, work, family, fairy, misc) or "random".</param>
@@ -34,7 +34,7 @@ public sealed class StoriesController(IStoryWriter writer, IStorySource library,
         var longStory = body.Length == "long";
 
         if (!string.IsNullOrWhiteSpace(theme) && writer.IsAvailable
-            && limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", ai.Value.MaxGenerationsPerVisitor))
+            && limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", config.Current.AiPerVisitor))
         {
             var names = (body.Names ?? []).Select(n => n.Trim()).Where(n => n.Length is > 0 and <= 24).Take(8).ToList();
             try

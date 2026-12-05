@@ -12,6 +12,7 @@
     <main class="main">
         <EndHero Game="higher" />
         @Scores(view.Scores, NameOf)
+        <RaceChart Race="view.Race" NameOf="NameOf" />
         <section class="stack-tight">
             <h2 class="label">@T["Higher_Results"]</h2>
             @foreach (var trait in view.Results)
@@ -77,6 +78,11 @@ else
                 <div class="card waiting center" role="status">
                     <span class="h2">@T["Higher_Rated"]</span>
                     <span class="muted">@T["Higher_Waiting", string.Join(", ", Room.Players.Where(p => !view.RatedIds.Contains(p.Id)).Select(p => p.Name))]</span>
+                    @if (Room.YouAreHost && view.RatedIds.Length >= HigherGame.MinPlayers)
+                    {
+                        @* Someone left or is away: start with those who have rated. *@
+                        <button class="btn2" @onclick="Rooms.BeginHigher">@T["Facts_StartNow"]</button>
+                    }
                 </div>
             }
         </main>
@@ -91,7 +97,8 @@ else
     {
         var revealed = view.Stage == HigherStage.Revealed;
         var sitsOut = view.FirstOpen && view.SecondId == Room.YouId;
-        var guessers = view.FirstOpen ? Room.Players.Length - 1 : Room.Players.Length;
+        // Only those who rated play (the host may have started without someone); with the first card open, not the second card's player.
+        var guessers = Room.Players.Where(p => view.RatedIds.Contains(p.Id) && (!view.FirstOpen || p.Id != view.SecondId)).ToList();
         var guessed = view.GuessedIds.Contains(Room.YouId);
         <main class="main">
             <SwipeCard OnSwipe="@(revealed ? EventCallback.Factory.Create(this, Rooms.NextHigher) : default)" Last="@(view.Round >= view.Rounds)">
@@ -141,8 +148,8 @@ else
                                 <button class="text-btn center" @onclick="Rooms.OpenHigher">👁 @T["Higher_Open"]</button>
                             }
                         }
-                        <p class="muted small center">@T["Higher_Guessed", view.GuessedIds.Length, guessers]</p>
-                        <WaitingFor Names="@(Room.Players.Where(p => (!view.FirstOpen || p.Id != view.SecondId) && !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
+                        <p class="muted small center">@T["Higher_Guessed", view.GuessedIds.Length, guessers.Count]</p>
+                        <WaitingFor Names="@(guessers.Where(p => !view.GuessedIds.Contains(p.Id)).Select(p => p.Name))" />
                     }
                     else
                     {
@@ -224,6 +231,7 @@ else
         {
             var rank = of.Count(x => x.Points > s.Points) + 1;
             <div class="score-line @(rank == 1 && s.Points > 0 ? "lead" : "")">
+                <ScoreBar Points="@(s.Points)" Max="@(of.Max(x => x.Points))" />
                 <span class="rank" aria-hidden="true">@rank</span>
                 <span class="grow">@nameOf(s.PlayerId)</span>
                 <span class="score-points">@s.Points</span>

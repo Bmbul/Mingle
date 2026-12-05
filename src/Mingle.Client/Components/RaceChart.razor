@@ -1,0 +1,65 @@
+@inject Text T
+
+@* The finish screen's race: one line per player, their total after every round, so the comebacks show. The top
+   three get colours and names; the rest stay grey so eight lines don't turn into a tangle. *@
+@if (Race is { Rounds.Length: > 1 } race)
+{
+    var max = Math.Max(1, race.Rounds.Max(r => r.Totals.Max()));
+    var n = race.Rounds.Length;
+    // Points are drawn left of the name column; round 0 is everyone at zero.
+    double X(int round) => Left + (Width - Left - Labels) * round / n;
+    double Y(int total) => Top + (Height - Top - Bottom) * (1 - (double)total / max);
+    <section class="stack-tight race" aria-label="@T["Race_Title"]">
+        <h2 class="label">@T["Race_Title"]</h2>
+        <svg viewBox="0 0 @Width @Height" class="race-chart" role="img" aria-label="@Summary(race)">
+            <line x1="@Left" y1="@Y(0)" x2="@(Width - Labels)" y2="@Y(0)" class="race-axis" />
+            @for (var i = race.PlayerIds.Length - 1; i >= 0; i--)
+            {
+                // Back to front, so the leader's line is drawn on top.
+                var p = i;
+                var points = string.Join(" ", Enumerable.Range(0, n + 1).Select(r =>
+                    F(X(r)) + "," + F(Y(r == 0 ? 0 : race.Rounds[r - 1].Totals[p]))));
+                <polyline points="@points" class="race-line" style="stroke:@ColorOf(p)" stroke-width="@(p < Colors.Length ? 3 : 1.5)" />
+            }
+            @for (var i = 0; i < Math.Min(Colors.Length, race.PlayerIds.Length); i++)
+            {
+                var p = i;
+                var total = race.Rounds[^1].Totals[p];
+                <circle cx="@F(X(n))" cy="@F(Y(total))" r="3.5" style="fill:@ColorOf(p)" />
+                @Label(X(n) + 8, LabelY(race, p, Y), "race-name", $"fill:{ColorOf(p)}", $"{Short(NameOf(race.PlayerIds[p]))} {total}")
+            }
+            @Label(Left, Height - 4, "race-round", "", "1")
+            @Label(X(n), Height - 4, "race-round", "text-anchor:end", n.ToString())
+        </svg>
+    </section>
+}
+
+@code {
+    [Parameter] public ScoreRace? Race { get; set; }
+    [Parameter] public Func<string, string> NameOf { get; set; } = id => id;
+
+    private const int Width = 340, Height = 190, Left = 6, Top = 10, Bottom = 22, Labels = 96;
+    private static readonly string[] Colors = ["#FF6FB5", "#3DDC97", "#A78BFA"];
+
+    private static string ColorOf(int place) => place < Colors.Length ? Colors[place] : "rgba(160,160,170,0.45)";
+
+    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    // Razor keeps <text> for itself inside code, so SVG labels are written as encoded markup.
+    private static MarkupString Label(double x, double y, string cls, string style, string content) =>
+        new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"{cls}\" style=\"{style}\">{System.Net.WebUtility.HtmlEncode(content)}</text>");
+
+    private static string Short(string name) => name.Length > 9 ? name[..8] + "…" : name;
+
+    /// <summary>The name beside each of the top three, pushed apart when their totals are close.</summary>
+    private static double LabelY(ScoreRace race, int place, Func<int, double> y)
+    {
+        var at = y(race.Rounds[^1].Totals[place]) + 4;
+        for (var above = 0; above < place; above++)
+            at = Math.Max(at, LabelY(race, above, y) + 14);
+        return at;
+    }
+
+    private string Summary(ScoreRace race) =>
+        string.Join(", ", race.PlayerIds.Select((id, i) => $"{NameOf(id)} {race.Rounds[^1].Totals[i]}"));
+}

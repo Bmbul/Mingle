@@ -14,3 +14,6 @@ public sealed record NextCard(string PlayerId) : GameAction(PlayerId);
 public sealed record ReactToCard(string PlayerId, bool? Liked) : GameAction(PlayerId);
 
 public sealed record EndGame(string PlayerId) : GameAction(PlayerId);
+
+/// <summary>The host shows the answers given so far, without waiting for the rest (someone left or is away).</summary>
+public sealed record ShowAnswersNow(string PlayerId) : GameAction(PlayerId);

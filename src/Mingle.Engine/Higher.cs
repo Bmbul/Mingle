@@ -51,7 +51,8 @@ public sealed record HigherView(
     ImmutableArray<string> GuessedIds,
     HigherReveal? Reveal,
     ImmutableArray<HigherScore> Scores,
-    ImmutableArray<HigherTrait> Results);
+    ImmutableArray<HigherTrait> Results,
+    ScoreRace? Race = null);
 
 public sealed class HigherRuleException(string message) : Exception(message);
 
@@ -76,14 +77,20 @@ public sealed class HigherGame
     private readonly ImmutableArray<Card> cards;
     private readonly bool difference;
     private readonly bool firstOpen;
-    /// <summary>For each trait, the order the players' cards come out in.</summary>
-    private readonly ImmutableArray<ImmutableArray<Player>> orders;
+    /// <summary>The players whose cards are played: everyone, or those who had rated when the host started without the rest.</summary>
+    private ImmutableArray<Player> onCards;
+    /// <summary>Where each trait's order starts (drawn once), so everyone gets to be on the cards.</summary>
+    private readonly int start;
+    /// <summary>For each trait, the order the players' cards come out in; set when the guessing starts.</summary>
+    private ImmutableArray<ImmutableArray<Player>> orders = [];
     private readonly Dictionary<string, ImmutableArray<int>> ratings = [];
     private readonly Dictionary<string, HigherGuess> whoGuesses = [];
     private readonly Dictionary<string, int> differenceGuesses = [];
     private readonly HashSet<string> opened = [];
     private readonly Dictionary<string, int> points = [];
     private HigherReveal? reveal;
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
 
     public HigherStage Stage { get; private set; } = HigherStage.Rating;
     /// <summary>The trait being played.</summary>
@@ -101,16 +108,14 @@ public sealed class HigherGame
         cards = [.. pool.Where(c => c.KindId == CardKinds.Trait.Id).DistinctBy(c => c.Id)
             .OrderBy(_ => random.Next()).Take(Math.Clamp(settings.Traits, 1, 10))];
         if (cards.IsEmpty) throw new HigherRuleException("The chosen decks have no traits for this game.");
-        // Each trait starts from a different player, so everyone gets to be on the cards.
-        var start = random.Next(this.players.Length);
-        orders = [.. cards.Select((_, i) => Enumerable.Range(0, this.players.Length)
-            .Select(k => this.players[(start + i + k) % this.players.Length]).ToImmutableArray())];
+        onCards = this.players;
+        start = random.Next(this.players.Length);
         foreach (var p in this.players) points[p.Id] = 0;
     }
 
     /// <summary>Rounds in the whole game: every card but the first of each trait is a second card once.</summary>
-    public int Rounds => cards.Length * (players.Length - 1);
-    public int Round => Trait * (players.Length - 1) + Step;
+    public int Rounds => cards.Length * (onCards.Length - 1);
+    public int Round => Trait * (onCards.Length - 1) + Step;
 
     private ImmutableArray<Player> Order => orders[Trait];
     public Player First => Order[Step - 1];
@@ -124,7 +129,24 @@ public sealed class HigherGame
         if (scores.Count != cards.Length) throw new HigherRuleException("Rate yourself on every trait.");
         if (scores.Any(s => s is < Low or > High)) throw new HigherRuleException($"Pick a number from {Low} to {High}.");
         ratings[playerId] = [.. scores];
-        if (players.All(p => ratings.ContainsKey(p.Id))) Stage = HigherStage.Guessing;
+        if (players.All(p => ratings.ContainsKey(p.Id))) StartGuessing();
+    }
+
+    /// <summary>The host starts with the players who have rated; the rest (away, or gone) sit the game out.</summary>
+    public void Begin()
+    {
+        if (Stage != HigherStage.Rating) throw new HigherRuleException("The game has already started.");
+        if (ratings.Count < MinPlayers) throw new HigherRuleException($"At least {MinPlayers} players must rate themselves first.");
+        onCards = [.. players.Where(p => ratings.ContainsKey(p.Id))];
+        StartGuessing();
+    }
+
+    private void StartGuessing()
+    {
+        // Each trait starts from a different player, so everyone gets to be on the cards.
+        orders = [.. cards.Select((_, i) => Enumerable.Range(0, onCards.Length)
+            .Select(k => onCards[(start + i + k) % onCards.Length]).ToImmutableArray())];
+        Stage = HigherStage.Guessing;
     }
 
     /// <summary>Opens the first card for this player only; a right guess then earns half.</summary>
@@ -163,7 +185,7 @@ public sealed class HigherGame
     }
 
     /// <summary>With the first card open, the second card's player knows both, so they sit the round out.</summary>
-    private IEnumerable<Player> Guessers => firstOpen ? players.Where(p => p.Id != Second.Id) : players;
+    private IEnumerable<Player> Guessers => firstOpen ? onCards.Where(p => p.Id != Second.Id) : onCards;
 
     /// <summary>
     /// Whether a player plays this round for half. With both cards face down: they are on a card (they know their own) or
@@ -184,6 +206,7 @@ public sealed class HigherGame
             return new HigherResult(p.Id, halved ? full / 2 : full, halved);
         }).ToImmutableArray();
         foreach (var r in results) points[r.PlayerId] += r.Points;
+        race.Add(new Dictionary<string, int>(points));
         reveal = new HigherReveal(first, second, results);
         Stage = HigherStage.Revealed;
     }
@@ -205,7 +228,7 @@ public sealed class HigherGame
         differenceGuesses.Clear();
         opened.Clear();
         reveal = null;
-        if (Step + 1 < players.Length) Step++;
+        if (Step + 1 < onCards.Length) Step++;
         else if (Trait + 1 < cards.Length) (Trait, Step) = (Trait + 1, 1);
         else { Stage = HigherStage.Ended; return; }
         Stage = HigherStage.Guessing;
@@ -223,7 +246,10 @@ public sealed class HigherGame
         [.. cards.Select((card, i) => new HigherTrait(card.TextFor(lang).Text,
             [.. players.Where(p => ratings.ContainsKey(p.Id)).Select(p => new HigherSelfScore(p.Id, ratings[p.Id][i])).OrderByDescending(x => x.Score)]))];
 
-    public HigherView ForPlayer(string playerId, Lang lang)
+    public HigherView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == HigherStage.Ended ? ScoreRace.From(race) : null };
+
+    private HigherView Build(string playerId, Lang lang)
     {
         var playing = Stage is HigherStage.Guessing or HigherStage.Revealed;
         int? Seen(Player card) => playing && (playerId == card.Id || (card == First && (firstOpen || opened.Contains(playerId))) || Stage == HigherStage.Revealed)

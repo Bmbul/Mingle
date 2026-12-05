@@ -1,0 +1,175 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* The admin's game settings: numbers that change how big games are and how much the AI writes, without a release.
+   Global ones first, then one block per game. A count list ("10, 20, 30") is what the setup screen offers as chips. *@
+<details class="admin-deck admin-settings" @ontoggle="Open">
+    <summary class="h2">Game settings</summary>
+    @if (config is null)
+    {
+        <p class="muted">Loading…</p>
+    }
+    else
+    {
+        <section class="stack-tight">
+            <h3 class="label">Global</h3>
+            @foreach (var f in Global)
+            {
+                @NumberRow(f)
+            }
+        </section>
+        @foreach (var (game, fields) in Games)
+        {
+            <section class="stack-tight">
+                <h3 class="label">@game</h3>
+                @foreach (var f in fields)
+                {
+                    @if (f is Choice c)
+                    {
+                        <div class="admin-setting">
+                            <label class="grow" for="@($"opt-{c.Key}")">@c.Label <span class="muted small">options, comma separated</span></label>
+                            <input id="@($"opt-{c.Key}")" class="field" inputmode="numeric" @bind="text[OptionsKey(c)]" />
+                            <label class="muted small" for="@($"def-{c.Key}")">default</label>
+                            <input id="@($"def-{c.Key}")" class="field admin-setting-num" inputmode="numeric" @bind="text[DefaultKey(c)]" />
+                        </div>
+                    }
+                    else if (f is Number n)
+                    {
+                        @NumberRow(n)
+                    }
+                }
+            </section>
+        }
+        @if (message is not null)
+        {
+            <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
+        }
+        <div class="admin-actions">
+            <button class="btn" disabled="@busy" @onclick="Save">Save settings</button>
+            <button class="btn2" disabled="@busy" @onclick="Defaults">Back to defaults</button>
+        </div>
+        <p class="muted small">New rooms and new setups use saved settings at once; games already running keep theirs.</p>
+    }
+</details>
+
+@code {
+    private abstract record Field(string Key, string Label);
+    private sealed record Number(string Key, string Label, Func<GameConfig, int> Get, Func<GameConfig, int, GameConfig> Set) : Field(Key, Label);
+    private sealed record Choice(string Key, string Label, Func<GameConfig, CountChoice> Get, Func<GameConfig, CountChoice, GameConfig> Set) : Field(Key, Label);
+
+    private static readonly Number[] Global =
+    [
+        new("players", "Players per online room", c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v }),
+        new("aiDay", "AI writing per day (whole site)", c => c.AiPerDay, (c, v) => c with { AiPerDay = v }),
+        new("aiVisitor", "AI writing per visitor per day", c => c.AiPerVisitor, (c, v) => c with { AiPerVisitor = v }),
+        new("topicCards", "Our topics: cards the AI writes", c => c.TopicCards, (c, v) => c with { TopicCards = v }),
+        new("topicOffer", "Our topics: topics offered to each player", c => c.TopicOffer, (c, v) => c with { TopicOffer = v }),
+        new("topicPicks", "Our topics: topics each player picks", c => c.TopicPicks, (c, v) => c with { TopicPicks = v }),
+        new("eachDeck", "Everyone's decks: cards from each player's deck", c => c.CardsFromEachDeck, (c, v) => c with { CardsFromEachDeck = v }),
+    ];
+
+    private static readonly (string Game, Field[] Fields)[] Games =
+    [
+        ("Questions", [new Choice("questions", "Cards", c => c.QuestionsCards, (c, v) => c with { QuestionsCards = v })]),
+        ("Guess the answer", [new Choice("guess", "Cards", c => c.GuessCards, (c, v) => c with { GuessCards = v })]),
+        ("Never have I ever", [new Choice("never", "Cards", c => c.NeverCards, (c, v) => c with { NeverCards = v })]),
+        ("Give it to…", [new Choice("handoff", "Cards", c => c.HandoffCards, (c, v) => c with { HandoffCards = v })]),
+        ("Me or you?", [new Choice("meyou", "Cards", c => c.MeYouCards, (c, v) => c with { MeYouCards = v })]),
+        ("Who got a different question?", [new Choice("odd", "Rounds", c => c.OddRounds, (c, v) => c with { OddRounds = v })]),
+        ("Same wavelength", [new Choice("match", "Rounds", c => c.MatchRounds, (c, v) => c with { MatchRounds = v })]),
+        ("Higher or lower", [new Choice("higher", "Traits", c => c.HigherTraits, (c, v) => c with { HigherTraits = v })]),
+        ("How you see me", [new Choice("mirror", "Turns on the scale for each player", c => c.MirrorLaps, (c, v) => c with { MirrorLaps = v })]),
+        ("Life auction", [new Choice("auction", "Lots", c => c.AuctionLots, (c, v) => c with { AuctionLots = v })]),
+        ("Closest wins", [new Choice("closest", "Cards", c => c.ClosestCards, (c, v) => c with { ClosestCards = v })]),
+        ("Our pick", [
+            new Number("pickDeal", "Cards dealt", c => c.PickDeal, (c, v) => c with { PickDeal = v }),
+            new Number("pickKeep", "Cards each partner keeps", c => c.PickKeep, (c, v) => c with { PickKeep = v })]),
+    ];
+
+    private static string OptionsKey(Choice c) => c.Key + ".options";
+    private static string DefaultKey(Choice c) => c.Key + ".default";
+
+    private GameConfig? config;
+    // What is typed in each box, by field key; parsed only on Save.
+    private readonly Dictionary<string, string> text = [];
+    private bool busy;
+    private bool failed;
+    private string? message;
+
+    private async Task Open()
+    {
+        if (config is not null) return;
+        try { Fill(await Api.GetConfigAsync()); }
+        catch (AdminApiException ex) { (message, failed) = (ex.Message, true); config = new(); Fill(config); }
+    }
+
+    private void Fill(GameConfig c)
+    {
+        config = c;
+        foreach (var f in Global) text[f.Key] = f.Get(c).ToString();
+        foreach (var f in Games.SelectMany(g => g.Fields))
+        {
+            if (f is Number n) text[n.Key] = n.Get(c).ToString();
+            if (f is Choice ch)
+            {
+                text[OptionsKey(ch)] = string.Join(", ", ch.Get(c).Options);
+                text[DefaultKey(ch)] = ch.Get(c).Default.ToString();
+            }
+        }
+    }
+
+    private void Defaults()
+    {
+        Fill(new GameConfig());
+        (message, failed) = ("Defaults filled in; press Save to keep them.", false);
+    }
+
+    private async Task Save()
+    {
+        var next = config ?? new GameConfig();
+        var problems = new List<string>();
+        int? Read(string key, string label)
+        {
+            if (int.TryParse(text.GetValueOrDefault(key)?.Trim(), out var v)) return v;
+            problems.Add($"{label}: type a whole number.");
+            return null;
+        }
+        foreach (var f in Global)
+            if (Read(f.Key, f.Label) is { } v) next = f.Set(next, v);
+        foreach (var (game, fields) in Games)
+            foreach (var f in fields)
+            {
+                if (f is Number n && Read(n.Key, $"{game}, {n.Label}") is { } v) next = n.Set(next, v);
+                if (f is Choice c)
+                {
+                    var parts = (text.GetValueOrDefault(OptionsKey(c)) ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+                    var options = parts.Select(p => int.TryParse(p, out var o) ? o : (int?)null).ToList();
+                    if (options.Count == 0 || options.Any(o => o is null)) { problems.Add($"{game}: options must be whole numbers, like 10, 20, 30."); continue; }
+                    if (Read(DefaultKey(c), $"{game}, default") is { } d)
+                        next = c.Set(next, new CountChoice([.. options.Select(o => o!.Value).Distinct().Order()], d));
+                }
+            }
+        problems.AddRange(next.Problems());
+        if (problems.Count > 0) { (message, failed) = (string.Join(" ", problems), true); return; }
+
+        busy = true;
+        try
+        {
+            Fill(await Api.SaveConfigAsync(next));
+            (message, failed) = ("Saved.", false);
+        }
+        catch (AdminApiException ex)
+        {
+            (message, failed) = (ex.Message, true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private RenderFragment NumberRow(Number f) => @<div class="admin-setting">
+        <label class="grow" for="@($"num-{f.Key}")">@f.Label</label>
+        <input id="@($"num-{f.Key}")" class="field admin-setting-num" inputmode="numeric" @bind="text[f.Key]" />
+    </div>;
+}

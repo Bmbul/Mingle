@@ -9,14 +9,14 @@ using Mingle.Engine;
 namespace Mingle.API.Ai;
 
 /// <summary>Writes cards with Claude: one structured call returns every card in every language at the table.</summary>
-public sealed class ClaudeCardWriter(AnthropicClient client, IOptions<AiOptions> options, DailyLimit limit, ILogger<ClaudeCardWriter> log) : ICardWriter
+public sealed class ClaudeCardWriter(AnthropicClient client, IOptions<AiOptions> options, DailyLimit limit, Admin.GameConfigStore config, ILogger<ClaudeCardWriter> log) : ICardWriter
 {
     public bool IsAvailable => true;
 
     public async Task<ImmutableArray<Card>> WriteAsync(CardRequest request, CancellationToken ct)
     {
         var settings = options.Value;
-        if (!limit.TryTake(settings.MaxGenerationsPerDay))
+        if (!limit.TryTake(config.Current.AiPerDay))
             throw new CardWriterException("Today's AI limit is used up.");
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);

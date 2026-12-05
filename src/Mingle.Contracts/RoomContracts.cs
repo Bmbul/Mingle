@@ -120,6 +120,8 @@ public interface IGameHub
     Task SubmitAnswer(Answer answer);
     Task Pass();
     Task Next();
+    /// <summary>Host: show the answers given so far without waiting for the rest.</summary>
+    Task RevealAnswers();
     Task React(bool? liked);
     Task EndGame();
     /// <summary>Host only, after a game: everyone goes back to the lobby to play again as the same group.</summary>
@@ -179,11 +181,15 @@ public interface IGameHub
     Task PlaceMirror(int value);
     /// <summary>Host: show the placements before everyone has placed.</summary>
     Task RevealMirror();
+    /// <summary>Host: skip the player on the scale when they have not placed themselves (left, or away).</summary>
+    Task SkipMirror();
     Task NextMirror();
 
     // "Higher or lower".
     /// <summary>Your own score on every trait, in the game's order.</summary>
     Task RateHigher(ImmutableArray<int> scores);
+    /// <summary>Host: start with the players who have rated, without waiting for the rest.</summary>
+    Task BeginHigher();
     Task GuessHigher(HigherGuess guess);
     /// <summary>The difference game: second − first, from −9 to +9.</summary>
     Task GuessHigherDifference(int difference);

@@ -6,7 +6,7 @@ namespace Mingle.API.Rooms;
 /// All open rooms, kept in memory. Fine for one server instance; with several instances the rooms
 /// would move to a shared store (e.g. Redis), as the design doc notes.
 /// </summary>
-public sealed class RoomRegistry(TimeProvider clock)
+public sealed class RoomRegistry(TimeProvider clock, Admin.GameConfigStore? config = null)
 {
     private readonly ConcurrentDictionary<string, Room> rooms = new(StringComparer.Ordinal);
 
@@ -16,7 +16,7 @@ public sealed class RoomRegistry(TimeProvider clock)
     {
         while (true)
         {
-            var room = new Room(RoomCodes.New(), clock);
+            var room = new Room(RoomCodes.New(), clock, config?.Current);
             if (rooms.TryAdd(room.Code, room)) return room;
         }
     }

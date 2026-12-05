@@ -131,4 +131,5 @@ public sealed class AdminReviewResult
 [JsonSerializable(typeof(AdminPublished))]
 [JsonSerializable(typeof(List<AdminDeckSummary>))]
 [JsonSerializable(typeof(AdminCardTag))]
+[JsonSerializable(typeof(GameConfig))]
 public sealed partial class AdminJsonContext : JsonSerializerContext;

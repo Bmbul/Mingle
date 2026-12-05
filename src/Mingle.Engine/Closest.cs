@@ -33,7 +33,8 @@ public sealed record ClosestView(
     ImmutableArray<string> GuesserIds,
     bool AnswerGiven,
     ClosestReveal? Reveal,
-    ImmutableArray<ClosestScore> Scores);
+    ImmutableArray<ClosestScore> Scores,
+    ScoreRace? Race = null);
 
 public sealed class ClosestRuleException(string message) : Exception(message);
 
@@ -137,6 +138,7 @@ public sealed class ClosestGame
             .OrderBy(g => g.Value)
             .ToImmutableArray();
         rounds.Add(new Round(Index, SubjectId, answer, scored));
+        race.Add(Scores.ToDictionary(s => s.PlayerId, s => s.Points));
         Stage = ClosestStage.Revealed;
     }
 
@@ -149,6 +151,9 @@ public sealed class ClosestGame
     }
 
     /// <summary>On to the next card. A card nobody could play (no guesses, no answer) is skipped without points.</summary>
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
+
     public void Next()
     {
         if (Stage == ClosestStage.Ended) throw new ClosestRuleException("The game is over.");
@@ -168,7 +173,10 @@ public sealed class ClosestGame
                 mine.Count(g => g.Points >= ClosestPoints));
         }).OrderByDescending(s => s.Points).ThenByDescending(s => s.Wins)];
 
-    public ClosestView ForPlayer(string playerId, Lang lang)
+    public ClosestView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == ClosestStage.Ended ? ScoreRace.From(race) : null };
+
+    private ClosestView Build(string playerId, Lang lang)
     {
         var live = IsLive;
         var current = Stage == ClosestStage.Revealed ? rounds[^1] : null;

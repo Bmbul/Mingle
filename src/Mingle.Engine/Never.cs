@@ -41,7 +41,8 @@ public sealed record NeverView(
     ImmutableArray<NeverScore> Scores,
     bool Pair = false,
     ImmutableArray<string> RightIds = default,
-    ImmutableArray<string> GuesserIds = default)
+    ImmutableArray<string> GuesserIds = default,
+    ScoreRace? Race = null)
 {
     /// <summary>While guessing: who has someone to guess, so the others can see who is still at it.</summary>
     public ImmutableArray<string> GuesserIds { get; init; } = GuesserIds.IsDefault ? [] : GuesserIds;
@@ -71,6 +72,8 @@ public sealed class NeverGame
     private string? storyteller;
     /// <summary>What the revealed statement earned each player; null until the reveal.</summary>
     private Dictionary<string, int>? roundGain;
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
 
     public bool Secret { get; }
 
@@ -189,6 +192,7 @@ public sealed class NeverGame
         }
         foreach (var (id, n) in gain) points[id] += n;
         roundGain = gain;
+        race.Add(new Dictionary<string, int>(points));
         storyteller = have.IsEmpty ? null : have[random.Next(have.Length)];
         Stage = NeverStage.Revealed;
     }
@@ -214,7 +218,10 @@ public sealed class NeverGame
     public ImmutableArray<NeverScore> Scores =>
         [.. players.Select(p => new NeverScore(p.Id, points[p.Id], done[p.Id], roundGain?[p.Id])).OrderByDescending(s => s.Points).ThenByDescending(s => s.Done)];
 
-    public NeverView ForPlayer(string playerId, Lang lang)
+    public NeverView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == NeverStage.Ended ? ScoreRace.From(race) : null };
+
+    private NeverView Build(string playerId, Lang lang)
     {
         var revealed = Stage == NeverStage.Revealed;
         var countKnown = (Stage is NeverStage.Guessing or NeverStage.Revealed) && !Pair;

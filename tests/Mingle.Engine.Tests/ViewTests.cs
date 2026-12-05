@@ -25,6 +25,17 @@ public class ViewTests
     }
 
     [Fact]
+    public void The_host_can_show_the_answers_without_waiting_for_everyone()
+    {
+        var state = Start(Only(CardKinds.FinishSentence));
+        Assert.Throws<GameRuleException>(() => Game.Apply(state, new ShowAnswersNow("ani"))); // nothing to show yet
+        state = Game.Apply(state, new SubmitAnswer("ani", Answer.FromText("mine")));
+        state = Game.Apply(state, new ShowAnswersNow("ani"));
+        Assert.Equal(GamePhase.Discussing, state.Phase);
+        Assert.Equal("ani", Assert.Single(GameViews.ForPlayer(state, "arman").RevealedAnswers).PlayerId);
+    }
+
+    [Fact]
     public void Everyone_sees_all_answers_after_the_reveal()
     {
         var state = AnswerAll(Start(Only(CardKinds.FinishSentence)));

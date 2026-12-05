@@ -35,10 +35,5 @@ public sealed class AiOptions
 
     public int MaxTokens { get; set; } = 16000;
     public int TimeoutSeconds { get; set; } = 120;
-
-    /// <summary>Generations allowed per day across the whole server; a simple cost cap until accounts exist.</summary>
-    public int MaxGenerationsPerDay { get; set; } = 100;
-
-    /// <summary>Generations one visitor (one IP address) may start per day, so nobody uses up the whole day.</summary>
-    public int MaxGenerationsPerVisitor { get; set; } = 10;
+    // The daily AI limits (whole site, and per visitor) are in the admin panel's game settings.
 }

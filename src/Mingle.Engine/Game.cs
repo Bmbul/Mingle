@@ -67,6 +67,9 @@ public static class Game
             NextCard when state.Phase != GamePhase.Discussing =>
                 throw new GameRuleException("Wait until everyone has answered, or pass the card."),
             NextCard => FinishRound(state, round, passed: false, selector),
+            ShowAnswersNow when state.Phase != GamePhase.Answering => throw new GameRuleException("Answers are already revealed."),
+            ShowAnswersNow when round.Answers.IsEmpty => throw new GameRuleException("Wait for at least one answer."),
+            ShowAnswersNow => state with { Phase = GamePhase.Discussing },
             ReactToCard react => state with
             {
                 Current = round with

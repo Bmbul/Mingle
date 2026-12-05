@@ -761,4 +761,6 @@
   <data name="Pick_BothKept" xml:space="preserve"><value>You both kept {0}</value></data>
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>This game is for two players.</value></data>
   <data name="Play_WaitingFor" xml:space="preserve"><value>Waiting for {0}</value></data>
+  <data name="Mirror_Skip" xml:space="preserve"><value>Skip {0}</value></data>
+  <data name="Race_Title" xml:space="preserve"><value>How the game went</value></data>
 </root>

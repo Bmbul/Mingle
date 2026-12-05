@@ -75,7 +75,8 @@ public sealed record FactView(
     int ItemCount,
     FactItemView? Item,
     ImmutableArray<FactScore> Scores,
-    ImmutableArray<FactRecap> Recap);
+    ImmutableArray<FactRecap> Recap,
+    ScoreRace? Race = null);
 
 /// <summary>
 /// The fact games: everyone writes facts about themselves (with a prompt to help), then the facts come up one item at a
@@ -279,9 +280,19 @@ public sealed class FactGame
             throw new FactRuleException("Reveal the answer first.");
         Index++;
         Stage = Index < items.Count ? FactStage.Showing : FactStage.Ended;
+        if (Votes) race.Add(Scores().ToDictionary(s => s.PlayerId, s => s.Points));
     }
 
-    public void End() => Stage = FactStage.Ended;
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
+
+    public void End()
+    {
+        var revealed = Stage == FactStage.Revealed;
+        Stage = FactStage.Ended;
+        // Ending on a revealed fact: its votes counted, so it is the race's last round.
+        if (Votes && revealed) race.Add(Scores().ToDictionary(s => s.PlayerId, s => s.Points));
+    }
 
     public ImmutableArray<FactVote> VotesOn(int index)
     {
@@ -322,7 +333,10 @@ public sealed class FactGame
     /// <summary>Whether the scores may be shown now: Whose fact with authors kept for the end shows them only then.</summary>
     public bool ScoresShown => Votes && (Stage == FactStage.Ended || Settings.RevealEachFact);
 
-    public FactView ForPlayer(string playerId, Lang lang)
+    public FactView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == FactStage.Ended ? ScoreRace.From(race) : null };
+
+    private FactView Build(string playerId, Lang lang)
     {
         var item = Current;
         FactItemView? itemView = null;

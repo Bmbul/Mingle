@@ -41,7 +41,8 @@ public sealed record OddView(
     ImmutableArray<string> OddIds,
     ImmutableArray<OddVote> Votes,
     bool Caught,
-    ImmutableArray<OddScore> Scores);
+    ImmutableArray<OddScore> Scores,
+    ScoreRace? Race = null);
 
 public sealed class OddRuleException(string message) : Exception(message);
 
@@ -69,6 +70,8 @@ public sealed class OddGame
     private ImmutableArray<string> accused = [];
     /// <summary>The totals before the revealed round, to show what it earned; null until the reveal.</summary>
     private Dictionary<string, int>? before;
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
 
     public OddSettings Settings { get; }
     public bool Votes { get; }
@@ -178,6 +181,7 @@ public sealed class OddGame
         }
         foreach (var id in oddIds.Where(id => !accused.Contains(id))) escaped[id]++;
         Stage = OddStage.Revealed;
+        race.Add(Scores.ToDictionary(s => s.PlayerId, s => s.Points));
     }
 
     /// <summary>True when the group's pick found a different-question player.</summary>
@@ -208,7 +212,10 @@ public sealed class OddGame
 
     public ImmutableArray<string> Accused => accused;
 
-    public OddView ForPlayer(string playerId, Lang lang)
+    public OddView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == OddStage.Ended ? ScoreRace.From(race) : null };
+
+    private OddView Build(string playerId, Lang lang)
     {
         var revealed = Stage == OddStage.Revealed;
         var ended = Stage == OddStage.Ended;

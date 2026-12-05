@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -98,16 +98,16 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             try
             {
                 var visitor = Context.GetHttpContext()?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                if (writer.IsAvailable && !limit.TryTakeFor(visitor, ai.Value.MaxGenerationsPerVisitor))
+                if (writer.IsAvailable && !limit.TryTakeFor(visitor, config.Current.AiPerVisitor))
                     throw new CardWriterException("This visitor's AI share for today is used up.");
                 // Not tied to the host's connection: if the host drops, the room still gets its cards.
-                var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Depths: depths), CancellationToken.None);
+                var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Count: config.Current.TopicCards, Depths: depths), CancellationToken.None);
                 cards = new Deck("topics", ImmutableDictionary<Lang, string>.Empty, written);
             }
             catch (CardWriterException ex)
             {
                 if (writer.IsAvailable) log.LogWarning("Using library cards: {Reason}", ex.Message);
-                cards = TopicDeal.FromLibrary(await decks.GetDecksAsync(CancellationToken.None), [.. picked.Select(t => t.Code)], languages, seed, depths: depths);
+                cards = TopicDeal.FromLibrary(await decks.GetDecksAsync(CancellationToken.None), [.. picked.Select(t => t.Code)], languages, seed, config.Current.TopicCards, depths: depths);
                 fromLibrary = true;
             }
             Guard(() => room.FinishWriting(cards, fromLibrary, seed));
@@ -124,6 +124,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task SubmitAnswer(Answer answer) => Change((room, me) => room.Act(me, new SubmitAnswer(me, answer)));
     public Task Pass() => Change((room, me) => room.Act(me, new PassCard(me)));
     public Task Next() => Change((room, me) => room.Act(me, new NextCard(me)));
+    public Task RevealAnswers() => Change((room, me) => room.Act(me, new ShowAnswersNow(me)));
     public Task React(bool? liked) => Change((room, me) => room.Act(me, new ReactToCard(me, liked)));
     public Task EndGame() => Change((room, me) => room.Act(me, new EndGame(me)));
     public Task BackToLobby() => Change((room, me) => room.BackToLobby(me));
@@ -166,8 +167,10 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public Task PlaceMirror(int value) => Change((room, me) => room.ActOnMirror(me, g => g.Place(me, value)));
     public Task RevealMirror() => Change((room, me) => room.ActOnMirror(me, g => g.Reveal(), hostOnly: true));
+    public Task SkipMirror() => Change((room, me) => room.ActOnMirror(me, g => g.Skip(), hostOnly: true));
     public Task RateHigher(ImmutableArray<int> scores) =>
         Change((room, me) => room.ActOnHigher(me, g => g.Rate(me, scores.IsDefault ? [] : scores)));
+    public Task BeginHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Begin(), hostOnly: true));
     public Task GuessHigher(HigherGuess guess) => Change((room, me) => room.ActOnHigher(me, g => g.Guess(me, guess)));
     public Task GuessHigherDifference(int difference) => Change((room, me) => room.ActOnHigher(me, g => g.GuessDifference(me, difference)));
     public Task OpenHigher() => Change((room, me) => room.ActOnHigher(me, g => g.Open(me)));

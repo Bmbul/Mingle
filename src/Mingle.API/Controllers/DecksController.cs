@@ -16,7 +16,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Route("api/decks")]
 public sealed class DecksController(IDeckSource starterDecks, UserDeckStore userDecks, ITopicSource topicSource, ICardWriter writer,
-    DailyLimit limit, Microsoft.Extensions.Options.IOptions<AiOptions> ai, ILogger<DecksController> log) : ControllerBase
+    DailyLimit limit, Admin.GameConfigStore config, ILogger<DecksController> log) : ControllerBase
 {
     public const string EditKeyHeader = "X-Edit-Key";
     public const string WritePolicy = "deck-writes";
@@ -139,7 +139,7 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
         ToResult(await userDecks.DeleteAsync(id, key, ct));
 
     private bool TakeVisitorShare() =>
-        limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", ai.Value.MaxGenerationsPerVisitor);
+        limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", config.Current.AiPerVisitor);
 
     private IActionResult ToResult(DeckChange change) => change switch
     {

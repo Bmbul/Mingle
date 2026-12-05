@@ -40,7 +40,8 @@ public sealed record MirrorView(
     ImmutableArray<string> PlacedIds,
     MirrorReveal? Reveal,
     ImmutableArray<MirrorScore> Scores,
-    ImmutableArray<MirrorMoment> Moments);
+    ImmutableArray<MirrorMoment> Moments,
+    ScoreRace? Race = null);
 
 public sealed class MirrorRuleException(string message) : Exception(message);
 
@@ -98,6 +99,18 @@ public sealed class MirrorGame
     }
 
     /// <summary>The placements come out; the host may do it before everyone has placed, once the one on the scale has.</summary>
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
+
+    /// <summary>The host moves past a player who has not placed themselves (they left or are away); nobody scores.</summary>
+    public void Skip()
+    {
+        RequireStage(MirrorStage.Placing);
+        Index++;
+        values.Clear();
+        Stage = Index < cards.Length ? MirrorStage.Placing : MirrorStage.Ended;
+    }
+
     public void Reveal()
     {
         RequireStage(MirrorStage.Placing);
@@ -109,6 +122,7 @@ public sealed class MirrorGame
         var average = placements.Average(p => p.Value);
         var selfPoints = Math.Abs(average - self) <= 1 ? SelfBonus : 0;
         rounds.Add(new Round(Index, subject, self, average, selfPoints, [.. placements.OrderBy(p => p.Value)]));
+        race.Add(Scores.ToDictionary(s => s.PlayerId, s => s.Points));
         Stage = MirrorStage.Revealed;
     }
 
@@ -145,7 +159,10 @@ public sealed class MirrorGame
         [.. rounds.Where(r => Math.Abs(r.Average - r.Self) >= 2).OrderByDescending(r => Math.Abs(r.Average - r.Self)).Take(take)
             .Select(r => new MirrorMoment(r.SubjectId, Left(cards[r.Card], lang), Right(cards[r.Card], lang), r.Self, r.Average))];
 
-    public MirrorView ForPlayer(string playerId, Lang lang)
+    public MirrorView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == MirrorStage.Ended ? ScoreRace.From(race) : null };
+
+    private MirrorView Build(string playerId, Lang lang)
     {
         var card = Stage == MirrorStage.Ended ? null : cards[Index];
         var current = Stage == MirrorStage.Revealed ? rounds[^1] : null;

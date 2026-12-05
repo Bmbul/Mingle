@@ -26,7 +26,8 @@ public sealed record MatchView(
     string? MyAnswer,
     ImmutableArray<string> AnsweredIds,
     ImmutableArray<MatchGroup> Groups,
-    ImmutableArray<MatchScore> Scores);
+    ImmutableArray<MatchScore> Scores,
+    ScoreRace? Race = null);
 
 public sealed class MatchRuleException(string message) : Exception(message);
 
@@ -143,6 +144,9 @@ public sealed class MatchGame
         Stage = MatchStage.Ended;
     }
 
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
+
     private void Score()
     {
         foreach (var group in Groups)
@@ -151,6 +155,7 @@ public sealed class MatchGame
                 points[id] += group.PlayerIds.Length - 1;
                 if (group.PlayerIds.Length == 1) unique[id]++;
             }
+        race.Add(new Dictionary<string, int>(points));
     }
 
     /// <summary>Points so far, with this round's counted once its answers are out.</summary>
@@ -169,7 +174,10 @@ public sealed class MatchGame
         }
     }
 
-    public MatchView ForPlayer(string playerId, Lang lang) => new(
+    public MatchView ForPlayer(string playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == MatchStage.Ended ? ScoreRace.From(race) : null };
+
+    private MatchView Build(string playerId, Lang lang) => new(
         Stage,
         Math.Min(Index + 1, cards.Length),
         cards.Length,

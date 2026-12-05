@@ -99,6 +99,13 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     public async Task SetTagAsync(string cardId, AdminCardTag tag) =>
         await SendAsync(new(HttpMethod.Put, $"api/admin/cards/{cardId}/tag") { Content = JsonContent.Create(tag, Json.AdminCardTag) });
 
+    public async Task<GameConfig> GetConfigAsync() =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/config")), Json.GameConfig);
+
+    /// <summary>Saves the game settings; the server says what is wrong when it refuses them.</summary>
+    public async Task<GameConfig> SaveConfigAsync(GameConfig config) =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Put, "api/admin/config") { Content = JsonContent.Create(config, Json.GameConfig) }), Json.GameConfig);
+
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, bool throwOnError = true)
     {
         request.Headers.Add("X-Admin-Key", key ?? "");

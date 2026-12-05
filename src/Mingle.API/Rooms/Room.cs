@@ -8,9 +8,10 @@ namespace Mingle.API.Rooms;
 /// One online room: its seats, its settings and, once started, its game. All changes go through
 /// this class under a lock, so concurrent hub calls cannot corrupt the state.
 /// </summary>
-public sealed class Room(string code, TimeProvider clock)
+/// <param name="config">The admin's game settings when the room was opened; the room keeps them for its life.</param>
+public sealed class Room(string code, TimeProvider clock, GameConfig? config = null)
 {
-    public const int MaxPlayers = 12;
+    private readonly GameConfig config = config ?? new();
     public const int MaxNameLength = 24;
     private const int MaxDeckIdLength = 64;
 
@@ -62,7 +63,7 @@ public sealed class Room(string code, TimeProvider clock)
         lock (gate)
         {
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
-            if (members.Count >= MaxPlayers) throw new RoomException("The room is full.");
+            if (members.Count >= this.config.MaxPlayers) throw new RoomException("The room is full.");
 
             var trimmed = (name ?? "").Trim();
             if (trimmed.Length == 0) throw new RoomException("Enter your name.");
@@ -70,7 +71,7 @@ public sealed class Room(string code, TimeProvider clock)
 
             var member = new RoomMember(Guid.NewGuid().ToString("N")[..12], trimmed, lang, RoomCodes.NewToken());
             member.Connections.Add(connectionId);
-            if (!topicPool.IsEmpty) member.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next());
+            if (!topicPool.IsEmpty) member.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
             members.Add(member);
             hostId ??= member.Id;
             Touch();
@@ -134,7 +135,7 @@ public sealed class Room(string code, TimeProvider clock)
         {
             topicPool = pool;
             topicRandom = new Random(seed);
-            foreach (var member in members) member.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next());
+            foreach (var member in members) member.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
         }
     }
 
@@ -145,7 +146,7 @@ public sealed class Room(string code, TimeProvider clock)
             if (Stage != RoomStage.Lobby) throw new RoomException("Topics can only change before the game starts.");
             var member = Member(playerId);
             var picks = (codes ?? []).Distinct(StringComparer.Ordinal).ToImmutableArray();
-            if (picks.Length > TopicDeal.MaxPicks) throw new RoomException($"Pick up to {TopicDeal.MaxPicks} topics.");
+            if (picks.Length > this.config.TopicPicks) throw new RoomException($"Pick up to {this.config.TopicPicks} topics.");
             // A pick must be one of the topics this player was offered.
             if (picks.Any(c => !member.TopicOffer.Contains(c)))
                 throw new RoomException("Pick from the topics you were offered.");
@@ -446,7 +447,7 @@ public sealed class Room(string code, TimeProvider clock)
                     .OfType<Deck>()
                     .ToList();
                 if (picks.Count == 0) throw new RoomException("Nobody has picked a deck yet.");
-                var mix = DeckMix.FromPicks(picks, [.. members.Select(m => m.Lang).Distinct()], seed);
+                var mix = DeckMix.FromPicks(picks, [.. members.Select(m => m.Lang).Distinct()], seed, this.config.CardsFromEachDeck);
                 if (mix.Cards.IsEmpty) throw new RoomException("The chosen decks have no cards everyone can read.");
                 gameSettings = DeckMix.SettingsFor(settings.Game, mix);
                 chosen = [mix];
@@ -601,6 +602,7 @@ public sealed class Room(string code, TimeProvider clock)
             }
             if (Stage != RoomStage.Playing || game is null) throw new RoomException("No game is in progress.");
             if (action.PlayerId != playerId) throw new RoomException("Players can only act for themselves.");
+            if (action is ShowAnswersNow) RequireHost(playerId);
             try
             {
                 game = Game.Apply(game, action);
@@ -697,7 +699,7 @@ public sealed class Room(string code, TimeProvider clock)
             topics = new TopicChoice(
                 [.. shown.Where(byCode.ContainsKey).Select(c => new TopicOption(c, byCode[c].NameFor(viewer.Lang)))],
                 viewer.TopicPicks,
-                TopicDeal.MaxPicks);
+                this.config.TopicPicks);
         }
 
         var factView = Stage is RoomStage.Playing or RoomStage.Ended ? facts?.ForPlayer(viewer.Id, viewer.Lang) : null;

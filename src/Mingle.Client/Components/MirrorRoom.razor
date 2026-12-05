@@ -137,6 +137,11 @@
         {
             <button class="btn2" @onclick="Rooms.RevealMirror">@T["Guess_ShowNow"]</button>
         }
+        else if (view.Stage == MirrorStage.Placing && Room.YouAreHost && subject is not null && subject != Room.YouId && !view.PlacedIds.Contains(subject))
+        {
+            @* The player on the scale left or is away: without their own answer there is nothing to compare. *@
+            <button class="btn2" @onclick="Rooms.SkipMirror">@T["Mirror_Skip", NameOf(subject)]</button>
+        }
     </footer>
 }
 else
@@ -144,6 +149,7 @@ else
     <main class="main">
         <EndHero Game="mirror" />
         <MirrorScores Scores="view.Scores" NameOf="NameOf" Awards="true" />
+        <RaceChart Race="view.Race" NameOf="NameOf" />
         @if (!view.Moments.IsEmpty)
         {
             <section class="stack-tight">

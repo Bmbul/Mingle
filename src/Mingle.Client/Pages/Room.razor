@@ -261,6 +261,11 @@ else if (room.Stage == RoomStage.Playing && room.Game is { } game)
                     <span class="h2">@T["Online_WaitingOthers"]</span>
                     <span class="muted">@T["Play_Answered", game.AnsweredCount, game.AnswererIds.Length]</span>
                     <WaitingFor Names="@(room.Players.Where(p => game.AnswererIds.Contains(p.Id) && !game.AnsweredIds.Contains(p.Id)).Select(p => p.Name))" />
+                    @if (room.YouAreHost)
+                    {
+                        @* Someone left or is away: the host shows what is in. *@
+                        <button class="btn2" @onclick="Rooms.RevealAnswers">@T["Guess_ShowNow"]</button>
+                    }
                 </div>
             }
         }

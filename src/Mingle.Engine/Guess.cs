@@ -35,7 +35,8 @@ public sealed record GuessView(
     ImmutableArray<GuessAnswer> Answers,
     ImmutableArray<string> RightIds,
     ImmutableArray<GuessScore> Scores,
-    ImmutableArray<string> Items = default);
+    ImmutableArray<string> Items = default,
+    ScoreRace? Race = null);
 
 /// <summary>"Guess the answer" breaks a rule (wrong stage, someone marking for another player…).</summary>
 public sealed class GuessRuleException(string message) : Exception(message);
@@ -182,6 +183,9 @@ public sealed class GuessGame
         Stage = GuessStage.Ended;
     }
 
+    /// <summary>Everyone's total after each scored round, for the race chart at the end.</summary>
+    private readonly List<IReadOnlyDictionary<string, int>> race = [];
+
     private void Score()
     {
         if (AutoScored)
@@ -192,10 +196,13 @@ public sealed class GuessGame
                 points[id] += matches;
                 if (matches < ItemCount) missed[TurnPlayer.Id]++;
             }
-            return;
         }
-        foreach (var id in right) points[id]++;
-        missed[TurnPlayer.Id] += Guessers.Length - right.Count;
+        else
+        {
+            foreach (var id in right) points[id]++;
+            missed[TurnPlayer.Id] += Guessers.Length - right.Count;
+        }
+        race.Add(new Dictionary<string, int>(points));
     }
 
     /// <summary>Points so far; while a card is being marked, its points count already (they are added for good on Next).</summary>
@@ -208,7 +215,10 @@ public sealed class GuessGame
 
     public ImmutableArray<string> RightIds => [.. players.Where(p => right.Contains(p.Id)).Select(p => p.Id)];
 
-    public GuessView ForPlayer(string? playerId, Lang lang)
+    public GuessView ForPlayer(string? playerId, Lang lang) =>
+        Build(playerId, lang) with { Race = Stage == GuessStage.Ended ? ScoreRace.From(race) : null };
+
+    private GuessView Build(string? playerId, Lang lang)
     {
         var ended = Stage == GuessStage.Ended;
         var turn = ended ? null : TurnPlayer;

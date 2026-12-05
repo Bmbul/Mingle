@@ -37,6 +37,26 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     [HttpGet("ping")]
     public IActionResult Ping() => NoContent();
 
+    /// <summary>The game settings as they are now (defaults until first saved).</summary>
+    [HttpGet("config")]
+    public GameConfig GetConfig([FromServices] GameConfigStore config) => config.Current;
+
+    /// <summary>Saves new game settings; new rooms and AI requests use them at once.</summary>
+    [HttpPut("config")]
+    public async Task<IActionResult> SaveConfig(GameConfig body, [FromServices] GameConfigStore config, CancellationToken ct)
+    {
+        try
+        {
+            await config.SaveAsync(body, ct);
+            log.LogInformation("Game settings changed.");
+            return Ok(config.Current);
+        }
+        catch (GameConfigException ex)
+        {
+            return BadRequest(new { error = string.Join(" ", ex.Problems) });
+        }
+    }
+
     /// <summary>Every starter deck, with how many of its cards carry each tag.</summary>
     [HttpGet("decks")]
     public async Task<IActionResult> List(CancellationToken ct)

@@ -37,6 +37,7 @@
     {
         var rank = Scores.Count(x => x.Points > score.Points) + 1;
         <div class="score-line @(rank == 1 && score.Points > 0 ? "lead" : "")">
+            <ScoreBar Points="@(score.Points)" Max="@(Scores.Max(x => x.Points))" />
             <span class="rank" aria-hidden="true">@rank</span>
             <span class="grow">@NameOf(score.PlayerId)</span>
             @if (score.Bullseyes > 0)

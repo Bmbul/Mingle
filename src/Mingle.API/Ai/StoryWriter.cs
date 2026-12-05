@@ -268,7 +268,7 @@ public static class StoryPrompt
 }
 
 /// <summary>Writes stories with Claude, under the same daily limit as cards.</summary>
-public sealed class ClaudeStoryWriter(AnthropicClient client, IOptions<AiOptions> options, DailyLimit limit, ILogger<ClaudeStoryWriter> log) : IStoryWriter
+public sealed class ClaudeStoryWriter(AnthropicClient client, IOptions<AiOptions> options, DailyLimit limit, Admin.GameConfigStore config, ILogger<ClaudeStoryWriter> log) : IStoryWriter
 {
     public bool IsAvailable => true;
 
@@ -285,7 +285,7 @@ public sealed class ClaudeStoryWriter(AnthropicClient client, IOptions<AiOptions
     private async Task<(StoryTemplate? Story, string? Rejected)> WriteOnceAsync(StoryRequest request, string? previousRejection, CancellationToken ct)
     {
         var settings = options.Value;
-        if (!limit.TryTake(settings.MaxGenerationsPerDay)) throw new CardWriterException("Today's AI limit is used up.");
+        if (!limit.TryTake(config.Current.AiPerDay)) throw new CardWriterException("Today's AI limit is used up.");
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds));

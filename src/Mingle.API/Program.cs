@@ -16,6 +16,7 @@ builder.Services.AddMingleDal(builder.Configuration.GetConnectionString("Mingle"
     ?? throw new InvalidOperationException("Missing connection string 'Mingle'."));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
+builder.Services.AddSingleton<GameConfigStore>();
 builder.Services.AddControllers();
 builder.Services.AddRateLimiter(o =>
 {
@@ -66,6 +67,7 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<MingleDbContext>().Database.MigrateAsync();
+    await app.Services.GetRequiredService<GameConfigStore>().LoadAsync();
 }
 
 // Serves the Blazor WebAssembly client (framework files included) with fingerprinting and compression.
@@ -76,6 +78,9 @@ app.MapControllers();
 app.MapHub<GameHub>(HubRoutes.Game);
 
 app.MapGet("/health", () => Results.Ok("ok"));
+
+// The admin's game settings the client needs (setup choices); nothing secret in them.
+app.MapGet("/api/config", (GameConfigStore config) => Results.Ok(config.Current));
 
 app.MapFallbackToFile("index.html");
 

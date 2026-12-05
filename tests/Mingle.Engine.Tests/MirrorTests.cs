@@ -93,4 +93,17 @@ public class MirrorTests
         Assert.Throws<MirrorRuleException>(() => game.Place("p1", 11));
         Assert.Throws<MirrorRuleException>(() => game.Place("nobody", 5));
     }
+
+    [Fact]
+    public void The_host_can_skip_a_player_who_has_not_placed_themselves()
+    {
+        var game = new MirrorGame(Three, Scales(3), new MirrorSettings(1), seed: 1);
+        var subject = game.ForPlayer("p1", Lang.En).SubjectId!;
+        foreach (var p in Three.Where(p => p.Id != subject)) game.Place(p.Id, 5);
+        Assert.Throws<MirrorRuleException>(game.Reveal); // no self-placement to compare with
+        game.Skip();
+        Assert.Equal(MirrorStage.Placing, game.Stage);
+        Assert.NotEqual(subject, game.ForPlayer("p1", Lang.En).SubjectId);
+        Assert.All(game.Scores, s => Assert.Equal(0, s.Points)); // nobody scores a skipped card
+    }
 }

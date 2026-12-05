@@ -89,8 +89,9 @@ The host picks where the cards come from when creating a room:
 - **Everyone's decks**: each player picks a deck in the lobby; 10 random cards from each are shuffled together.
 - **Decks I pick**: the host chooses the decks.
 
-AI settings live in the `Ai` configuration section (`Ai__Model`, `Ai__Effort`, `Ai__MaxGenerationsPerDay`,
-defaults: `claude-haiku-5-5`, `low`, 100). The key comes from `ANTHROPIC_API_KEY` (or `Ai__ApiKey`).
+AI settings live in the `Ai` configuration section (`Ai__Model`, `Ai__Effort`; defaults: `claude-haiku-5-5`,
+`low`). The key comes from `ANTHROPIC_API_KEY` (or `Ai__ApiKey`). The daily AI limits, like game sizes, are in the
+admin panel's **Game settings** (stored in the `app_settings` table; defaults until first saved).
 
 ## Deck editor
 

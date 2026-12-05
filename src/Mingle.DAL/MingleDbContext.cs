@@ -13,6 +13,7 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options) :
     public DbSet<CardTopic> CardTopics => Set<CardTopic>();
     public DbSet<DeckCard> DeckCards => Set<DeckCard>();
     public DbSet<LibraryStory> Stories => Set<LibraryStory>();
+    public DbSet<AppSetting> Settings => Set<AppSetting>();
 
     // Each table's mapping lives in Configurations/<Entity>Configuration.cs.
     protected override void OnModelCreating(ModelBuilder model) =>

@@ -146,10 +146,50 @@ public class HigherTests
     }
 
     [Fact]
+    public void The_host_can_start_without_a_player_who_never_rated()
+    {
+        var game = new HigherGame(Three, Traits, new HigherSettings(2), seed: 1);
+        game.Rate("p1", [7, 7]);
+        Assert.Throws<HigherRuleException>(game.Begin); // one is not enough
+        game.Rate("p2", [4, 4]);
+        game.Begin();
+        Assert.Equal(HigherStage.Guessing, game.Stage);
+        Assert.Equal(2, game.Rounds); // 2 traits × (2 players on the cards − 1)
+        Assert.DoesNotContain("p3", new[] { game.First.Id, game.Second.Id });
+        Assert.Throws<HigherRuleException>(() => game.Guess("p3", HigherGuess.First)); // sits the game out
+        game.Guess("p1", HigherGuess.First);
+        game.Guess("p2", HigherGuess.First);
+        Assert.Equal(HigherStage.Revealed, game.Stage); // nobody waits for p3
+    }
+
+    [Fact]
     public void Ratings_must_cover_every_trait_within_the_scale()
     {
         var game = new HigherGame(Three, Traits, new HigherSettings(2), seed: 1);
         Assert.Throws<HigherRuleException>(() => game.Rate("p1", [5]));
         Assert.Throws<HigherRuleException>(() => game.Rate("p1", [5, 11]));
+    }
+
+    [Fact]
+    public void The_finish_screen_gets_everyones_total_after_each_round()
+    {
+        var game = Rated();
+        Assert.Null(game.ForPlayer("p1", Lang.En).Race); // only once the game is over
+        while (game.Stage != HigherStage.Ended)
+        {
+            foreach (var p in Three) game.Guess(p.Id, HigherGuess.First);
+            game.Next();
+        }
+        var race = game.ForPlayer("p1", Lang.En).Race!;
+        Assert.Equal(game.Rounds, race.Rounds.Length);
+        var final = game.Scores.ToDictionary(s => s.PlayerId, s => s.Points);
+        Assert.Equal(race.PlayerIds.Select(id => final[id]), race.Rounds[^1].Totals); // last round = final totals, leader first
+        Assert.True(race.Rounds[^1].Totals.SequenceEqual(race.Rounds[^1].Totals.OrderByDescending(t => t)));
+    }
+
+    [Fact]
+    public void A_race_with_no_scored_round_is_empty()
+    {
+        Assert.Null(ScoreRace.From([]));
     }
 }

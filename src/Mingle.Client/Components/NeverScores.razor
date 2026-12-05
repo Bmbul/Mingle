@@ -33,6 +33,7 @@
     {
         var rank = Scores.Count(x => (ShowPoints ? x.Points : x.Done) > (ShowPoints ? score.Points : score.Done)) + 1;
         <div class="score-line @(rank == 1 && (ShowPoints ? score.Points : score.Done) > 0 ? "lead" : "")">
+            <ScoreBar Points="@(ShowPoints ? score.Points : score.Done)" Max="@(Scores.Max(x => ShowPoints ? x.Points : x.Done))" Round="@(ShowPoints ? score.Round : null)" />
             <span class="rank" aria-hidden="true">@rank</span>
             <span class="grow score-name">@NameOf(score.PlayerId)<span class="muted small">@T["Never_DoneCount", score.Done]</span></span>
             @if (ShowPoints)

@@ -770,4 +770,6 @@
   <data name="Pick_BothKept" xml:space="preserve"><value>Вы оба оставили: {0}</value></data>
   <data name="Lobby_OnlyTwo" xml:space="preserve"><value>Эта игра для двоих.</value></data>
   <data name="Play_WaitingFor" xml:space="preserve"><value>Ждём: {0}</value></data>
+  <data name="Mirror_Skip" xml:space="preserve"><value>Пропустить: {0}</value></data>
+  <data name="Race_Title" xml:space="preserve"><value>Как шла игра</value></data>
 </root>
