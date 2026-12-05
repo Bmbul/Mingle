@@ -15,7 +15,18 @@
     <section class="stack-tight race" aria-label="@T["Race_Title"]">
         <h2 class="label">@T["Race_Title"]</h2>
         <svg viewBox="0 0 @Width @height" class="race-chart" role="img" aria-label="@Summary(race)">
+            @* Points up the left, rounds along the bottom, at round numbers (5, 10, 15…). *@
+            @foreach (var v in Ticks(max))
+            {
+                <line x1="@Left" y1="@F(Y(v))" x2="@(Width - Labels)" y2="@F(Y(v))" class="race-grid" />
+                @Label(Left - 4, Y(v) + 4, "race-round", "text-anchor:end", v.ToString())
+            }
             <line x1="@Left" y1="@Y(0)" x2="@(Width - Labels)" y2="@Y(0)" class="race-axis" />
+            @foreach (var r in Ticks(n))
+            {
+                <line x1="@F(X(r))" y1="@F(Y(0))" x2="@F(X(r))" y2="@F(Y(0) + 4)" class="race-axis" />
+                @Label(X(r), height - 4, "race-round", "text-anchor:middle", r.ToString())
+            }
             @for (var i = race.PlayerIds.Length - 1; i >= 0; i--)
             {
                 // Back to front, so the leader's line is drawn on top.
@@ -31,8 +42,6 @@
                 <circle cx="@F(X(n))" cy="@F(Y(total))" r="3.5" style="fill:@ColorOf(p)" />
                 @Label(X(n) + 8, labelY[p], "race-name", $"fill:{ColorOf(p)}", $"{Short(NameOf(race.PlayerIds[p]))} {total}")
             }
-            @Label(Left, height - 4, "race-round", "", "0")
-            @Label(X(n), height - 4, "race-round", "text-anchor:end", n.ToString())
         </svg>
     </section>
 }
@@ -46,12 +55,21 @@
 
     protected override async Task OnInitializedAsync() => show = (await Configs.GetAsync()).RaceChart;
 
-    private const int Width = 340, MinHeight = 190, Left = 6, Top = 10, Bottom = 22, Labels = 96, LabelGap = 14;
+    private const int Width = 340, MinHeight = 190, Left = 26, Top = 10, Bottom = 22, Labels = 96, LabelGap = 14;
     // One colour per place; past twelve players the colours repeat.
     private static readonly string[] Colors =
         ["#FF6FB5", "#3DDC97", "#A78BFA", "#FFD23F", "#4CC9F0", "#FF7A59", "#90BE6D", "#C77DFF", "#F4A261", "#80ED99", "#E5E5EA", "#F15BB5"];
 
     private static string ColorOf(int place) => Colors[place % Colors.Length];
+
+    /// <summary>0 and round numbers up to <paramref name="max"/>, about four of them: 0, 5, 10, 15, 20.</summary>
+    private static IEnumerable<int> Ticks(int max)
+    {
+        var step = 1;
+        foreach (var s in new[] { 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000 })
+            if ((step = s) * 4 >= max) break;
+        for (var v = 0; v <= max; v += step) yield return v;
+    }
 
     private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
 

@@ -1232,6 +1232,7 @@ a.lobby-suggestion { text-decoration: underline; }
 /* The finish screen's race chart. */
 .race-chart { width: 100%; height: auto; display: block; }
 .race-axis { stroke: var(--border-strong); stroke-width: 1; }
+.race-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
 .race-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .race-name { font-size: 12px; font-weight: 700; }
 .race-round { font-size: 11px; fill: var(--muted); }
