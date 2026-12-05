@@ -808,4 +808,35 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>On the Account page you can delete your account at any time; your email, username and decks are deleted with it.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Sign in</value></data>
   <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Sign in to make your own decks</value></data>
+  <data name="Friends_Title" xml:space="preserve"><value>Friends</value></data>
+  <data name="Friends_Requests" xml:space="preserve"><value>Friend requests</value></data>
+  <data name="Friends_Decline" xml:space="preserve"><value>Decline</value></data>
+  <data name="Friends_Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Friends_Yours" xml:space="preserve"><value>Your friends</value></data>
+  <data name="Friends_None" xml:space="preserve"><value>No friends yet. Add people you played with, or by their username.</value></data>
+  <data name="Friends_Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Friends_Asked" xml:space="preserve"><value>asked</value></data>
+  <data name="Friends_TakeBack" xml:space="preserve"><value>Take back</value></data>
+  <data name="Friends_PlayedWith" xml:space="preserve"><value>Played with lately</value></data>
+  <data name="Friends_Games_One" xml:space="preserve"><value>{0} game together</value></data>
+  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} games together</value></data>
+  <data name="Friends_Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Friends_AddByName" xml:space="preserve"><value>Add by username</value></data>
+  <data name="Friends_Result_sent" xml:space="preserve"><value>Request sent.</value></data>
+  <data name="Friends_Result_friends" xml:space="preserve"><value>You are friends now.</value></data>
+  <data name="Friends_Result_already" xml:space="preserve"><value>Already asked or friends.</value></data>
+  <data name="Friends_Result_self" xml:space="preserve"><value>That is you.</value></data>
+  <data name="Friends_Result_not-found" xml:space="preserve"><value>No one has that username.</value></data>
+  <data name="Friends_Result_offline" xml:space="preserve"><value>No connection. Try again.</value></data>
+  <data name="Friends_Result_too-many" xml:space="preserve"><value>Too many tries. Wait a few minutes.</value></data>
+  <data name="Friends_Result_failed" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
+  <data name="Friends_Invites" xml:space="preserve"><value>{0} invites you to play</value></data>
+  <data name="Friends_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Friends_Join" xml:space="preserve"><value>Join</value></data>
+  <data name="Home_FriendsNeedAccount" xml:space="preserve"><value>Sign in to add friends</value></data>
+  <data name="Friends_InviteButton" xml:space="preserve"><value>Invite friends</value></data>
+  <data name="Friends_NoneToInvite" xml:space="preserve"><value>No friends to invite yet.</value></data>
+  <data name="Friends_Send" xml:space="preserve"><value>Invite</value></data>
+  <data name="Friends_Invited_One" xml:space="preserve"><value>Invited {0} friend.</value></data>
+  <data name="Friends_Invited_Other" xml:space="preserve"><value>Invited {0} friends.</value></data>
 </root>

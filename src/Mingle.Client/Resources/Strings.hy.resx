@@ -808,4 +808,35 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>«Հաշիվ» էջում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ դրա հետ կջնջվեն ձեր էլ. փոստը, օգտանունը և հավաքածուները։</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
   <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Մուտք գործեք՝ հավաքածուներ ստեղծելու համար</value></data>
+  <data name="Friends_Title" xml:space="preserve"><value>Ընկերներ</value></data>
+  <data name="Friends_Requests" xml:space="preserve"><value>Ընկերության հարցումներ</value></data>
+  <data name="Friends_Decline" xml:space="preserve"><value>Մերժել</value></data>
+  <data name="Friends_Accept" xml:space="preserve"><value>Ընդունել</value></data>
+  <data name="Friends_Yours" xml:space="preserve"><value>Ձեր ընկերները</value></data>
+  <data name="Friends_None" xml:space="preserve"><value>Դեռ ընկերներ չկան։ Ավելացրեք նրանց, ում հետ խաղացել եք, կամ օգտանունով։</value></data>
+  <data name="Friends_Remove" xml:space="preserve"><value>Հեռացնել</value></data>
+  <data name="Friends_Asked" xml:space="preserve"><value>հարցված է</value></data>
+  <data name="Friends_TakeBack" xml:space="preserve"><value>Հետ կանչել</value></data>
+  <data name="Friends_PlayedWith" xml:space="preserve"><value>Վերջերս միասին խաղացել եք</value></data>
+  <data name="Friends_Games_One" xml:space="preserve"><value>{0} խաղ միասին</value></data>
+  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} խաղ միասին</value></data>
+  <data name="Friends_Add" xml:space="preserve"><value>Ավելացնել</value></data>
+  <data name="Friends_AddByName" xml:space="preserve"><value>Ավելացնել օգտանունով</value></data>
+  <data name="Friends_Result_sent" xml:space="preserve"><value>Հարցումն ուղարկված է։</value></data>
+  <data name="Friends_Result_friends" xml:space="preserve"><value>Հիմա ընկերներ եք։</value></data>
+  <data name="Friends_Result_already" xml:space="preserve"><value>Արդեն հարցված է կամ ընկերներ եք։</value></data>
+  <data name="Friends_Result_self" xml:space="preserve"><value>Սա դուք եք։</value></data>
+  <data name="Friends_Result_not-found" xml:space="preserve"><value>Այդ օգտանունով մարդ չկա։</value></data>
+  <data name="Friends_Result_offline" xml:space="preserve"><value>Կապ չկա։ Նորից փորձեք։</value></data>
+  <data name="Friends_Result_too-many" xml:space="preserve"><value>Չափազանց շատ փորձեր։ Սպասեք մի քանի րոպե։</value></data>
+  <data name="Friends_Result_failed" xml:space="preserve"><value>Ինչ-որ բան այն չգնաց։ Նորից փորձեք։</value></data>
+  <data name="Friends_Invites" xml:space="preserve"><value>{0} — հրավիրում է խաղալու</value></data>
+  <data name="Friends_Dismiss" xml:space="preserve"><value>Փակել</value></data>
+  <data name="Friends_Join" xml:space="preserve"><value>Միանալ</value></data>
+  <data name="Home_FriendsNeedAccount" xml:space="preserve"><value>Մուտք գործեք՝ ընկերներ ավելացնելու համար</value></data>
+  <data name="Friends_InviteButton" xml:space="preserve"><value>Հրավիրել ընկերների</value></data>
+  <data name="Friends_NoneToInvite" xml:space="preserve"><value>Դեռ հրավիրելու ընկերներ չկան։</value></data>
+  <data name="Friends_Send" xml:space="preserve"><value>Հրավիրել</value></data>
+  <data name="Friends_Invited_One" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
+  <data name="Friends_Invited_Other" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
 </root>

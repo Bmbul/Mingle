@@ -56,7 +56,13 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
         if (View?.Code == code) return true;
 
         var saved = await js.InvokeAsync<string?>("mingle.get", SeatKey(code));
-        if (Seat.Parse(saved) is not { } seat) return false;
+        if (Seat.Parse(saved) is not { } seat)
+        {
+            // No seat saved on this phone: a signed-in player may have one from another phone.
+            if (await (await Hub()).InvokeAsync<JoinResult?>(nameof(IGameHub.RejoinAccount), code) is not { } mine) return false;
+            await Remember(mine);
+            return true;
+        }
 
         var ok = await (await Hub()).InvokeAsync<bool>(nameof(IGameHub.Rejoin), code, seat.PlayerId, seat.Token);
         if (ok)

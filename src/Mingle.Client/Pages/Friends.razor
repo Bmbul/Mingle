@@ -1,0 +1,145 @@
+@page "/friends"
+@inject Text T
+@inject FriendsService FriendApi
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* Friends: requests to answer, the friends themselves, people you played with lately (to add), and adding someone by
+   their exact username. Friends can invite each other to online rooms. *@
+
+<PageTitle>@T["Friends_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Friends_Title"]</h1>
+</header>
+
+<main class="main">
+    @if (lists is null)
+    {
+        <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else
+    {
+        @if (lists.Incoming.Count > 0)
+        {
+            <section class="stack-tight">
+                <h2 class="label">@T["Friends_Requests"]</h2>
+                @foreach (var f in lists.Incoming)
+                {
+                    var id = f.Id;
+                    <div class="friend-row">
+                        <span class="friend-initial">@Initial(f.Username)</span>
+                        <span class="grow row-title">@f.Username</span>
+                        <button class="btn2 small-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.RemoveAsync(id))">@T["Friends_Decline"]</button>
+                        <button class="btn small-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.AcceptAsync(id))">@T["Friends_Accept"]</button>
+                    </div>
+                }
+            </section>
+        }
+
+        <section class="stack-tight">
+            <h2 class="label">@T["Friends_Yours"]</h2>
+            @if (lists.Friends.Count == 0)
+            {
+                <p class="muted small">@T["Friends_None"]</p>
+            }
+            @foreach (var f in lists.Friends)
+            {
+                var id = f.Id;
+                <div class="friend-row">
+                    <span class="friend-initial on">@Initial(f.Username)</span>
+                    <span class="grow row-title">@f.Username</span>
+                    @if (confirmRemove == id)
+                    {
+                        <button class="text-btn" @onclick="() => confirmRemove = null">@T["End_Cancel"]</button>
+                        <button class="text-btn account-delete" disabled="@busy" @onclick="() => Run(() => FriendApi.RemoveAsync(id))">@T["Friends_Remove"]</button>
+                    }
+                    else
+                    {
+                        <button class="icon" aria-label="@T["Friends_Remove"]" @onclick="() => confirmRemove = id"><Icon Name="close" Size="18" /></button>
+                    }
+                </div>
+            }
+            @foreach (var f in lists.Outgoing)
+            {
+                var id = f.Id;
+                <div class="friend-row">
+                    <span class="friend-initial">@Initial(f.Username)</span>
+                    <span class="grow"><span class="row-title">@f.Username</span> <span class="muted small">@T["Friends_Asked"]</span></span>
+                    <button class="text-btn" disabled="@busy" @onclick="() => Run(() => FriendApi.RemoveAsync(id))">@T["Friends_TakeBack"]</button>
+                </div>
+            }
+        </section>
+
+        @if (lists.PlayedWith.Count > 0)
+        {
+            <section class="stack-tight">
+                <h2 class="label">@T["Friends_PlayedWith"]</h2>
+                @foreach (var p in lists.PlayedWith)
+                {
+                    var id = p.Id;
+                    <div class="friend-row">
+                        <span class="friend-initial">@Initial(p.Username)</span>
+                        <span class="grow"><span class="row-title">@p.Username</span> <span class="muted small">@T.Plural("Friends_Games", p.Games)</span></span>
+                        <button class="btn2 small-btn" disabled="@busy" @onclick="() => Add(id: id)">@T["Friends_Add"]</button>
+                    </div>
+                }
+            </section>
+        }
+
+        <section class="stack">
+            <h2 class="label">@T["Friends_AddByName"]</h2>
+            <form class="row gap" @onsubmit="() => Add(username: newName)" @onsubmit:preventDefault>
+                <input class="field grow" autocomplete="off" maxlength="24" placeholder="@T["Account_Username"]" aria-label="@T["Friends_AddByName"]" @bind="newName" />
+                <button class="btn2" type="submit" disabled="@(busy || string.IsNullOrWhiteSpace(newName))">@T["Friends_Add"]</button>
+            </form>
+            @if (message is not null)
+            {
+                <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
+            }
+        </section>
+    }
+</main>
+
+@code {
+    private FriendsOverview? lists;
+    private bool busy;
+    private string newName = "";
+    private string? confirmRemove;
+    private string? message;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Friends belong to an account: a guest signs in first and comes back here.
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=friends", replace: true);
+            return;
+        }
+        lists = await FriendApi.ListAsync() ?? new([], [], [], []);
+    }
+
+    private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
+
+    private async Task Add(string? username = null, string? id = null)
+    {
+        busy = true;
+        var result = await FriendApi.RequestAsync(username, id);
+        (message, failed) = (T[$"Friends_Result_{result}"], result is not ("sent" or "friends" or "already"));
+        if (!failed) newName = "";
+        lists = await FriendApi.ListAsync() ?? lists;
+        busy = false;
+    }
+
+    private async Task Run(Func<Task<bool>> call)
+    {
+        busy = true;
+        message = null;
+        if (!await call()) (message, failed) = (T["Account_Error_failed"], true);
+        confirmRemove = null;
+        lists = await FriendApi.ListAsync() ?? lists;
+        busy = false;
+    }
+}

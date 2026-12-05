@@ -42,4 +42,21 @@ public class GameConfigTests
         room.Join("Arman", Lang.En, "c-arman");
         Assert.Throws<RoomException>(() => room.Join("Lilit", Lang.Hy, "c-lilit"));
     }
+
+    [Fact]
+    public void A_signed_in_player_gets_their_own_seat_back_from_another_phone()
+    {
+        var room = new Room("ABCD", new ManualClock());
+        var ani = Guid.NewGuid();
+        var seat = room.Join("Ani", Lang.Hy, "phone-1", ani);
+        room.Join("Arman", Lang.En, "phone-2");
+        room.Disconnect("phone-1");
+
+        var again = room.Join("Ani 2", Lang.Hy, "phone-3", ani); // a second phone, same account
+        Assert.Equal(seat.Id, again.Id);
+        Assert.Equal("Ani", again.Name); // the seat keeps its name
+        Assert.Equal(seat.Id, room.RejoinAccount(ani, "phone-4")!.Id);
+        Assert.Null(room.RejoinAccount(Guid.NewGuid(), "phone-5")); // no seat for another account
+        Assert.Equal([ani], room.AccountIds()); // the guest has none
+    }
 }

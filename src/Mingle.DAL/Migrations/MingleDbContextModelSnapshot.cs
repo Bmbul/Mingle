@@ -658,6 +658,42 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("deck_cards", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.Friendship", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Accepted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("accepted");
+
+                    b.Property<Guid>("AddresseeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("addressee_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requester_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_friendships");
+
+                    b.HasIndex("AddresseeId")
+                        .HasDatabaseName("ix_friendships_addressee_id");
+
+                    b.HasIndex("RequesterId", "AddresseeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_friendships_requester_id_addressee_id");
+
+                    b.ToTable("friendships", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.LibraryStory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -710,6 +746,70 @@ namespace Mingle.DAL.Migrations
                         .HasDatabaseName("ix_stories_lang");
 
                     b.ToTable("stories", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.PlayPartner", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("PartnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("partner_id");
+
+                    b.Property<int>("Games")
+                        .HasColumnType("integer")
+                        .HasColumnName("games");
+
+                    b.Property<DateTimeOffset>("LastPlayedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_played_at");
+
+                    b.HasKey("AccountId", "PartnerId")
+                        .HasName("pk_play_partners");
+
+                    b.HasIndex("PartnerId")
+                        .HasDatabaseName("ix_play_partners_partner_id");
+
+                    b.ToTable("play_partners", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("FromId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_id");
+
+                    b.Property<string>("RoomCode")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("room_code");
+
+                    b.Property<Guid>("ToId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_room_invites");
+
+                    b.HasIndex("FromId")
+                        .HasDatabaseName("ix_room_invites_from_id");
+
+                    b.HasIndex("ToId", "CreatedAt")
+                        .HasDatabaseName("ix_room_invites_to_id_created_at");
+
+                    b.ToTable("room_invites", (string)null);
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Topic", b =>
@@ -877,6 +977,57 @@ namespace Mingle.DAL.Migrations
                         .HasConstraintName("fk_deck_cards_decks_deck_id");
 
                     b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.Friendship", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AddresseeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_friendships_accounts_addressee_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_friendships_accounts_requester_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.PlayPartner", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_play_partners_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("PartnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_play_partners_accounts_partner_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("FromId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_room_invites_accounts_from_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ToId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_room_invites_accounts_to_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>

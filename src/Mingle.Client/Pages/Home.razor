@@ -3,6 +3,8 @@
 @inject GameSession Session
 @inject RecentGames Recents
 @inject AccountService Accounts
+@inject FriendsService Friends
+@implements IDisposable
 
 <PageTitle>Mingle</PageTitle>
 
@@ -24,6 +26,17 @@
             <LangPicker />
         </span>
     </header>
+
+    @* Friends' invitations to their online rooms: tap to join. *@
+    @foreach (var invite in invites)
+    {
+        var inv = invite;
+        <div class="card invite-card" role="status">
+            <span class="grow">@T["Friends_Invites", inv.From]</span>
+            <button class="icon" aria-label="@T["Friends_Dismiss"]" @onclick="() => Dismiss(inv)"><Icon Name="close" Size="18" /></button>
+            <a class="btn small-btn" href="@($"join/{inv.RoomCode}")">@T["Friends_Join"]</a>
+        </div>
+    }
 
     @if (Session.InProgress)
     {
@@ -89,14 +102,43 @@
         }
         <Icon Name="forward" Size="20" />
     </a>
+    <a class="link-row @(Accounts.Me is null ? "locked" : "")" href="@(Accounts.Me is null ? "account?next=friends" : "friends")">
+        @if (Accounts.Me is null)
+        {
+            <Icon Name="lock" Size="20" />
+            <span class="grow link-row-text">
+                <span>@T["Friends_Title"]</span>
+                <span class="muted small">@T["Home_FriendsNeedAccount"]</span>
+            </span>
+        }
+        else
+        {
+            <span>@T["Friends_Title"]</span>
+        }
+        <Icon Name="forward" Size="20" />
+    </a>
 </main>
 
 @code {
     private IReadOnlyList<RecentGames.Entry> recent = [];
+    private List<InviteInfo> invites = [];
+    // While home is open, friends' invitations are checked every half minute (there are no push notifications).
+    private Timer? poll;
 
     protected override async Task OnInitializedAsync()
     {
         recent = await Recents.GetAsync();
-        await Accounts.GetAsync(); // who is signed in shows in the corner once the server answers
+        if (await Accounts.GetAsync() is null) return; // the corner shows who is signed in once the server answers
+        invites = await Friends.InvitesAsync();
+        poll = new Timer(_ => InvokeAsync(async () => { invites = await Friends.InvitesAsync(); StateHasChanged(); }),
+            null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
     }
+
+    private async Task Dismiss(InviteInfo invite)
+    {
+        invites.Remove(invite);
+        await Friends.DismissAsync(invite.Id);
+    }
+
+    public void Dispose() => poll?.Dispose();
 }

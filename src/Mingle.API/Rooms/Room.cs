@@ -58,10 +58,13 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         get { lock (gate) return members.Any(m => m.Connected); }
     }
 
-    public RoomMember Join(string name, Lang lang, string connectionId)
+    /// <param name="accountId">The signed-in account, if any: an account already in the room gets its own seat back
+    /// (from another phone, even mid-game) instead of a second one.</param>
+    public RoomMember Join(string name, Lang lang, string connectionId, Guid? accountId = null)
     {
         lock (gate)
         {
+            if (TakeBackSeat(accountId, connectionId) is { } seat) return seat;
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
             if (members.Count >= this.config.MaxPlayers) throw new RoomException("The room is full.");
 
@@ -69,7 +72,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (trimmed.Length == 0) throw new RoomException("Enter your name.");
             if (trimmed.Length > MaxNameLength) trimmed = trimmed[..MaxNameLength];
 
-            var member = new RoomMember(Guid.NewGuid().ToString("N")[..12], trimmed, lang, RoomCodes.NewToken());
+            var member = new RoomMember(Guid.NewGuid().ToString("N")[..12], trimmed, lang, RoomCodes.NewToken()) { AccountId = accountId };
             member.Connections.Add(connectionId);
             if (!topicPool.IsEmpty) member.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
             members.Add(member);
@@ -77,6 +80,27 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             Touch();
             return member;
         }
+    }
+
+    /// <summary>An account's seat in this room, back on this connection; null when the account has no seat here.</summary>
+    public RoomMember? RejoinAccount(Guid accountId, string connectionId)
+    {
+        lock (gate) return TakeBackSeat(accountId, connectionId);
+    }
+
+    /// <summary>The signed-in accounts seated here (for "played with" and for checking who may invite to this room).</summary>
+    public IReadOnlyList<Guid> AccountIds()
+    {
+        lock (gate) return [.. members.Where(m => !m.Left && m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()];
+    }
+
+    private RoomMember? TakeBackSeat(Guid? accountId, string connectionId)
+    {
+        if (accountId is null || members.FirstOrDefault(m => m.AccountId == accountId) is not { } member) return null;
+        member.Connections.Add(connectionId);
+        member.Left = false;
+        Touch();
+        return member;
     }
 
     /// <summary>Puts a returning player back in their seat. False if the seat or token does not match.</summary>

@@ -1263,3 +1263,11 @@ a.lobby-suggestion { text-decoration: underline; }
 .text-btn.account-delete { color: #FF8A8A; }
 .link-row-text { display: flex; flex-direction: column; gap: 2px; }
 .link-row.locked { gap: 12px; }
+
+/* Friends: a row per person with their initial; invitations on the home screen; the lobby's invite list. */
+.friend-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); }
+.friend-initial { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; border: 1px solid var(--border-strong); flex: none; }
+.friend-initial.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.card.invite-card { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 10px 12px; text-align: left; border-color: var(--accent); }
+.invite-list { max-height: 50vh; overflow-y: auto; }

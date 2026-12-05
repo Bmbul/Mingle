@@ -1,0 +1,63 @@
+using System.Net;
+using System.Net.Http.Json;
+using Mingle.Contracts;
+
+namespace Mingle.Client.Services;
+
+/// <summary>The friends API, for the signed-in account: friends, requests, suggestions and room invitations.</summary>
+public sealed class FriendsService(HttpClient http)
+{
+    private static readonly FriendJsonContext Json = FriendJsonContext.Default;
+
+    public async Task<FriendsOverview?> ListAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/friends", Json.FriendsOverview); }
+        catch (HttpRequestException) { return null; }
+    }
+
+    /// <summary>Asks someone to be friends; answers <c>sent</c>, <c>friends</c>, <c>already</c>, <c>self</c>, <c>not-found</c> or <c>offline</c>.</summary>
+    public async Task<string> RequestAsync(string? username = null, string? id = null)
+    {
+        try
+        {
+            using var response = await http.PostAsync("api/friends/requests", JsonContent.Create(new FriendRequestBody(username, id), Json.FriendRequestBody));
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) return "too-many";
+            return (await response.Content.ReadFromJsonAsync(Json.FriendRequestOutcome))?.Result ?? "failed";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return "offline"; }
+    }
+
+    public Task<bool> AcceptAsync(string id) => SendAsync(HttpMethod.Post, $"api/friends/{id}/accept");
+
+    /// <summary>Declines, takes back a request, or ends a friendship.</summary>
+    public Task<bool> RemoveAsync(string id) => SendAsync(HttpMethod.Delete, $"api/friends/{id}");
+
+    /// <summary>Invites friends to the room you are in; how many were invited, or null when it failed.</summary>
+    public async Task<int?> InviteAsync(string roomCode, IReadOnlyCollection<string> friendIds)
+    {
+        try
+        {
+            using var response = await http.PostAsync("api/friends/invites", JsonContent.Create(new InviteBody(roomCode, [.. friendIds]), Json.InviteBody));
+            return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync(Json.Int32) : null;
+        }
+        catch (HttpRequestException) { return null; }
+    }
+
+    public async Task<List<InviteInfo>> InvitesAsync()
+    {
+        try
+        {
+            using var response = await http.GetAsync("api/friends/invites");
+            return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync(Json.ListInviteInfo) ?? [] : [];
+        }
+        catch (HttpRequestException) { return []; }
+    }
+
+    public Task<bool> DismissAsync(string inviteId) => SendAsync(HttpMethod.Delete, $"api/friends/invites/{inviteId}");
+
+    private async Task<bool> SendAsync(HttpMethod method, string path)
+    {
+        try { using var response = await http.SendAsync(new HttpRequestMessage(method, path)); return response.IsSuccessStatusCode; }
+        catch (HttpRequestException) { return false; }
+    }
+}

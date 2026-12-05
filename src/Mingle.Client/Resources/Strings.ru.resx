@@ -817,4 +817,39 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>На странице «Аккаунт» вы в любой момент можете удалить аккаунт; вместе с ним удаляются ваша почта, имя и колоды.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
   <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Войдите, чтобы создавать свои колоды</value></data>
+  <data name="Friends_Title" xml:space="preserve"><value>Друзья</value></data>
+  <data name="Friends_Requests" xml:space="preserve"><value>Заявки в друзья</value></data>
+  <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>
+  <data name="Friends_Accept" xml:space="preserve"><value>Принять</value></data>
+  <data name="Friends_Yours" xml:space="preserve"><value>Ваши друзья</value></data>
+  <data name="Friends_None" xml:space="preserve"><value>Пока нет друзей. Добавьте тех, с кем играли, или по имени пользователя.</value></data>
+  <data name="Friends_Remove" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Friends_Asked" xml:space="preserve"><value>заявка отправлена</value></data>
+  <data name="Friends_TakeBack" xml:space="preserve"><value>Отозвать</value></data>
+  <data name="Friends_PlayedWith" xml:space="preserve"><value>Недавно играли вместе</value></data>
+  <data name="Friends_Games_One" xml:space="preserve"><value>{0} игра вместе</value></data>
+  <data name="Friends_Games_Few" xml:space="preserve"><value>{0} игры вместе</value></data>
+  <data name="Friends_Games_Many" xml:space="preserve"><value>{0} игр вместе</value></data>
+  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} игры вместе</value></data>
+  <data name="Friends_Add" xml:space="preserve"><value>Добавить</value></data>
+  <data name="Friends_AddByName" xml:space="preserve"><value>Добавить по имени пользователя</value></data>
+  <data name="Friends_Result_sent" xml:space="preserve"><value>Заявка отправлена.</value></data>
+  <data name="Friends_Result_friends" xml:space="preserve"><value>Теперь вы друзья.</value></data>
+  <data name="Friends_Result_already" xml:space="preserve"><value>Заявка уже есть или вы уже друзья.</value></data>
+  <data name="Friends_Result_self" xml:space="preserve"><value>Это вы.</value></data>
+  <data name="Friends_Result_not-found" xml:space="preserve"><value>Пользователя с таким именем нет.</value></data>
+  <data name="Friends_Result_offline" xml:space="preserve"><value>Нет связи. Попробуйте ещё раз.</value></data>
+  <data name="Friends_Result_too-many" xml:space="preserve"><value>Слишком много попыток. Подождите несколько минут.</value></data>
+  <data name="Friends_Result_failed" xml:space="preserve"><value>Что-то пошло не так. Попробуйте ещё раз.</value></data>
+  <data name="Friends_Invites" xml:space="preserve"><value>{0} зовёт вас играть</value></data>
+  <data name="Friends_Dismiss" xml:space="preserve"><value>Скрыть</value></data>
+  <data name="Friends_Join" xml:space="preserve"><value>Присоединиться</value></data>
+  <data name="Home_FriendsNeedAccount" xml:space="preserve"><value>Войдите, чтобы добавлять друзей</value></data>
+  <data name="Friends_InviteButton" xml:space="preserve"><value>Пригласить друзей</value></data>
+  <data name="Friends_NoneToInvite" xml:space="preserve"><value>Пока некого пригласить.</value></data>
+  <data name="Friends_Send" xml:space="preserve"><value>Пригласить</value></data>
+  <data name="Friends_Invited_One" xml:space="preserve"><value>Приглашён {0} друг.</value></data>
+  <data name="Friends_Invited_Few" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
+  <data name="Friends_Invited_Many" xml:space="preserve"><value>Приглашено {0} друзей.</value></data>
+  <data name="Friends_Invited_Other" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
 </root>

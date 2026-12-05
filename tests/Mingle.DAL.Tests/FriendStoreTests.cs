@@ -1,0 +1,71 @@
+using Mingle.DAL.Entities;
+
+namespace Mingle.DAL.Tests;
+
+[Collection(PostgresCollection.Name)]
+public class FriendStoreTests(PostgresFixture postgres)
+{
+    private static async Task<Guid> AccountAsync(MingleDbContext db, string name)
+    {
+        var account = new Account { UserName = name, NormalizedUserName = name.ToUpperInvariant(), Email = $"{name}@example.com" };
+        db.Users.Add(account);
+        await db.SaveChangesAsync();
+        return account.Id;
+    }
+
+    [Fact]
+    public async Task A_request_becomes_a_friendship_once_accepted_and_played_with_suggests_the_rest()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new FriendStore(db);
+        var (ani, arman, lilit) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Lilit"));
+        var now = DateTimeOffset.UtcNow;
+
+        await store.RecordPlayedAsync([ani, arman, lilit], now);
+        await store.RecordPlayedAsync([ani, lilit], now.AddMinutes(5));
+        var lists = await store.ListAsync(ani);
+        Assert.Equal(["Lilit", "Arman"], lists.PlayedWith.Select(p => p.Username)); // most recent first
+        Assert.Equal(2, lists.PlayedWith[0].Games);
+
+        Assert.Equal(FriendRequestResult.Sent, await store.RequestAsync(ani, "arman")); // any letter case
+        Assert.Equal(FriendRequestResult.Already, await store.RequestAsync(ani, arman));
+        Assert.Equal(FriendRequestResult.NotFound, await store.RequestAsync(ani, "nobody"));
+        Assert.Equal(FriendRequestResult.Self, await store.RequestAsync(ani, ani));
+        Assert.Equal("Ani", Assert.Single((await store.ListAsync(arman)).Incoming).Username);
+        Assert.False(await store.AreFriendsAsync(ani, arman));
+
+        Assert.True(await store.AcceptAsync(arman, ani));
+        Assert.True(await store.AreFriendsAsync(arman, ani));
+        lists = await store.ListAsync(ani);
+        Assert.Equal("Arman", Assert.Single(lists.Friends).Username);
+        Assert.Equal("Lilit", Assert.Single(lists.PlayedWith).Username); // a friend is no longer a suggestion
+
+        // Asking someone who already asked me makes us friends at once.
+        await store.RequestAsync(lilit, ani);
+        Assert.Equal(FriendRequestResult.BecameFriends, await store.RequestAsync(ani, lilit));
+
+        await store.RemoveAsync(ani, arman);
+        Assert.False(await store.AreFriendsAsync(ani, arman));
+    }
+
+    [Fact]
+    public async Task Only_friends_get_invites_and_they_fade_after_a_while()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new FriendStore(db);
+        var (ani, arman, stranger) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Stranger"));
+        await store.RequestAsync(ani, arman);
+        await store.AcceptAsync(arman, ani);
+        var now = DateTimeOffset.UtcNow;
+
+        Assert.Equal(1, await store.InviteAsync(ani, "ABCD", [arman, stranger], now));
+        Assert.Equal(1, await store.InviteAsync(ani, "ABCD", [arman], now.AddMinutes(1))); // again: still one invite
+        var invite = Assert.Single(await store.InvitesAsync(arman, now.AddMinutes(2)));
+        Assert.Equal(("Ani", "ABCD"), (invite.From, invite.RoomCode));
+        Assert.Empty(await store.InvitesAsync(stranger, now));
+        Assert.Empty(await store.InvitesAsync(arman, now + FriendStore.InviteLife + TimeSpan.FromMinutes(5)));
+
+        await store.DismissAsync(arman, invite.Id);
+        Assert.Empty(await store.InvitesAsync(arman, now.AddMinutes(2)));
+    }
+}

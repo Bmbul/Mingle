@@ -107,6 +107,8 @@ public interface IGameHub
     Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings);
     Task<JoinResult> JoinRoom(string code, string name, Lang lang);
     Task<bool> Rejoin(string code, string playerId, string token);
+    /// <summary>Signed in: your own seat in the room, on this phone; null when your account has no seat there.</summary>
+    Task<JoinResult?> RejoinAccount(string code);
     Task UpdateSettings(RoomSettings settings);
     /// <summary>Picks the deck you bring to an "Everyone's decks" game; null takes it back.</summary>
     Task BringDeck(string? deckId);

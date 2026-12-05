@@ -14,6 +14,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IStorySource, DbStorySource>();
         services.AddScoped<UserDeckStore>();
         services.AddScoped<StarterDeckStore>();
+        services.AddScoped<FriendStore>();
         return services;
     }
 

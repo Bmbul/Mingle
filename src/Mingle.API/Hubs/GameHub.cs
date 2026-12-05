@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, FriendStore friends, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -23,7 +23,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         await LeavePreviousRoom();
         var room = rooms.Create();
         room.UseTopics(await topics.GetPickableTopicsAsync(Context.ConnectionAborted), Random.Shared.Next());
-        var member = Guard(() => room.Join(name, lang, Context.ConnectionId));
+        var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
         Guard(() => room.UpdateSettings(member.Id, settings));
         Bind(room, member.Id);
         await Broadcast(room);
@@ -34,11 +34,26 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     {
         var room = rooms.Find(code) ?? throw new HubException("Room not found.");
         await LeavePreviousRoom(room);
-        var member = Guard(() => room.Join(name, lang, Context.ConnectionId));
+        var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
         Bind(room, member.Id);
         await Broadcast(room);
         return new JoinResult(room.Code, member.Id, member.Token);
     }
+
+    /// <summary>A signed-in player's own seat in this room, on this phone (it may have joined from another one); null if none.</summary>
+    public async Task<JoinResult?> RejoinAccount(string code)
+    {
+        var room = rooms.Find(code);
+        if (room is null || Account is not { } account) return null;
+        await LeavePreviousRoom(room);
+        if (room.RejoinAccount(account, Context.ConnectionId) is not { } member) return null;
+        Bind(room, member.Id);
+        await Broadcast(room);
+        return new JoinResult(room.Code, member.Id, member.Token);
+    }
+
+    /// <summary>The signed-in account on this connection (from the sign-in cookie), or null for a guest.</summary>
+    private Guid? Account => Context.User is { } user ? Controllers.AccountController.AccountId(user) : null;
 
     public async Task<bool> Rejoin(string code, string playerId, string token)
     {
@@ -79,6 +94,23 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.GetManyAsync(userDeckIds, Context.ConnectionAborted));
         Guard(() => room.Start(me, available, Random.Shared.Next()));
         await Broadcast(room);
+        await RecordPlayed(room);
+    }
+
+    /// <summary>Signed-in players in a game that starts played together: they show up as friend suggestions.</summary>
+    private async Task RecordPlayed(Room room)
+    {
+        var accounts = room.AccountIds();
+        if (accounts.Count < 2) return;
+        try
+        {
+            await friends.RecordPlayedAsync(accounts, clock.GetUtcNow(), Context.ConnectionAborted);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Suggestions are a nicety: a database hiccup must not spoil the game.
+            log.LogWarning(ex, "Could not record who played together.");
+        }
     }
 
     /// <summary>
@@ -89,6 +121,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     {
         var (picked, languages, playerCount, depths) = Guard(() => room.BeginWriting(me));
         await Broadcast(room);
+        await RecordPlayed(room);
 
         var seed = Random.Shared.Next();
         try

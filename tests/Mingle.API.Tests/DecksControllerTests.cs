@@ -25,6 +25,16 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public async Task Friends_and_invitations_need_an_account()
+    {
+        var guest = app.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync("api/friends")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync("api/friends/invites")).StatusCode);
+        var invite = await guest.PostAsJsonAsync("api/friends/invites", new { roomCode = "ABCD", friendIds = Array.Empty<string>() });
+        Assert.Equal(HttpStatusCode.Unauthorized, invite.StatusCode);
+    }
+
+    [Fact]
     public async Task Writing_cards_needs_a_theme_and_says_when_ai_is_off()
     {
         var http = TestSignIn.SignedIn(app.CreateClient());

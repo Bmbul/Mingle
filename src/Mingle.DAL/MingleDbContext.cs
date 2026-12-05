@@ -18,6 +18,9 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options)
     public DbSet<DeckCard> DeckCards => Set<DeckCard>();
     public DbSet<LibraryStory> Stories => Set<LibraryStory>();
     public DbSet<AppSetting> Settings => Set<AppSetting>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
+    public DbSet<PlayPartner> PlayPartners => Set<PlayPartner>();
+    public DbSet<RoomInvite> RoomInvites => Set<RoomInvite>();
     /// <summary>The keys sign-in cookies are encrypted with, kept here so a deploy does not sign everyone out.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

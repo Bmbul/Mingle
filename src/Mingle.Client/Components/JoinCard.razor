@@ -2,6 +2,7 @@
 @inject RoomClient Rooms
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject AccountService Accounts
 
 @* Join a room from one card: the code first; once there is one, your name and Join appear below it. *@
 <form class="join-card @(Open ? "open" : "")" @onsubmit="JoinRoom" @onsubmit:preventDefault>
@@ -41,7 +42,9 @@
     protected override async Task OnInitializedAsync()
     {
         code = (Code ?? "").ToUpperInvariant();
-        name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") ?? "";
+        // The last name used in a room on this phone; on a new phone, the account's username.
+        name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } saved ? saved
+            : (await Accounts.GetAsync())?.Username ?? "";
 
         // Already sitting in this room on this device: go straight back in.
         if (Clean.Length == 4 && await TryRejoin()) Nav.NavigateTo($"room/{Clean}", replace: true);

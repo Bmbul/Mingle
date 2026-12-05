@@ -11,6 +11,7 @@
 @inject NeverSession NeverGames
 @inject ContentService Content
 @inject ConfigService Configs
+@inject AccountService Accounts
 @inject NavigationManager Nav
 @inject RoomClient Rooms
 @inject IJSRuntime JS
@@ -658,8 +659,10 @@
         else if (!Online && Group)
             while (players.Count < 3) players.Add(new PlayerRow());
 
-        if (Online && await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName && string.IsNullOrWhiteSpace(players[0].Name))
-            players[0].Name = savedName;
+        // Your name in an online room: the last one used on this phone, or on a new phone your account's username.
+        if (Online && string.IsNullOrWhiteSpace(players[0].Name))
+            players[0].Name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName ? savedName
+                : (await Accounts.GetAsync())?.Username ?? "";
 
         if (Chosen is { } chosen) PickMode(chosen.Id);
     }

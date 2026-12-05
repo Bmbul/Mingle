@@ -5,6 +5,7 @@
 @inject ContentService Content
 @inject NavigationManager Nav
 @inject AccountService Accounts
+@inject FriendsService Friends
 @inject IJSRuntime JS
 
 <PageTitle>@Code · Mingle</PageTitle>
@@ -31,11 +32,48 @@ else if (room.Stage == RoomStage.Lobby)
             <p class="room-code-label">@T["Join_Code"]</p>
             <p class="room-code" aria-label="@string.Join(" ", room.Code.ToCharArray())">@room.Code</p>
             <button class="room-share" @onclick="Share"><Icon Name="share" Size="18" />@T["Lobby_Share"]</button>
+            @if (Accounts.Me is not null)
+            {
+                <button class="room-share" @onclick="OpenInvite"><Icon Name="people" Size="18" />@T["Friends_InviteButton"]</button>
+            }
             @if (shareNote is not null)
             {
                 <p class="small center" role="status">@shareNote</p>
             }
         </div>
+        @if (inviteFriends is { } friendList)
+        {
+            @* Friends see the invitation on their home screen and join with one tap. *@
+            <div class="sheet-backdrop" @onclick="() => inviteFriends = null"></div>
+            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="invite-title">
+                <h2 id="invite-title" class="h2">@T["Friends_InviteButton"]</h2>
+                @if (friendList.Count == 0)
+                {
+                    <p class="muted">@T["Friends_NoneToInvite"]</p>
+                    <a class="btn2" href="friends">@T["Friends_Title"]</a>
+                }
+                else
+                {
+                    <div class="stack-tight invite-list">
+                        @foreach (var f in friendList)
+                        {
+                            var id = f.Id;
+                            var on = invitePicks.Contains(id);
+                            <button class="check-row @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
+                                    @onclick="() => { if (!invitePicks.Remove(id)) invitePicks.Add(id); }">@f.Username</button>
+                        }
+                    </div>
+                    @if (inviteNote is not null)
+                    {
+                        <p class="small" role="status">@inviteNote</p>
+                    }
+                    <div class="row gap">
+                        <button class="btn2 grow" @onclick="() => inviteFriends = null">@T["End_Close"]</button>
+                        <button class="btn grow" disabled="@(invitePicks.Count == 0)" @onclick="() => SendInvites(room.Code)">@T["Friends_Send"]</button>
+                    </div>
+                }
+            </div>
+        }
         <div class="lobby-game" style="--tile:@game.Color">
             <span class="lobby-game-icon"><Icon Name="@game.Icon" Size="22" /></span>
             <span class="row-title grow">@T[game.NameKey]</span>
@@ -361,11 +399,30 @@ else if (room.Summary is { } summary)
     private bool confirmEnd;
     private ImmutableArray<Deck> decks = [];
     private string? shareNote;
+    // The "Invite friends" sheet: the friends to pick from (null when closed), the ones picked, and how it went.
+    private List<FriendInfo>? inviteFriends;
+    private readonly HashSet<string> invitePicks = [];
+    private string? inviteNote;
+
+    private async Task OpenInvite()
+    {
+        invitePicks.Clear();
+        inviteNote = null;
+        inviteFriends = (await Friends.ListAsync())?.Friends ?? [];
+    }
+
+    private async Task SendInvites(string code)
+    {
+        var sent = await Friends.InviteAsync(code, invitePicks);
+        inviteNote = sent is { } n ? T.Plural("Friends_Invited", n) : T["Account_Error_failed"];
+        if (sent is not null) invitePicks.Clear();
+    }
 
     protected override async Task OnInitializedAsync()
     {
         Rooms.Changed += OnChanged;
         Code = Code.ToUpperInvariant();
+        await Accounts.GetAsync(); // signed-in players can invite friends from the lobby
 
         bool seated;
         try { seated = await Rooms.RejoinSaved(Code); }
