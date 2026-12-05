@@ -52,7 +52,7 @@ public sealed class OddRuleException(string message) : Exception(message);
 /// different question. Online everyone types and votes on their own phone, with points; on one phone
 /// (<c>votes: false</c>) answers are said out loud and the group picks who to accuse. Not thread-safe.
 /// </summary>
-public sealed class OddGame
+public sealed class OddGame : IPlaysCards
 {
     public const int MinPlayers = 3;
     /// <summary>Two different-question players need a group where they are still the few.</summary>
@@ -77,18 +77,21 @@ public sealed class OddGame
     public bool Votes { get; }
     public OddStage Stage { get; private set; } = OddStage.Answering;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
     public ImmutableArray<Player> Players => players;
     /// <summary>How many players get the different question each round.</summary>
     public int OddCount => Settings.TwoOdd && players.Length >= MinPlayersForTwo ? 2 : 1;
 
-    public OddGame(IEnumerable<Player> players, IEnumerable<Card> pool, OddSettings settings, int seed, bool votes = true)
+    public OddGame(IEnumerable<Player> players, IEnumerable<Card> pool, OddSettings settings, int seed, bool votes = true, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new OddRuleException($"At least {MinPlayers} players are needed.");
         random = new Random(seed);
         cards = [.. pool.Where(c => c.KindId == CardKinds.OddPair.Id).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Max(1, settings.Rounds))];
+            .Freshest(fresh, random).Take(Math.Max(1, settings.Rounds))];
         if (cards.IsEmpty) throw new OddRuleException("The chosen decks have no question pairs.");
         Settings = settings;
         Votes = votes;

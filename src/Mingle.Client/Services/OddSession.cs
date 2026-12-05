@@ -7,7 +7,7 @@ namespace Mingle.Client.Services;
 /// "Who got a different question?" on one phone: the phone goes round so each player reads their question in secret,
 /// everyone answers out loud, then the group accuses someone and the questions are revealed.
 /// </summary>
-public sealed class OddSession
+public sealed class OddSession(PlayedCards played)
 {
     private ImmutableArray<Card> pool = [];
     private OddSettings settings = new();
@@ -27,7 +27,8 @@ public sealed class OddSession
 
     public void Restart()
     {
-        Game = new OddGame(Players, pool, settings, Random.Shared.Next(), votes: false);
+        var game = Game = new OddGame(Players, pool, settings, Random.Shared.Next(), votes: false, fresh: played.Freshness);
+        played.Track(() => game.PlayedCardIds);
         Read = 0;
     }
 

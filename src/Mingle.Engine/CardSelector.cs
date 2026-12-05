@@ -7,7 +7,8 @@ public sealed record SelectionContext(
     IReadOnlySet<string> PlayedIds,
     int CardNumber,
     GameSettings Settings,
-    int Seed);
+    int Seed,
+    CardFreshness? Fresh = null);
 
 public interface ICardSelector
 {
@@ -39,6 +40,12 @@ public sealed class CardSelector : ICardSelector
             var bestDistance = remaining.Min(c => Distance(c.Depth, target));
             candidates = [.. remaining.Where(c => Distance(c.Depth, target) == bestDistance)];
         }
+        // Among them, the ones the table has played least (and longest ago).
+        if (context.Fresh is { Count: > 0 } fresh)
+        {
+            var best = candidates.Min(fresh.Rank);
+            candidates = [.. candidates.Where(c => fresh.Rank(c) == best)];
+        }
 
         var random = new Random(unchecked(context.Seed * 397 ^ context.CardNumber));
         return candidates[random.Next(candidates.Count)];
@@ -56,4 +63,10 @@ public sealed class CardSelector : ICardSelector
     // Prefer the target depth, then shallower cards over deeper ones at the same distance.
     private static double Distance(int depth, int target) =>
         depth == target ? 0 : depth < target ? target - depth : depth - target + 0.5;
+}
+
+/// <summary>The usual dealing, preferring cards the table has not played.</summary>
+public sealed class FreshCardSelector(CardFreshness fresh) : ICardSelector
+{
+    public Card? Pick(SelectionContext context) => CardSelector.Instance.Pick(context with { Fresh = fresh });
 }

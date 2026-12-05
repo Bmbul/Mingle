@@ -20,6 +20,9 @@ public sealed record DeleteAccountRequest(string Password);
 /// <summary>A deck this phone made, with its edit key, to move into the account.</summary>
 public sealed record DeckClaim(string Id, string EditKey);
 
+/// <summary>A card this account has played, and when last.</summary>
+public sealed record PlayedCard(string Id, DateTimeOffset Last);
+
 /// <summary>Why an account call was refused; the client shows it in the player's language.</summary>
 public static class AccountErrors
 {
@@ -47,4 +50,5 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(List<DeckClaim>))]
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(AccountError))]
+[JsonSerializable(typeof(List<PlayedCard>))]
 public sealed partial class AccountJsonContext : JsonSerializerContext;

@@ -49,7 +49,7 @@ public sealed class PickRuleException(string message) : Exception(message);
 /// otherwise they see each other's pick, talk, and vote again. Round by round until one card is left. Not thread-safe:
 /// a room calls it under its lock.
 /// </summary>
-public sealed class PickGame
+public sealed class PickGame : IPlaysCards
 {
     public const int Players = 2;
 
@@ -65,10 +65,13 @@ public sealed class PickGame
     private Card? winner;
 
     public PickStage Stage { get; private set; } = PickStage.Choosing;
+
+    /// <summary>Every dealt card was seen while choosing.</summary>
+    public IEnumerable<string> PlayedCardIds => dealt.Select(c => c.Id);
     public int RoundIndex { get; private set; }
     public int MatchIndex { get; private set; }
 
-    public PickGame(IEnumerable<Player> players, IEnumerable<Card> pool, PickSettings settings, int seed)
+    public PickGame(IEnumerable<Player> players, IEnumerable<Card> pool, PickSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length != Players) throw new PickRuleException("This game is for two players.");
@@ -76,7 +79,7 @@ public sealed class PickGame
         var cards = pool.Where(c => c.KindId == CardKinds.PickIdea.Id).DistinctBy(c => c.Id).ToList();
         var deal = Math.Min(Math.Clamp(settings.Deal, 4, 40), cards.Count);
         if (deal < 4) throw new PickRuleException("The chosen decks have too few cards for this game.");
-        dealt = [.. cards.OrderBy(_ => random.Next()).Take(deal)];
+        dealt = [.. cards.Freshest(fresh, random).Take(deal)];
         keep = Math.Clamp(settings.Picks, 2, deal - 1);
     }
 

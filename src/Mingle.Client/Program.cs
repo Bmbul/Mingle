@@ -17,6 +17,7 @@ builder.Services.AddScoped<DeviceDeckStore>();
 builder.Services.AddScoped<ContentService>();
 builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<PlayedCards>();
 builder.Services.AddScoped<FriendsService>();
 builder.Services.AddScoped<GameSession>();
 builder.Services.AddScoped<BlitzSession>();

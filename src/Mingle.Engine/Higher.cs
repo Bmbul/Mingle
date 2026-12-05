@@ -64,7 +64,7 @@ public sealed class HigherRuleException(string message) : Exception(message);
 /// half. The cards turn, the second player moves to the first card, the next player comes in, until everyone has been
 /// on a card. Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class HigherGame
+public sealed class HigherGame : IPlaysCards
 {
     public const int MinPlayers = 2;
     public const int Low = 1;
@@ -93,12 +93,15 @@ public sealed class HigherGame
     private readonly List<IReadOnlyDictionary<string, int>> race = [];
 
     public HigherStage Stage { get; private set; } = HigherStage.Rating;
+
+    /// <summary>Every trait is rated at the start, so all were seen.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Select(c => c.Id);
     /// <summary>The trait being played.</summary>
     public int Trait { get; private set; }
     /// <summary>The second card's place in the trait's order (from 1: the first card is the one before it).</summary>
     public int Step { get; private set; } = 1;
 
-    public HigherGame(IEnumerable<Player> players, IEnumerable<Card> pool, HigherSettings settings, int seed)
+    public HigherGame(IEnumerable<Player> players, IEnumerable<Card> pool, HigherSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new HigherRuleException($"At least {MinPlayers} players are needed.");
@@ -106,7 +109,7 @@ public sealed class HigherGame
         firstOpen = settings.FirstOpen;
         var random = new Random(seed);
         cards = [.. pool.Where(c => c.KindId == CardKinds.Trait.Id).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Clamp(settings.Traits, 1, 10))];
+            .Freshest(fresh, random).Take(Math.Clamp(settings.Traits, 1, 10))];
         if (cards.IsEmpty) throw new HigherRuleException("The chosen decks have no traits for this game.");
         onCards = this.players;
         start = random.Next(this.players.Length);

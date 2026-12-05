@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, FriendStore friends, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, FriendStore friends, CardPlayStore cardPlays, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -21,6 +21,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public async Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings)
     {
         await LeavePreviousRoom();
+        RequireAccount();
         var room = rooms.Create();
         room.UseTopics(await topics.GetPickableTopicsAsync(Context.ConnectionAborted), Random.Shared.Next());
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
@@ -32,6 +33,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public async Task<JoinResult> JoinRoom(string code, string name, Lang lang)
     {
+        RequireAccount();
         var room = rooms.Find(code) ?? throw new HubException("Room not found.");
         await LeavePreviousRoom(room);
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
@@ -53,6 +55,14 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     }
 
     /// <summary>The signed-in account on this connection (from the sign-in cookie), or null for a guest.</summary>
+    /// <summary>Online games need an account: it keeps your seat and the cards you have played.</summary>
+    private void RequireAccount()
+    {
+        if (Account is null) throw new HubException(SignInFirst);
+    }
+
+    public const string SignInFirst = "Sign in to play online.";
+
     private Guid? Account => Context.User is { } user ? Controllers.AccountController.AccountId(user) : null;
 
     public async Task<bool> Rejoin(string code, string playerId, string token)
@@ -92,9 +102,39 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             .Where(g => g != Guid.Empty)
             .ToList();
         if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.GetManyAsync(userDeckIds, Context.ConnectionAborted));
-        Guard(() => room.Start(me, available, Random.Shared.Next()));
+        var fresh = await FreshnessAsync(room);
+        Guard(() => room.Start(me, available, Random.Shared.Next(), fresh));
         await Broadcast(room);
         await RecordPlayed(room);
+    }
+
+    /// <summary>What the players at the table have played before, so the game deals them new cards.</summary>
+    private async Task<CardFreshness?> FreshnessAsync(Room room)
+    {
+        try
+        {
+            var seen = await cardPlays.SeenAsync(room.AccountIds(), Context.ConnectionAborted);
+            return seen.Count == 0 ? null : new CardFreshness(seen.ToDictionary(s => s.CardId, s => new CardSeen(s.By, s.Last)));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Could not read the played cards.");
+            return null;
+        }
+    }
+
+    /// <summary>A game that has just ended goes into its players' history.</summary>
+    private async Task RecordCards(Room room)
+    {
+        if (room.TakePlayedCards() is not { } played || played.Accounts.Count == 0) return;
+        try
+        {
+            await cardPlays.RecordAsync(played.Accounts, played.CardIds, clock.GetUtcNow(), CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Could not record the played cards.");
+        }
     }
 
     /// <summary>Signed-in players in a game that starts played together: they show up as friend suggestions.</summary>
@@ -277,8 +317,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         Context.Items[PlayerKey] = playerId;
     }
 
-    private Task Broadcast(Room room) =>
-        Task.WhenAll(room.ViewsForEveryone().Select(v => Clients.Client(v.ConnectionId).RoomUpdated(v.View)));
+    private async Task Broadcast(Room room)
+    {
+        await Task.WhenAll(room.ViewsForEveryone().Select(v => Clients.Client(v.ConnectionId).RoomUpdated(v.View)));
+        await RecordCards(room);
+    }
 
     // Room rules become HubExceptions, whose message reaches the player; anything else stays hidden.
     private static T Guard<T>(Func<T> action)

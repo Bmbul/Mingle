@@ -41,7 +41,7 @@ public sealed class AuctionRuleException(string message) : Exception(message);
 /// lot nobody bids on stays unsold. At the end everyone sees what each person spent the most on.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class AuctionGame
+public sealed class AuctionGame : IPlaysCards
 {
     public const int MinPlayers = 2;
 
@@ -56,15 +56,18 @@ public sealed class AuctionGame
 
     public AuctionStage Stage { get; private set; } = AuctionStage.Bidding;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
 
-    public AuctionGame(IEnumerable<Player> players, IEnumerable<Card> pool, AuctionSettings settings, int seed)
+    public AuctionGame(IEnumerable<Player> players, IEnumerable<Card> pool, AuctionSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new AuctionRuleException($"At least {MinPlayers} players are needed.");
         var random = new Random(seed);
         cards = [.. pool.Where(c => c.KindId == CardKinds.AuctionLot.Id).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Clamp(settings.Lots, 1, 30))];
+            .Freshest(fresh, random).Take(Math.Clamp(settings.Lots, 1, 30))];
         if (cards.IsEmpty) throw new AuctionRuleException("The chosen decks have no lots for this game.");
         startCoins = Math.Clamp(settings.Coins, 10, 1000);
         coins = this.players.ToDictionary(p => p.Id, _ => startCoins);

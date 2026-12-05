@@ -17,7 +17,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Route("api/account")]
 public sealed class AccountController(UserManager<Account> users, SignInManager<Account> signIn, UserDeckStore decks,
-    ILogger<AccountController> log) : ControllerBase
+    CardPlayStore cardPlays, TimeProvider clock, ILogger<AccountController> log) : ControllerBase
 {
     public const string Policy = "account";
     public const int MinPassword = 8;
@@ -134,6 +134,37 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
             .Select(c => (Guid.Parse(c.Id), c.EditKey));
         await decks.ClaimAsync(me.Id, claims, ct);
         return Ok((await decks.OwnedAsync(me.Id, ct)).Select(id => id.ToString()).ToList());
+    }
+
+    /// <summary>The cards this account has played (online or on one phone), so a game on one phone deals new ones.</summary>
+    [Authorize]
+    [HttpGet("cards")]
+    public async Task<IActionResult> Cards(CancellationToken ct)
+    {
+        if (AccountId(User) is not { } me) return Unauthorized();
+        return Ok((await cardPlays.SeenAsync([me], ct)).Select(s => new PlayedCard(s.CardId, s.Last)).ToList());
+    }
+
+    /// <summary>Cards a game on one phone showed.</summary>
+    [Authorize]
+    [HttpPost("cards")]
+    public async Task<IActionResult> RecordCards(List<string> body, CancellationToken ct)
+    {
+        if (AccountId(User) is not { } me) return Unauthorized();
+        await cardPlays.RecordAsync([me], [.. (body ?? []).Take(MaxCardsAtOnce)], clock.GetUtcNow(), ct);
+        return NoContent();
+    }
+
+    public const int MaxCardsAtOnce = 200;
+
+    /// <summary>Start over: every card is new again.</summary>
+    [Authorize]
+    [HttpPost("cards/clear")]
+    public async Task<IActionResult> ClearCards(CancellationToken ct)
+    {
+        if (AccountId(User) is not { } me) return Unauthorized();
+        await cardPlays.ClearAsync(me, ct);
+        return NoContent();
     }
 
     /// <summary>The account id of whoever is signed in on this request, or null.</summary>

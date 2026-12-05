@@ -107,7 +107,6 @@
   <data name="Join_Title" xml:space="preserve"><value>Войти в комнату</value></data>
   <data name="Join_Code" xml:space="preserve"><value>Код комнаты</value></data>
   <data name="Join_Button" xml:space="preserve"><value>Войти</value></data>
-  <data name="Join_NoAccount" xml:space="preserve"><value>Аккаунт не нужен. Ваши ответы не сохраняются после игры.</value></data>
   <data name="Join_Started" xml:space="preserve"><value>Эта игра уже началась.</value></data>
   <data name="Lobby_Share" xml:space="preserve"><value>Поделиться ссылкой</value></data>
   <data name="Lobby_Copied" xml:space="preserve"><value>Ссылка скопирована</value></data>
@@ -847,4 +846,7 @@
   <data name="Account_Error_bad-name" xml:space="preserve"><value>Имя — от 1 до 24 символов.</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Игры</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
+  <data name="Played_Title" xml:space="preserve"><value>Сыгранные карточки</value></data>
+  <data name="Played_StartOver" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Played_Sure" xml:space="preserve"><value>Нажмите ещё раз: все карточки станут новыми</value></data>
 </root>

@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<UserDeckStore>();
         services.AddScoped<StarterDeckStore>();
         services.AddScoped<FriendStore>();
+        services.AddScoped<CardPlayStore>();
         return services;
     }
 

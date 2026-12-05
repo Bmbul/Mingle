@@ -41,12 +41,14 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         private readonly ConcurrentQueue<RoomView> views = new();
         public HubConnection Hub { get; }
 
-        public Player(App app)
+        /// <param name="guest">Not signed in; online rooms turn guests away.</param>
+        public Player(App app, bool guest = false)
         {
             Hub = new HubConnectionBuilder()
                 .WithUrl(new Uri(app.Server.BaseAddress, HubRoutes.Game), o =>
                 {
                     o.HttpMessageHandlerFactory = _ => app.Server.CreateHandler();
+                    if (!guest) o.Headers[TestSignIn.Header] = Guid.NewGuid().ToString();
                     o.Transports = HttpTransportType.LongPolling;
                 })
                 .AddJsonProtocol(o => ContractsJsonContext.Register(o.PayloadSerializerOptions))
@@ -69,6 +71,16 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         }
 
         public ValueTask DisposeAsync() => Hub.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_guest_must_sign_in_to_play_online()
+    {
+        await using var app = new App();
+        await using var guest = new Player(app, guest: true);
+        await guest.Hub.StartAsync();
+        var ex = await Assert.ThrowsAsync<HubException>(() => guest.Hub.InvokeAsync<JoinResult>(nameof(Mingle.API.Hubs.GameHub.CreateRoom), "Ani", Lang.En, Settings));
+        Assert.Contains(Mingle.API.Hubs.GameHub.SignInFirst, ex.Message);
     }
 
     private static readonly RoomSettings Settings = new(new GameSettings { KindIds = ["finish"], CardCount = 3 }, ["test"]);

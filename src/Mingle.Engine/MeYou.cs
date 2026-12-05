@@ -39,7 +39,7 @@ public sealed class MeYouRuleException(string message) : Exception(message);
 /// score, a split is −1. The higher the score, the trickier the cards (their depth): 0–2 light, 3–5 medium, 6+ tricky.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class MeYouGame
+public sealed class MeYouGame : IPlaysCards
 {
     public const int Players = 2;
     public const int MaxLevel = 3;
@@ -53,22 +53,27 @@ public sealed class MeYouGame
     private readonly Dictionary<string, string> picks = [];
     private readonly List<(Card Card, bool Same, ImmutableArray<MeYouPick> Picks)> played = [];
     private Card card;
+    private readonly CardFreshness? fresh;
 
     public MeYouStage Stage { get; private set; } = MeYouStage.Picking;
     public int Round { get; private set; } = 1;
     public int Score { get; private set; }
     public int Best { get; private set; }
 
-    public MeYouGame(IEnumerable<Player> players, IEnumerable<Card> pool, MeYouSettings settings, int seed)
+    public MeYouGame(IEnumerable<Player> players, IEnumerable<Card> pool, MeYouSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length != Players) throw new MeYouRuleException("This game is for two players.");
         random = new Random(seed);
+        this.fresh = fresh;
         this.pool = [.. pool.Where(c => c.KindId == CardKinds.MeOrYou.Id).DistinctBy(c => c.Id)];
         if (this.pool.Count == 0) throw new MeYouRuleException("The chosen decks have no cards for this game.");
         rounds = Math.Min(Math.Clamp(settings.Cards, 1, 100), this.pool.Count);
         card = Draw();
     }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => played.Select(p => p.Card.Id).Append(card.Id).Distinct();
 
     public int Rounds => rounds;
     public int Level => Math.Min(MaxLevel, 1 + Score / PointsPerLevel);
@@ -78,7 +83,7 @@ public sealed class MeYouGame
     {
         var level = Level;
         var next = pool.Where(c => c.Depth == pool.Select(x => x.Depth).OrderBy(d => Math.Abs(d - level)).ThenBy(d => d).First())
-            .OrderBy(_ => random.Next()).First();
+            .Freshest(fresh, random).First();
         pool.Remove(next);
         return next;
     }

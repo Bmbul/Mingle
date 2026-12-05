@@ -36,7 +36,7 @@ public sealed class MatchRuleException(string message) : Exception(message);
 /// player who wrote the same thing, so the aim is to think like the group. Answers are matched ignoring case, spaces
 /// and punctuation; the host can join two answers that mean the same. Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class MatchGame
+public sealed class MatchGame : IPlaysCards
 {
     public const int MinPlayers = 3;
     public const int MaxAnswerLength = 60;
@@ -51,15 +51,18 @@ public sealed class MatchGame
 
     public MatchStage Stage { get; private set; } = MatchStage.Answering;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
 
-    public MatchGame(IEnumerable<Player> players, IEnumerable<Card> pool, MatchSettings settings, int seed)
+    public MatchGame(IEnumerable<Player> players, IEnumerable<Card> pool, MatchSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new MatchRuleException($"At least {MinPlayers} players are needed.");
         var random = new Random(seed);
         cards = [.. pool.Where(c => c.KindId == CardKinds.MatchPrompt.Id).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Max(1, settings.Rounds))];
+            .Freshest(fresh, random).Take(Math.Max(1, settings.Rounds))];
         if (cards.IsEmpty) throw new MatchRuleException("The chosen decks have no prompts for this game.");
         points = this.players.ToDictionary(p => p.Id, _ => 0);
         unique = this.players.ToDictionary(p => p.Id, _ => 0);

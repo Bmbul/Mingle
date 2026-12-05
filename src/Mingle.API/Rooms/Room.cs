@@ -39,6 +39,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private AuctionGame? auction;
     /// <summary>"Closest wins", when the settings ask for it.</summary>
     private ClosestGame? closest;
+    /// <summary>The ended game's cards went into the players' history already.</summary>
+    private bool cardsTaken;
+    /// <summary>Deals the questions game the way it started: cards the table has not played first.</summary>
+    private ICardSelector? selector;
     private ImmutableArray<TopicInfo> topicPool = [];
     private Random topicRandom = new(0);
     private bool libraryCards;
@@ -92,6 +96,23 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public IReadOnlyList<Guid> AccountIds()
     {
         lock (gate) return [.. members.Where(m => !m.Left && m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()];
+    }
+
+    /// <summary>
+    /// Once a game has ended, the cards it showed and the accounts that were seated (left ones too: they saw them),
+    /// for the players' history; null before the end and after the first call.
+    /// </summary>
+    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds)? TakePlayedCards()
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Ended || cardsTaken) return null;
+            cardsTaken = true;
+            IPlaysCards? side = (IPlaysCards?)facts ?? (IPlaysCards?)guess ?? (IPlaysCards?)odd ?? (IPlaysCards?)match ?? (IPlaysCards?)never
+                ?? (IPlaysCards?)mirror ?? (IPlaysCards?)higher ?? (IPlaysCards?)meYou ?? (IPlaysCards?)pick ?? (IPlaysCards?)auction ?? closest;
+            var cards = side?.PlayedCardIds ?? (game is null ? [] : Game.PlayedCardIds(game));
+            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], [.. cards]);
+        }
     }
 
     private RoomMember? TakeBackSeat(Guid? accountId, string connectionId)
@@ -286,7 +307,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         }
     }
 
-    public void Start(string playerId, IEnumerable<Deck> decks, int seed)
+    public void Start(string playerId, IEnumerable<Deck> decks, int seed, CardFreshness? fresh = null)
     {
         lock (gate)
         {
@@ -296,12 +317,12 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             foreach (var m in members) m.Suggestion = null;
             if (settings.Facts is { } factSettings)
             {
-                StartFacts(factSettings, decks, seed);
+                StartFacts(factSettings, decks, seed, fresh);
                 return;
             }
             if (settings.Guess is { } guessSettings)
             {
-                StartGuess(guessSettings, decks, seed);
+                StartGuess(guessSettings, decks, seed, fresh);
                 return;
             }
             if (settings.Never is { } neverSettings)
@@ -311,7 +332,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     never = new NeverGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Never && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        neverSettings, seed);
+                        neverSettings, seed, fresh: fresh);
                 }
                 catch (NeverRuleException ex)
                 {
@@ -328,7 +349,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     meYou = new MeYouGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.MeYou && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        meYouSettings, seed);
+                        meYouSettings, seed, fresh: fresh);
                 }
                 catch (MeYouRuleException ex)
                 {
@@ -345,7 +366,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     pick = new PickGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Pick && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        pickSettings, seed);
+                        pickSettings, seed, fresh: fresh);
                 }
                 catch (PickRuleException ex)
                 {
@@ -362,7 +383,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     higher = new HigherGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Higher && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        higherSettings, seed);
+                        higherSettings, seed, fresh: fresh);
                 }
                 catch (HigherRuleException ex)
                 {
@@ -379,7 +400,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     mirror = new MirrorGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Mirror && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        mirrorSettings, seed);
+                        mirrorSettings, seed, fresh: fresh);
                 }
                 catch (MirrorRuleException ex)
                 {
@@ -396,7 +417,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     closest = new ClosestGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Closest && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        closestSettings, seed);
+                        closestSettings, seed, fresh: fresh);
                 }
                 catch (ClosestRuleException ex)
                 {
@@ -413,7 +434,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     auction = new AuctionGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Auction && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        auctionSettings, seed);
+                        auctionSettings, seed, fresh: fresh);
                 }
                 catch (AuctionRuleException ex)
                 {
@@ -430,7 +451,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     match = new MatchGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Match && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        matchSettings, seed);
+                        matchSettings, seed, fresh: fresh);
                 }
                 catch (MatchRuleException ex)
                 {
@@ -447,7 +468,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 {
                     odd = new OddGame(members.Select(m => m.ToPlayer()),
                         decks.Where(d => d.Style == DeckStyle.Odd && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                        oddSettings, seed);
+                        oddSettings, seed, fresh: fresh);
                 }
                 catch (OddRuleException ex)
                 {
@@ -483,7 +504,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
 
             try
             {
-                game = Game.Start(members.Select(m => m.ToPlayer()), gameSettings, chosen, seed);
+                selector = fresh is null ? null : new FreshCardSelector(fresh);
+                game = Game.Start(members.Select(m => m.ToPlayer()), gameSettings, chosen, seed, selector);
             }
             catch (GameRuleException ex)
             {
@@ -495,7 +517,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     }
 
     /// <summary>Called under the lock: a fact game with prompts from the chosen fact decks.</summary>
-    private void StartFacts(FactSettings factSettings, IEnumerable<Deck> decks, int seed)
+    private void StartFacts(FactSettings factSettings, IEnumerable<Deck> decks, int seed, CardFreshness? fresh)
     {
         var min = FactGame.MinPlayers(factSettings.Kind);
         if (members.Count < min) throw new RoomException($"At least {min} players are needed.");
@@ -508,7 +530,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         if (prompts.Count == 0) throw new RoomException("Pick a deck of prompts.");
         try
         {
-            facts = new FactGame(members.Select(m => m.ToPlayer()), factSettings, prompts, seed);
+            facts = new FactGame(members.Select(m => m.ToPlayer()), factSettings, prompts, seed, fresh: fresh);
         }
         catch (FactRuleException ex)
         {
@@ -519,14 +541,14 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     }
 
     /// <summary>Called under the lock: "Guess the answer" with the guess cards of the chosen decks.</summary>
-    private void StartGuess(GuessSettings guessSettings, IEnumerable<Deck> decks, int seed)
+    private void StartGuess(GuessSettings guessSettings, IEnumerable<Deck> decks, int seed, CardFreshness? fresh)
     {
         var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
         try
         {
             guess = new GuessGame(members.Select(m => m.ToPlayer()),
                 decks.Where(d => d.Style == DeckStyle.Guess && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
-                guessSettings, seed);
+                guessSettings, seed, fresh: fresh);
         }
         catch (GuessRuleException ex)
         {
@@ -629,7 +651,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (action is ShowAnswersNow) RequireHost(playerId);
             try
             {
-                game = Game.Apply(game, action);
+                game = Game.Apply(game, action, selector);
             }
             catch (GameRuleException ex)
             {
@@ -667,6 +689,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             closest = null;
             libraryCards = false;
             writtenTopics = [];
+            cardsTaken = false;
+            selector = null;
             Stage = RoomStage.Lobby;
             Touch();
         }

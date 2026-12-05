@@ -103,7 +103,6 @@
   <data name="Join_Title" xml:space="preserve"><value>Join a room</value></data>
   <data name="Join_Code" xml:space="preserve"><value>Room code</value></data>
   <data name="Join_Button" xml:space="preserve"><value>Join</value></data>
-  <data name="Join_NoAccount" xml:space="preserve"><value>No account needed. Your answers are not saved after the game.</value></data>
   <data name="Join_Started" xml:space="preserve"><value>This game has already started.</value></data>
   <data name="Lobby_Share" xml:space="preserve"><value>Share invite link</value></data>
   <data name="Lobby_Copied" xml:space="preserve"><value>Link copied</value></data>
@@ -834,4 +833,7 @@
   <data name="Account_Error_bad-name" xml:space="preserve"><value>A name needs 1 to 24 characters.</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Games</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Main sections</value></data>
+  <data name="Played_Title" xml:space="preserve"><value>Cards played</value></data>
+  <data name="Played_StartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="Played_Sure" xml:space="preserve"><value>Tap again: every card will be new</value></data>
 </root>

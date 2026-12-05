@@ -3,6 +3,7 @@
 @inject Text T
 @inject AccountService Accounts
 @inject NavigationManager Nav
+@inject PlayedCards Played
 
 @* The profile: who you are (the name others see, editable; the username, fixed), your decks, friends, and a quiet
    link to settings. A guest signs in or creates an account here. *@
@@ -40,6 +41,7 @@
             <span class="grow">@T["Friends_Title"]</span>
             <Icon Name="forward" Size="20" />
         </a>
+        @PlayedRow()
     }
     else
     {
@@ -72,6 +74,7 @@
             <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
         </form>
         <p class="muted small">@T["Account_NoReset"]</p>
+        @PlayedRow()
         <a class="link-row" href="privacy">@T["Privacy_Title"]</a>
     }
 </main>
@@ -91,7 +94,29 @@
     protected override async Task OnInitializedAsync()
     {
         await Accounts.GetAsync();
+        played = await Played.CountAsync();
         loading = false;
+    }
+
+    // Cards this account (a guest: this phone) has played; new games deal the others first.
+    private int played;
+    private bool sure;
+
+    private RenderFragment PlayedRow() => @<div class="link-row profile-link">
+        <span class="grow">@T["Played_Title"]: @played</span>
+        @if (played > 0)
+        {
+            <button class="btn2 small-btn" @onclick="StartOver">@T[sure ? "Played_Sure" : "Played_StartOver"]</button>
+        }
+    </div>;
+
+    /// <summary>Two taps, so a stray one does not wipe the history.</summary>
+    private async Task StartOver()
+    {
+        if (!sure) { sure = true; return; }
+        await Played.ClearAsync();
+        played = await Played.CountAsync();
+        sure = false;
     }
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";

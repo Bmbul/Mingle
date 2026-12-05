@@ -58,7 +58,7 @@ public sealed class NeverRuleException(string message) : Exception(message);
 /// also guesses whether the other has done it, a point for a right guess, and both answers come out together.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class NeverGame
+public sealed class NeverGame : IPlaysCards
 {
     public const int MinPlayers = 2;
 
@@ -81,10 +81,13 @@ public sealed class NeverGame
     public bool Pair => Secret && players.Length == 2;
     public NeverStage Stage { get; private set; } = NeverStage.Answering;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
     public ImmutableArray<Player> Players => players;
 
-    public NeverGame(IEnumerable<Player> players, IEnumerable<Card> pool, NeverSettings settings, int seed, bool secret = true)
+    public NeverGame(IEnumerable<Player> players, IEnumerable<Card> pool, NeverSettings settings, int seed, bool secret = true, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new NeverRuleException($"At least {MinPlayers} players are needed.");
@@ -92,7 +95,7 @@ public sealed class NeverGame
         var depths = settings.Depths;
         // Light first, bolder later, shuffled within each level.
         cards = [.. pool.Where(c => c.KindId == CardKinds.NeverHaveI.Id && depths.Contains(c.Depth)).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Max(1, settings.Rounds)).OrderBy(c => c.Depth)];
+            .Freshest(fresh, random).Take(Math.Max(1, settings.Rounds)).OrderBy(c => c.Depth)];
         if (cards.IsEmpty) throw new NeverRuleException("The chosen decks have no statements at these levels.");
         Secret = secret;
         points = this.players.ToDictionary(p => p.Id, _ => 0);

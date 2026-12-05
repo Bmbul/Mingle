@@ -15,9 +15,11 @@ public sealed record SetupChoices(
     bool PassThePhone = false);
 
 /// <summary>Holds the current pass-and-play game on this device and applies actions to it.</summary>
-public sealed class GameSession
+public sealed class GameSession(PlayedCards played)
 {
     public GameState? State { get; private set; }
+    /// <summary>Deals the rest of the game the way it started: new cards first.</summary>
+    private ICardSelector? selector;
     public SetupChoices? LastSetup { get; private set; }
 
     public bool InProgress => State is { Phase: not GamePhase.Ended };
@@ -29,7 +31,10 @@ public sealed class GameSession
     public void Start(SetupChoices setup, IEnumerable<Deck> decks)
     {
         var chosen = decks.Where(d => setup.DeckIds.Contains(d.Id));
-        State = Game.Start(setup.Players, setup.Settings, chosen, Random.Shared.Next());
+        var fresh = played.Freshness;
+        selector = fresh is null ? null : new FreshCardSelector(fresh);
+        State = Game.Start(setup.Players, setup.Settings, chosen, Random.Shared.Next(), selector);
+        played.Track(() => State is { } s ? Game.PlayedCardIds(s) : []);
         LastSetup = setup;
         Changed?.Invoke();
     }
@@ -37,12 +42,13 @@ public sealed class GameSession
     public void Dispatch(GameAction action)
     {
         if (State is null) throw new InvalidOperationException("No game is running.");
-        State = Game.Apply(State, action);
+        State = Game.Apply(State, action, selector);
         Changed?.Invoke();
     }
 
     public void Clear()
     {
+        _ = played.SaveAsync();
         State = null;
         Changed?.Invoke();
     }

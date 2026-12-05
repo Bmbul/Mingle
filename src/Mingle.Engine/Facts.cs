@@ -83,7 +83,7 @@ public sealed record FactView(
 /// time. Online everyone votes on their own phone and scores; on one phone (<c>votes: false</c>) the group just reads,
 /// talks and reveals. Not thread-safe: an online room calls it under its lock.
 /// </summary>
-public sealed class FactGame
+public sealed class FactGame : IPlaysCards
 {
     public const int FactsInOneTruth = 3;
     public const int MaxFactsEach = 3;
@@ -107,9 +107,11 @@ public sealed class FactGame
     public FactStage Stage { get; private set; } = FactStage.Writing;
     public int Index { get; private set; }
     public IReadOnlyList<FactItem> Items => items;
+    /// <summary>The prompts handed out.</summary>
+    public IEnumerable<string> PlayedCardIds => usedPrompts;
     public ImmutableArray<Player> Players => players;
 
-    public FactGame(IEnumerable<Player> players, FactSettings settings, IEnumerable<Card> prompts, int seed, bool votes = true)
+    public FactGame(IEnumerable<Player> players, FactSettings settings, IEnumerable<Card> prompts, int seed, bool votes = true, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         Settings = settings with
@@ -120,7 +122,7 @@ public sealed class FactGame
         };
         Votes = votes;
         random = new Random(seed);
-        this.prompts = [.. prompts.DistinctBy(c => c.Id).OrderBy(_ => random.Next())];
+        this.prompts = [.. prompts.DistinctBy(c => c.Id).Freshest(fresh, random)];
         if (this.players.Length < MinPlayers(settings.Kind))
             throw new FactRuleException($"At least {MinPlayers(settings.Kind)} players are needed.");
 

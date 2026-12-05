@@ -568,6 +568,31 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("card_options", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.CardPlay", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("CardId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("card_id");
+
+                    b.Property<DateTimeOffset>("LastPlayedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_played_at");
+
+                    b.Property<int>("Times")
+                        .HasColumnType("integer")
+                        .HasColumnName("times");
+
+                    b.HasKey("AccountId", "CardId")
+                        .HasName("pk_card_plays");
+
+                    b.ToTable("card_plays", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.CardTopic", b =>
                 {
                     b.Property<Guid>("CardId")
@@ -936,6 +961,16 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_card_options_cards_card_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.CardPlay", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_card_plays_accounts_account_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.CardTopic", b =>

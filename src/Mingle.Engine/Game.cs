@@ -51,6 +51,10 @@ public static class Game
             .ToImmutableArray();
     }
 
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public static IEnumerable<string> PlayedCardIds(GameState state) =>
+        state.History.Select(h => h.Card.Id).Concat(state.Current is { } r ? [r.Card.Id] : []).Distinct();
+
     public static GameState Apply(GameState state, GameAction action, ICardSelector? selector = null)
     {
         selector ??= CardSelector.Instance;

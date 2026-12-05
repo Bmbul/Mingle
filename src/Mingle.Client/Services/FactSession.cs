@@ -8,7 +8,7 @@ namespace Mingle.Client.Services;
 /// and the group talks it over before the reveal ("One truth": which fact is true; "Whose fact?": who wrote it).
 /// Nobody votes and nobody scores.
 /// </summary>
-public sealed class FactSession
+public sealed class FactSession(PlayedCards played)
 {
     private ImmutableArray<Card> prompts = [];
 
@@ -30,8 +30,11 @@ public sealed class FactSession
     }
 
     /// <summary>Same players and prompts; everyone writes new facts.</summary>
-    public void Restart() =>
-        Game = new FactGame(Players, Settings, prompts, Random.Shared.Next(), votes: false);
+    public void Restart()
+    {
+        var game = Game = new FactGame(Players, Settings, prompts, Random.Shared.Next(), votes: false, fresh: played.Freshness);
+        played.Track(() => game.PlayedCardIds);
+    }
 
     /// <summary>Who writes next: the first player whose facts are not in yet.</summary>
     public Player? NextWriter => Game is { Stage: FactStage.Writing } game ? Players.FirstOrDefault(p => !game.HasWritten(p.Id)) : null;

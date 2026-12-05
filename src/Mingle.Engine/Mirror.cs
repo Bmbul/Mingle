@@ -52,7 +52,7 @@ public sealed class MirrorRuleException(string message) : Exception(message);
 /// 1 for two off), and the one on the scale scores 2 when the group's average is within one of their own.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
-public sealed class MirrorGame
+public sealed class MirrorGame : IPlaysCards
 {
     public const int MinPlayers = 2;
     public const int Low = 1;
@@ -70,9 +70,12 @@ public sealed class MirrorGame
 
     public MirrorStage Stage { get; private set; } = MirrorStage.Placing;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
 
-    public MirrorGame(IEnumerable<Player> players, IEnumerable<Card> pool, MirrorSettings settings, int seed)
+    public MirrorGame(IEnumerable<Player> players, IEnumerable<Card> pool, MirrorSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new MirrorRuleException($"At least {MinPlayers} players are needed.");
@@ -80,7 +83,7 @@ public sealed class MirrorGame
         order = [.. this.players.OrderBy(_ => random.Next())];
         var wanted = this.players.Length * Math.Clamp(settings.Laps, 1, 15);
         cards = [.. pool.Where(c => c.KindId == CardKinds.MirrorScale.Id && c.Texts.Values.All(t => t.Options.Length >= 1))
-            .DistinctBy(c => c.Id).OrderBy(_ => random.Next()).Take(wanted)];
+            .DistinctBy(c => c.Id).Freshest(fresh, random).Take(wanted)];
         // When the decks run short, stop on a full lap so everyone is on the scale equally often.
         if (cards.Length > this.players.Length) cards = cards[..(cards.Length - cards.Length % this.players.Length)];
         if (cards.IsEmpty) throw new MirrorRuleException("The chosen decks have no scales for this game.");

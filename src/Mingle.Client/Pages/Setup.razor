@@ -1,5 +1,6 @@
 @page "/setup"
 @implements IDisposable
+@inject PlayedCards Played
 @inject Text T
 @inject GameSession Session
 @inject BlitzSession Blitzes
@@ -437,7 +438,15 @@
 
 <footer class="foot">
     <p class="muted center" role="status">@Summary</p>
-    <button class="btn" disabled="@(!CanStart || busy)" @onclick="Start">@(ForRoom ? T["Setup_UseGame"] : Online ? T["Setup_CreateRoom"] : T["Setup_Start"])</button>
+    @if (Online && !ForRoom && Accounts.Me is null)
+    {
+        @* Online games need an account: it keeps your seat and the cards you have played. *@
+        <a class="btn" href="@($"account?next={Uri.EscapeDataString(Nav.ToBaseRelativePath(Nav.Uri))}")">@T["Account_SignInOrCreate"]</a>
+    }
+    else
+    {
+        <button class="btn" disabled="@(!CanStart || busy)" @onclick="Start">@(ForRoom ? T["Setup_UseGame"] : Online ? T["Setup_CreateRoom"] : T["Setup_Start"])</button>
+    }
 </footer>
 
 @code {
@@ -618,6 +627,7 @@
     protected override async Task OnInitializedAsync()
     {
         var settings = Configs.GetAsync(); // asked together with the decks
+        var account = Accounts.GetAsync();
         try
         {
             decks = await Content.GetDecksAsync();
@@ -664,6 +674,7 @@
             players[0].Name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } savedName ? savedName
                 : (await Accounts.GetAsync())?.Name ?? "";
 
+        await account;
         if (Chosen is { } chosen) PickMode(chosen.Id);
     }
 
@@ -775,6 +786,7 @@
         await Recents.AddAsync(GameId, Online, Couple ? "couple" : Group ? "group" : null);
         if (!Online)
         {
+            await Played.LoadAsync();
             Recent.Remember(players.Select(p => new RecentPlayers.Row(p.Name.Trim(), p.Lang)));
             if (stories)
             {

@@ -6,7 +6,7 @@ namespace Mingle.Client.Services;
 /// <summary>
 /// "Guess the answer" on one phone: everyone says their guess out loud, the player answers, then taps who got it.
 /// </summary>
-public sealed class GuessSession
+public sealed class GuessSession(PlayedCards played)
 {
     private ImmutableArray<Card> pool = [];
     private GuessSettings settings = new();
@@ -23,7 +23,11 @@ public sealed class GuessSession
     }
 
     /// <summary>Same players and decks, new cards and scores from zero.</summary>
-    public void Restart() => Game = new GuessGame(Players, pool, settings, Random.Shared.Next(), written: false);
+    public void Restart()
+    {
+        var game = Game = new GuessGame(Players, pool, settings, Random.Shared.Next(), written: false, fresh: played.Freshness);
+        played.Track(() => game.PlayedCardIds);
+    }
 
     public Player PlayerById(string id) => Players.First(p => p.Id == id);
 }

@@ -48,7 +48,7 @@ public sealed class GuessRuleException(string message) : Exception(message);
 /// side by side. On one phone each card opens ready for marking: there is nothing to collect first.
 /// Not thread-safe: an online room calls it under its lock.
 /// </summary>
-public sealed class GuessGame
+public sealed class GuessGame : IPlaysCards
 {
     public const int MinPlayers = 2;
     public const int MaxAnswerLength = 120;
@@ -65,16 +65,19 @@ public sealed class GuessGame
     public GuessStage Stage { get; private set; } = GuessStage.Asking;
     /// <summary>The card being played, from 0.</summary>
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
     public ImmutableArray<Player> Players => players;
 
-    public GuessGame(IEnumerable<Player> players, IEnumerable<Card> pool, GuessSettings settings, int seed, bool written = true)
+    public GuessGame(IEnumerable<Player> players, IEnumerable<Card> pool, GuessSettings settings, int seed, bool written = true, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new GuessRuleException($"At least {MinPlayers} players are needed.");
         var random = new Random(seed);
         cards = [.. pool.Where(c => c.KindId == CardKinds.GuessMyAnswer.Id || c.KindId == CardKinds.RankIt.Id).DistinctBy(c => c.Id)
-            .OrderBy(_ => random.Next()).Take(Math.Max(1, settings.Rounds))];
+            .Freshest(fresh, random).Take(Math.Max(1, settings.Rounds))];
         if (cards.IsEmpty) throw new GuessRuleException("The chosen decks have no cards for this game.");
         Written = written;
         // On one phone the guesses are said out loud: each card goes straight to tapping who got it.

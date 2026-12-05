@@ -44,7 +44,7 @@ public sealed class ClosestRuleException(string message) : Exception(message);
 /// number; the reveal puts every guess next to the answer. An exact hit scores 5, the closest guess 3 (ties all
 /// score), and anything within 10% of the answer 1. Not thread-safe: a room or a session calls it one move at a time.
 /// </summary>
-public sealed class ClosestGame
+public sealed class ClosestGame : IPlaysCards
 {
     public const int MinPlayers = 2;
     public const double MaxNumber = 1_000_000_000;
@@ -64,14 +64,17 @@ public sealed class ClosestGame
 
     public ClosestStage Stage { get; private set; } = ClosestStage.Guessing;
     public int Index { get; private set; }
+
+    /// <summary>The cards shown so far, the current one too.</summary>
+    public IEnumerable<string> PlayedCardIds => cards.Take(Math.Min(Index + 1, cards.Length)).Select(c => c.Id);
     public int Count => cards.Length;
 
-    public ClosestGame(IEnumerable<Player> players, IEnumerable<Card> pool, ClosestSettings settings, int seed)
+    public ClosestGame(IEnumerable<Player> players, IEnumerable<Card> pool, ClosestSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new ClosestRuleException($"At least {MinPlayers} players are needed.");
         var random = new Random(seed);
-        cards = [.. pool.Where(Playable).DistinctBy(c => c.Id).OrderBy(_ => random.Next()).Take(Math.Clamp(settings.Cards, 1, 40))];
+        cards = [.. pool.Where(Playable).DistinctBy(c => c.Id).Freshest(fresh, random).Take(Math.Clamp(settings.Cards, 1, 40))];
         if (cards.IsEmpty) throw new ClosestRuleException("The chosen decks have no cards for this game.");
 
         // Live cards take turns over the players, in a shuffled order, so everyone's phone gets asked.

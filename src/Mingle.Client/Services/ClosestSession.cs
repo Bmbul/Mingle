@@ -3,7 +3,7 @@ using Mingle.Engine;
 namespace Mingle.Client.Services;
 
 /// <summary>"Closest wins" on one phone: the game itself, and who plays it.</summary>
-public sealed class ClosestSession
+public sealed class ClosestSession(PlayedCards played)
 {
     public ClosestGame? Game { get; private set; }
     public IReadOnlyList<Player> Players { get; private set; } = [];
@@ -11,7 +11,9 @@ public sealed class ClosestSession
     public void Start(IReadOnlyList<Player> players, IEnumerable<Deck> decks, ClosestSettings settings)
     {
         Players = players;
-        Game = new ClosestGame(players, decks.Where(d => d.Style == DeckStyle.Closest).SelectMany(d => d.Cards), settings, Random.Shared.Next());
+        var game = Game = new ClosestGame(players, decks.Where(d => d.Style == DeckStyle.Closest).SelectMany(d => d.Cards), settings,
+            Random.Shared.Next(), played.Freshness);
+        played.Track(() => game.PlayedCardIds);
     }
 
     public string NameOf(string? id) => Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";

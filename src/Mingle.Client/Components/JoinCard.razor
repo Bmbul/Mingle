@@ -11,7 +11,12 @@
         <input id="join-code" maxlength="4" placeholder="ABCD" autocomplete="off" autocapitalize="characters" spellcheck="false"
                @bind="code" @bind:event="oninput" />
     </div>
-    @if (Open)
+    @if (Open && Accounts.Me is null)
+    {
+        @* Online games need an account; signing in comes back here with the code. *@
+        <a class="join-card-go" href="@($"account?next=join/{Uri.EscapeDataString(Clean)}")">@T["Account_SignInOrCreate"]</a>
+    }
+    else if (Open)
     {
         <div class="join-card-name">
             <label for="join-name">@T["Setup_YourName"]</label>
@@ -43,8 +48,8 @@
     {
         code = (Code ?? "").ToUpperInvariant();
         // The last name used in a room on this phone; on a new phone, the name the account shows.
-        name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } saved ? saved
-            : (await Accounts.GetAsync())?.Name ?? "";
+        var me = await Accounts.GetAsync(); // a guest is asked to sign in before joining
+        name = await JS.InvokeAsync<string?>("mingle.get", "mingle.name") is { Length: > 0 } saved ? saved : me?.Name ?? "";
 
         // Already sitting in this room on this device: go straight back in.
         if (Clean.Length == 4 && await TryRejoin()) Nav.NavigateTo($"room/{Clean}", replace: true);
