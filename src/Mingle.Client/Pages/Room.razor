@@ -159,7 +159,6 @@ else if (room.Stage == RoomStage.Lobby)
         @if (room.Topics is { } topics)
         {
             <h2 class="label">@T["Lobby_YourTopics"]</h2>
-            <p class="muted small">@T["Lobby_YourTopicsHint", topics.MaxPicks]</p>
             <div class="chips centered" role="group" aria-label="@T["Lobby_YourTopics"]">
                 @foreach (var topic in topics.Offer)
                 {
@@ -174,7 +173,6 @@ else if (room.Stage == RoomStage.Lobby)
         @if (EveryoneBrings(room))
         {
             <h2 class="label">@T["Lobby_YourDeck"]</h2>
-            <p class="muted small">@T["Lobby_YourDeckHint"]</p>
             @* Only decks with cards everyone in the room can read. *@
             <div class="pick-grid">
                 @foreach (var (deck, i) in decks.Where(d => d.Style == DeckStyle.Questions && (d.CountReadableBy(RoomLanguages(room)) > 0 || room.You?.DeckId == d.Id)).Select((d, i) => (d, i)))
@@ -200,7 +198,7 @@ else if (room.Stage == RoomStage.Lobby)
             var tooFew = room.Players.Length < MinPlayers(room);
             // The couple games are for exactly two.
             var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null) && room.Players.Length > 2;
-            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : T["Lobby_EveryoneIn"])</p>
+            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
             <button class="btn" disabled="@(tooFew || tooMany || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
         }
         else
@@ -214,7 +212,6 @@ else if (room.Stage == RoomStage.Writing)
     <main class="main center-screen" role="status">
         <div class="spinner" aria-hidden="true"></div>
         <p class="h2 center">@T["Writing_Title"]</p>
-        <p class="muted center">@T["Writing_Hint"]</p>
     </main>
 }
 else if (room.Odd is { } oddView)

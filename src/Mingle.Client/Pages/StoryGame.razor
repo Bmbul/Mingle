@@ -51,10 +51,6 @@ else
     @* The story: in blind mode with the collected words highlighted; live, with the gaps shown as hints. *@
     <main class="main">
         <h1 class="h1">@story.Title</h1>
-        @if (!Game.Blind)
-        {
-            <p class="muted small">@T["Story_LiveHint"]</p>
-        }
         <p class="story-text" lang="@Text.UiLang.Code()">
             @foreach (var part in story.Parts)
             {

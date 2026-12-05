@@ -24,7 +24,6 @@
         </button>
     </div>
     }
-    <p class="muted small">@T[$"Games_{(Couple ? "Couple" : "Group")}{(Online ? "Online" : "Phone")}Hint"]</p>
 
     <div class="game-grid">
         @foreach (var (game, i) in GameCatalog.For(Online, Couple).Select((g, i) => (g, i)))

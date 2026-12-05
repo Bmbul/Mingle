@@ -51,7 +51,6 @@
   <data name="Play_OutLoudOne" xml:space="preserve"><value>{0} answers out loud</value></data>
   <data name="Play_OutLoudAll" xml:space="preserve"><value>Everyone answers out loud</value></data>
   <data name="Play_HandTo" xml:space="preserve"><value>Hand the phone to {0}</value></data>
-  <data name="Play_HandToHint" xml:space="preserve"><value>Only this player should look at the next screen.</value></data>
   <data name="Play_AnswerNow" xml:space="preserve"><value>Answer now</value></data>
   <data name="Play_AnsweringAs" xml:space="preserve"><value>Answering: {0}</value></data>
   <data name="Play_YourAnswerHidden" xml:space="preserve"><value>Your answer · hidden until everyone is done</value></data>
@@ -111,7 +110,6 @@
   <data name="Lobby_Waiting" xml:space="preserve"><value>Waiting for players…</value></data>
   <data name="Lobby_WaitingHost" xml:space="preserve"><value>Waiting for the host to start the game</value></data>
   <data name="Lobby_NeedTwo" xml:space="preserve"><value>At least 2 players are needed.</value></data>
-  <data name="Lobby_EveryoneIn" xml:space="preserve"><value>Start when everyone is in.</value></data>
   <data name="Setup_Order" xml:space="preserve"><value>Card order</value></data>
   <data name="Setup_OrderRamp" xml:space="preserve"><value>Light to deep</value></data>
   <data name="Setup_OrderRampDesc" xml:space="preserve"><value>Starts easy and gets more personal as you play.</value></data>
@@ -124,19 +122,16 @@
   <data name="Setup_SourceEveryoneDesc" xml:space="preserve"><value>Each player brings a deck; 10 cards from each, shuffled</value></data>
   <data name="Setup_SourceEveryoneSummary" xml:space="preserve"><value>Everyone picks a deck in the room</value></data>
   <data name="Lobby_YourDeck" xml:space="preserve"><value>Your deck</value></data>
-  <data name="Lobby_YourDeckHint" xml:space="preserve"><value>10 random cards from it go into the game.</value></data>
   <data name="Lobby_NoDeck" xml:space="preserve"><value>no deck yet</value></data>
   <data name="Lobby_PickDecks" xml:space="preserve"><value>Pick a deck to start.</value></data>
   <data name="Setup_SourceTopics" xml:space="preserve"><value>Our topics</value></data>
   <data name="Setup_SourceTopicsDesc" xml:space="preserve"><value>Pick topics, get cards</value></data>
   <data name="Setup_SourceTopicsSummary" xml:space="preserve"><value>Everyone picks topics in the room</value></data>
   <data name="Lobby_YourTopics" xml:space="preserve"><value>Your topics</value></data>
-  <data name="Lobby_YourTopicsHint" xml:space="preserve"><value>Pick up to {0}. Nobody sees what you picked.</value></data>
   <data name="Lobby_PickTopics" xml:space="preserve"><value>Pick a topic to start.</value></data>
   <data name="Lobby_TopicsPicked" xml:space="preserve"><value>topics picked</value></data>
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>picking topics…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Writing your cards…</value></data>
-  <data name="Writing_Hint" xml:space="preserve"><value>This can take up to a minute.</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Ready-made cards on your topics.</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_New" xml:space="preserve"><value>New deck</value></data>
@@ -254,8 +249,6 @@
   <data name="Story_Style" xml:space="preserve"><value>How to play</value></data>
   <data name="Story_Blind" xml:space="preserve"><value>Blind</value></data>
   <data name="Story_Live" xml:space="preserve"><value>Live</value></data>
-  <data name="Story_BlindLine" xml:space="preserve"><value>Words first, without the story; then read it aloud</value></data>
-  <data name="Story_LiveLine" xml:space="preserve"><value>Read aloud and shout a word at each gap</value></data>
   <data name="Story_Theme" xml:space="preserve"><value>About</value></data>
   <data name="Story_Length" xml:space="preserve"><value>Length</value></data>
   <data name="Story_Short" xml:space="preserve"><value>Short</value></data>
@@ -272,7 +265,6 @@
   <data name="Story_WordOf" xml:space="preserve"><value>Word {0} of {1}</value></data>
   <data name="Story_SayA" xml:space="preserve"><value>Everyone, say a…</value></data>
   <data name="Story_Next" xml:space="preserve"><value>Next</value></data>
-  <data name="Story_LiveHint" xml:space="preserve"><value>Read aloud; at each gap, the others shout a word.</value></data>
   <data name="Story_SameWord" xml:space="preserve"><value>same word</value></data>
   <data name="Story_Share" xml:space="preserve"><value>Share</value></data>
   <data name="Story_New" xml:space="preserve"><value>New story</value></data>
@@ -282,7 +274,6 @@
   <data name="Setup_HandoffExtras" xml:space="preserve"><value>Extras</value></data>
   <data name="Setup_HandoffGuess" xml:space="preserve"><value>Guess why</value></data>
   <data name="Setup_HandoffCoin" xml:space="preserve"><value>Coin flip</value></data>
-  <data name="Setup_HandoffExtrasHint" xml:space="preserve"><value>Pick one or none. Guess why: the receiver picks the real reason out of three. Coin flip: the coin decides whether the reason is revealed or stays secret until the end.</value></data>
   <data name="Setup_HandoffRounds" xml:space="preserve"><value>Passes</value></data>
   <data name="Setup_NeedThree" xml:space="preserve"><value>Add at least 3 players with names.</value></data>
   <data name="Handoff_NotStarted" xml:space="preserve"><value>Start “Give it to” from New game.</value></data>
@@ -296,10 +287,8 @@
   <data name="Handoff_NoWord" xml:space="preserve"><value>Not a word about why!</value></data>
   <data name="Handoff_GotIt" xml:space="preserve"><value>{0}: I've got the phone</value></data>
   <data name="Handoff_WhyYou" xml:space="preserve"><value>Why did you get the phone?</value></data>
-  <data name="Handoff_GuessHint" xml:space="preserve"><value>Guess out loud, then tap your answer.</value></data>
   <data name="Handoff_Right" xml:space="preserve"><value>Right!</value></data>
   <data name="Handoff_Wrong" xml:space="preserve"><value>Not quite…</value></data>
-  <data name="Handoff_CoinRule" xml:space="preserve"><value>Reveal: the reason comes out. Secret: it stays a secret.</value></data>
   <data name="Handoff_Flip" xml:space="preserve"><value>Flip the coin</value></data>
   <data name="Handoff_CardSaid" xml:space="preserve"><value>The card said</value></data>
   <data name="Handoff_Secret" xml:space="preserve"><value>It stays a secret… until the end of the game.</value></data>
@@ -328,8 +317,6 @@
   <data name="Setup_HandoffHow" xml:space="preserve"><value>How</value></data>
   <data name="Setup_HandoffSecret" xml:space="preserve"><value>Secret</value></data>
   <data name="Setup_HandoffAloud" xml:space="preserve"><value>Out loud</value></data>
-  <data name="Setup_HandoffSecretHint" xml:space="preserve"><value>Only the holder sees the card; the one who gets the phone wonders why.</value></data>
-  <data name="Setup_HandoffAloudHint" xml:space="preserve"><value>Read the card to everyone, then give the phone to whoever fits it best.</value></data>
   <data name="Handoff_ReadAloud" xml:space="preserve"><value>{0}, read it out loud</value></data>
   <data name="Handoff_PickAloud" xml:space="preserve"><value>Discuss if you like, then tap the name and hand the phone over.</value></data>
   <data name="Setup_HandoffAloudLine" xml:space="preserve"><value>Read the card out loud and give the phone to whoever fits it</value></data>
@@ -360,14 +347,10 @@
   <data name="Facts_Find" xml:space="preserve"><value>What to find</value></data>
   <data name="Facts_FindTruth" xml:space="preserve"><value>Find the truth</value></data>
   <data name="Facts_FindLie" xml:space="preserve"><value>Find the lie</value></data>
-  <data name="Facts_FindTruthHint" xml:space="preserve"><value>Three facts each: one true, two made up.</value></data>
-  <data name="Facts_FindLieHint" xml:space="preserve"><value>Three facts each: two true, one made up.</value></data>
   <data name="Facts_Each" xml:space="preserve"><value>Facts per player</value></data>
   <data name="Facts_ShowAuthor" xml:space="preserve"><value>Show who wrote it</value></data>
   <data name="Facts_AfterEach" xml:space="preserve"><value>After each fact</value></data>
   <data name="Facts_AtTheEnd" xml:space="preserve"><value>At the end</value></data>
-  <data name="Facts_AfterEachHint" xml:space="preserve"><value>After everyone votes you see who wrote it and the scores.</value></data>
-  <data name="Facts_AtTheEndHint" xml:space="preserve"><value>Nothing is given away until the last fact: every author comes out at the end.</value></data>
   <data name="Facts_OneTruthLine" xml:space="preserve"><value>Everyone writes 3 facts in secret, then you read them and argue which is which</value></data>
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Everyone writes 3 facts, then votes on everyone else's</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Everyone writes a fact about themselves; guess whose each one is</value></data>
@@ -392,20 +375,15 @@
   <data name="Facts_FactsOf" xml:space="preserve"><value>Facts of</value></data>
   <data name="Facts_DiscussTruth" xml:space="preserve"><value>Which one is true?</value></data>
   <data name="Facts_DiscussLie" xml:space="preserve"><value>Which one is the lie?</value></data>
-  <data name="Facts_DiscussHint" xml:space="preserve"><value>Read them out, ask {0} questions, argue. Then reveal.</value></data>
   <data name="Facts_Reveal" xml:space="preserve"><value>Reveal</value></data>
   <data name="Facts_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Facts_Finish" xml:space="preserve"><value>Finish</value></data>
   <data name="Facts_AllDone" xml:space="preserve"><value>That's everyone!</value></data>
-  <data name="Facts_AllDoneHint" xml:space="preserve"><value>Play again and everyone writes new facts.</value></data>
   <data name="Facts_YoursAreIn" xml:space="preserve"><value>Your facts are in</value></data>
   <data name="Facts_StillWriting" xml:space="preserve"><value>Still writing: {0}</value></data>
   <data name="Facts_StartNow" xml:space="preserve"><value>Start now</value></data>
-  <data name="Facts_StartNowHint" xml:space="preserve"><value>Start with those who have written, without waiting for the rest.</value></data>
-  <data name="Facts_TheyAreGuessing" xml:space="preserve"><value>Everyone is guessing your facts. Keep a straight face!</value></data>
   <data name="Facts_PickTruth" xml:space="preserve"><value>Tap the fact you think is true.</value></data>
   <data name="Facts_PickLie" xml:space="preserve"><value>Tap the fact you think is the lie.</value></data>
-  <data name="Facts_CanChange" xml:space="preserve"><value>You can change your vote until everyone is in.</value></data>
   <data name="Facts_WhoWroteIt" xml:space="preserve"><value>Who wrote it?</value></data>
   <data name="Facts_Bluff" xml:space="preserve"><value>It's yours! Vote for someone else to throw them off.</value></data>
   <data name="Facts_WrittenBy" xml:space="preserve"><value>Written by {0}</value></data>
@@ -420,7 +398,6 @@
   <data name="Facts_AwardMystery" xml:space="preserve"><value>🫣 Most mysterious</value></data>
   <data name="Facts_Scores" xml:space="preserve"><value>Scores</value></data>
   <data name="Facts_ScoreParts" xml:space="preserve"><value>{0} guessed · {1} fooled</value></data>
-  <data name="Facts_AfterEachLocalHint" xml:space="preserve"><value>After you've guessed, tap to see who wrote it.</value></data>
   <data name="Facts_WhoseFactLocalLine" xml:space="preserve"><value>Everyone writes facts about themselves in secret; guess out loud whose each one is</value></data>
   <data name="Facts_GuessAloud" xml:space="preserve"><value>Guess out loud, argue, then reveal. The author keeps a straight face!</value></data>
   <data name="Facts_GuessAloudKeep" xml:space="preserve"><value>Guess out loud. Who wrote what comes out at the end.</value></data>
@@ -462,27 +439,21 @@
   <data name="Odd_HowMany" xml:space="preserve"><value>Different questions per round</value></data>
   <data name="Odd_One" xml:space="preserve"><value>One</value></data>
   <data name="Odd_Two" xml:space="preserve"><value>Two</value></data>
-  <data name="Odd_TwoHint" xml:space="preserve"><value>Two players get the different question when there are {0} or more of you.</value></data>
   <data name="Odd_RoundOf" xml:space="preserve"><value>Round {0} of {1}</value></data>
   <data name="Odd_ReadSecretly" xml:space="preserve"><value>Read your question so nobody sees it</value></data>
   <data name="Odd_ShowMine" xml:space="preserve"><value>I'm {0}, show my question</value></data>
   <data name="Odd_YourQuestion" xml:space="preserve"><value>Your question</value></data>
-  <data name="Odd_Remember" xml:space="preserve"><value>Remember it and don't say it out loud. Your question might be the different one!</value></data>
   <data name="Odd_HideIt" xml:space="preserve"><value>Got it, hide it</value></data>
   <data name="Odd_AnswerAloud" xml:space="preserve"><value>Answer out loud, one by one</value></data>
   <data name="Odd_StartsWith" xml:space="preserve"><value>{0} starts.</value></data>
-  <data name="Odd_AnswerHint" xml:space="preserve"><value>Only the answer, never the question. Then talk: whose answer didn't fit?</value></data>
   <data name="Odd_TimeToVote" xml:space="preserve"><value>Time to vote</value></data>
   <data name="Odd_Who" xml:space="preserve"><value>Who got a different question?</value></data>
   <data name="Odd_WhoTwo" xml:space="preserve"><value>Which two got a different question?</value></data>
-  <data name="Odd_AccuseHint" xml:space="preserve"><value>Agree together, then tap who you accuse.</value></data>
   <data name="Odd_Caught" xml:space="preserve"><value>Caught!</value></data>
   <data name="Odd_Escaped" xml:space="preserve"><value>Got away with it!</value></data>
   <data name="Odd_MainQuestion" xml:space="preserve"><value>Everyone's question</value></data>
   <data name="Odd_OddQuestion" xml:space="preserve"><value>The different question: {0}</value></data>
   <data name="Odd_NextRound" xml:space="preserve"><value>Next round</value></data>
-  <data name="Odd_EndHint" xml:space="preserve"><value>Play again for new questions.</value></data>
-  <data name="Odd_OnlineAnswerHint" xml:space="preserve"><value>Your answer only, not the question. Someone has a different question, maybe you.</value></data>
   <data name="Odd_YourQuestionWas" xml:space="preserve"><value>Your question: {0}</value></data>
   <data name="Odd_Votes" xml:space="preserve"><value>Votes</value></data>
   <data name="Odd_VoteNow" xml:space="preserve"><value>Vote now</value></data>
@@ -492,7 +463,6 @@
   <data name="Kind_match" xml:space="preserve"><value>Prompt</value></data>
   <data name="Editor_Hint_match" xml:space="preserve"><value>A red fruit…</value></data>
   <data name="Match_Line" xml:space="preserve"><value>Everyone answers the same prompt; score for every player who wrote the same thing</value></data>
-  <data name="Match_WriteHint" xml:space="preserve"><value>Write what you think most of the others will write. One or two words.</value></data>
   <data name="Match_YouWrote" xml:space="preserve"><value>You wrote: {0}</value></data>
   <data name="Match_JoinHint" xml:space="preserve"><value>Two answers mean the same? Tap one, then the other, to count them together.</value></data>
   <data name="Match_JoinPick" xml:space="preserve"><value>Now tap the answer to join it with.</value></data>
@@ -504,7 +474,6 @@
   <data name="Rank_YourOrder" xml:space="preserve"><value>Your order, favourite first</value></data>
   <data name="Rank_YourGuess" xml:space="preserve"><value>Your guess: tap them in order</value></data>
   <data name="Rank_StartOver" xml:space="preserve"><value>Start over</value></data>
-  <data name="Rank_PointsHint" xml:space="preserve"><value>A point for each item in the same place as the real order.</value></data>
   <data name="Never_Game" xml:space="preserve"><value>Never have I ever</value></data>
   <data name="Editor_Game_Never" xml:space="preserve"><value>Never have I ever</value></data>
   <data name="Kind_never" xml:space="preserve"><value>Statement</value></data>
@@ -512,7 +481,6 @@
   <data name="Never_Line" xml:space="preserve"><value>Read the statement; whoever has done it owns up and tells the story</value></data>
   <data name="Never_OnlineLine" xml:space="preserve"><value>Answer in secret, see how many have done it, then guess who. A point for owning up, and one for each right name</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Levels</value></data>
-  <data name="Never_LevelsHint" xml:space="preserve"><value>Bold is for friends and parties. The game goes from light to bold.</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Light</value></data>
   <data name="Never_Depth_2" xml:space="preserve"><value>Personal</value></data>
   <data name="Never_Depth_3" xml:space="preserve"><value>Bold</value></data>
@@ -564,7 +532,6 @@
   <data name="Mirror_Verdict_2" xml:space="preserve"><value>🤨 Hmm, the others see it differently…</value></data>
   <data name="Mirror_Verdict_3" xml:space="preserve"><value>🤯 Plot twist! Time to talk.</value></data>
   <data name="Mirror_SelfBonus" xml:space="preserve"><value>Knows themselves: +{0}</value></data>
-  <data name="Mirror_PointsHint" xml:space="preserve"><value>3 points for exactly their number, 2 for one off, 1 for two off</value></data>
   <data name="Mirror_AwardReader" xml:space="preserve"><value>🔮 Mind reader</value></data>
   <data name="Mirror_AwardSelfAware" xml:space="preserve"><value>🪞 Knows themselves best</value></data>
   <data name="Mirror_AwardMystery" xml:space="preserve"><value>🎭 Biggest mystery</value></data>
@@ -578,7 +545,6 @@
   <data name="Auction_LotOf" xml:space="preserve"><value>Lot {0} of {1}</value></data>
   <data name="Auction_LastLot" xml:space="preserve"><value>🔨 Last lot!</value></data>
   <data name="Auction_Wallet" xml:space="preserve"><value>Your wallet</value></data>
-  <data name="Auction_BidHint" xml:space="preserve"><value>Secret bid. The highest bid wins and pays it; a tie shares the lot and both pay.</value></data>
   <data name="Auction_Bid" xml:space="preserve"><value>Bid 🪙 {0}</value></data>
   <data name="Auction_Pass" xml:space="preserve"><value>Pass</value></data>
   <data name="Auction_AllIn" xml:space="preserve"><value>All in</value></data>
@@ -625,7 +591,6 @@
   <data name="Closest_Exact" xml:space="preserve"><value>🎯 Exact!</value></data>
   <data name="Closest_Closest" xml:space="preserve"><value>🥇 Closest</value></data>
   <data name="Closest_Near" xml:space="preserve"><value>👌 Within 10%</value></data>
-  <data name="Closest_PointsHint" xml:space="preserve"><value>Exact: 5 points · closest: 3 · within 10%: 1</value></data>
   <data name="Closest_Story" xml:space="preserve"><value>{0}, what's the story behind this number?</value></data>
   <data name="Closest_Scores" xml:space="preserve"><value>Scores</value></data>
   <data name="Closest_AwardSharp" xml:space="preserve"><value>🎯 Sharpest eye</value></data>
@@ -657,8 +622,6 @@
   <data name="Games_Title" xml:space="preserve"><value>Choose a game</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>One phone</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Online</value></data>
-  <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Everyone on one phone: pass it around.</value></data>
-  <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Everyone on their own phone; you'll get a room to invite the others.</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Have a code?</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Recently played</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 phone</value></data>
@@ -667,8 +630,6 @@
   <data name="Home_CoupleSub" xml:space="preserve"><value>Just the two of you</value></data>
   <data name="Home_Group" xml:space="preserve"><value>As a group</value></data>
   <data name="Home_GroupSub" xml:space="preserve"><value>Friends, 3 or more</value></data>
-  <data name="Games_CouplePhoneHint" xml:space="preserve"><value>One phone, sitting together.</value></data>
-  <data name="Games_CoupleOnlineHint" xml:space="preserve"><value>Each on your own phone, even far apart.</value></data>
   <data name="Tile_questions_couple" xml:space="preserve"><value>Questions for couples, light to deep</value></data>
   <data name="Tile_guess_couple" xml:space="preserve"><value>How well do you know each other?</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Place each other on a scale</value></data>
@@ -701,7 +662,6 @@
   <data name="Higher_Line" xml:space="preserve"><value>Everyone secretly rates themselves from 1 to 10; then, two by two, guess who rated themselves higher, or by how much</value></data>
   <data name="Higher_Traits" xml:space="preserve"><value>Number of traits</value></data>
   <data name="Higher_RateTitle" xml:space="preserve"><value>Rate yourself</value></data>
-  <data name="Higher_RateHint" xml:space="preserve"><value>From 1 to 10. Nobody sees it until it comes up in the game.</value></data>
   <data name="Higher_Ready" xml:space="preserve"><value>Ready</value></data>
   <data name="Higher_Rated" xml:space="preserve"><value>You have rated yourself</value></data>
   <data name="Higher_Waiting" xml:space="preserve"><value>Waiting for {0}</value></data>
@@ -715,15 +675,12 @@
   <data name="Higher_DifferenceQuestion" xml:space="preserve"><value>How much higher did {0} rate themselves than {1}?</value></data>
   <data name="Higher_Guess" xml:space="preserve"><value>Guess</value></data>
   <data name="Higher_Open" xml:space="preserve"><value>Open the first card (half points)</value></data>
-  <data name="Higher_Half" xml:space="preserve"><value>You know one card: a right guess is worth half.</value></data>
   <data name="Higher_Mode" xml:space="preserve"><value>What you guess</value></data>
   <data name="Higher_ModeWho" xml:space="preserve"><value>Who is higher</value></data>
   <data name="Higher_ModeDifference" xml:space="preserve"><value>The difference</value></data>
   <data name="Higher_FirstCard" xml:space="preserve"><value>First card</value></data>
   <data name="Higher_FirstHidden" xml:space="preserve"><value>Face down</value></data>
   <data name="Higher_FirstOpen" xml:space="preserve"><value>Open</value></data>
-  <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Both cards are face down. Anyone can open the first one, for half the points.</value></data>
-  <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Everyone sees the first card; the player on the second card sits that round out.</value></data>
   <data name="MeYou_Game" xml:space="preserve"><value>Me or you?</value></data>
   <data name="MeYou_Line" xml:space="preserve"><value>For two: each secretly taps Me or You; agree for +1, split for −1. The more you agree, the trickier the cards</value></data>
   <data name="Tile_meyou" xml:space="preserve"><value>Tap Me or You; the more you agree, the trickier it gets</value></data>
@@ -747,7 +704,6 @@
   <data name="Editor_Game_Pick" xml:space="preserve"><value>Our pick</value></data>
   <data name="Kind_idea" xml:space="preserve"><value>Thing to do</value></data>
   <data name="Pick_ChooseTitle" xml:space="preserve"><value>Keep {0} you like</value></data>
-  <data name="Pick_ChooseHint" xml:space="preserve"><value>Your partner does the same. The ones you both keep go into the tournament.</value></data>
   <data name="Pick_Ready" xml:space="preserve"><value>Ready ({0}/{1})</value></data>
   <data name="Pick_Chosen" xml:space="preserve"><value>Your cards are in</value></data>
   <data name="Pick_RoundOf" xml:space="preserve"><value>Round {0}</value></data>
@@ -802,13 +758,9 @@
   <data name="Friends_Decline" xml:space="preserve"><value>Decline</value></data>
   <data name="Friends_Accept" xml:space="preserve"><value>Accept</value></data>
   <data name="Friends_Yours" xml:space="preserve"><value>Your friends</value></data>
-  <data name="Friends_None" xml:space="preserve"><value>No friends yet. Add people you played with, or by their username.</value></data>
   <data name="Friends_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Friends_Asked" xml:space="preserve"><value>asked</value></data>
   <data name="Friends_TakeBack" xml:space="preserve"><value>Take back</value></data>
-  <data name="Friends_PlayedWith" xml:space="preserve"><value>Played with lately</value></data>
-  <data name="Friends_Games_One" xml:space="preserve"><value>{0} game together</value></data>
-  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} games together</value></data>
   <data name="Friends_Add" xml:space="preserve"><value>Add</value></data>
   <data name="Friends_AddByName" xml:space="preserve"><value>Add by username</value></data>
   <data name="Friends_Result_sent" xml:space="preserve"><value>Request sent.</value></data>

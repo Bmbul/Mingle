@@ -53,7 +53,6 @@
     @if (Room.YouAreHost && view.WroteIds.Length >= FactGame.MinPlayers(settings.Kind) && view.WroteIds.Length < Room.Players.Length)
     {
         <footer class="foot">
-            <p class="muted small center">@T["Facts_StartNowHint"]</p>
             <button class="btn2" @onclick="Rooms.BeginFacts">@T["Facts_StartNow"]</button>
         </footer>
     }
@@ -77,7 +76,10 @@ else if (view.Item is { } item && view.Stage is FactStage.Showing or FactStage.R
                               CanVote="@(!revealed && !item.YouWrote)" MyVote="@item.MyVote" OnVote="Rooms.VoteFact" />
                     @if (!revealed)
                     {
-                        <p class="muted center">@(item.YouWrote ? T["Facts_TheyAreGuessing"] : item.MyVote is null ? T[settings.FindTheLie ? "Facts_PickLie" : "Facts_PickTruth"] : T["Facts_CanChange"])</p>
+                        @if (!item.YouWrote && item.MyVote is null)
+                        {
+                            <p class="muted center">@T[settings.FindTheLie ? "Facts_PickLie" : "Facts_PickTruth"]</p>
+                        }
                     }
                 }
                 else if (trueOrFalse)
@@ -91,11 +93,7 @@ else if (view.Item is { } item && view.Stage is FactStage.Showing or FactStage.R
                     <div class="card fact-big"><span>@item.Texts[0]</span></div>
                     @if (!revealed)
                     {
-                        @if (item.YouWrote)
-                        {
-                            <p class="muted center">@T["Facts_TheyAreGuessing"]</p>
-                        }
-                        else
+                        @if (!item.YouWrote)
                         {
                             <div class="handoff-players">
                                 @foreach (var (choice, label) in new[] { (FactItem.True, "Facts_IsTrue"), (FactItem.False, "Facts_IsMadeUp") })

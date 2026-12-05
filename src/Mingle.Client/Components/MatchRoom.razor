@@ -34,7 +34,6 @@
                 {
                     @if (!view.YouAnswered)
                     {
-                        <p class="muted small">@T["Match_WriteHint"]</p>
                         <input class="field" maxlength="@MatchGame.MaxAnswerLength" autocomplete="off" @bind="text" @bind:event="oninput" />
                         <button class="btn" disabled="@(text.Trim().Length == 0)" @onclick="() => Rooms.AnswerMatch(text.Trim())">@T["Guess_Send"]</button>
                     }

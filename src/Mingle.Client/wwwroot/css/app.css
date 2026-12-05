@@ -869,7 +869,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .recent-row::-webkit-scrollbar { display: none; }
 .recent-tile {
-    flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 134px; height: 150px; padding: 14px 10px 12px;
+    flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 134px; height: 220px; padding: 14px 10px 12px;
     border-radius: 20px; background: var(--tile); color: #14110F; text-decoration: none; scroll-snap-align: start;
 }
 .recent-tile:hover { color: #14110F; filter: brightness(1.06); }

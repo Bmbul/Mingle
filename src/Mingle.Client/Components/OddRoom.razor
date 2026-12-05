@@ -37,7 +37,6 @@
                         <label class="label" for="odd-text">@T["Guess_YourAnswer"]</label>
                         <textarea id="odd-text" class="field area" maxlength="@OddGame.MaxAnswerLength" @bind="text" @bind:event="oninput"></textarea>
                         <button class="btn" disabled="@(text.Trim().Length == 0)" @onclick="() => Rooms.AnswerOdd(text.Trim())">@T["Guess_Send"]</button>
-                        <p class="muted small center">@T["Odd_OnlineAnswerHint"]</p>
                     }
                     else
                     {

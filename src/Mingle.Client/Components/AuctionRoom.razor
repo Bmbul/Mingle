@@ -64,10 +64,6 @@
                             }
                             <button class="chip @(Bid == view.MyCoins ? "on" : "")" @onclick="() => bid = view.MyCoins">@T["Auction_AllIn"]</button>
                         </div>
-                        @if (view.Number == 1)
-                        {
-                            <p class="muted small center">@T["Auction_BidHint"]</p>
-                        }
                         <div class="row gap">
                             <button class="btn2 grow" @onclick="() => Send(0)">@T["Auction_Pass"]</button>
                             <button class="btn grow" disabled="@(Bid == 0)" @onclick="() => Send(Bid)">@T["Auction_Bid", Bid]</button>

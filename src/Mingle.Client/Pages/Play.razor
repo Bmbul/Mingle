@@ -65,7 +65,6 @@
                 </SwipeCard>
                 <div class="card handoff">
                     <span class="h2">@T["Play_HandTo", state.Player(next).Name]</span>
-                    <span class="muted small">@T["Play_HandToHint"]</span>
                     <button class="btn" @onclick="() => handoff = (round.Number, next)">@T["Play_AnswerNow"]</button>
                 </div>
                 <p class="muted center" role="status">@T["Play_Answered", table.AnsweredCount, table.AnswererIds.Length]</p>

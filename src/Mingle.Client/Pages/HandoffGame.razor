@@ -102,7 +102,6 @@ else if (stage == Stage.Guess && receiver is { } guesser)
     <main class="main center-screen">
         <p class="muted">@guesser.Name</p>
         <h1 class="h1 center">@T["Handoff_WhyYou"]</h1>
-        <p class="muted center small">@T["Handoff_GuessHint"]</p>
         <div class="handoff-choices">
             @foreach (var option in choices)
             {
@@ -126,10 +125,6 @@ else if (stage == Stage.Coin)
         @if (landed is { } shows)
         {
             <p class="coin-landed" aria-live="polite">@T[shows ? "Handoff_Heads" : "Handoff_Tails"]</p>
-        }
-        else
-        {
-            <p class="muted center">@T["Handoff_CoinRule"]</p>
         }
     </main>
     <footer class="foot">

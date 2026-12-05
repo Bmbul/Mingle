@@ -53,7 +53,6 @@
   <data name="Play_OutLoudOne" xml:space="preserve"><value>Отвечает вслух: {0}</value></data>
   <data name="Play_OutLoudAll" xml:space="preserve"><value>Все отвечают вслух</value></data>
   <data name="Play_HandTo" xml:space="preserve"><value>Передайте телефон: {0}</value></data>
-  <data name="Play_HandToHint" xml:space="preserve"><value>Следующий экран должен видеть только этот игрок.</value></data>
   <data name="Play_AnswerNow" xml:space="preserve"><value>Ответить</value></data>
   <data name="Play_AnsweringAs" xml:space="preserve"><value>Отвечает: {0}</value></data>
   <data name="Play_YourAnswerHidden" xml:space="preserve"><value>Твой ответ · скрыт, пока все не ответят</value></data>
@@ -115,7 +114,6 @@
   <data name="Lobby_Waiting" xml:space="preserve"><value>Ждём игроков…</value></data>
   <data name="Lobby_WaitingHost" xml:space="preserve"><value>Ждём, когда ведущий начнёт игру</value></data>
   <data name="Lobby_NeedTwo" xml:space="preserve"><value>Нужно минимум два игрока.</value></data>
-  <data name="Lobby_EveryoneIn" xml:space="preserve"><value>Начинайте, когда все войдут.</value></data>
   <data name="Setup_Order" xml:space="preserve"><value>Порядок карточек</value></data>
   <data name="Setup_OrderRamp" xml:space="preserve"><value>От лёгких к глубоким</value></data>
   <data name="Setup_OrderRampDesc" xml:space="preserve"><value>Начинается легко и постепенно становится глубже.</value></data>
@@ -128,19 +126,16 @@
   <data name="Setup_SourceEveryoneDesc" xml:space="preserve"><value>Каждый приносит колоду: по 10 карточек из каждой, вперемешку</value></data>
   <data name="Setup_SourceEveryoneSummary" xml:space="preserve"><value>Каждый выберет колоду в комнате</value></data>
   <data name="Lobby_YourDeck" xml:space="preserve"><value>Твоя колода</value></data>
-  <data name="Lobby_YourDeckHint" xml:space="preserve"><value>Из неё в игру попадут 10 случайных карточек.</value></data>
   <data name="Lobby_NoDeck" xml:space="preserve"><value>колода не выбрана</value></data>
   <data name="Lobby_PickDecks" xml:space="preserve"><value>Выберите колоду, чтобы начать.</value></data>
   <data name="Setup_SourceTopics" xml:space="preserve"><value>Наши темы</value></data>
   <data name="Setup_SourceTopicsDesc" xml:space="preserve"><value>Выбираете темы — получаете карточки</value></data>
   <data name="Setup_SourceTopicsSummary" xml:space="preserve"><value>Каждый выберет темы в комнате</value></data>
   <data name="Lobby_YourTopics" xml:space="preserve"><value>Твои темы</value></data>
-  <data name="Lobby_YourTopicsHint" xml:space="preserve"><value>Выбери до {0}. Никто не увидит твой выбор.</value></data>
   <data name="Lobby_PickTopics" xml:space="preserve"><value>Выберите тему, чтобы начать.</value></data>
   <data name="Lobby_TopicsPicked" xml:space="preserve"><value>темы выбраны</value></data>
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>выбирает темы…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Пишем ваши карточки…</value></data>
-  <data name="Writing_Hint" xml:space="preserve"><value>Это может занять до минуты.</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Готовые карточки на ваши темы.</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
@@ -260,8 +255,6 @@
   <data name="Story_Style" xml:space="preserve"><value>Как играть</value></data>
   <data name="Story_Blind" xml:space="preserve"><value>Вслепую</value></data>
   <data name="Story_Live" xml:space="preserve"><value>Вживую</value></data>
-  <data name="Story_BlindLine" xml:space="preserve"><value>Сначала слова, без истории; потом читаете её вслух</value></data>
-  <data name="Story_LiveLine" xml:space="preserve"><value>Читайте вслух, на каждом пропуске кричите слово</value></data>
   <data name="Story_Theme" xml:space="preserve"><value>О чём</value></data>
   <data name="Story_Length" xml:space="preserve"><value>Длина</value></data>
   <data name="Story_Short" xml:space="preserve"><value>Короткая</value></data>
@@ -278,7 +271,6 @@
   <data name="Story_WordOf" xml:space="preserve"><value>Слово {0} из {1}</value></data>
   <data name="Story_SayA" xml:space="preserve"><value>Все вместе, назовите…</value></data>
   <data name="Story_Next" xml:space="preserve"><value>Дальше</value></data>
-  <data name="Story_LiveHint" xml:space="preserve"><value>Читай вслух; на каждом пропуске остальные кричат слово.</value></data>
   <data name="Story_SameWord" xml:space="preserve"><value>то же слово</value></data>
   <data name="Story_Share" xml:space="preserve"><value>Поделиться</value></data>
   <data name="Story_New" xml:space="preserve"><value>Новая история</value></data>
@@ -288,7 +280,6 @@
   <data name="Setup_HandoffExtras" xml:space="preserve"><value>Дополнительно</value></data>
   <data name="Setup_HandoffGuess" xml:space="preserve"><value>Угадай почему</value></data>
   <data name="Setup_HandoffCoin" xml:space="preserve"><value>Монетка</value></data>
-  <data name="Setup_HandoffExtrasHint" xml:space="preserve"><value>Выберите одно или ничего. Угадай почему: получатель выбирает настоящую причину из трёх. Монетка: монетка решает, раскрыть причину или держать в секрете до конца.</value></data>
   <data name="Setup_HandoffRounds" xml:space="preserve"><value>Передач</value></data>
   <data name="Setup_NeedThree" xml:space="preserve"><value>Добавьте хотя бы 3 игроков с именами.</value></data>
   <data name="Handoff_NotStarted" xml:space="preserve"><value>Начните «Отдай тому» из «Новой игры».</value></data>
@@ -302,10 +293,8 @@
   <data name="Handoff_NoWord" xml:space="preserve"><value>Ни слова о причине!</value></data>
   <data name="Handoff_GotIt" xml:space="preserve"><value>{0}: телефон у меня</value></data>
   <data name="Handoff_WhyYou" xml:space="preserve"><value>Почему телефон у тебя?</value></data>
-  <data name="Handoff_GuessHint" xml:space="preserve"><value>Угадай вслух, потом нажми ответ.</value></data>
   <data name="Handoff_Right" xml:space="preserve"><value>В точку!</value></data>
   <data name="Handoff_Wrong" xml:space="preserve"><value>Мимо…</value></data>
-  <data name="Handoff_CoinRule" xml:space="preserve"><value>«Открыть» — причина раскрывается. «Секрет» — остаётся секретом.</value></data>
   <data name="Handoff_Flip" xml:space="preserve"><value>Подбросить монетку</value></data>
   <data name="Handoff_CardSaid" xml:space="preserve"><value>На карточке было</value></data>
   <data name="Handoff_Secret" xml:space="preserve"><value>Это останется секретом… до конца игры.</value></data>
@@ -334,8 +323,6 @@
   <data name="Setup_HandoffHow" xml:space="preserve"><value>Как играем</value></data>
   <data name="Setup_HandoffSecret" xml:space="preserve"><value>Тайно</value></data>
   <data name="Setup_HandoffAloud" xml:space="preserve"><value>Вслух</value></data>
-  <data name="Setup_HandoffSecretHint" xml:space="preserve"><value>Карточку видит только тот, у кого телефон; получатель гадает почему.</value></data>
-  <data name="Setup_HandoffAloudHint" xml:space="preserve"><value>Прочитай карточку всем и отдай телефон тому, кто подходит лучше всех.</value></data>
   <data name="Handoff_ReadAloud" xml:space="preserve"><value>{0}, прочитай вслух</value></data>
   <data name="Handoff_PickAloud" xml:space="preserve"><value>Можно обсудить, потом нажми на имя и передай телефон.</value></data>
   <data name="Setup_HandoffAloudLine" xml:space="preserve"><value>Прочитай вслух и отдай телефон тому, кто подходит</value></data>
@@ -366,14 +353,10 @@
   <data name="Facts_Find" xml:space="preserve"><value>Что искать</value></data>
   <data name="Facts_FindTruth" xml:space="preserve"><value>Найди правду</value></data>
   <data name="Facts_FindLie" xml:space="preserve"><value>Найди ложь</value></data>
-  <data name="Facts_FindTruthHint" xml:space="preserve"><value>Каждый пишет 3 факта: один правдивый, два выдуманных.</value></data>
-  <data name="Facts_FindLieHint" xml:space="preserve"><value>Каждый пишет 3 факта: два правдивых, один выдуманный.</value></data>
   <data name="Facts_Each" xml:space="preserve"><value>Фактов от каждого</value></data>
   <data name="Facts_ShowAuthor" xml:space="preserve"><value>Показывать автора</value></data>
   <data name="Facts_AfterEach" xml:space="preserve"><value>После каждого факта</value></data>
   <data name="Facts_AtTheEnd" xml:space="preserve"><value>В конце</value></data>
-  <data name="Facts_AfterEachHint" xml:space="preserve"><value>После голосования видно автора и очки.</value></data>
-  <data name="Facts_AtTheEndHint" xml:space="preserve"><value>До последнего факта ничего не раскрывается: все авторы видны в конце.</value></data>
   <data name="Facts_OneTruthLine" xml:space="preserve"><value>Каждый тайно пишет 3 факта, потом читаете и спорите, где правда</value></data>
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Каждый пишет 3 факта, потом голосует за чужие</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Каждый пишет факт о себе, остальные угадывают, чей он</value></data>
@@ -398,20 +381,15 @@
   <data name="Facts_FactsOf" xml:space="preserve"><value>Факты игрока</value></data>
   <data name="Facts_DiscussTruth" xml:space="preserve"><value>Что из этого правда?</value></data>
   <data name="Facts_DiscussLie" xml:space="preserve"><value>Что из этого ложь?</value></data>
-  <data name="Facts_DiscussHint" xml:space="preserve"><value>Прочитайте, позадавайте вопросы, поспорьте. Потом откройте.</value></data>
   <data name="Facts_Reveal" xml:space="preserve"><value>Открыть</value></data>
   <data name="Facts_Next" xml:space="preserve"><value>Дальше</value></data>
   <data name="Facts_Finish" xml:space="preserve"><value>Завершить</value></data>
   <data name="Facts_AllDone" xml:space="preserve"><value>Факты всех прочитаны</value></data>
-  <data name="Facts_AllDoneHint" xml:space="preserve"><value>В новой игре каждый напишет новые факты.</value></data>
   <data name="Facts_YoursAreIn" xml:space="preserve"><value>Твои факты приняты</value></data>
   <data name="Facts_StillWriting" xml:space="preserve"><value>Ещё пишут: {0}</value></data>
   <data name="Facts_StartNow" xml:space="preserve"><value>Начать сейчас</value></data>
-  <data name="Facts_StartNowHint" xml:space="preserve"><value>Начать с теми, кто уже написал, не дожидаясь остальных.</value></data>
-  <data name="Facts_TheyAreGuessing" xml:space="preserve"><value>Все угадывают твои факты. Не выдай себя!</value></data>
   <data name="Facts_PickTruth" xml:space="preserve"><value>Нажми на факт, который считаешь правдой.</value></data>
   <data name="Facts_PickLie" xml:space="preserve"><value>Нажми на факт, который считаешь ложью.</value></data>
-  <data name="Facts_CanChange" xml:space="preserve"><value>Можно передумать, пока не проголосовали все.</value></data>
   <data name="Facts_WhoWroteIt" xml:space="preserve"><value>Кто это написал?</value></data>
   <data name="Facts_Bluff" xml:space="preserve"><value>Это твой! Проголосуй за другого, чтобы запутать остальных.</value></data>
   <data name="Facts_WrittenBy" xml:space="preserve"><value>Автор: {0}</value></data>
@@ -426,7 +404,6 @@
   <data name="Facts_AwardMystery" xml:space="preserve"><value>🫣 Главная загадка</value></data>
   <data name="Facts_Scores" xml:space="preserve"><value>Очки</value></data>
   <data name="Facts_ScoreParts" xml:space="preserve"><value>угадано: {0} · обмануто: {1}</value></data>
-  <data name="Facts_AfterEachLocalHint" xml:space="preserve"><value>Угадайте, потом нажмите, чтобы увидеть автора.</value></data>
   <data name="Facts_WhoseFactLocalLine" xml:space="preserve"><value>Каждый тайно пишет факты о себе, остальные вслух угадывают, чей он</value></data>
   <data name="Facts_GuessAloud" xml:space="preserve"><value>Угадывайте вслух, спорьте, потом откройте. Автор, не выдай себя!</value></data>
   <data name="Facts_GuessAloudKeep" xml:space="preserve"><value>Угадывайте вслух. Кто что написал, станет видно в конце.</value></data>
@@ -468,27 +445,21 @@
   <data name="Odd_HowMany" xml:space="preserve"><value>Других вопросов в раунде</value></data>
   <data name="Odd_One" xml:space="preserve"><value>Один</value></data>
   <data name="Odd_Two" xml:space="preserve"><value>Два</value></data>
-  <data name="Odd_TwoHint" xml:space="preserve"><value>Другой вопрос получают двое, если вас {0} или больше.</value></data>
   <data name="Odd_RoundOf" xml:space="preserve"><value>Раунд {0} из {1}</value></data>
   <data name="Odd_ReadSecretly" xml:space="preserve"><value>Прочитай вопрос так, чтобы никто не видел</value></data>
   <data name="Odd_ShowMine" xml:space="preserve"><value>Я {0}, покажи вопрос</value></data>
   <data name="Odd_YourQuestion" xml:space="preserve"><value>Твой вопрос</value></data>
-  <data name="Odd_Remember" xml:space="preserve"><value>Запомни и не говори вслух. Может, именно у тебя другой вопрос!</value></data>
   <data name="Odd_HideIt" xml:space="preserve"><value>Понятно, скрыть</value></data>
   <data name="Odd_AnswerAloud" xml:space="preserve"><value>Отвечайте вслух по очереди</value></data>
   <data name="Odd_StartsWith" xml:space="preserve"><value>Начинает {0}.</value></data>
-  <data name="Odd_AnswerHint" xml:space="preserve"><value>Только ответ, не вопрос. Потом обсудите: чей ответ не подходит?</value></data>
   <data name="Odd_TimeToVote" xml:space="preserve"><value>Пора голосовать</value></data>
   <data name="Odd_Who" xml:space="preserve"><value>У кого был другой вопрос?</value></data>
   <data name="Odd_WhoTwo" xml:space="preserve"><value>У каких двоих был другой вопрос?</value></data>
-  <data name="Odd_AccuseHint" xml:space="preserve"><value>Договоритесь вместе и отметьте, кого обвиняете.</value></data>
   <data name="Odd_Caught" xml:space="preserve"><value>Попался!</value></data>
   <data name="Odd_Escaped" xml:space="preserve"><value>Ушёл от ответа!</value></data>
   <data name="Odd_MainQuestion" xml:space="preserve"><value>Вопрос у всех</value></data>
   <data name="Odd_OddQuestion" xml:space="preserve"><value>Другой вопрос: {0}</value></data>
   <data name="Odd_NextRound" xml:space="preserve"><value>Следующий раунд</value></data>
-  <data name="Odd_EndHint" xml:space="preserve"><value>Сыграйте снова с новыми вопросами.</value></data>
-  <data name="Odd_OnlineAnswerHint" xml:space="preserve"><value>Только ответ, не вопрос. У кого-то другой вопрос — может, у тебя.</value></data>
   <data name="Odd_YourQuestionWas" xml:space="preserve"><value>Твой вопрос: {0}</value></data>
   <data name="Odd_Votes" xml:space="preserve"><value>Голоса</value></data>
   <data name="Odd_VoteNow" xml:space="preserve"><value>Голосовать сейчас</value></data>
@@ -498,7 +469,6 @@
   <data name="Kind_match" xml:space="preserve"><value>Тема</value></data>
   <data name="Editor_Hint_match" xml:space="preserve"><value>Красный фрукт…</value></data>
   <data name="Match_Line" xml:space="preserve"><value>Все отвечают на одну тему; очко за каждого, кто написал то же самое</value></data>
-  <data name="Match_WriteHint" xml:space="preserve"><value>Напиши то, что, по-твоему, напишет большинство. Одно-два слова.</value></data>
   <data name="Match_YouWrote" xml:space="preserve"><value>Твой ответ: {0}</value></data>
   <data name="Match_JoinHint" xml:space="preserve"><value>Два ответа значат одно и то же? Нажми один, потом другой, чтобы объединить.</value></data>
   <data name="Match_JoinPick" xml:space="preserve"><value>Теперь нажми ответ, с которым объединить.</value></data>
@@ -510,7 +480,6 @@
   <data name="Rank_YourOrder" xml:space="preserve"><value>Твой порядок, начиная с любимого</value></data>
   <data name="Rank_YourGuess" xml:space="preserve"><value>Твоя догадка: нажимай по порядку</value></data>
   <data name="Rank_StartOver" xml:space="preserve"><value>Сначала</value></data>
-  <data name="Rank_PointsHint" xml:space="preserve"><value>Очко за каждый вариант на том же месте, что и в настоящем порядке.</value></data>
   <data name="Never_Game" xml:space="preserve"><value>Я никогда не…</value></data>
   <data name="Editor_Game_Never" xml:space="preserve"><value>Я никогда не…</value></data>
   <data name="Kind_never" xml:space="preserve"><value>Утверждение</value></data>
@@ -518,7 +487,6 @@
   <data name="Never_Line" xml:space="preserve"><value>Прочитайте утверждение: кто это делал, признаётся и рассказывает</value></data>
   <data name="Never_OnlineLine" xml:space="preserve"><value>Ответь тайно, узнай, сколько человек это делали, и угадай кто. Очко за признание и по очку за каждое верное имя</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Уровни</value></data>
-  <data name="Never_LevelsHint" xml:space="preserve"><value>Смелый уровень — для друзей и вечеринок. Игра идёт от лёгкого к смелому.</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Лёгкий</value></data>
   <data name="Never_Depth_2" xml:space="preserve"><value>Личный</value></data>
   <data name="Never_Depth_3" xml:space="preserve"><value>Смелый</value></data>
@@ -573,7 +541,6 @@
   <data name="Mirror_Verdict_2" xml:space="preserve"><value>🤨 Хм, остальные видят иначе…</value></data>
   <data name="Mirror_Verdict_3" xml:space="preserve"><value>🤯 Вот это поворот! Надо поговорить.</value></data>
   <data name="Mirror_SelfBonus" xml:space="preserve"><value>Знает себя: +{0}</value></data>
-  <data name="Mirror_PointsHint" xml:space="preserve"><value>3 очка за точное число, 2 — если мимо на один, 1 — на два</value></data>
   <data name="Mirror_AwardReader" xml:space="preserve"><value>🔮 Читает мысли</value></data>
   <data name="Mirror_AwardSelfAware" xml:space="preserve"><value>🪞 Лучше всех знает себя</value></data>
   <data name="Mirror_AwardMystery" xml:space="preserve"><value>🎭 Главная загадка</value></data>
@@ -587,7 +554,6 @@
   <data name="Auction_LotOf" xml:space="preserve"><value>Лот {0} из {1}</value></data>
   <data name="Auction_LastLot" xml:space="preserve"><value>🔨 Последний лот!</value></data>
   <data name="Auction_Wallet" xml:space="preserve"><value>Твой кошелёк</value></data>
-  <data name="Auction_BidHint" xml:space="preserve"><value>Тайная ставка. Самая высокая побеждает и платит; при ничьей лот делят, и платят оба.</value></data>
   <data name="Auction_Bid" xml:space="preserve"><value>Ставка 🪙 {0}</value></data>
   <data name="Auction_Pass" xml:space="preserve"><value>Пас</value></data>
   <data name="Auction_AllIn" xml:space="preserve"><value>Ва-банк</value></data>
@@ -634,7 +600,6 @@
   <data name="Closest_Exact" xml:space="preserve"><value>🎯 В точку!</value></data>
   <data name="Closest_Closest" xml:space="preserve"><value>🥇 Ближе всех</value></data>
   <data name="Closest_Near" xml:space="preserve"><value>👌 В пределах 10%</value></data>
-  <data name="Closest_PointsHint" xml:space="preserve"><value>Точно — 5 очков · ближе всех — 3 · в пределах 10% — 1</value></data>
   <data name="Closest_Story" xml:space="preserve"><value>{0}, расскажи, откуда такое число?</value></data>
   <data name="Closest_Scores" xml:space="preserve"><value>Очки</value></data>
   <data name="Closest_AwardSharp" xml:space="preserve"><value>🎯 Самый меткий</value></data>
@@ -666,8 +631,6 @@
   <data name="Games_Title" xml:space="preserve"><value>Выбери игру</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
-  <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Все на одном телефоне — передавайте его друг другу.</value></data>
-  <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Каждый на своём телефоне — вы получите комнату, чтобы позвать остальных.</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Недавно играли</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 телефон</value></data>
@@ -676,8 +639,6 @@
   <data name="Home_CoupleSub" xml:space="preserve"><value>Только ты и он или она</value></data>
   <data name="Home_Group" xml:space="preserve"><value>Компанией</value></data>
   <data name="Home_GroupSub" xml:space="preserve"><value>С друзьями, от 3 человек</value></data>
-  <data name="Games_CouplePhoneHint" xml:space="preserve"><value>Один телефон, сидите рядом.</value></data>
-  <data name="Games_CoupleOnlineHint" xml:space="preserve"><value>Каждый на своём телефоне, даже на расстоянии.</value></data>
   <data name="Tile_questions_couple" xml:space="preserve"><value>Вопросы для пар, от лёгких к глубоким</value></data>
   <data name="Tile_guess_couple" xml:space="preserve"><value>Насколько хорошо вы знаете друг друга?</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Поставь друг друга на шкалу</value></data>
@@ -710,7 +671,6 @@
   <data name="Higher_Line" xml:space="preserve"><value>Каждый тайно оценивает себя от 1 до 10; потом, по двое, угадайте, кто оценил себя выше или насколько</value></data>
   <data name="Higher_Traits" xml:space="preserve"><value>Сколько качеств</value></data>
   <data name="Higher_RateTitle" xml:space="preserve"><value>Оцени себя</value></data>
-  <data name="Higher_RateHint" xml:space="preserve"><value>От 1 до 10. Никто не увидит, пока карта не откроется в игре.</value></data>
   <data name="Higher_Ready" xml:space="preserve"><value>Готово</value></data>
   <data name="Higher_Rated" xml:space="preserve"><value>Ты уже оценил(а) себя</value></data>
   <data name="Higher_Waiting" xml:space="preserve"><value>Ждём: {0}</value></data>
@@ -724,15 +684,12 @@
   <data name="Higher_DifferenceQuestion" xml:space="preserve"><value>Насколько {0} оценил(а) себя выше, чем {1}?</value></data>
   <data name="Higher_Guess" xml:space="preserve"><value>Угадать</value></data>
   <data name="Higher_Open" xml:space="preserve"><value>Открыть первую карту (половина очков)</value></data>
-  <data name="Higher_Half" xml:space="preserve"><value>Вы знаете одну карту: верный ответ стоит половину.</value></data>
   <data name="Higher_Mode" xml:space="preserve"><value>Что угадываем</value></data>
   <data name="Higher_ModeWho" xml:space="preserve"><value>Кто выше</value></data>
   <data name="Higher_ModeDifference" xml:space="preserve"><value>Разницу</value></data>
   <data name="Higher_FirstCard" xml:space="preserve"><value>Первая карта</value></data>
   <data name="Higher_FirstHidden" xml:space="preserve"><value>Закрыта</value></data>
   <data name="Higher_FirstOpen" xml:space="preserve"><value>Открыта</value></data>
-  <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Обе карты закрыты. Любой может открыть первую за половину очков.</value></data>
-  <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Все видят первую карту; игрок второй карты в этом раунде не угадывает.</value></data>
   <data name="MeYou_Game" xml:space="preserve"><value>Я или ты?</value></data>
   <data name="MeYou_Line" xml:space="preserve"><value>Для двоих: каждый тайно выбирает «Я» или «Ты»; совпали — +1, нет — −1. Чем больше совпадений, тем каверзнее вопросы</value></data>
   <data name="Tile_meyou" xml:space="preserve"><value>Выбирайте «Я» или «Ты»; чем больше совпадений, тем сложнее</value></data>
@@ -756,7 +713,6 @@
   <data name="Editor_Game_Pick" xml:space="preserve"><value>Наш выбор</value></data>
   <data name="Kind_idea" xml:space="preserve"><value>Дело на двоих</value></data>
   <data name="Pick_ChooseTitle" xml:space="preserve"><value>Оставьте {0}, что нравится</value></data>
-  <data name="Pick_ChooseHint" xml:space="preserve"><value>Партнёр делает то же самое. Общие карты попадут в турнир.</value></data>
   <data name="Pick_Ready" xml:space="preserve"><value>Готово ({0}/{1})</value></data>
   <data name="Pick_Chosen" xml:space="preserve"><value>Ваши карты отправлены</value></data>
   <data name="Pick_RoundOf" xml:space="preserve"><value>Раунд {0}</value></data>
@@ -811,15 +767,9 @@
   <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>
   <data name="Friends_Accept" xml:space="preserve"><value>Принять</value></data>
   <data name="Friends_Yours" xml:space="preserve"><value>Ваши друзья</value></data>
-  <data name="Friends_None" xml:space="preserve"><value>Пока нет друзей. Добавьте тех, с кем играли, или по имени пользователя.</value></data>
   <data name="Friends_Remove" xml:space="preserve"><value>Удалить</value></data>
   <data name="Friends_Asked" xml:space="preserve"><value>заявка отправлена</value></data>
   <data name="Friends_TakeBack" xml:space="preserve"><value>Отозвать</value></data>
-  <data name="Friends_PlayedWith" xml:space="preserve"><value>Недавно играли вместе</value></data>
-  <data name="Friends_Games_One" xml:space="preserve"><value>{0} игра вместе</value></data>
-  <data name="Friends_Games_Few" xml:space="preserve"><value>{0} игры вместе</value></data>
-  <data name="Friends_Games_Many" xml:space="preserve"><value>{0} игр вместе</value></data>
-  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} игры вместе</value></data>
   <data name="Friends_Add" xml:space="preserve"><value>Добавить</value></data>
   <data name="Friends_AddByName" xml:space="preserve"><value>Добавить по имени пользователя</value></data>
   <data name="Friends_Result_sent" xml:space="preserve"><value>Заявка отправлена.</value></data>

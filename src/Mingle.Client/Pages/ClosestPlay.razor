@@ -81,7 +81,6 @@ else
                     </div>
                     <NumberPicker @key="@($"{view.Round}-{current.Id}")" Value="@(guesses.TryGetValue(current.Id, out var v) ? v : null)"
                                   Button="Closest_SetFor" OnPick="@(x => SetGuess(current.Id, x))" />
-                    <p class="muted small center">@T["Closest_PointsHint"]</p>
                 }
                 else if (view.Stage == ClosestStage.Guessing && askingAnswer && subject is not null)
                 {

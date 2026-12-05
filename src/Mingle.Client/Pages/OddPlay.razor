@@ -15,7 +15,6 @@ else if (game.Stage == OddStage.Ended)
 {
     <main class="main center-screen">
         <EndHero Game="odd" />
-        <p class="muted">@T["Odd_EndHint"]</p>
     </main>
     <footer class="foot">
         <button class="btn" @onclick="Session.Restart">@T["Handoff_Again"]</button>
@@ -57,7 +56,6 @@ else
             <main class="main center-screen">
                 <p class="muted">@T["Odd_YourQuestion"]</p>
                 <p class="blitz-card odd-question" lang="@reader.Lang.Code()">@game.QuestionFor(reader.Id, reader.Lang)</p>
-                <p class="muted small center">@T["Odd_Remember"]</p>
             </main>
             <footer class="foot">
                 <button class="btn" @onclick="Hide">@T["Odd_HideIt"]</button>
@@ -69,7 +67,6 @@ else
         <main class="main center-screen">
             <h1 class="h1 center">@T["Odd_AnswerAloud"]</h1>
             <p class="muted center">@T["Odd_StartsWith", game.FirstToAnswer.Name]</p>
-            <p class="muted small center">@T["Odd_AnswerHint"]</p>
         </main>
         <footer class="foot">
             <button class="btn" @onclick="game.StartVoting">@T["Odd_TimeToVote"]</button>
@@ -79,7 +76,6 @@ else
     {
         <main class="main">
             <h1 class="h1">@T[game.OddCount > 1 ? "Odd_WhoTwo" : "Odd_Who"]</h1>
-            <p class="muted small">@T["Odd_AccuseHint"]</p>
             <div class="handoff-players">
                 @foreach (var player in Session.Players)
                 {

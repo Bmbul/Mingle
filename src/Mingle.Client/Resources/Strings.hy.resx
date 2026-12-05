@@ -51,7 +51,6 @@
   <data name="Play_OutLoudOne" xml:space="preserve"><value>Բարձրաձայն պատասխանում է՝ {0}</value></data>
   <data name="Play_OutLoudAll" xml:space="preserve"><value>Բոլորը պատասխանում են բարձրաձայն</value></data>
   <data name="Play_HandTo" xml:space="preserve"><value>Փոխանցեք հեռախոսը՝ {0}</value></data>
-  <data name="Play_HandToHint" xml:space="preserve"><value>Հաջորդ էկրանը պետք է տեսնի միայն այս խաղացողը։</value></data>
   <data name="Play_AnswerNow" xml:space="preserve"><value>Պատասխանել</value></data>
   <data name="Play_AnsweringAs" xml:space="preserve"><value>Պատասխանում է՝ {0}</value></data>
   <data name="Play_YourAnswerHidden" xml:space="preserve"><value>Քո պատասխանը · թաքնված է, մինչև բոլորը պատասխանեն</value></data>
@@ -111,7 +110,6 @@
   <data name="Lobby_Waiting" xml:space="preserve"><value>Սպասում ենք խաղացողներին…</value></data>
   <data name="Lobby_WaitingHost" xml:space="preserve"><value>Սպասում ենք, որ սենյակի տերը սկսի խաղը</value></data>
   <data name="Lobby_NeedTwo" xml:space="preserve"><value>Անհրաժեշտ է առնվազն 2 խաղացող։</value></data>
-  <data name="Lobby_EveryoneIn" xml:space="preserve"><value>Սկսեք, երբ բոլորը միանան։</value></data>
   <data name="Setup_Order" xml:space="preserve"><value>Քարտերի հերթականությունը</value></data>
   <data name="Setup_OrderRamp" xml:space="preserve"><value>Թեթևից խորը</value></data>
   <data name="Setup_OrderRampDesc" xml:space="preserve"><value>Սկսվում է թեթևից և աստիճանաբար խորանում։</value></data>
@@ -124,19 +122,16 @@
   <data name="Setup_SourceEveryoneDesc" xml:space="preserve"><value>Յուրաքանչյուրը բերում է մեկ հավաքածու՝ 10 քարտ յուրաքանչյուրից, խառնված</value></data>
   <data name="Setup_SourceEveryoneSummary" xml:space="preserve"><value>Յուրաքանչյուրը հավաքածու կընտրի սենյակում</value></data>
   <data name="Lobby_YourDeck" xml:space="preserve"><value>Քո հավաքածուն</value></data>
-  <data name="Lobby_YourDeckHint" xml:space="preserve"><value>Դրանից 10 պատահական քարտ կմտնի խաղի մեջ։</value></data>
   <data name="Lobby_NoDeck" xml:space="preserve"><value>հավաքածուն դեռ ընտրված չէ</value></data>
   <data name="Lobby_PickDecks" xml:space="preserve"><value>Ընտրեք հավաքածու՝ սկսելու համար։</value></data>
   <data name="Setup_SourceTopics" xml:space="preserve"><value>Մեր թեմաները</value></data>
   <data name="Setup_SourceTopicsDesc" xml:space="preserve"><value>Ընտրեք թեմաներ՝ ստացեք քարտեր</value></data>
   <data name="Setup_SourceTopicsSummary" xml:space="preserve"><value>Յուրաքանչյուրը թեմաներ կընտրի սենյակում</value></data>
   <data name="Lobby_YourTopics" xml:space="preserve"><value>Քո թեմաները</value></data>
-  <data name="Lobby_YourTopicsHint" xml:space="preserve"><value>Ընտրիր մինչև {0}։ Ոչ ոք չի տեսնի, թե ինչ ես ընտրել։</value></data>
   <data name="Lobby_PickTopics" xml:space="preserve"><value>Ընտրեք թեմա՝ սկսելու համար։</value></data>
   <data name="Lobby_TopicsPicked" xml:space="preserve"><value>թեմաներն ընտրված են</value></data>
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>ընտրում է թեմաներ…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Գրում ենք ձեր քարտերը…</value></data>
-  <data name="Writing_Hint" xml:space="preserve"><value>Սա կարող է տևել մինչև մեկ րոպե։</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Պատրաստի քարտեր ձեր թեմաներով։</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Իմ հավաքածուները</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Նոր հավաքածու</value></data>
@@ -254,8 +249,6 @@
   <data name="Story_Style" xml:space="preserve"><value>Ինչպես խաղալ</value></data>
   <data name="Story_Blind" xml:space="preserve"><value>Կույր</value></data>
   <data name="Story_Live" xml:space="preserve"><value>Կենդանի</value></data>
-  <data name="Story_BlindLine" xml:space="preserve"><value>Նախ բառերը՝ առանց պատմության, հետո կարդացեք այն բարձրաձայն</value></data>
-  <data name="Story_LiveLine" xml:space="preserve"><value>Կարդացեք բարձրաձայն, ամեն բացին ասեք մի բառ</value></data>
   <data name="Story_Theme" xml:space="preserve"><value>Ինչի մասին</value></data>
   <data name="Story_Length" xml:space="preserve"><value>Երկարություն</value></data>
   <data name="Story_Short" xml:space="preserve"><value>Կարճ</value></data>
@@ -272,7 +265,6 @@
   <data name="Story_WordOf" xml:space="preserve"><value>Բառ {0}՝ {1}-ից</value></data>
   <data name="Story_SayA" xml:space="preserve"><value>Բոլորը, ասեք մի…</value></data>
   <data name="Story_Next" xml:space="preserve"><value>Հաջորդը</value></data>
-  <data name="Story_LiveHint" xml:space="preserve"><value>Կարդա բարձրաձայն․ ամեն բացին մյուսները մի բառ են ասում։</value></data>
   <data name="Story_SameWord" xml:space="preserve"><value>նույն բառը</value></data>
   <data name="Story_Share" xml:space="preserve"><value>Կիսվել</value></data>
   <data name="Story_New" xml:space="preserve"><value>Նոր պատմություն</value></data>
@@ -282,7 +274,6 @@
   <data name="Setup_HandoffExtras" xml:space="preserve"><value>Լրացուցիչ</value></data>
   <data name="Setup_HandoffGuess" xml:space="preserve"><value>Գուշակիր՝ ինչու</value></data>
   <data name="Setup_HandoffCoin" xml:space="preserve"><value>Մետաղադրամ</value></data>
-  <data name="Setup_HandoffExtrasHint" xml:space="preserve"><value>Ընտրեք մեկը կամ ոչ մեկը։ Գուշակիր՝ ինչու. ստացողը երեքից ընտրում է իսկական պատճառը։ Մետաղադրամ. մետաղադրամը որոշում է՝ պատճառը բացահայտել, թե պահել գաղտնի մինչև վերջ։</value></data>
   <data name="Setup_HandoffRounds" xml:space="preserve"><value>Փոխանցումներ</value></data>
   <data name="Setup_NeedThree" xml:space="preserve"><value>Ավելացրեք առնվազն 3 խաղացող՝ անուններով։</value></data>
   <data name="Handoff_NotStarted" xml:space="preserve"><value>Սկսեք «Տուր նրան» խաղը «Նոր խաղ»-ից։</value></data>
@@ -296,10 +287,8 @@
   <data name="Handoff_NoWord" xml:space="preserve"><value>Ոչ մի բառ՝ ինչու</value></data>
   <data name="Handoff_GotIt" xml:space="preserve"><value>{0}՝ հեռախոսն ինձ մոտ է</value></data>
   <data name="Handoff_WhyYou" xml:space="preserve"><value>Ինչո՞ւ է հեռախոսը քեզ մոտ</value></data>
-  <data name="Handoff_GuessHint" xml:space="preserve"><value>Գուշակիր բարձրաձայն, հետո սեղմիր պատասխանը։</value></data>
   <data name="Handoff_Right" xml:space="preserve"><value>Ճիշտ է</value></data>
   <data name="Handoff_Wrong" xml:space="preserve"><value>Չգուշակեցիր…</value></data>
-  <data name="Handoff_CoinRule" xml:space="preserve"><value>«Բացել»՝ պատճառը բացվում է։ «Գաղտնի»՝ մնում է գաղտնի։</value></data>
   <data name="Handoff_Flip" xml:space="preserve"><value>Նետել մետաղադրամը</value></data>
   <data name="Handoff_CardSaid" xml:space="preserve"><value>Քարտում գրված էր</value></data>
   <data name="Handoff_Secret" xml:space="preserve"><value>Սա գաղտնի կմնա… մինչև խաղի ավարտը։</value></data>
@@ -328,8 +317,6 @@
   <data name="Setup_HandoffHow" xml:space="preserve"><value>Ինչպես</value></data>
   <data name="Setup_HandoffSecret" xml:space="preserve"><value>Գաղտնի</value></data>
   <data name="Setup_HandoffAloud" xml:space="preserve"><value>Բարձրաձայն</value></data>
-  <data name="Setup_HandoffSecretHint" xml:space="preserve"><value>Քարտը տեսնում է միայն հեռախոսը պահողը, ստացողը մտածում է՝ ինչու։</value></data>
-  <data name="Setup_HandoffAloudHint" xml:space="preserve"><value>Կարդա քարտը բոլորի համար և տուր հեռախոսը նրան, ով ամենաշատն է համապատասխանում։</value></data>
   <data name="Handoff_ReadAloud" xml:space="preserve"><value>{0}, կարդա բարձրաձայն</value></data>
   <data name="Handoff_PickAloud" xml:space="preserve"><value>Կարող եք քննարկել, հետո սեղմիր անունը և տուր հեռախոսը։</value></data>
   <data name="Setup_HandoffAloudLine" xml:space="preserve"><value>Կարդա բարձրաձայն և տուր հեռախոսը նրան, ով համապատասխանում է</value></data>
@@ -360,14 +347,10 @@
   <data name="Facts_Find" xml:space="preserve"><value>Ինչ գտնել</value></data>
   <data name="Facts_FindTruth" xml:space="preserve"><value>Գտիր ճշմարտությունը</value></data>
   <data name="Facts_FindLie" xml:space="preserve"><value>Գտիր սուտը</value></data>
-  <data name="Facts_FindTruthHint" xml:space="preserve"><value>Ամեն մեկը գրում է 3 փաստ՝ մեկը ճիշտ, երկուսը հորինված։</value></data>
-  <data name="Facts_FindLieHint" xml:space="preserve"><value>Ամեն մեկը գրում է 3 փաստ՝ երկուսը ճիշտ, մեկը հորինված։</value></data>
   <data name="Facts_Each" xml:space="preserve"><value>Փաստ ամեն խաղացողից</value></data>
   <data name="Facts_ShowAuthor" xml:space="preserve"><value>Ցույց տալ, թե ով է գրել</value></data>
   <data name="Facts_AfterEach" xml:space="preserve"><value>Ամեն փաստից հետո</value></data>
   <data name="Facts_AtTheEnd" xml:space="preserve"><value>Վերջում</value></data>
-  <data name="Facts_AfterEachHint" xml:space="preserve"><value>Քվեարկությունից հետո երևում է հեղինակը և միավորները։</value></data>
-  <data name="Facts_AtTheEndHint" xml:space="preserve"><value>Մինչև վերջին փաստը ոչինչ չի բացահայտվում. բոլոր հեղինակները երևում են վերջում։</value></data>
   <data name="Facts_OneTruthLine" xml:space="preserve"><value>Ամեն մեկը գաղտնի գրում է 3 փաստ, հետո կարդում եք ու վիճում՝ որն է ճիշտ</value></data>
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Ամեն մեկը գրում է 3 փաստ, հետո քվեարկում է մյուսների փաստերի համար</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Ամեն մեկը գրում է փաստ իր մասին, դուք գուշակում եք՝ ումն է</value></data>
@@ -392,20 +375,15 @@
   <data name="Facts_FactsOf" xml:space="preserve"><value>Փաստերը՝</value></data>
   <data name="Facts_DiscussTruth" xml:space="preserve"><value>Ո՞րն է ճիշտը</value></data>
   <data name="Facts_DiscussLie" xml:space="preserve"><value>Ո՞րն է սուտը</value></data>
-  <data name="Facts_DiscussHint" xml:space="preserve"><value>Կարդացեք, հարցեր տվեք, վիճեք։ Հետո բացեք։</value></data>
   <data name="Facts_Reveal" xml:space="preserve"><value>Բացել</value></data>
   <data name="Facts_Next" xml:space="preserve"><value>Հաջորդը</value></data>
   <data name="Facts_Finish" xml:space="preserve"><value>Ավարտել</value></data>
   <data name="Facts_AllDone" xml:space="preserve"><value>Բոլորի փաստերը կարդացիք</value></data>
-  <data name="Facts_AllDoneHint" xml:space="preserve"><value>Նորից խաղալիս ամեն մեկը նոր փաստեր կգրի։</value></data>
   <data name="Facts_YoursAreIn" xml:space="preserve"><value>Փաստերդ ընդունված են</value></data>
   <data name="Facts_StillWriting" xml:space="preserve"><value>Դեռ գրում են՝ {0}</value></data>
   <data name="Facts_StartNow" xml:space="preserve"><value>Սկսել հիմա</value></data>
-  <data name="Facts_StartNowHint" xml:space="preserve"><value>Սկսել նրանցով, ովքեր արդեն գրել են, առանց սպասելու մյուսներին։</value></data>
-  <data name="Facts_TheyAreGuessing" xml:space="preserve"><value>Բոլորը գուշակում են քո փաստերը։ Մի՛ մատնիր քեզ։</value></data>
   <data name="Facts_PickTruth" xml:space="preserve"><value>Սեղմիր այն փաստը, որը կարծում ես՝ ճիշտ է։</value></data>
   <data name="Facts_PickLie" xml:space="preserve"><value>Սեղմիր այն փաստը, որը կարծում ես՝ սուտ է։</value></data>
-  <data name="Facts_CanChange" xml:space="preserve"><value>Կարող ես փոխել քվեդ, մինչև բոլորը քվեարկեն։</value></data>
   <data name="Facts_WhoWroteIt" xml:space="preserve"><value>Ո՞վ է գրել</value></data>
   <data name="Facts_Bluff" xml:space="preserve"><value>Սա քոնն է։ Քվեարկիր ուրիշի օգտին, որ շփոթեցնես մյուսներին։</value></data>
   <data name="Facts_WrittenBy" xml:space="preserve"><value>Հեղինակ՝ {0}</value></data>
@@ -420,7 +398,6 @@
   <data name="Facts_AwardMystery" xml:space="preserve"><value>🫣 Ամենաառեղծվածայինը</value></data>
   <data name="Facts_Scores" xml:space="preserve"><value>Միավորներ</value></data>
   <data name="Facts_ScoreParts" xml:space="preserve"><value>{0} գուշակել · {1} խաբել</value></data>
-  <data name="Facts_AfterEachLocalHint" xml:space="preserve"><value>Գուշակելուց հետո սեղմեք՝ տեսնելու, թե ով է գրել։</value></data>
   <data name="Facts_WhoseFactLocalLine" xml:space="preserve"><value>Ամեն մեկը գաղտնի գրում է փաստեր իր մասին, դուք բարձրաձայն գուշակում եք՝ ումն է</value></data>
   <data name="Facts_GuessAloud" xml:space="preserve"><value>Գուշակեք բարձրաձայն, վիճեք, հետո բացեք։ Հեղինակը թող չմատնի իրեն։</value></data>
   <data name="Facts_GuessAloudKeep" xml:space="preserve"><value>Գուշակեք բարձրաձայն։ Ով ինչ է գրել՝ կերևա վերջում։</value></data>
@@ -462,27 +439,21 @@
   <data name="Odd_HowMany" xml:space="preserve"><value>Այլ հարցեր ամեն ռաունդում</value></data>
   <data name="Odd_One" xml:space="preserve"><value>Մեկ</value></data>
   <data name="Odd_Two" xml:space="preserve"><value>Երկու</value></data>
-  <data name="Odd_TwoHint" xml:space="preserve"><value>Երկու խաղացող է այլ հարց ստանում, եթե դուք {0} կամ ավելի եք։</value></data>
   <data name="Odd_RoundOf" xml:space="preserve"><value>Ռաունդ {0} / {1}</value></data>
   <data name="Odd_ReadSecretly" xml:space="preserve"><value>Կարդա հարցդ այնպես, որ ոչ ոք չտեսնի</value></data>
   <data name="Odd_ShowMine" xml:space="preserve"><value>Պատրաստ եմ՝ {0}</value></data>
   <data name="Odd_YourQuestion" xml:space="preserve"><value>Քո հարցը</value></data>
-  <data name="Odd_Remember" xml:space="preserve"><value>Հիշիր այն ու բարձրաձայն մի՛ ասա։ Գուցե հենց քո հարցն է այլ։</value></data>
   <data name="Odd_HideIt" xml:space="preserve"><value>Հիշեցի, թաքցնել</value></data>
   <data name="Odd_AnswerAloud" xml:space="preserve"><value>Պատասխանեք բարձրաձայն, հերթով</value></data>
   <data name="Odd_StartsWith" xml:space="preserve"><value>Սկսում է՝ {0}։</value></data>
-  <data name="Odd_AnswerHint" xml:space="preserve"><value>Միայն պատասխանը, ոչ թե հարցը։ Հետո քննարկեք. ո՞ւմ պատասխանը չէր սազում</value></data>
   <data name="Odd_TimeToVote" xml:space="preserve"><value>Քվեարկության ժամն է</value></data>
   <data name="Odd_Who" xml:space="preserve"><value>Ո՞վ է այլ հարց ստացել</value></data>
   <data name="Odd_WhoTwo" xml:space="preserve"><value>Ո՞ր երկուսն են այլ հարց ստացել</value></data>
-  <data name="Odd_AccuseHint" xml:space="preserve"><value>Համաձայնեցեք միասին, հետո նշեք, թե ում եք մեղադրում։</value></data>
   <data name="Odd_Caught" xml:space="preserve"><value>Բռնվեց։</value></data>
   <data name="Odd_Escaped" xml:space="preserve"><value>Չբռնվեց։</value></data>
   <data name="Odd_MainQuestion" xml:space="preserve"><value>Բոլորի հարցը</value></data>
   <data name="Odd_OddQuestion" xml:space="preserve"><value>Այլ հարցը՝ {0}</value></data>
   <data name="Odd_NextRound" xml:space="preserve"><value>Հաջորդ ռաունդ</value></data>
-  <data name="Odd_EndHint" xml:space="preserve"><value>Նորից խաղացեք՝ նոր հարցերով։</value></data>
-  <data name="Odd_OnlineAnswerHint" xml:space="preserve"><value>Միայն պատասխանդ, ոչ թե հարցը։ Ինչ-որ մեկը այլ հարց ունի, գուցե հենց դու։</value></data>
   <data name="Odd_YourQuestionWas" xml:space="preserve"><value>Քո հարցը՝ {0}</value></data>
   <data name="Odd_Votes" xml:space="preserve"><value>Քվեներ</value></data>
   <data name="Odd_VoteNow" xml:space="preserve"><value>Քվեարկել հիմա</value></data>
@@ -492,7 +463,6 @@
   <data name="Kind_match" xml:space="preserve"><value>Թեմա</value></data>
   <data name="Editor_Hint_match" xml:space="preserve"><value>Կարմիր միրգ…</value></data>
   <data name="Match_Line" xml:space="preserve"><value>Բոլորը պատասխանում են նույն թեմային. միավոր ամեն խաղացողի համար, ով գրել է նույնը</value></data>
-  <data name="Match_WriteHint" xml:space="preserve"><value>Գրիր այն, ինչ կարծում ես՝ մյուսների մեծ մասը կգրի։ Մեկ-երկու բառ։</value></data>
   <data name="Match_YouWrote" xml:space="preserve"><value>Դու գրեցիր՝ {0}</value></data>
   <data name="Match_JoinHint" xml:space="preserve"><value>Երկու պատասխան նույնն են նշանակում։ Սեղմիր մեկը, հետո մյուսը՝ միավորելու համար։</value></data>
   <data name="Match_JoinPick" xml:space="preserve"><value>Հիմա սեղմիր այն պատասխանը, որի հետ միավորել։</value></data>
@@ -504,7 +474,6 @@
   <data name="Rank_YourOrder" xml:space="preserve"><value>Քո հերթականությունը՝ սկսած ամենասիրածից</value></data>
   <data name="Rank_YourGuess" xml:space="preserve"><value>Քո կռահումը. սեղմիր ըստ հերթականության</value></data>
   <data name="Rank_StartOver" xml:space="preserve"><value>Սկսել նորից</value></data>
-  <data name="Rank_PointsHint" xml:space="preserve"><value>Մեկ միավոր ամեն տարբերակի համար, որ նույն տեղում է, ինչ իրական հերթականության մեջ։</value></data>
   <data name="Never_Game" xml:space="preserve"><value>Ես երբեք…</value></data>
   <data name="Editor_Game_Never" xml:space="preserve"><value>Ես երբեք…</value></data>
   <data name="Kind_never" xml:space="preserve"><value>Պնդում</value></data>
@@ -512,7 +481,6 @@
   <data name="Never_Line" xml:space="preserve"><value>Կարդացեք պնդումը. ով արել է, խոստովանում է ու պատմում</value></data>
   <data name="Never_OnlineLine" xml:space="preserve"><value>Պատասխանիր գաղտնի, տես, թե քանիսն են արել, հետո գուշակիր՝ ովքեր։ Մեկ միավոր՝ խոստովանելու համար, և մեկական՝ ամեն ճիշտ անվան համար</value></data>
   <data name="Never_Levels" xml:space="preserve"><value>Մակարդակներ</value></data>
-  <data name="Never_LevelsHint" xml:space="preserve"><value>Համարձակը ընկերների ու խնջույքների համար է։ Խաղը թեթևից գնում է դեպի համարձակը։</value></data>
   <data name="Never_Depth_1" xml:space="preserve"><value>Թեթև</value></data>
   <data name="Never_Depth_2" xml:space="preserve"><value>Անձնական</value></data>
   <data name="Never_Depth_3" xml:space="preserve"><value>Համարձակ</value></data>
@@ -564,7 +532,6 @@
   <data name="Mirror_Verdict_2" xml:space="preserve"><value>🤨 Հմմ, մյուսները այլ կերպ են տեսնում…</value></data>
   <data name="Mirror_Verdict_3" xml:space="preserve"><value>🤯 Անսպասելի շրջադարձ։ Պետք է խոսել։</value></data>
   <data name="Mirror_SelfBonus" xml:space="preserve"><value>Ճանաչում է իրեն՝ +{0}</value></data>
-  <data name="Mirror_PointsHint" xml:space="preserve"><value>3 միավոր՝ ճիշտ նույն թվի համար, 2՝ մեկով, 1՝ երկուսով սխալվելու համար</value></data>
   <data name="Mirror_AwardReader" xml:space="preserve"><value>🔮 Մտքեր կարդացող</value></data>
   <data name="Mirror_AwardSelfAware" xml:space="preserve"><value>🪞 Ամենալավն է ճանաչում իրեն</value></data>
   <data name="Mirror_AwardMystery" xml:space="preserve"><value>🎭 Ամենամեծ հանելուկը</value></data>
@@ -578,7 +545,6 @@
   <data name="Auction_LotOf" xml:space="preserve"><value>Լոտ {0}/{1}</value></data>
   <data name="Auction_LastLot" xml:space="preserve"><value>🔨 Վերջին լոտը։</value></data>
   <data name="Auction_Wallet" xml:space="preserve"><value>Քո դրամապանակը</value></data>
-  <data name="Auction_BidHint" xml:space="preserve"><value>Գաղտնի խաղադրույք։ Ամենաբարձրը հաղթում է ու վճարում. ոչ-ոքիի դեպքում լոտը կիսում են, ու երկուսն էլ վճարում են։</value></data>
   <data name="Auction_Bid" xml:space="preserve"><value>Դնել 🪙 {0}</value></data>
   <data name="Auction_Pass" xml:space="preserve"><value>Պաս</value></data>
   <data name="Auction_AllIn" xml:space="preserve"><value>Ամբողջը</value></data>
@@ -625,7 +591,6 @@
   <data name="Closest_Exact" xml:space="preserve"><value>🎯 Ճիշտ թիվը</value></data>
   <data name="Closest_Closest" xml:space="preserve"><value>🥇 Ամենամոտը</value></data>
   <data name="Closest_Near" xml:space="preserve"><value>👌 10%-ի սահմաններում</value></data>
-  <data name="Closest_PointsHint" xml:space="preserve"><value>Ճիշտ թիվ՝ 5 միավոր · ամենամոտը՝ 3 · 10%-ի սահմաններում՝ 1</value></data>
   <data name="Closest_Story" xml:space="preserve"><value>{0}, պատմիր՝ ինչո՞ւ է հենց այդքան։</value></data>
   <data name="Closest_Scores" xml:space="preserve"><value>Միավորներ</value></data>
   <data name="Closest_AwardSharp" xml:space="preserve"><value>🎯 Ամենասուր աչքը</value></data>
@@ -657,8 +622,6 @@
   <data name="Games_Title" xml:space="preserve"><value>Ընտրիր խաղը</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Մեկ հեռախոսով</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Առցանց</value></data>
-  <data name="Games_GroupPhoneHint" xml:space="preserve"><value>Բոլորը մեկ հեռախոսով. փոխանցեք այն իրար։</value></data>
-  <data name="Games_GroupOnlineHint" xml:space="preserve"><value>Ամեն մեկն իր հեռախոսով. կստանաք սենյակ՝ մյուսներին հրավիրելու համար։</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Ունե՞ս կոդ</value></data>
   <data name="Home_Recent" xml:space="preserve"><value>Վերջերս խաղացել եք</value></data>
   <data name="Home_ModePhone" xml:space="preserve"><value>1 հեռախոս</value></data>
@@ -667,8 +630,6 @@
   <data name="Home_CoupleSub" xml:space="preserve"><value>Երկուսով՝ դու ու նա</value></data>
   <data name="Home_Group" xml:space="preserve"><value>Խմբով</value></data>
   <data name="Home_GroupSub" xml:space="preserve"><value>Ընկերներով՝ 3 և ավելի</value></data>
-  <data name="Games_CouplePhoneHint" xml:space="preserve"><value>Մեկ հեռախոսով, միասին նստած։</value></data>
-  <data name="Games_CoupleOnlineHint" xml:space="preserve"><value>Ամեն մեկն իր հեռախոսով, թեկուզ հեռվից։</value></data>
   <data name="Tile_questions_couple" xml:space="preserve"><value>Զույգերի հարցեր՝ թեթևից խորը</value></data>
   <data name="Tile_guess_couple" xml:space="preserve"><value>Որքա՞ն լավ եք ճանաչում իրար</value></data>
   <data name="Tile_mirror_couple" xml:space="preserve"><value>Դիր նրան սանդղակի վրա</value></data>
@@ -701,7 +662,6 @@
   <data name="Higher_Line" xml:space="preserve"><value>Ամեն մեկը գաղտնի գնահատում է իրեն 1-ից 10, հետո զույգ առ զույգ գուշակեք՝ ով է իրեն ավելի բարձր գնահատել, կամ որքանով</value></data>
   <data name="Higher_Traits" xml:space="preserve"><value>Հատկությունների քանակը</value></data>
   <data name="Higher_RateTitle" xml:space="preserve"><value>Գնահատիր ինքդ քեզ</value></data>
-  <data name="Higher_RateHint" xml:space="preserve"><value>1-ից 10. ոչ ոք չի տեսնի, մինչև խաղի ընթացքում չբացվի։</value></data>
   <data name="Higher_Ready" xml:space="preserve"><value>Պատրաստ է</value></data>
   <data name="Higher_Rated" xml:space="preserve"><value>Դու արդեն գնահատել ես</value></data>
   <data name="Higher_Waiting" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
@@ -715,15 +675,12 @@
   <data name="Higher_DifferenceQuestion" xml:space="preserve"><value>{0} — որքանո՞վ է իրեն ավելի բարձր գնահատել, քան {1}</value></data>
   <data name="Higher_Guess" xml:space="preserve"><value>Գուշակել</value></data>
   <data name="Higher_Open" xml:space="preserve"><value>Բացել առաջին քարտը (կես միավոր)</value></data>
-  <data name="Higher_Half" xml:space="preserve"><value>Դու գիտես մեկ քարտը․ ճիշտ գուշակությունը կես միավոր է։</value></data>
   <data name="Higher_Mode" xml:space="preserve"><value>Ինչ եք գուշակում</value></data>
   <data name="Higher_ModeWho" xml:space="preserve"><value>Ով է ավելի բարձր</value></data>
   <data name="Higher_ModeDifference" xml:space="preserve"><value>Տարբերությունը</value></data>
   <data name="Higher_FirstCard" xml:space="preserve"><value>Առաջին քարտը</value></data>
   <data name="Higher_FirstHidden" xml:space="preserve"><value>Փակ</value></data>
   <data name="Higher_FirstOpen" xml:space="preserve"><value>Բաց</value></data>
-  <data name="Higher_FirstHiddenHint" xml:space="preserve"><value>Երկու քարտն էլ փակ են։ Ցանկացածը կարող է բացել առաջինը՝ կես միավորի դիմաց։</value></data>
-  <data name="Higher_FirstOpenHint" xml:space="preserve"><value>Բոլորը տեսնում են առաջին քարտը, երկրորդ քարտի խաղացողը այդ փուլում չի գուշակում։</value></data>
   <data name="MeYou_Game" xml:space="preserve"><value>Ես, թե՞ դու</value></data>
   <data name="MeYou_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը գաղտնի ընտրում է «Ես» կամ «Դու»․ համընկնելու դեպքում +1, տարբերվելու դեպքում −1։ Որքան շատ համընկնեք, այնքան բարդ կլինեն հարցերը</value></data>
   <data name="Tile_meyou" xml:space="preserve"><value>Ընտրեք «Ես» կամ «Դու»․ որքան համընկնեք, այնքան բարդ կլինի</value></data>
@@ -747,7 +704,6 @@
   <data name="Editor_Game_Pick" xml:space="preserve"><value>Մեր ընտրությունը</value></data>
   <data name="Kind_idea" xml:space="preserve"><value>Միասին անելու բան</value></data>
   <data name="Pick_ChooseTitle" xml:space="preserve"><value>Ընտրիր քեզ դուր եկած {0}-ը</value></data>
-  <data name="Pick_ChooseHint" xml:space="preserve"><value>Զուգընկերդ նույնն է անում։ Երկուսիդ ընտրածներն անցնում են մրցաշար։</value></data>
   <data name="Pick_Ready" xml:space="preserve"><value>Պատրաստ է ({0}/{1})</value></data>
   <data name="Pick_Chosen" xml:space="preserve"><value>Քո քարտերն ուղարկված են</value></data>
   <data name="Pick_RoundOf" xml:space="preserve"><value>Փուլ {0}</value></data>
@@ -802,13 +758,9 @@
   <data name="Friends_Decline" xml:space="preserve"><value>Մերժել</value></data>
   <data name="Friends_Accept" xml:space="preserve"><value>Ընդունել</value></data>
   <data name="Friends_Yours" xml:space="preserve"><value>Ձեր ընկերները</value></data>
-  <data name="Friends_None" xml:space="preserve"><value>Դեռ ընկերներ չկան։ Ավելացրեք նրանց, ում հետ խաղացել եք, կամ օգտանունով։</value></data>
   <data name="Friends_Remove" xml:space="preserve"><value>Հեռացնել</value></data>
   <data name="Friends_Asked" xml:space="preserve"><value>հարցված է</value></data>
   <data name="Friends_TakeBack" xml:space="preserve"><value>Հետ կանչել</value></data>
-  <data name="Friends_PlayedWith" xml:space="preserve"><value>Վերջերս միասին խաղացել եք</value></data>
-  <data name="Friends_Games_One" xml:space="preserve"><value>{0} խաղ միասին</value></data>
-  <data name="Friends_Games_Other" xml:space="preserve"><value>{0} խաղ միասին</value></data>
   <data name="Friends_Add" xml:space="preserve"><value>Ավելացնել</value></data>
   <data name="Friends_AddByName" xml:space="preserve"><value>Ավելացնել օգտանունով</value></data>
   <data name="Friends_Result_sent" xml:space="preserve"><value>Հարցումն ուղարկված է։</value></data>

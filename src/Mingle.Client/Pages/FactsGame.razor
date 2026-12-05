@@ -75,7 +75,6 @@ else if (game.Stage is FactStage.Showing or FactStage.Revealed && game.Current i
                     {
                         <div class="talk">
                             <p class="h2">@T[Session.FindTheLie ? "Facts_DiscussLie" : "Facts_DiscussTruth"]</p>
-                            <p class="muted small">@T["Facts_DiscussHint", author.Name]</p>
                         </div>
                     }
                 }
@@ -97,7 +96,6 @@ else if (game.Stage is FactStage.Showing or FactStage.Revealed && game.Current i
                     {
                         <div class="talk">
                             <p class="h2">@T["Facts_TrueOrMadeUp"]</p>
-                            <p class="muted small">@T["Facts_DiscussHint", author.Name]</p>
                         </div>
                     }
                 }
@@ -147,7 +145,6 @@ else
                 </div>
             }
         }
-        <p class="muted">@T["Facts_AllDoneHint"]</p>
     </main>
     <footer class="foot">
         <button class="btn" @onclick="Again">@T["Handoff_Again"]</button>

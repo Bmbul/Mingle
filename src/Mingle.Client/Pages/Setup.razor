@@ -101,7 +101,6 @@
                 <button class="chip @(!findTheLie ? "on" : "")" aria-pressed="@(!findTheLie ? "true" : "false")" @onclick="() => findTheLie = false">@T["Facts_FindTruth"]</button>
                 <button class="chip @(findTheLie ? "on" : "")" aria-pressed="@(findTheLie ? "true" : "false")" @onclick="() => findTheLie = true">@T["Facts_FindLie"]</button>
             </div>
-            <p class="muted small">@T[findTheLie ? "Facts_FindLieHint" : "Facts_FindTruthHint"]</p>
         </section>
     }
 
@@ -126,7 +125,6 @@
                 <button class="chip @(revealEach ? "on" : "")" aria-pressed="@(revealEach ? "true" : "false")" @onclick="() => revealEach = true">@T["Facts_AfterEach"]</button>
                 <button class="chip @(!revealEach ? "on" : "")" aria-pressed="@(!revealEach ? "true" : "false")" @onclick="() => revealEach = false">@T["Facts_AtTheEnd"]</button>
             </div>
-            <p class="muted small">@T[revealEach ? (Online ? "Facts_AfterEachHint" : "Facts_AfterEachLocalHint") : "Facts_AtTheEndHint"]</p>
         </section>
     }
 
@@ -225,7 +223,6 @@
                     <span>📖</span><span>@T["Story_Live"]</span>
                 </button>
             </div>
-            <p class="muted small">@(storyBlind ? T["Story_BlindLine"] : T["Story_LiveLine"])</p>
         </section>
 
         <section class="stack">
@@ -271,7 +268,6 @@
                 <button class="chip @(handoffSecret ? "on" : "")" aria-pressed="@(handoffSecret ? "true" : "false")" @onclick="() => handoffSecret = true">@T["Setup_HandoffSecret"]</button>
                 <button class="chip @(!handoffSecret ? "on" : "")" aria-pressed="@(!handoffSecret ? "true" : "false")" @onclick="() => handoffSecret = false">@T["Setup_HandoffAloud"]</button>
             </div>
-            <p class="muted small">@T[handoffSecret ? "Setup_HandoffSecretHint" : "Setup_HandoffAloudHint"]</p>
         </section>
         @if (handoffSecret)
         {
@@ -281,7 +277,6 @@
                 <button class="chip @(handoffGuess ? "on" : "")" aria-pressed="@(handoffGuess ? "true" : "false")" @onclick="() => { handoffGuess = !handoffGuess; if (handoffGuess) handoffCoin = false; }">@T["Setup_HandoffGuess"]</button>
                 <button class="chip @(handoffCoin ? "on" : "")" aria-pressed="@(handoffCoin ? "true" : "false")" @onclick="() => { handoffCoin = !handoffCoin; if (handoffCoin) handoffGuess = false; }">@T["Setup_HandoffCoin"]</button>
             </div>
-            <p class="muted small">@T["Setup_HandoffExtrasHint"]</p>
         </section>
         }
     }
@@ -354,7 +349,6 @@
             <button class="chip @(!higherFirstOpen ? "on" : "")" aria-pressed="@(!higherFirstOpen ? "true" : "false")" @onclick="() => higherFirstOpen = false">@T["Higher_FirstHidden"]</button>
             <button class="chip @(higherFirstOpen ? "on" : "")" aria-pressed="@(higherFirstOpen ? "true" : "false")" @onclick="() => higherFirstOpen = true">@T["Higher_FirstOpen"]</button>
         </div>
-        <p class="muted small">@T[higherFirstOpen ? "Higher_FirstOpenHint" : "Higher_FirstHiddenHint"]</p>
         <h2 class="label">@T["Higher_Traits"]</h2>
         <div class="chips">
             @foreach (var count in cfg.HigherTraits.Options)
@@ -406,7 +400,6 @@
                         @onclick="() => { if (!neverDepths.Remove(d)) neverDepths.Add(d); }">@T[$"Never_Depth_{d}"]</button>
             }
         </div>
-        <p class="muted small">@T["Never_LevelsHint"]</p>
     </section>
     }
     @if (oddGame)
@@ -417,7 +410,6 @@
             <button class="chip @(!twoOdd ? "on" : "")" aria-pressed="@(!twoOdd ? "true" : "false")" @onclick="() => twoOdd = false">@T["Odd_One"]</button>
             <button class="chip @(twoOdd ? "on" : "")" aria-pressed="@(twoOdd ? "true" : "false")" @onclick="() => twoOdd = true">@T["Odd_Two"]</button>
         </div>
-        <p class="muted small">@T["Odd_TwoHint", OddGame.MinPlayersForTwo]</p>
     </section>
     }
 

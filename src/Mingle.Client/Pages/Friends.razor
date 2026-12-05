@@ -4,8 +4,8 @@
 @inject AccountService Accounts
 @inject NavigationManager Nav
 
-@* Friends: requests to answer, the friends themselves, people you played with lately (to add), and adding someone by
-   their exact username. Friends can invite each other to online rooms. *@
+@* Friends: adding someone by their exact username first, then requests to answer and the friends themselves. Friends
+   can invite each other to online rooms. *@
 
 <PageTitle>@T["Friends_Title"] · Mingle</PageTitle>
 
@@ -21,6 +21,18 @@
     }
     else
     {
+        <section class="stack">
+            <h2 class="label">@T["Friends_AddByName"]</h2>
+            <form class="row gap" @onsubmit="() => Add(newName)" @onsubmit:preventDefault>
+                <input class="field grow" autocomplete="off" maxlength="24" placeholder="@T["Account_Username"]" aria-label="@T["Friends_AddByName"]" @bind="newName" />
+                <button class="btn2" type="submit" disabled="@(busy || string.IsNullOrWhiteSpace(newName))">@T["Friends_Add"]</button>
+            </form>
+            @if (message is not null)
+            {
+                <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
+            }
+        </section>
+
         @if (lists.Incoming.Count > 0)
         {
             <section class="stack-tight">
@@ -38,12 +50,10 @@
             </section>
         }
 
+        @if (lists.Friends.Count + lists.Outgoing.Count > 0)
+        {
         <section class="stack-tight">
             <h2 class="label">@T["Friends_Yours"]</h2>
-            @if (lists.Friends.Count == 0)
-            {
-                <p class="muted small">@T["Friends_None"]</p>
-            }
             @foreach (var f in lists.Friends)
             {
                 var id = f.Id;
@@ -71,34 +81,8 @@
                 </div>
             }
         </section>
-
-        @if (lists.PlayedWith.Count > 0)
-        {
-            <section class="stack-tight">
-                <h2 class="label">@T["Friends_PlayedWith"]</h2>
-                @foreach (var p in lists.PlayedWith)
-                {
-                    var id = p.Id;
-                    <div class="friend-row">
-                        <span class="friend-initial">@Initial(p.Name)</span>
-                        <span class="grow"><span class="row-title">@p.Name</span> <span class="muted small">@@@p.Username · @T.Plural("Friends_Games", p.Games)</span></span>
-                        <button class="btn2 small-btn" disabled="@busy" @onclick="() => Add(id: id)">@T["Friends_Add"]</button>
-                    </div>
-                }
-            </section>
         }
 
-        <section class="stack">
-            <h2 class="label">@T["Friends_AddByName"]</h2>
-            <form class="row gap" @onsubmit="() => Add(username: newName)" @onsubmit:preventDefault>
-                <input class="field grow" autocomplete="off" maxlength="24" placeholder="@T["Account_Username"]" aria-label="@T["Friends_AddByName"]" @bind="newName" />
-                <button class="btn2" type="submit" disabled="@(busy || string.IsNullOrWhiteSpace(newName))">@T["Friends_Add"]</button>
-            </form>
-            @if (message is not null)
-            {
-                <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
-            }
-        </section>
     }
 </main>
 
@@ -123,10 +107,10 @@
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 
-    private async Task Add(string? username = null, string? id = null)
+    private async Task Add(string username)
     {
         busy = true;
-        var result = await FriendApi.RequestAsync(username, id);
+        var result = await FriendApi.RequestAsync(username, null);
         (message, failed) = (T[$"Friends_Result_{result}"], result is not ("sent" or "friends" or "already"));
         if (!failed) newName = "";
         lists = await FriendApi.ListAsync() ?? lists;
