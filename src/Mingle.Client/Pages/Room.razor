@@ -4,6 +4,7 @@
 @inject RoomClient Rooms
 @inject ContentService Content
 @inject NavigationManager Nav
+@inject AccountService Accounts
 @inject IJSRuntime JS
 
 <PageTitle>@Code · Mingle</PageTitle>
@@ -308,6 +309,14 @@ else if (room.Summary is { } summary)
                     <a class="btn grow" href="decks/@savedId/edit">@T["End_OpenDeck"]</a>
                 </div>
             }
+            else if (needsAccount)
+            {
+                @* Saving is making a deck, so it needs an account; the room waits here until they are back. *@
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => saveDeck = null">@T["End_Cancel"]</button>
+                    <a class="btn grow" href="@($"account?next=room/{Code}")">@T["Account_SignInOrCreate"]</a>
+                </div>
+            }
             else
             {
                 <p class="muted">@T["End_SaveAll", toSave.Cards.Length]</p>
@@ -435,7 +444,7 @@ else if (room.Summary is { } summary)
     private string? saveError;
     private string? savedId;
 
-    private void OpenSave(GameSummary summary)
+    private async Task OpenSave(GameSummary summary)
     {
         if (summary.Cards is null) return;
         saveDeck = DeckJson.Parse(summary.Cards);
@@ -443,7 +452,11 @@ else if (room.Summary is { } summary)
         if (saveName.Length > 60) saveName = saveName[..60];
         saveError = null;
         savedId = null;
+        needsAccount = await Accounts.GetAsync() is null;
     }
+
+    // A guest opening "Save as a deck" is asked to sign in first.
+    private bool needsAccount;
 
     private async Task SaveDeck()
     {

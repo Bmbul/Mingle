@@ -2,13 +2,27 @@
 @inject Text T
 @inject GameSession Session
 @inject RecentGames Recents
+@inject AccountService Accounts
 
 <PageTitle>Mingle</PageTitle>
 
 <main class="main">
     <header class="home-top">
         <h1 class="brand">Mingle<span class="brand-dot">.</span></h1>
-        <LangPicker />
+        <span class="home-top-right">
+            @* The account: an initial when signed in, an outline when not. *@
+            <a class="account-btn @(Accounts.Me is null ? "" : "on")" href="account" aria-label="@T["Account_Title"]">
+                @if (Accounts.Me is { } me)
+                {
+                    @me.Username[..1].ToUpperInvariant()
+                }
+                else
+                {
+                    <Icon Name="user" Size="20" />
+                }
+            </a>
+            <LangPicker />
+        </span>
     </header>
 
     @if (Session.InProgress)
@@ -59,8 +73,20 @@
         </section>
     }
 
-    <a class="link-row push-down" href="decks">
-        <span>@T["Home_MyDecks"]</span>
+    @* Decks belong to an account: a guest sees the lock and signs in from here. *@
+    <a class="link-row push-down @(Accounts.Me is null ? "locked" : "")" href="@(Accounts.Me is null ? "account?next=decks" : "decks")">
+        @if (Accounts.Me is null)
+        {
+            <Icon Name="lock" Size="20" />
+            <span class="grow link-row-text">
+                <span>@T["Home_MyDecks"]</span>
+                <span class="muted small">@T["Home_DecksNeedAccount"]</span>
+            </span>
+        }
+        else
+        {
+            <span>@T["Home_MyDecks"]</span>
+        }
         <Icon Name="forward" Size="20" />
     </a>
 </main>
@@ -68,5 +94,9 @@
 @code {
     private IReadOnlyList<RecentGames.Entry> recent = [];
 
-    protected override async Task OnInitializedAsync() => recent = await Recents.GetAsync();
+    protected override async Task OnInitializedAsync()
+    {
+        recent = await Recents.GetAsync();
+        await Accounts.GetAsync(); // who is signed in shows in the corner once the server answers
+    }
 }

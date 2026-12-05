@@ -14,9 +14,20 @@ namespace Mingle.API.Tests;
 public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
 {
     [Fact]
+    public async Task Making_a_deck_or_having_the_ai_write_one_needs_an_account()
+    {
+        var guest = app.CreateClient();
+        var create = await guest.PostAsync("api/decks", new StringContent("{}", System.Text.Encoding.UTF8, "application/json"));
+        var write = await guest.PostAsJsonAsync("api/decks/write", new { theme = "our trip to Dilijan" });
+        Assert.Equal(HttpStatusCode.Unauthorized, create.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, write.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync("api/decks")).StatusCode); // playing the decks there are stays open
+    }
+
+    [Fact]
     public async Task Writing_cards_needs_a_theme_and_says_when_ai_is_off()
     {
-        var http = app.CreateClient();
+        var http = TestSignIn.SignedIn(app.CreateClient());
 
         var empty = await http.PostAsJsonAsync("api/decks/write", new { theme = "  " });
         var tooLong = await http.PostAsJsonAsync("api/decks/write", new { theme = new string('a', 201) });
@@ -38,7 +49,7 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     [Fact]
     public async Task Give_it_to_cards_need_moods_and_bold_only_fits_some_groups()
     {
-        var http = app.CreateClient();
+        var http = TestSignIn.SignedIn(app.CreateClient());
         Task<HttpResponseMessage> Write(object body) => http.PostAsJsonAsync("api/decks/write", body);
 
         var noMood = await Write(new { style = "handoff", setting = "friends" });
@@ -72,7 +83,7 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
         Assert.Contains("Use only these kinds", CardPrompt.UserMessage(request));
         Assert.Equal(CardPrompt.Kinds, CardRequest.ForDeck([TestTopics.All[0]], null, null, null, [Lang.En], 10).AllowedKinds);
 
-        var bad = await app.CreateClient().PostAsJsonAsync("api/decks/write", new { theme = "x", kinds = new[] { "word" } });
+        var bad = await TestSignIn.SignedIn(app.CreateClient()).PostAsJsonAsync("api/decks/write", new { theme = "x", kinds = new[] { "word" } });
         Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
     }
 
@@ -118,7 +129,7 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     public async Task Written_cards_come_back_as_a_deck_the_client_can_read()
     {
         using var withAi = app.WithWebHostBuilder(b => b.ConfigureServices(s => s.Replace(ServiceDescriptor.Singleton<ICardWriter, FakeWriter>())));
-        var http = withAi.CreateClient();
+        var http = TestSignIn.SignedIn(withAi.CreateClient());
 
         var response = await http.PostAsJsonAsync("api/decks/write", new { theme = "our trip to Dilijan", count = 4 });
         response.EnsureSuccessStatusCode();

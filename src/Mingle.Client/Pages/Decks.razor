@@ -3,6 +3,7 @@
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
+@inject AccountService Accounts
 
 <PageTitle>@T["Decks_Title"] · Mingle</PageTitle>
 
@@ -115,6 +116,12 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // My decks are an account's decks: a guest signs in first and comes back here.
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=decks", replace: true);
+            return;
+        }
         foreach (var entry in await DeviceDecks.ListAsync())
             rows.Add((entry, await Content.GetDeckAsync(entry.Id, savedFirst: true)));
         loading = false;
@@ -128,7 +135,7 @@
 
     private async Task Delete()
     {
-        if (toDelete is not { } doomed || doomed.Entry.EditKey is null) return;
+        if (toDelete is not { } doomed || !doomed.Entry.CanEdit) return;
         deleting = true;
         try
         {
@@ -165,7 +172,7 @@
     {
         if (removed is not { } last) return;
         rows.Insert(Math.Min(last.Index, rows.Count), (last.Entry, last.Deck));
-        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey);
+        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey, last.Entry.Owned);
         removed = null;
     }
 }

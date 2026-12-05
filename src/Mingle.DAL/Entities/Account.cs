@@ -1,0 +1,12 @@
+using Microsoft.AspNetCore.Identity;
+
+namespace Mingle.DAL.Entities;
+
+/// <summary>
+/// A player's account: .NET Identity's user (username, email, password hash, lockout), table <c>accounts</c>.
+/// The email is kept for confirming it and resetting a forgotten password later; nothing is sent yet.
+/// </summary>
+public sealed class Account : IdentityUser<Guid>
+{
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}

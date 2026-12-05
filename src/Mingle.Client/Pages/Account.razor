@@ -1,0 +1,191 @@
+@page "/account"
+@inject Text T
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* The account: sign in or create one (email, username, password); once signed in, change the username or password,
+   sign out (here or on every phone), or delete the account. Games never need an account. *@
+
+<PageTitle>@T["Account_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Account_Title"]</h1>
+</header>
+
+<main class="main">
+    @if (loading)
+    {
+        <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else if (Accounts.Me is { } me)
+    {
+        <section class="card stack account-card">
+            <span class="label">@T["Account_SignedInAs"]</span>
+            <span class="h2">@me.Username</span>
+            <span class="muted small">@me.Email</span>
+            <p class="muted small">@T["Account_DecksFollow"]</p>
+        </section>
+
+        <section class="stack">
+            <h2 class="label">@T["Account_Username"]</h2>
+            <form class="row gap" @onsubmit="ChangeUsername" @onsubmit:preventDefault>
+                <input class="field grow" autocomplete="username" maxlength="24" aria-label="@T["Account_Username"]" @bind="newUsername" />
+                <button class="btn2" type="submit" disabled="@busy">@T["Account_Save"]</button>
+            </form>
+        </section>
+
+        <section class="stack">
+            <h2 class="label">@T["Account_ChangePassword"]</h2>
+            <form class="stack" @onsubmit="ChangePassword" @onsubmit:preventDefault>
+                <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_CurrentPassword"]" aria-label="@T["Account_CurrentPassword"]" @bind="currentPassword" />
+                <input class="field" type="password" autocomplete="new-password" placeholder="@T["Account_NewPassword"]" aria-label="@T["Account_NewPassword"]" @bind="newPassword" />
+                <button class="btn2" type="submit" disabled="@busy">@T["Account_ChangePassword"]</button>
+            </form>
+        </section>
+
+        @Message()
+
+        <section class="stack">
+            <button class="btn2" disabled="@busy" @onclick="() => Logout(false)">@T["Account_SignOut"]</button>
+            <button class="text-btn" disabled="@busy" @onclick="() => Logout(true)">@T["Account_SignOutAll"]</button>
+        </section>
+
+        <section class="stack account-danger">
+            @if (!confirmDelete)
+            {
+                <button class="text-btn account-delete" @onclick="() => confirmDelete = true">@T["Account_Delete"]</button>
+            }
+            else
+            {
+                <p class="small">@T["Account_DeleteWarning"]</p>
+                <form class="stack" @onsubmit="Delete" @onsubmit:preventDefault>
+                    <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_Password"]" aria-label="@T["Account_Password"]" @bind="deletePassword" />
+                    <div class="row gap">
+                        <button class="btn2 grow" type="button" @onclick="() => confirmDelete = false">@T["Play_KeepPlaying"]</button>
+                        <button class="btn grow danger" type="submit" disabled="@busy">@T["Account_DeleteForever"]</button>
+                    </div>
+                </form>
+            }
+        </section>
+        <a class="link-row" href="privacy">@T["Privacy_Title"]</a>
+    }
+    else
+    {
+        <div class="chips" role="group">
+            <button class="chip @(signUp ? "" : "on")" aria-pressed="@(signUp ? "false" : "true")" @onclick="() => Switch(false)">@T["Account_SignIn"]</button>
+            <button class="chip @(signUp ? "on" : "")" aria-pressed="@(signUp ? "true" : "false")" @onclick="() => Switch(true)">@T["Account_Create"]</button>
+        </div>
+
+        <form class="stack" @onsubmit="Submit" @onsubmit:preventDefault>
+            @if (signUp)
+            {
+                <label class="label" for="acc-email">@T["Account_Email"]</label>
+                <input id="acc-email" class="field" type="email" autocomplete="email" @bind="email" />
+                <label class="label" for="acc-name">@T["Account_Username"]</label>
+                <input id="acc-name" class="field" autocomplete="username" maxlength="24" @bind="username" />
+                <span class="muted small">@T["Account_UsernameHint"]</span>
+            }
+            else
+            {
+                <label class="label" for="acc-login">@T["Account_Login"]</label>
+                <input id="acc-login" class="field" autocomplete="username" @bind="login" />
+            }
+            <label class="label" for="acc-pass">@T["Account_Password"]</label>
+            <input id="acc-pass" class="field" type="password" autocomplete="@(signUp ? "new-password" : "current-password")" @bind="password" />
+            @if (signUp)
+            {
+                <span class="muted small">@T["Account_PasswordHint"]</span>
+            }
+            @Message()
+            <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
+        </form>
+        <p class="muted small">@T["Account_NoReset"]</p>
+        <a class="link-row" href="privacy">@T["Privacy_Title"]</a>
+    }
+</main>
+
+@code {
+    private bool loading = true;
+    private bool busy;
+    private bool signUp;
+    private bool confirmDelete;
+    private string email = "", username = "", login = "", password = "";
+    private string newUsername = "", currentPassword = "", newPassword = "", deletePassword = "";
+    // A localized line under the forms: an error (failed) or a confirmation.
+    private string? message;
+    private bool failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        newUsername = (await Accounts.GetAsync())?.Username ?? "";
+        loading = false;
+    }
+
+    private void Switch(bool toSignUp) => (signUp, message) = (toSignUp, null);
+
+    private RenderFragment Message() => @<text>@if (message is not null)
+    {
+        <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
+    }</text>;
+
+    private async Task Submit()
+    {
+        await Run(async () => signUp
+            ? await Accounts.RegisterAsync(email, username, password)
+            : await Accounts.LoginAsync(login, password), after: () =>
+            {
+                (password, newUsername) = ("", Accounts.Me?.Username ?? "");
+                return null;
+            });
+        // Back to where they came from ("New deck", saving a game's cards), now signed in.
+        if (Accounts.Me is not null && IsLocal(Next)) Nav.NavigateTo(Next!);
+    }
+
+    /// <summary>Where to go after signing in: a page of this app, never another site.</summary>
+    [SupplyParameterFromQuery(Name = "next")] public string? Next { get; set; }
+
+    private static bool IsLocal(string? path) =>
+        path is { Length: > 0 } && char.IsLetter(path[0]) && !path.Contains("//") && !path.Contains(':') && !path.Contains('\\');
+
+    private Task ChangeUsername() => Run(() => Accounts.ChangeUsernameAsync(newUsername), after: () => T["Account_Saved"]);
+
+    private Task ChangePassword() => Run(() => Accounts.ChangePasswordAsync(currentPassword, newPassword), after: () =>
+    {
+        (currentPassword, newPassword) = ("", "");
+        return T["Account_PasswordChanged"];
+    });
+
+    private Task Delete() => Run(() => Accounts.DeleteAsync(deletePassword), after: () =>
+    {
+        (deletePassword, confirmDelete) = ("", false);
+        return T["Account_Deleted"];
+    });
+
+    private async Task Logout(bool everywhere)
+    {
+        busy = true;
+        await Accounts.LogoutAsync(everywhere);
+        (busy, message, failed) = (false, null, false);
+    }
+
+    /// <summary>Runs an account call; a refusal shows in the player's language, success shows <paramref name="after"/>'s line.</summary>
+    private async Task Run(Func<Task<string?>> call, Func<string?> after)
+    {
+        busy = true;
+        message = null;
+        try
+        {
+            var error = await call();
+            (message, failed) = error is null ? (after(), false) : (T[$"Account_Error_{error}"], true);
+        }
+        catch (HttpRequestException)
+        {
+            (message, failed) = (T["Account_Error_offline"], true);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

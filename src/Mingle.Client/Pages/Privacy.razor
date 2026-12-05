@@ -1,0 +1,21 @@
+@page "/privacy"
+@inject Text T
+
+@* What Mingle keeps about a player, in plain words. *@
+
+<PageTitle>@T["Privacy_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Privacy_Title"]</h1>
+</header>
+
+<main class="main stack">
+    <p>@T["Privacy_Guests"]</p>
+    <h2 class="label">@T["Privacy_AccountTitle"]</h2>
+    <p>@T["Privacy_Account"]</p>
+    <h2 class="label">@T["Privacy_NeverTitle"]</h2>
+    <p>@T["Privacy_Never"]</p>
+    <h2 class="label">@T["Privacy_DeleteTitle"]</h2>
+    <p>@T["Privacy_Delete"]</p>
+</main>

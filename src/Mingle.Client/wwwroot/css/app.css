@@ -1252,3 +1252,14 @@ a.lobby-suggestion { text-decoration: underline; }
 
 /* With the race chart picked, the chart is the scoreboard: the list that follows it is not shown. */
 .race ~ .scoreboard { display: none; }
+
+/* Account: the corner button on home (an initial when signed in), and the account page. */
+.home-top-right { display: flex; align-items: center; gap: 8px; }
+.account-btn { width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border-strong); color: var(--text); font-weight: 800; text-decoration: none; }
+.account-btn.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.account-card { gap: 4px; }
+.account-danger { margin-top: 12px; }
+.text-btn.account-delete { color: #FF8A8A; }
+.link-row-text { display: flex; flex-direction: column; gap: 2px; }
+.link-row.locked { gap: 12px; }

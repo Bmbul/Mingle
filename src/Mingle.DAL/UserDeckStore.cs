@@ -20,11 +20,11 @@ public sealed class UserDeckStore(MingleDbContext db)
 {
     public const int MaxCards = 200;
 
-    /// <summary>Saves a new deck and returns its id and edit key.</summary>
-    public async Task<(Guid Id, string EditKey)> CreateAsync(GameDeck content, CancellationToken ct = default)
+    /// <summary>Saves a new deck and returns its id and edit key; <paramref name="owner"/> is the signed-in account, if any.</summary>
+    public async Task<(Guid Id, string EditKey)> CreateAsync(GameDeck content, Guid? owner = null, CancellationToken ct = default)
     {
         var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        var deck = new Deck { EditKeyHash = Hash(key) };
+        var deck = new Deck { EditKeyHash = Hash(key), OwnerId = owner };
         db.Decks.Add(deck);
         await ApplyAsync(deck, content, ct);
         await db.SaveChangesAsync(ct);
@@ -43,11 +43,11 @@ public sealed class UserDeckStore(MingleDbContext db)
         return [.. decks.Select(DeckMapping.ToGame)];
     }
 
-    /// <summary>Replaces a deck's name and cards. The key must match the one given at creation.</summary>
-    public async Task<DeckChange> SaveAsync(Guid id, string? editKey, GameDeck content, CancellationToken ct = default)
+    /// <summary>Replaces a deck's name and cards: with the key given at creation, or by its owner (<paramref name="owner"/>).</summary>
+    public async Task<DeckChange> SaveAsync(Guid id, string? editKey, GameDeck content, Guid? owner = null, CancellationToken ct = default)
     {
         var deck = await LoadDecks().FirstOrDefaultAsync(d => d.Id == id, ct);
-        var check = Check(deck, editKey);
+        var check = Check(deck, editKey, owner);
         if (check != DeckChange.Done) return check;
 
         deck!.UpdatedAt = DateTimeOffset.UtcNow;
@@ -56,19 +56,49 @@ public sealed class UserDeckStore(MingleDbContext db)
         return DeckChange.Done;
     }
 
-    public async Task<DeckChange> DeleteAsync(Guid id, string? editKey, CancellationToken ct = default)
+    public async Task<DeckChange> DeleteAsync(Guid id, string? editKey, Guid? owner = null, CancellationToken ct = default)
     {
         var deck = await LoadDecks().FirstOrDefaultAsync(d => d.Id == id, ct);
-        var check = Check(deck, editKey);
+        var check = Check(deck, editKey, owner);
         if (check != DeckChange.Done) return check;
+        await RemoveAsync(deck!, ct);
+        return DeckChange.Done;
+    }
 
+    /// <summary>The ids of an account's decks, newest first.</summary>
+    public async Task<List<Guid>> OwnedAsync(Guid owner, CancellationToken ct = default) =>
+        await db.Decks.Where(d => d.OwnerId == owner).OrderByDescending(d => d.CreatedAt).Select(d => d.Id).ToListAsync(ct);
+
+    /// <summary>
+    /// Moves decks into an account: each one whose edit key matches and that no other account owns. Returns the ids
+    /// now owned, so a wrong key or someone else's deck is simply left out.
+    /// </summary>
+    public async Task<List<Guid>> ClaimAsync(Guid owner, IEnumerable<(Guid Id, string EditKey)> claims, CancellationToken ct = default)
+    {
+        var keys = claims.DistinctBy(c => c.Id).Take(200).ToDictionary(c => c.Id, c => c.EditKey);
+        if (keys.Count == 0) return [];
+        var decks = await db.Decks.Where(d => keys.Keys.Contains(d.Id)).ToListAsync(ct);
+        var claimed = decks.Where(d => (d.OwnerId is null || d.OwnerId == owner) && Check(d, keys[d.Id], null) == DeckChange.Done).ToList();
+        foreach (var deck in claimed) deck.OwnerId = owner;
+        await db.SaveChangesAsync(ct);
+        return [.. claimed.Select(d => d.Id)];
+    }
+
+    /// <summary>Deletes every deck of an account (when the account is deleted).</summary>
+    public async Task DeleteOwnedAsync(Guid owner, CancellationToken ct = default)
+    {
+        foreach (var deck in await LoadDecks().Where(d => d.OwnerId == owner).ToListAsync(ct))
+            await RemoveAsync(deck, ct);
+    }
+
+    private async Task RemoveAsync(Deck deck, CancellationToken ct)
+    {
         // The deck's own cards go with it; starter cards it used stay. Links go before cards.
-        var ownCards = deck!.Cards.Select(l => l.Card).Where(c => c.Source == CardSource.User).ToList();
+        var ownCards = deck.Cards.Select(l => l.Card).Where(c => c.Source == CardSource.User).ToList();
         db.DeckCards.RemoveRange(deck.Cards);
         db.Decks.Remove(deck);
         db.Cards.RemoveRange(ownCards);
         await db.SaveChangesAsync(ct);
-        return DeckChange.Done;
     }
 
     private IQueryable<Deck> LoadDecks() => db.Decks
@@ -76,10 +106,12 @@ public sealed class UserDeckStore(MingleDbContext db)
         .Include(d => d.Cards).ThenInclude(l => l.Card).ThenInclude(c => c.Topics).ThenInclude(t => t.Topic)
         .AsSplitQuery();
 
-    private static DeckChange Check(Deck? deck, string? editKey)
+    private static DeckChange Check(Deck? deck, string? editKey, Guid? owner)
     {
         if (deck is null) return DeckChange.NotFound;
-        if (deck.EditKeyHash is null || string.IsNullOrEmpty(editKey)) return DeckChange.WrongKey;
+        if (deck.EditKeyHash is null) return DeckChange.WrongKey; // starter decks: nobody edits them online
+        if (owner is not null && deck.OwnerId == owner) return DeckChange.Done;
+        if (string.IsNullOrEmpty(editKey)) return DeckChange.WrongKey;
         return CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(deck.EditKeyHash), Encoding.ASCII.GetBytes(Hash(editKey)))
             ? DeckChange.Done
             : DeckChange.WrongKey;

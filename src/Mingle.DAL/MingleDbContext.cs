@@ -1,9 +1,13 @@
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Mingle.DAL.Entities;
 
 namespace Mingle.DAL;
 
-public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options) : DbContext(options)
+/// <summary>The game's content, players' decks, accounts (.NET Identity, no roles) and the keys that protect sign-in cookies.</summary>
+public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options)
+    : IdentityUserContext<Account, Guid>(options), IDataProtectionKeyContext
 {
     public DbSet<CardKind> CardKinds => Set<CardKind>();
     public DbSet<Topic> Topics => Set<Topic>();
@@ -14,8 +18,13 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options) :
     public DbSet<DeckCard> DeckCards => Set<DeckCard>();
     public DbSet<LibraryStory> Stories => Set<LibraryStory>();
     public DbSet<AppSetting> Settings => Set<AppSetting>();
+    /// <summary>The keys sign-in cookies are encrypted with, kept here so a deploy does not sign everyone out.</summary>
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     // Each table's mapping lives in Configurations/<Entity>Configuration.cs.
-    protected override void OnModelCreating(ModelBuilder model) =>
+    protected override void OnModelCreating(ModelBuilder model)
+    {
+        base.OnModelCreating(model); // Identity's tables first; their names are set in AccountConfiguration.
         model.ApplyConfigurationsFromAssembly(typeof(MingleDbContext).Assembly);
+    }
 }

@@ -113,4 +113,43 @@ public class UserDeckStoreTests(PostgresFixture postgres)
         Assert.Null(await store.GetAsync(id));
         Assert.Equal(cardsBefore, await db.Cards.CountAsync());
     }
+
+    private static async Task<Guid> AccountAsync(MingleDbContext db, string name)
+    {
+        var account = new Account { UserName = name, NormalizedUserName = name.ToUpperInvariant(), Email = $"{name}@example.com" };
+        db.Users.Add(account);
+        await db.SaveChangesAsync();
+        return account.Id;
+    }
+
+    [Fact]
+    public async Task An_account_takes_its_decks_with_their_keys_and_then_edits_them_without_one()
+    {
+        await using var db = await SeededAsync();
+        var store = new UserDeckStore(db);
+        var ani = await AccountAsync(db, "ani");
+        var arman = await AccountAsync(db, "arman");
+        var (mine, mineKey) = await store.CreateAsync(Deck("Mine", Open("x", "First?")));
+        var (other, _) = await store.CreateAsync(Deck("Other", Open("y", "Second?")));
+
+        // Only a deck whose key matches moves in.
+        Assert.Equal([mine], await store.ClaimAsync(ani, [(mine, mineKey), (other, "guess")]));
+        Assert.Equal([mine], await store.OwnedAsync(ani));
+        Assert.Empty(await store.ClaimAsync(arman, [(mine, mineKey)])); // already Ani's
+
+        // The owner edits from any phone, without the key; others still need it.
+        Assert.Equal(DeckChange.Done, await store.SaveAsync(mine, null, Deck("Renamed", Open("x", "First?")), ani));
+        Assert.Equal(DeckChange.WrongKey, await store.SaveAsync(mine, null, Deck("Hacked"), arman));
+        Assert.Equal(DeckChange.WrongKey, await store.SaveAsync(other, null, Deck("Hacked"), ani));
+
+        // A deck made while signed in belongs to the account at once.
+        var (made, _) = await store.CreateAsync(Deck("New", Open("z", "Third?")), ani);
+        Assert.Contains(made, await store.OwnedAsync(ani));
+
+        // Deleting the account's decks leaves other decks alone.
+        await store.DeleteOwnedAsync(ani);
+        db.ChangeTracker.Clear();
+        Assert.Empty(await store.OwnedAsync(ani));
+        Assert.NotNull(await store.GetAsync(other));
+    }
 }

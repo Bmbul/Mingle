@@ -2,15 +2,18 @@ using Microsoft.JSInterop;
 
 namespace Mingle.Client.Services;
 
-/// <summary>A deck saved on this device: always its id, and the edit key if this device made it.</summary>
-public sealed record DeviceDeck(string Id, string? EditKey)
+/// <summary>
+/// A deck saved on this device: always its id, the edit key if this device made it, and <paramref name="Owned"/> when
+/// it belongs to the account signed in here (then it can be edited without the key).
+/// </summary>
+public sealed record DeviceDeck(string Id, string? EditKey, bool Owned = false)
 {
-    public bool CanEdit => !string.IsNullOrEmpty(EditKey);
+    public bool CanEdit => !string.IsNullOrEmpty(EditKey) || Owned;
 }
 
 /// <summary>
-/// The decks this device made or added from a link, kept in the browser. There are no accounts yet,
-/// so the edit key here is the only way to change a deck: clearing the browser's data loses it.
+/// The decks this device made or added from a link, and the signed-in account's decks, kept in the browser. Without an
+/// account the edit key here is the only way to change a deck: clearing the browser's data loses it.
 /// </summary>
 public sealed class DeviceDeckStore(IJSRuntime js)
 {
@@ -22,11 +25,11 @@ public sealed class DeviceDeckStore(IJSRuntime js)
         if (decks is null)
         {
             var saved = await js.InvokeAsync<string?>("mingle.get", StorageKey) ?? "";
-            // One deck per line: "id|editKey" (the key is empty for decks added from a link).
+            // One deck per line: "id|editKey|o" (no key for decks added from a link; "o" when the account owns it).
             decks = [.. saved.Split('\n', StringSplitOptions.RemoveEmptyEntries)
                 .Select(line => line.Split('|'))
                 .Where(parts => parts[0].Length > 0)
-                .Select(parts => new DeviceDeck(parts[0], parts.Length > 1 && parts[1].Length > 0 ? parts[1] : null))
+                .Select(parts => new DeviceDeck(parts[0], parts.Length > 1 && parts[1].Length > 0 ? parts[1] : null, parts.Length > 2 && parts[2] == "o"))
                 .DistinctBy(d => d.Id)];
         }
         return decks;
@@ -35,20 +38,36 @@ public sealed class DeviceDeckStore(IJSRuntime js)
     public async Task<DeviceDeck?> FindAsync(string id) => (await ListAsync()).FirstOrDefault(d => d.Id == id);
 
     /// <summary>Adds a deck, or upgrades a view-only entry with its edit key.</summary>
-    public async Task AddAsync(string id, string? editKey)
+    public async Task AddAsync(string id, string? editKey, bool owned = false)
     {
         var list = (await ListAsync()).ToList();
         var existing = list.FindIndex(d => d.Id == id);
-        if (existing >= 0) list[existing] = list[existing] with { EditKey = editKey ?? list[existing].EditKey };
-        else list.Insert(0, new DeviceDeck(id, editKey));
+        if (existing >= 0) list[existing] = list[existing] with { EditKey = editKey ?? list[existing].EditKey, Owned = owned || list[existing].Owned };
+        else list.Insert(0, new DeviceDeck(id, editKey, owned));
         await SaveAsync(list);
     }
+
+    /// <summary>After signing in: the account's decks are on this device too, and marked as the account's.</summary>
+    public async Task SetOwnedAsync(IReadOnlyCollection<string> accountDeckIds)
+    {
+        var list = (await ListAsync()).Select(d => d with { Owned = accountDeckIds.Contains(d.Id) }).ToList();
+        foreach (var id in accountDeckIds.Where(id => list.All(d => d.Id != id))) list.Add(new DeviceDeck(id, null, true));
+        await SaveAsync(list);
+    }
+
+    /// <summary>
+    /// After signing out: the account's decks leave this device, except ones this device made (it still holds their keys)
+    /// or opened from a link before.
+    /// </summary>
+    /// <param name="deleted">The account was deleted, and its decks with it: none of them stays on this device.</param>
+    public async Task ForgetOwnedAsync(bool deleted = false) =>
+        await SaveAsync([.. (await ListAsync()).Where(d => !d.Owned || (!deleted && d.EditKey is not null)).Select(d => d with { Owned = false })]);
 
     public async Task RemoveAsync(string id) => await SaveAsync([.. (await ListAsync()).Where(d => d.Id != id)]);
 
     private async Task SaveAsync(List<DeviceDeck> list)
     {
         decks = list;
-        await js.InvokeVoidAsync("mingle.set", StorageKey, string.Join("\n", list.Select(d => $"{d.Id}|{d.EditKey}")));
+        await js.InvokeVoidAsync("mingle.set", StorageKey, string.Join("\n", list.Select(d => $"{d.Id}|{d.EditKey}|{(d.Owned ? "o" : "")}")));
     }
 }

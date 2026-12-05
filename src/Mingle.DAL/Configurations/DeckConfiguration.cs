@@ -13,6 +13,9 @@ internal sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
         LocalizedColumns.Text(deck, d => d.Name, "name", maxLength: 100);
         deck.Property(d => d.EditKeyHash).HasMaxLength(64).IsFixedLength();
         deck.Ignore(d => d.IsUserDeck);
+        // An account's decks; deleting the account deletes them first, so this only guards against strays.
+        deck.HasOne<Account>().WithMany().HasForeignKey(d => d.OwnerId).OnDelete(DeleteBehavior.SetNull);
+        deck.HasIndex(d => d.OwnerId);
         deck.HasMany(d => d.Cards).WithOne().HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Cascade);
     }
 }

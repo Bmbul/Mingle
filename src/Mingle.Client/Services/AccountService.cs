@@ -1,0 +1,122 @@
+using System.Net;
+using System.Net.Http.Json;
+using Mingle.Contracts;
+
+namespace Mingle.Client.Services;
+
+/// <summary>
+/// The account signed in on this phone. The server keeps the sign-in in a secure cookie the app cannot read, so this
+/// asks the server who is signed in once per visit. Signing in brings the account's decks to this phone and moves the
+/// decks this phone made into the account.
+/// </summary>
+public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
+{
+    private static readonly AccountJsonContext Json = AccountJsonContext.Default;
+    private AccountInfo? me;
+    private bool known;
+
+    /// <summary>Raised when someone signs in or out, or the account changes.</summary>
+    public event Action? Changed;
+
+    public AccountInfo? Me => me;
+
+    /// <summary>Who is signed in on this phone; null for a guest or when the server cannot be reached.</summary>
+    public async Task<AccountInfo?> GetAsync()
+    {
+        if (known) return me;
+        try
+        {
+            using var response = await http.GetAsync("api/account/me");
+            me = response.StatusCode == HttpStatusCode.OK ? await response.Content.ReadFromJsonAsync(Json.AccountInfo) : null;
+            known = true;
+        }
+        catch (HttpRequestException)
+        {
+            // Offline: play as a guest for now, ask again next time.
+        }
+        return me;
+    }
+
+    /// <summary>Creates the account and signs in; returns one of <see cref="AccountErrors"/> when refused.</summary>
+    public Task<string?> RegisterAsync(string email, string username, string password) =>
+        SignInAsync("api/account/register", JsonContent.Create(new RegisterRequest(email, username, password), Json.RegisterRequest));
+
+    /// <param name="login">The email or the username.</param>
+    public Task<string?> LoginAsync(string login, string password) =>
+        SignInAsync("api/account/login", JsonContent.Create(new LoginRequest(login, password), Json.LoginRequest));
+
+    public async Task LogoutAsync(bool everywhere = false)
+    {
+        try { using var _ = await http.PostAsync(everywhere ? "api/account/logout-all" : "api/account/logout", null); }
+        catch (HttpRequestException) { }
+        await deviceDecks.ForgetOwnedAsync();
+        Set(null);
+    }
+
+    public async Task<string?> ChangeUsernameAsync(string username)
+    {
+        using var response = await http.PutAsync("api/account/username", JsonContent.Create(new UsernameRequest(username), Json.UsernameRequest));
+        if (!response.IsSuccessStatusCode) return await ErrorAsync(response);
+        Set(await response.Content.ReadFromJsonAsync(Json.AccountInfo));
+        return null;
+    }
+
+    public async Task<string?> ChangePasswordAsync(string current, string next)
+    {
+        using var response = await http.PutAsync("api/account/password", JsonContent.Create(new PasswordRequest(current, next), Json.PasswordRequest));
+        return response.IsSuccessStatusCode ? null : await ErrorAsync(response);
+    }
+
+    /// <summary>Deletes the account and its decks.</summary>
+    public async Task<string?> DeleteAsync(string password)
+    {
+        using var response = await http.PostAsync("api/account/delete", JsonContent.Create(new DeleteAccountRequest(password), Json.DeleteAccountRequest));
+        if (!response.IsSuccessStatusCode) return await ErrorAsync(response);
+        await deviceDecks.ForgetOwnedAsync(deleted: true);
+        Set(null);
+        return null;
+    }
+
+    private async Task<string?> SignInAsync(string path, HttpContent body)
+    {
+        HttpResponseMessage response;
+        try { response = await http.PostAsync(path, body); }
+        catch (HttpRequestException) { return "offline"; }
+        using (response)
+        {
+            if (!response.IsSuccessStatusCode) return await ErrorAsync(response);
+            Set(await response.Content.ReadFromJsonAsync(Json.AccountInfo));
+        }
+        await SyncDecksAsync();
+        return null;
+    }
+
+    /// <summary>The decks this phone made move into the account; the account's decks come to this phone.</summary>
+    private async Task SyncDecksAsync()
+    {
+        try
+        {
+            var claims = (await deviceDecks.ListAsync()).Where(d => d.EditKey is not null).Select(d => new DeckClaim(d.Id, d.EditKey!)).ToList();
+            using var response = await http.PostAsync("api/account/decks/claim", JsonContent.Create(claims, Json.ListDeckClaim));
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync(Json.ListString) is { } owned)
+                await deviceDecks.SetOwnedAsync(owned);
+        }
+        catch (HttpRequestException)
+        {
+            // Next sign-in tries again; nothing is lost.
+        }
+    }
+
+    private void Set(AccountInfo? account)
+    {
+        (me, known) = (account, true);
+        Changed?.Invoke();
+    }
+
+    private static async Task<string> ErrorAsync(HttpResponseMessage response)
+    {
+        if (response.StatusCode == HttpStatusCode.TooManyRequests) return "too-many";
+        try { return (await response.Content.ReadFromJsonAsync(Json.AccountError))?.Error ?? "failed"; }
+        catch (System.Text.Json.JsonException) { return "failed"; }
+    }
+}

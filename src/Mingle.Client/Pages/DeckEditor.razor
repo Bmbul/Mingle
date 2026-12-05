@@ -4,6 +4,7 @@
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
+@inject AccountService Accounts
 
 <PageTitle>@Title · Mingle</PageTitle>
 
@@ -596,10 +597,17 @@
     protected override async Task OnParametersSetAsync()
     {
         loading = true;
+        // Making decks needs an account; a guest signs in first and comes back here.
+        if (Id is null && await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=decks/new", replace: true);
+            return;
+        }
         if (Id is not null)
         {
-            editKey = (await DeviceDecks.FindAsync(Id))?.EditKey;
-            var deck = editKey is null ? null : await Content.GetDeckAsync(Id, fresh: true);
+            var entry = await DeviceDecks.FindAsync(Id);
+            editKey = entry?.EditKey; // without one, the signed-in owner saves it
+            var deck = entry?.CanEdit != true ? null : await Content.GetDeckAsync(Id, fresh: true);
             notAllowed = deck is null;
             if (deck is not null)
             {
@@ -730,7 +738,7 @@
         {
             var result = Id is null
                 ? await Content.CreateAsync(Build())
-                : await Content.SaveAsync(Id, editKey!, Build());
+                : await Content.SaveAsync(Id, editKey, Build());
             if (result.Error is { } problem)
             {
                 error = problem switch

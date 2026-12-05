@@ -763,4 +763,49 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Waiting for {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Skip {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>The race</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Account</value></data>
+  <data name="Account_SignedInAs" xml:space="preserve"><value>Signed in as</value></data>
+  <data name="Account_DecksFollow" xml:space="preserve"><value>Your decks are in your account: sign in on another phone and they are there too.</value></data>
+  <data name="Account_Username" xml:space="preserve"><value>Username</value></data>
+  <data name="Account_Save" xml:space="preserve"><value>Save</value></data>
+  <data name="Account_ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Account_CurrentPassword" xml:space="preserve"><value>Current password</value></data>
+  <data name="Account_NewPassword" xml:space="preserve"><value>New password</value></data>
+  <data name="Account_SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Account_SignOutAll" xml:space="preserve"><value>Sign out on all phones</value></data>
+  <data name="Account_Delete" xml:space="preserve"><value>Delete my account</value></data>
+  <data name="Account_DeleteWarning" xml:space="preserve"><value>This deletes your account and the decks in it. It cannot be undone. Type your password to confirm.</value></data>
+  <data name="Account_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Account_DeleteForever" xml:space="preserve"><value>Delete forever</value></data>
+  <data name="Account_SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Account_Create" xml:space="preserve"><value>Create account</value></data>
+  <data name="Account_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Account_UsernameHint" xml:space="preserve"><value>3 to 24 letters or digits; others see it.</value></data>
+  <data name="Account_Login" xml:space="preserve"><value>Email or username</value></data>
+  <data name="Account_PasswordHint" xml:space="preserve"><value>At least 8 characters.</value></data>
+  <data name="Account_NoReset" xml:space="preserve"><value>Keep your password safe: resetting a forgotten password by email is not ready yet.</value></data>
+  <data name="Account_Saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Account_PasswordChanged" xml:space="preserve"><value>Password changed.</value></data>
+  <data name="Account_Deleted" xml:space="preserve"><value>Your account is deleted.</value></data>
+  <data name="Account_Error_bad-email" xml:space="preserve"><value>That email does not look right.</value></data>
+  <data name="Account_Error_bad-username" xml:space="preserve"><value>Use 3 to 24 letters, digits, dots, dashes or underscores, without spaces.</value></data>
+  <data name="Account_Error_weak-password" xml:space="preserve"><value>The password needs at least 8 characters.</value></data>
+  <data name="Account_Error_email-taken" xml:space="preserve"><value>There is already an account with this email.</value></data>
+  <data name="Account_Error_username-taken" xml:space="preserve"><value>This username is taken. Try another.</value></data>
+  <data name="Account_Error_wrong-login" xml:space="preserve"><value>Wrong email, username or password.</value></data>
+  <data name="Account_Error_wrong-password" xml:space="preserve"><value>Wrong password.</value></data>
+  <data name="Account_Error_locked" xml:space="preserve"><value>Too many wrong tries. Wait 5 minutes and try again.</value></data>
+  <data name="Account_Error_offline" xml:space="preserve"><value>No connection. Try again.</value></data>
+  <data name="Account_Error_too-many" xml:space="preserve"><value>Too many tries from here. Wait a few minutes.</value></data>
+  <data name="Account_Error_failed" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
+  <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>You can play every game without an account. Then we keep nothing about you: names you type for a game stay in the game.</value></data>
+  <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself) and the decks you make. Your email is used only for your account, later also to reset a forgotten password.</value></data>
+  <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
+  <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
+  <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>On the Account page you can delete your account at any time; your email, username and decks are deleted with it.</value></data>
+  <data name="Account_SignInOrCreate" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Sign in to make your own decks</value></data>
 </root>

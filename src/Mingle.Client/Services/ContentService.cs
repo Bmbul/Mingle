@@ -159,20 +159,21 @@ public sealed class ContentService(HttpClient http, IJSRuntime js, DeviceDeckSto
         return new DeckSaveResult(id, null);
     }
 
-    public async Task<DeckSaveResult> SaveAsync(string id, string editKey, Deck deck)
+    /// <summary>Saves a deck: with its edit key, or, without one, as the signed-in account's own deck.</summary>
+    public async Task<DeckSaveResult> SaveAsync(string id, string? editKey, Deck deck)
     {
         using var request = new HttpRequestMessage(HttpMethod.Put, $"api/decks/{Uri.EscapeDataString(id)}") { Content = Json(deck) };
-        request.Headers.Add("X-Edit-Key", editKey);
+        if (editKey is not null) request.Headers.Add("X-Edit-Key", editKey);
         using var response = await http.SendAsync(request);
         if (!response.IsSuccessStatusCode) return await Failed(response);
         await GetDeckAsync(id, fresh: true);
         return new DeckSaveResult(id, null);
     }
 
-    public async Task<bool> DeleteAsync(string id, string editKey)
+    public async Task<bool> DeleteAsync(string id, string? editKey)
     {
         using var request = new HttpRequestMessage(HttpMethod.Delete, $"api/decks/{Uri.EscapeDataString(id)}");
-        request.Headers.Add("X-Edit-Key", editKey);
+        if (editKey is not null) request.Headers.Add("X-Edit-Key", editKey);
         using var response = await http.SendAsync(request);
         if (!response.IsSuccessStatusCode && response.StatusCode != HttpStatusCode.NotFound) return false;
         userDecks.Remove(id);

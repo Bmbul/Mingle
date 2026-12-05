@@ -1,0 +1,27 @@
+using Mingle.API.Controllers;
+
+namespace Mingle.API.Tests;
+
+public class AccountRulesTests
+{
+    [Theory]
+    [InlineData("Ani", true)]
+    [InlineData("Արման_7", true)]
+    [InlineData("Костя.k", true)]
+    [InlineData("ab", false)] // too short
+    [InlineData("has space", false)]
+    [InlineData("semi;colon", false)]
+    [InlineData("averyveryverylongname1234", false)] // 25 letters
+    public void Usernames_are_letters_digits_and_a_few_marks(string name, bool ok) =>
+        Assert.Equal(ok, AccountController.IsUsername(name));
+
+    [Theory]
+    [InlineData("ani@example.com", true)]
+    [InlineData("a.b@mail.am", true)]
+    [InlineData("no-at.example.com", false)]
+    [InlineData("two@@example.com", false)]
+    [InlineData("ani@localhost", false)]
+    [InlineData("ani @example.com", false)]
+    public void Emails_need_one_at_and_a_domain(string email, bool ok) =>
+        Assert.Equal(ok, AccountController.IsEmail(email));
+}

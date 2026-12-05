@@ -27,6 +27,10 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 services.Replace(ServiceDescriptor.Singleton<IDeckSource, TestDecks>());
                 services.Replace(ServiceDescriptor.Singleton<ITopicSource, TestTopics>());
                 services.Replace(ServiceDescriptor.Singleton<IStorySource, TestStories>());
+                // A test request is signed in by a header instead of an account cookie (no database here).
+                services.AddAuthentication().AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, TestSignIn>(TestSignIn.Scheme, null);
+                services.PostConfigure<Microsoft.AspNetCore.Authentication.AuthenticationOptions>(o =>
+                    o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = TestSignIn.Scheme);
             });
         }
     }

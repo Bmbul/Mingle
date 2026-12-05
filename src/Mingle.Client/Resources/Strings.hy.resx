@@ -763,4 +763,49 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Սպասում ենք՝ {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Բաց թողնել՝ {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>Մրցավազքը</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Հաշիվ</value></data>
+  <data name="Account_SignedInAs" xml:space="preserve"><value>Մուտք եք գործել որպես</value></data>
+  <data name="Account_DecksFollow" xml:space="preserve"><value>Ձեր հավաքածուները ձեր հաշվում են․ մուտք գործեք այլ հեռախոսից, և դրանք այնտեղ էլ կլինեն։</value></data>
+  <data name="Account_Username" xml:space="preserve"><value>Օգտանուն</value></data>
+  <data name="Account_Save" xml:space="preserve"><value>Պահպանել</value></data>
+  <data name="Account_ChangePassword" xml:space="preserve"><value>Փոխել գաղտնաբառը</value></data>
+  <data name="Account_CurrentPassword" xml:space="preserve"><value>Ներկայիս գաղտնաբառը</value></data>
+  <data name="Account_NewPassword" xml:space="preserve"><value>Նոր գաղտնաբառ</value></data>
+  <data name="Account_SignOut" xml:space="preserve"><value>Դուրս գալ</value></data>
+  <data name="Account_SignOutAll" xml:space="preserve"><value>Դուրս գալ բոլոր հեռախոսներից</value></data>
+  <data name="Account_Delete" xml:space="preserve"><value>Ջնջել իմ հաշիվը</value></data>
+  <data name="Account_DeleteWarning" xml:space="preserve"><value>Սա կջնջի ձեր հաշիվը և դրա հավաքածուները։ Հետ բերել հնարավոր չի լինի։ Հաստատելու համար մուտքագրեք գաղտնաբառը։</value></data>
+  <data name="Account_Password" xml:space="preserve"><value>Գաղտնաբառ</value></data>
+  <data name="Account_DeleteForever" xml:space="preserve"><value>Ջնջել ընդմիշտ</value></data>
+  <data name="Account_SignIn" xml:space="preserve"><value>Մուտք</value></data>
+  <data name="Account_Create" xml:space="preserve"><value>Ստեղծել հաշիվ</value></data>
+  <data name="Account_Email" xml:space="preserve"><value>Էլ. փոստ</value></data>
+  <data name="Account_UsernameHint" xml:space="preserve"><value>3-ից 24 տառ կամ թիվ․ մյուսները կտեսնեն այն։</value></data>
+  <data name="Account_Login" xml:space="preserve"><value>Էլ. փոստ կամ օգտանուն</value></data>
+  <data name="Account_PasswordHint" xml:space="preserve"><value>Առնվազն 8 նիշ։</value></data>
+  <data name="Account_NoReset" xml:space="preserve"><value>Պահեք գաղտնաբառը․ մոռացված գաղտնաբառը էլ. փոստով վերականգնելը դեռ պատրաստ չէ։</value></data>
+  <data name="Account_Saved" xml:space="preserve"><value>Պահպանված է։</value></data>
+  <data name="Account_PasswordChanged" xml:space="preserve"><value>Գաղտնաբառը փոխված է։</value></data>
+  <data name="Account_Deleted" xml:space="preserve"><value>Ձեր հաշիվը ջնջված է։</value></data>
+  <data name="Account_Error_bad-email" xml:space="preserve"><value>Էլ. փոստի հասցեն ճիշտ չի թվում։</value></data>
+  <data name="Account_Error_bad-username" xml:space="preserve"><value>Օգտագործեք 3-ից 24 տառ, թիվ, կետ, գծիկ կամ ընդգծում, առանց բացատների։</value></data>
+  <data name="Account_Error_weak-password" xml:space="preserve"><value>Գաղտնաբառը պետք է լինի առնվազն 8 նիշ։</value></data>
+  <data name="Account_Error_email-taken" xml:space="preserve"><value>Այս էլ. փոստով հաշիվ արդեն կա։</value></data>
+  <data name="Account_Error_username-taken" xml:space="preserve"><value>Այս օգտանունն արդեն զբաղված է։ Փորձեք մեկ այլ։</value></data>
+  <data name="Account_Error_wrong-login" xml:space="preserve"><value>Սխալ էլ. փոստ, օգտանուն կամ գաղտնաբառ։</value></data>
+  <data name="Account_Error_wrong-password" xml:space="preserve"><value>Սխալ գաղտնաբառ։</value></data>
+  <data name="Account_Error_locked" xml:space="preserve"><value>Չափազանց շատ սխալ փորձեր։ Սպասեք 5 րոպե և նորից փորձեք։</value></data>
+  <data name="Account_Error_offline" xml:space="preserve"><value>Կապ չկա։ Նորից փորձեք։</value></data>
+  <data name="Account_Error_too-many" xml:space="preserve"><value>Այստեղից չափազանց շատ փորձեր։ Սպասեք մի քանի րոպե։</value></data>
+  <data name="Account_Error_failed" xml:space="preserve"><value>Ինչ-որ բան այն չգնաց։ Նորից փորձեք։</value></data>
+  <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>Բոլոր խաղերը կարելի է խաղալ առանց հաշվի։ Այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։</value></data>
+  <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը) և ձեր ստեղծած հավաքածուները։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար, հետագայում նաև մոռացված գաղտնաբառը վերականգնելու համար։</value></data>
+  <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
+  <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
+  <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>«Հաշիվ» էջում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ դրա հետ կջնջվեն ձեր էլ. փոստը, օգտանունը և հավաքածուները։</value></data>
+  <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
+  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Մուտք գործեք՝ հավաքածուներ ստեղծելու համար</value></data>
 </root>

@@ -772,4 +772,49 @@
   <data name="Play_WaitingFor" xml:space="preserve"><value>Ждём: {0}</value></data>
   <data name="Mirror_Skip" xml:space="preserve"><value>Пропустить: {0}</value></data>
   <data name="Race_Title" xml:space="preserve"><value>Гонка</value></data>
+  <data name="Account_Title" xml:space="preserve"><value>Аккаунт</value></data>
+  <data name="Account_SignedInAs" xml:space="preserve"><value>Вы вошли как</value></data>
+  <data name="Account_DecksFollow" xml:space="preserve"><value>Ваши колоды хранятся в аккаунте: войдите с другого телефона, и они будут там.</value></data>
+  <data name="Account_Username" xml:space="preserve"><value>Имя пользователя</value></data>
+  <data name="Account_Save" xml:space="preserve"><value>Сохранить</value></data>
+  <data name="Account_ChangePassword" xml:space="preserve"><value>Сменить пароль</value></data>
+  <data name="Account_CurrentPassword" xml:space="preserve"><value>Текущий пароль</value></data>
+  <data name="Account_NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="Account_SignOut" xml:space="preserve"><value>Выйти</value></data>
+  <data name="Account_SignOutAll" xml:space="preserve"><value>Выйти на всех телефонах</value></data>
+  <data name="Account_Delete" xml:space="preserve"><value>Удалить мой аккаунт</value></data>
+  <data name="Account_DeleteWarning" xml:space="preserve"><value>Это удалит ваш аккаунт и колоды в нём. Отменить нельзя. Введите пароль для подтверждения.</value></data>
+  <data name="Account_Password" xml:space="preserve"><value>Пароль</value></data>
+  <data name="Account_DeleteForever" xml:space="preserve"><value>Удалить навсегда</value></data>
+  <data name="Account_SignIn" xml:space="preserve"><value>Войти</value></data>
+  <data name="Account_Create" xml:space="preserve"><value>Создать аккаунт</value></data>
+  <data name="Account_Email" xml:space="preserve"><value>Эл. почта</value></data>
+  <data name="Account_UsernameHint" xml:space="preserve"><value>От 3 до 24 букв или цифр; его видят другие.</value></data>
+  <data name="Account_Login" xml:space="preserve"><value>Эл. почта или имя пользователя</value></data>
+  <data name="Account_PasswordHint" xml:space="preserve"><value>Не меньше 8 символов.</value></data>
+  <data name="Account_NoReset" xml:space="preserve"><value>Берегите пароль: восстановление забытого пароля по почте пока не готово.</value></data>
+  <data name="Account_Saved" xml:space="preserve"><value>Сохранено.</value></data>
+  <data name="Account_PasswordChanged" xml:space="preserve"><value>Пароль изменён.</value></data>
+  <data name="Account_Deleted" xml:space="preserve"><value>Ваш аккаунт удалён.</value></data>
+  <data name="Account_Error_bad-email" xml:space="preserve"><value>Похоже, адрес почты неверный.</value></data>
+  <data name="Account_Error_bad-username" xml:space="preserve"><value>Используйте от 3 до 24 букв, цифр, точек, дефисов или подчёркиваний, без пробелов.</value></data>
+  <data name="Account_Error_weak-password" xml:space="preserve"><value>В пароле должно быть не меньше 8 символов.</value></data>
+  <data name="Account_Error_email-taken" xml:space="preserve"><value>Аккаунт с этой почтой уже есть.</value></data>
+  <data name="Account_Error_username-taken" xml:space="preserve"><value>Это имя уже занято. Попробуйте другое.</value></data>
+  <data name="Account_Error_wrong-login" xml:space="preserve"><value>Неверная почта, имя или пароль.</value></data>
+  <data name="Account_Error_wrong-password" xml:space="preserve"><value>Неверный пароль.</value></data>
+  <data name="Account_Error_locked" xml:space="preserve"><value>Слишком много неверных попыток. Подождите 5 минут.</value></data>
+  <data name="Account_Error_offline" xml:space="preserve"><value>Нет связи. Попробуйте ещё раз.</value></data>
+  <data name="Account_Error_too-many" xml:space="preserve"><value>Слишком много попыток отсюда. Подождите несколько минут.</value></data>
+  <data name="Account_Error_failed" xml:space="preserve"><value>Что-то пошло не так. Попробуйте ещё раз.</value></data>
+  <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>Во все игры можно играть без аккаунта. Тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре.</value></data>
+  <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль) и созданные вами колоды. Почта нужна только для аккаунта, позже также для восстановления забытого пароля.</value></data>
+  <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
+  <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
+  <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>На странице «Аккаунт» вы в любой момент можете удалить аккаунт; вместе с ним удаляются ваша почта, имя и колоды.</value></data>
+  <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
+  <data name="Home_DecksNeedAccount" xml:space="preserve"><value>Войдите, чтобы создавать свои колоды</value></data>
 </root>

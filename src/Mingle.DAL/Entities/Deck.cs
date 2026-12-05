@@ -16,5 +16,8 @@ public sealed class Deck
 
     public bool IsUserDeck => EditKeyHash is not null;
 
+    /// <summary>The account the deck belongs to, if any: its owner can edit it from any phone, without the edit key.</summary>
+    public Guid? OwnerId { get; set; }
+
     public List<DeckCard> Cards { get; set; } = [];
 }

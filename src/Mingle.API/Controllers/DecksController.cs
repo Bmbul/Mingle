@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Collections.Immutable;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
@@ -42,14 +43,15 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
     public async Task<IActionResult> Get(Guid id, CancellationToken ct) =>
         await userDecks.GetAsync(id, ct) is { } deck ? Content(DeckJson.Write(deck), Json) : NotFound();
 
-    /// <summary>Creates a deck; the answer holds its id and the edit key (shown only this once).</summary>
+    /// <summary>Creates a deck for the signed-in account; the answer holds its id and the edit key (shown only this once).</summary>
     [HttpPost]
+    [Authorize] // making decks needs an account; guests play the decks there are
     [EnableRateLimiting(WritePolicy)]
     public async Task<IActionResult> Create(CancellationToken ct)
     {
         var (deck, error) = await ReadDeck(ct);
         if (deck is null) return BadRequest(new { error });
-        var (id, key) = await userDecks.CreateAsync(deck, ct);
+        var (id, key) = await userDecks.CreateAsync(deck, AccountController.AccountId(User), ct);
         return Created($"/api/decks/{id}", new { id, editKey = key });
     }
 
@@ -69,6 +71,7 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
     /// cards come back as a deck file for the user to edit, keep or drop before saving the deck.
     /// </summary>
     [HttpPost("write")]
+    [Authorize]
     [EnableRateLimiting(WritePolicy)]
     public async Task<IActionResult> Write(WriteRequest request, CancellationToken ct)
     {
@@ -130,13 +133,13 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
     {
         var (deck, error) = await ReadDeck(ct);
         if (deck is null) return BadRequest(new { error });
-        return ToResult(await userDecks.SaveAsync(id, key, deck, ct));
+        return ToResult(await userDecks.SaveAsync(id, key, deck, AccountController.AccountId(User), ct));
     }
 
     [HttpDelete("{id:guid}")]
     [EnableRateLimiting(WritePolicy)]
     public async Task<IActionResult> Delete(Guid id, [FromHeader(Name = EditKeyHeader)] string? key, CancellationToken ct) =>
-        ToResult(await userDecks.DeleteAsync(id, key, ct));
+        ToResult(await userDecks.DeleteAsync(id, key, AccountController.AccountId(User), ct));
 
     private bool TakeVisitorShare() =>
         limit.TryTakeFor(HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown", config.Current.AiPerVisitor);
