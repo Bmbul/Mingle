@@ -52,6 +52,8 @@ html, body {
     margin: 0;
     /* No double-tap zoom (a quick double tap while playing zoomed the page in); pinch to zoom still works. */
     touch-action: manipulation;
+    /* A long Armenian word wraps inside its box on a narrow phone instead of pushing the page sideways. */
+    overflow-wrap: break-word;
     background: var(--bg);
     color: var(--text);
     font-family: 'Mingle Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -1100,7 +1102,9 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .top.spread > .text-btn:hover { border-color: var(--border-strong); }
 
 /* Narrow Android phones (360px) and larger system text */
-.top.spread > span.muted:first-child, .top.spread > .text-btn { white-space: nowrap; flex: none; }
+.top.spread > .text-btn { white-space: nowrap; flex: none; }
+/* The label gives way ("…") so the End button always stays on screen. */
+.top.spread > span.muted:first-child { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .play-split .play-tile-title { font-size: clamp(20px, 6vw, 26px); }
 .recent-tile-name { font-size: clamp(13px, 3.9vw, 16px); }
 .mode-switch button { font-size: clamp(12px, 3.8vw, 14px); min-width: 0; }
@@ -1180,7 +1184,9 @@ a.lobby-suggestion { text-decoration: underline; }
 .suggest-tile { min-height: 96px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .suggest-tile.picked { box-shadow: inset 0 0 0 3px #14110F; }
 /* Two names and "Equal" in one row; a long name wraps instead of pushing past the card. */
-.higher-guess { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 6px; }
+.higher-guess { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+/* "Equal" gets its own row under the two names, so a name is never split on a narrow phone. */
+.higher-guess > :nth-child(2) { grid-column: 1 / -1; order: 1; }
 .higher-guess .option { min-width: 0; padding-left: 4px; padding-right: 4px; overflow-wrap: anywhere; }
 .higher-guess .row-title { font-size: 14px; }
 .higher-guess .option { min-height: 64px; align-items: center; justify-content: center; text-align: center; }
@@ -1291,3 +1297,11 @@ a.lobby-suggestion { text-decoration: underline; }
 button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
 .link-row.danger-row { color: #FF8A8A; }
 .settings-gap { margin-top: 16px; }
+/* Profile: "Start over" stays one short line beside the count; the second tap is red. */
+.played-reset { flex-shrink: 0; white-space: nowrap; }
+.played-reset.sure { color: var(--danger, #e5484d); border-color: currentColor; }
+/* Friends: a long name or username wraps inside its column instead of running under the buttons on a narrow phone. */
+.friend-row > .grow { min-width: 0; overflow-wrap: anywhere; }
+.friend-row > button { flex: none; }
+/* «Մեր ընտրությունը»: tiles hold long ideas; on a 360px phone they shrink a little and never widen the grid. */
+.pick-grid > .pick-tile { min-width: 0; padding: 12px 10px; font-size: clamp(13px, 3.8vw, 16px); }

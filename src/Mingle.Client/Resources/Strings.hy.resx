@@ -835,5 +835,5 @@
   <data name="Tab_Label" xml:space="preserve"><value>Հիմնական բաժիններ</value></data>
   <data name="Played_Title" xml:space="preserve"><value>Խաղացված քարտեր</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Սկսել նորից</value></data>
-  <data name="Played_Sure" xml:space="preserve"><value>Սեղմեք կրկին. բոլոր քարտերը նորից նոր կլինեն</value></data>
+  <data name="Played_Sure" xml:space="preserve"><value>Համոզվա՞ծ եք</value></data>
 </root>

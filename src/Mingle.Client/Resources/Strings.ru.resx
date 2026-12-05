@@ -848,5 +848,5 @@
   <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
   <data name="Played_Title" xml:space="preserve"><value>Сыгранные карточки</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Начать заново</value></data>
-  <data name="Played_Sure" xml:space="preserve"><value>Нажмите ещё раз: все карточки станут новыми</value></data>
+  <data name="Played_Sure" xml:space="preserve"><value>Точно?</value></data>
 </root>
