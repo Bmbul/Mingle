@@ -764,9 +764,6 @@
   <data name="Account_Title" xml:space="preserve"><value>Պրոֆիլ</value></data>
   <data name="Account_Username" xml:space="preserve"><value>Օգտանուն</value></data>
   <data name="Account_Save" xml:space="preserve"><value>Պահպանել</value></data>
-  <data name="Account_ChangePassword" xml:space="preserve"><value>Փոխել գաղտնաբառը</value></data>
-  <data name="Account_CurrentPassword" xml:space="preserve"><value>Ներկայիս գաղտնաբառը</value></data>
-  <data name="Account_NewPassword" xml:space="preserve"><value>Նոր գաղտնաբառ</value></data>
   <data name="Account_SignOut" xml:space="preserve"><value>Դուրս գալ</value></data>
   <data name="Account_SignOutAll" xml:space="preserve"><value>Դուրս գալ բոլոր հեռախոսներից</value></data>
   <data name="Account_Delete" xml:space="preserve"><value>Ջնջել իմ հաշիվը</value></data>
@@ -780,7 +777,6 @@
   <data name="Account_Login" xml:space="preserve"><value>Էլ. փոստ կամ օգտանուն</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Առնվազն 8 նիշ։</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Պահեք գաղտնաբառը․ մոռացված գաղտնաբառը էլ. փոստով վերականգնելը դեռ պատրաստ չէ։</value></data>
-  <data name="Account_PasswordChanged" xml:space="preserve"><value>Գաղտնաբառը փոխված է։</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Ձեր հաշիվը ջնջված է։</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>Էլ. փոստի հասցեն ճիշտ չի թվում։</value></data>
   <data name="Account_Error_bad-username" xml:space="preserve"><value>Օգտագործեք 3-ից 24 տառ, թիվ, կետ, գծիկ կամ ընդգծում, առանց բացատների։</value></data>
@@ -833,9 +829,10 @@
   <data name="Friends_Send" xml:space="preserve"><value>Հրավիրել</value></data>
   <data name="Friends_Invited_One" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
   <data name="Friends_Invited_Other" xml:space="preserve"><value>Հրավիրված է {0} ընկեր։</value></data>
-  <data name="Account_Name" xml:space="preserve"><value>Անունը, որով երևում եք</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Անունը խաղերում</value></data>
   <data name="Account_Settings" xml:space="preserve"><value>Կարգավորումներ</value></data>
   <data name="Account_Error_bad-name" xml:space="preserve"><value>Անունը պետք է լինի 1-ից 24 նիշ։</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Խաղեր</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Հիմնական բաժիններ</value></data>
+  <data name="Account_Edit" xml:space="preserve"><value>Խմբագրել պրոֆիլը</value></data>
 </root>

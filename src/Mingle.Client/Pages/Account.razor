@@ -11,6 +11,10 @@
 
 <header class="top spread">
     <h1 class="h1">@T["Account_Title"]</h1>
+    @if (Accounts.Me is not null)
+    {
+        <a class="icon" href="account/settings" aria-label="@T["Account_Settings"]"><Icon Name="gear" Size="22" /></a>
+    }
 </header>
 
 <main class="main">
@@ -22,23 +26,12 @@
     {
         <section class="profile-head">
             <span class="profile-initial">@Initial(me.Name)</span>
-            @if (editingName)
-            {
-                <form class="row gap grow" @onsubmit="SaveName" @onsubmit:preventDefault>
-                    <input class="field grow" maxlength="24" aria-label="@T["Account_Name"]" @bind="newName" />
-                    <button class="btn2 small-btn" type="submit" disabled="@busy">@T["Account_Save"]</button>
-                </form>
-            }
-            else
-            {
-                <span class="grow profile-names">
-                    <span class="h2">@me.Name</span>
-                    <span class="muted small">@@@me.Username</span>
-                </span>
-                <button class="icon" aria-label="@T["Account_Name"]" @onclick="EditName"><Icon Name="pen" Size="18" /></button>
-            }
+            <span class="grow profile-names">
+                <span class="h2">@me.Name</span>
+                <span class="muted small">@@@me.Username</span>
+            </span>
+            <a class="icon" href="account/edit" aria-label="@T["Account_Edit"]"><Icon Name="pen" Size="18" /></a>
         </section>
-        @Message()
 
         <h2 class="label">@T["Decks_Title"]</h2>
         <DeckList />
@@ -48,10 +41,6 @@
             <span class="grow">@T["Friends_Title"]</span>
             <Icon Name="forward" Size="20" />
         </a>
-        <div class="row gap profile-foot">
-            <a class="text-btn" href="account/settings">@T["Account_Settings"]</a>
-            <a class="text-btn" href="privacy">@T["Privacy_Title"]</a>
-        </div>
     }
     else
     {
@@ -92,8 +81,7 @@
     private bool loading = true;
     private bool busy;
     private bool signUp;
-    private bool editingName;
-    private string email = "", username = "", login = "", password = "", newName = "";
+    private string email = "", username = "", login = "", password = "";
     // A localized line under the forms: an error (failed) or a confirmation.
     private string? message;
     private bool failed;
@@ -110,8 +98,6 @@
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 
     private void Switch(bool toSignUp) => (signUp, message) = (toSignUp, null);
-
-    private void EditName() => (editingName, newName, message) = (true, Accounts.Me?.Name ?? "", null);
 
     private RenderFragment Message() => @<text>@if (message is not null)
     {
@@ -130,12 +116,6 @@
         // Back to where they came from ("New deck", a game's cards, friends), now signed in.
         if (Accounts.Me is not null && IsLocal(Next)) Nav.NavigateTo(Next!);
     }
-
-    private Task SaveName() => Run(() => Accounts.ChangeNameAsync(newName), after: () =>
-    {
-        editingName = false;
-        return null;
-    });
 
     private static bool IsLocal(string? path) =>
         path is { Length: > 0 } && char.IsLetter(path[0]) && !path.Contains("//") && !path.Contains(':') && !path.Contains('\\');

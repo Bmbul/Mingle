@@ -14,8 +14,6 @@ public sealed record LoginRequest(string Login, string Password);
 /// <summary>The name others see; the username cannot change.</summary>
 public sealed record NameRequest(string Name);
 
-public sealed record PasswordRequest(string Current, string New);
-
 /// <summary>Deleting the account asks for the password once more.</summary>
 public sealed record DeleteAccountRequest(string Password);
 
@@ -45,7 +43,6 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(RegisterRequest))]
 [JsonSerializable(typeof(LoginRequest))]
 [JsonSerializable(typeof(NameRequest))]
-[JsonSerializable(typeof(PasswordRequest))]
 [JsonSerializable(typeof(DeleteAccountRequest))]
 [JsonSerializable(typeof(List<DeckClaim>))]
 [JsonSerializable(typeof(List<string>))]

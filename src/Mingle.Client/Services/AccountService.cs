@@ -62,12 +62,6 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
         return null;
     }
 
-    public async Task<string?> ChangePasswordAsync(string current, string next)
-    {
-        using var response = await http.PutAsync("api/account/password", JsonContent.Create(new PasswordRequest(current, next), Json.PasswordRequest));
-        return response.IsSuccessStatusCode ? null : await ErrorAsync(response);
-    }
-
     /// <summary>Deletes the account and its decks.</summary>
     public async Task<string?> DeleteAsync(string password)
     {

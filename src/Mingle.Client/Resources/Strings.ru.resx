@@ -773,9 +773,6 @@
   <data name="Account_Title" xml:space="preserve"><value>Профиль</value></data>
   <data name="Account_Username" xml:space="preserve"><value>Имя пользователя</value></data>
   <data name="Account_Save" xml:space="preserve"><value>Сохранить</value></data>
-  <data name="Account_ChangePassword" xml:space="preserve"><value>Сменить пароль</value></data>
-  <data name="Account_CurrentPassword" xml:space="preserve"><value>Текущий пароль</value></data>
-  <data name="Account_NewPassword" xml:space="preserve"><value>Новый пароль</value></data>
   <data name="Account_SignOut" xml:space="preserve"><value>Выйти</value></data>
   <data name="Account_SignOutAll" xml:space="preserve"><value>Выйти на всех телефонах</value></data>
   <data name="Account_Delete" xml:space="preserve"><value>Удалить мой аккаунт</value></data>
@@ -789,7 +786,6 @@
   <data name="Account_Login" xml:space="preserve"><value>Эл. почта или имя пользователя</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Не меньше 8 символов.</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Берегите пароль: восстановление забытого пароля по почте пока не готово.</value></data>
-  <data name="Account_PasswordChanged" xml:space="preserve"><value>Пароль изменён.</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Ваш аккаунт удалён.</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>Похоже, адрес почты неверный.</value></data>
   <data name="Account_Error_bad-username" xml:space="preserve"><value>Используйте от 3 до 24 букв, цифр, точек, дефисов или подчёркиваний, без пробелов.</value></data>
@@ -846,9 +842,10 @@
   <data name="Friends_Invited_Few" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
   <data name="Friends_Invited_Many" xml:space="preserve"><value>Приглашено {0} друзей.</value></data>
   <data name="Friends_Invited_Other" xml:space="preserve"><value>Приглашено {0} друга.</value></data>
-  <data name="Account_Name" xml:space="preserve"><value>Имя, под которым вас видят</value></data>
+  <data name="Account_Name" xml:space="preserve"><value>Имя в играх</value></data>
   <data name="Account_Settings" xml:space="preserve"><value>Настройки</value></data>
   <data name="Account_Error_bad-name" xml:space="preserve"><value>Имя — от 1 до 24 символов.</value></data>
   <data name="Tab_Games" xml:space="preserve"><value>Игры</value></data>
   <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
+  <data name="Account_Edit" xml:space="preserve"><value>Редактировать профиль</value></data>
 </root>

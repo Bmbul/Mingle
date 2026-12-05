@@ -103,19 +103,6 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     public static bool IsName(string name) =>
         name.Length is >= 1 and <= MaxUsername && name == name.Trim() && !name.Any(char.IsControl);
 
-    [Authorize]
-    [HttpPut("password")]
-    [EnableRateLimiting(Policy)]
-    public async Task<IActionResult> ChangePassword(PasswordRequest body)
-    {
-        if (await CurrentAsync() is not { } me) return Unauthorized();
-        if ((body.New ?? "").Length < MinPassword) return Refuse(AccountErrors.WeakPassword);
-        var changed = await users.ChangePasswordAsync(me, body.Current ?? "", body.New!);
-        if (!changed.Succeeded) return Refuse(ErrorFor(changed));
-        await signIn.RefreshSignInAsync(me);
-        return NoContent();
-    }
-
     /// <summary>Deletes the account and its decks, after the password once more.</summary>
     [Authorize]
     [HttpPost("delete")]
