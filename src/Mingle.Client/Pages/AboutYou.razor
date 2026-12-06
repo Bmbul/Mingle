@@ -1,0 +1,95 @@
+@page "/account/about"
+@inject Text T
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* "About you": one quick question per screen, answered with taps and saved as you go; every one can be skipped. The
+   answers (no names) help the AI write cards that fit the players in a room. *@
+
+<PageTitle>@T["Profile_About"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1 grow">@T["Profile_About"]</h1>
+    @if (answers is not null)
+    {
+        <span class="muted small">@T["Profile_Step", step + 1, ProfileQuestions.All.Length]</span>
+    }
+</header>
+
+<main class="main">
+    @if (answers is null)
+    {
+        <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else
+    {
+        var q = ProfileQuestions.All[step];
+        var picked = answers.GetValueOrDefault(q.Id) ?? [];
+        <div class="profile-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProfileQuestions.Percent(answers)">
+            <span style="width:@(100 * (step + 1) / ProfileQuestions.All.Length)%"></span>
+        </div>
+        <h2 class="h1">@T[$"Profile_{q.Id}"]</h2>
+        <div class="chips" role="group" aria-label="@T[$"Profile_{q.Id}"]">
+            @foreach (var option in q.Options)
+            {
+                var o = option;
+                var on = picked.Contains(o);
+                <button type="button" class="chip big-chip @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => Toggle(q, o)">
+                    @T[$"Profile_{q.Id}_{o}"]
+                </button>
+            }
+        </div>
+    }
+</main>
+
+@if (answers is not null)
+{
+    var last = step == ProfileQuestions.All.Length - 1;
+    var answered = answers.ContainsKey(ProfileQuestions.All[step].Id);
+    <footer class="foot">
+        <div class="row gap">
+            <button class="btn2 grow" disabled="@busy" @onclick="Next">@T["Profile_Skip"]</button>
+            <button class="btn grow" disabled="@(busy || !answered)" @onclick="Next">@T[last ? "Profile_Done" : "Facts_Next"]</button>
+        </div>
+    </footer>
+}
+
+@code {
+    private Dictionary<string, List<string>>? answers;
+    private int step;
+    private bool busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Answers belong to an account: a guest signs in first and comes back here.
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=account/about", replace: true);
+            return;
+        }
+        answers = await Accounts.GetProfileAsync();
+        // Pick up where they left off: the first question not answered yet.
+        var open = ProfileQuestions.All.ToList().FindIndex(q => !answers.ContainsKey(q.Id));
+        step = open < 0 ? 0 : open;
+    }
+
+    private void Toggle(ProfileQuestion q, string option)
+    {
+        if (answers is null) return;
+        var picked = answers.GetValueOrDefault(q.Id) ?? [];
+        if (!q.Multi) picked = picked.Contains(option) ? [] : [option];
+        else if (!picked.Remove(option)) picked.Add(option);
+        if (picked.Count == 0) answers.Remove(q.Id); else answers[q.Id] = picked;
+    }
+
+    /// <summary>Saves what is answered so far and moves on; after the last question, back to the profile.</summary>
+    private async Task Next()
+    {
+        busy = true;
+        await Accounts.SaveProfileAsync(answers!);
+        busy = false;
+        if (step < ProfileQuestions.All.Length - 1) step++;
+        else Nav.NavigateTo("account");
+    }
+}

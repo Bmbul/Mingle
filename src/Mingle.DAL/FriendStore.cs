@@ -6,54 +6,28 @@ namespace Mingle.DAL;
 /// <param name="Name">The name they chose to show; <paramref name="Username"/> is their fixed handle.</param>
 public sealed record FriendRow(Guid Id, string Username, string Name);
 
-public sealed record PartnerRow(Guid Id, string Username, string Name, int Games);
-
 /// <param name="Friends">Accepted, both ways.</param>
 /// <param name="Incoming">Requests to me, waiting for my answer.</param>
 /// <param name="Outgoing">My requests, waiting for theirs.</param>
-/// <param name="PlayedWith">People I played online with lately who are not friends yet (nor asked): suggestions.</param>
-public sealed record FriendLists(List<FriendRow> Friends, List<FriendRow> Incoming, List<FriendRow> Outgoing, List<PartnerRow> PlayedWith);
+public sealed record FriendLists(List<FriendRow> Friends, List<FriendRow> Incoming, List<FriendRow> Outgoing);
 
 public sealed record InviteRow(Guid Id, string From, string RoomCode, DateTimeOffset CreatedAt);
 
 public enum FriendRequestResult { Sent, BecameFriends, Already, NotFound, Self }
 
 /// <summary>
-/// Friends: requests that become friendships when accepted, who played together (suggestions), and invitations to
-/// online rooms, which only friends can send each other.
+/// Friends: requests that become friendships when accepted, and invitations to online rooms, which only friends can
+/// send each other.
 /// </summary>
 public sealed class FriendStore(MingleDbContext db)
 {
     /// <summary>How long an invitation shows: a room is rarely open longer.</summary>
     public static readonly TimeSpan InviteLife = TimeSpan.FromHours(2);
-    public const int MaxPlayedWith = 20;
-
-    /// <summary>Everyone in <paramref name="accounts"/> played a game with everyone else in it.</summary>
-    public async Task RecordPlayedAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset now, CancellationToken ct = default)
-    {
-        var ids = accounts.Distinct().ToList();
-        if (ids.Count < 2) return;
-        var existing = await db.PlayPartners.Where(p => ids.Contains(p.AccountId) && ids.Contains(p.PartnerId)).ToListAsync(ct);
-        foreach (var a in ids)
-            foreach (var b in ids.Where(b => b != a))
-            {
-                var row = existing.FirstOrDefault(p => p.AccountId == a && p.PartnerId == b);
-                if (row is null) db.PlayPartners.Add(row = new PlayPartner { AccountId = a, PartnerId = b });
-                row.Games++;
-                row.LastPlayedAt = now;
-            }
-        await db.SaveChangesAsync(ct);
-    }
 
     public async Task<FriendLists> ListAsync(Guid me, CancellationToken ct = default)
     {
         var rows = await db.Friendships.AsNoTracking().Where(f => f.RequesterId == me || f.AddresseeId == me).ToListAsync(ct);
-        var partners = await db.PlayPartners.AsNoTracking().Where(p => p.AccountId == me)
-            .OrderByDescending(p => p.LastPlayedAt).Take(MaxPlayedWith + rows.Count).ToListAsync(ct);
-        var linked = rows.Select(f => Other(f, me)).ToHashSet();
-        partners = [.. partners.Where(p => !linked.Contains(p.PartnerId)).Take(MaxPlayedWith)];
-
-        var ids = linked.Concat(partners.Select(p => p.PartnerId)).Distinct().ToList();
+        var ids = rows.Select(f => Other(f, me)).Distinct().ToList();
         var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id))
             .ToDictionaryAsync(u => u.Id, u => (User: u.UserName ?? "", Shown: u.DisplayName), ct);
         string UserOf(Guid id) => names.TryGetValue(id, out var n) ? n.User : "";
@@ -62,8 +36,7 @@ public sealed class FriendStore(MingleDbContext db)
         return new(
             [.. rows.Where(f => f.Accepted).Select(f => Row(Other(f, me))).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)],
             [.. rows.Where(f => !f.Accepted && f.AddresseeId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.RequesterId))],
-            [.. rows.Where(f => !f.Accepted && f.RequesterId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.AddresseeId))],
-            [.. partners.Select(p => new PartnerRow(p.PartnerId, UserOf(p.PartnerId), NameOf(p.PartnerId), p.Games))]);
+            [.. rows.Where(f => !f.Accepted && f.RequesterId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.AddresseeId))]);
     }
 
     /// <summary>Asks the account with this exact username (any letter case) to be friends.</summary>

@@ -33,6 +33,18 @@
             </span>
         </section>
 
+        @* How ready the profile is; tapping it asks the "About you" questions. *@
+        <a class="profile-ready @(percent >= 100 ? "done" : "")" href="account/about">
+            <span class="grow stack-tight">
+                <span class="row-title">@(percent >= 100 ? T["Profile_About"] : T["Profile_Ready", percent])</span>
+                @if (percent < 100)
+                {
+                    <span class="profile-bar"><span style="width:@(percent)%"></span></span>
+                }
+            </span>
+            <span class="profile-ready-go">@(percent >= 100 ? "" : T["Profile_Finish"])<Icon Name="forward" Size="18" /></span>
+        </a>
+
         <h2 class="label">@T["Decks_Title"]</h2>
         <DeckList />
 
@@ -93,13 +105,15 @@
 
     protected override async Task OnInitializedAsync()
     {
-        await Accounts.GetAsync();
+        if (await Accounts.GetAsync() is not null) percent = ProfileQuestions.Percent(await Accounts.GetProfileAsync());
         played = await Played.CountAsync();
         loading = false;
     }
 
     // Cards this account (a guest: this phone) has played; new games deal the others first.
     private int played;
+    // How ready the profile is, 25% for the account itself.
+    private int percent;
     private bool sure;
 
     private RenderFragment PlayedRow() => @<div class="link-row profile-link">

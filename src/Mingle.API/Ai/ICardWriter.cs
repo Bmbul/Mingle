@@ -6,6 +6,7 @@ namespace Mingle.API.Ai;
 /// <summary>
 /// What to write about, in which languages. PlayerCount 0 means unknown (deck editor).
 /// Depths empty (or all three) mixes light to deep; Setting null means any group (see <see cref="Settings"/>).
+/// Players: what each player told about themselves in their profile, one line each, no names.
 /// </summary>
 public sealed record CardRequest(
     ImmutableArray<TopicInfo> Topics,
@@ -16,7 +17,8 @@ public sealed record CardRequest(
     string? Setting = null,
     DeckStyle Style = DeckStyle.Questions,
     string? Group = null,
-    ImmutableArray<string> Kinds = default)
+    ImmutableArray<string> Kinds = default,
+    ImmutableArray<string> Players = default)
 {
     public const string ThemeCode = "theme";
     public const int MaxThemeLength = 200;

@@ -23,8 +23,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
     {
         var lists = await friends.ListAsync(Me, ct);
         static FriendInfo Info(FriendRow r) => new(r.Id.ToString(), r.Username, r.Name);
-        return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)],
-            [.. lists.PlayedWith.Select(p => new PartnerInfo(p.Id.ToString(), p.Username, p.Name, p.Games))]);
+        return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)]);
     }
 
     /// <summary>Asks someone to be friends, by exact username or by id; when they had asked first, you are friends.</summary>

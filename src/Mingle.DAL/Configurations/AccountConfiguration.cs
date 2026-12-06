@@ -11,6 +11,7 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
     {
         account.ToTable("accounts");
         account.Property(a => a.DisplayName).HasMaxLength(24);
+        account.Property(a => a.Profile).HasMaxLength(4000);
     }
 }
 

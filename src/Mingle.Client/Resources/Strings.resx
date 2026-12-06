@@ -745,13 +745,13 @@
   <data name="Account_Error_too-many" xml:space="preserve"><value>Too many tries from here. Wait a few minutes.</value></data>
   <data name="Account_Error_failed" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
-  <data name="Privacy_Guests" xml:space="preserve"><value>You can play every game without an account. Then we keep nothing about you: names you type for a game stay in the game.</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>On one phone you can play every game without an account, and then we keep nothing about you: names you type for a game stay in the game. Online games need an account.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself) and the decks you make. Your email is used only for your account, later also to reset a forgotten password.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, the cards you have played, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>
-  <data name="Privacy_Delete" xml:space="preserve"><value>On the Account page you can delete your account at any time; your email, username and decks are deleted with it.</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>In your profile settings you can delete your account at any time; everything above is deleted with it.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Sign in</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Friends</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Friend requests</value></data>
@@ -815,7 +815,7 @@
   <data name="Code_MoveCheck" xml:space="preserve"><value>Check a digit</value></data>
   <data name="Code_Lock" xml:space="preserve"><value>Lock a place</value></data>
   <data name="Code_LockPick" xml:space="preserve"><value>Tap a place of the other code</value></data>
-  <data name="Code_Matches" xml:space="preserve"><value>{0} match</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>{0} digits match the code</value></data>
   <data name="Code_Has" xml:space="preserve"><value>{0}: yes, it's there</value></data>
   <data name="Code_HasNot" xml:space="preserve"><value>{0}: not there</value></data>
   <data name="Code_SpotNone" xml:space="preserve"><value>📍 None in place</value></data>
@@ -836,8 +836,99 @@
   <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>The last 2 digits are different</value></data>
   <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>The first digit is bigger than the last</value></data>
   <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>The first digit isn't bigger than the last</value></data>
-  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0} tried {1} on your code: {2} match</value></data>
+  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}: {1} → {2} digits match</value></data>
   <data name="Code_TheyChecked" xml:space="preserve"><value>{0} checked for a {1} in your code</value></data>
   <data name="Code_AboutYouRank" xml:space="preserve"><value>Your order: tap first to last</value></data>
   <data name="Code_GuessThemRank" xml:space="preserve"><value>Guess {0}'s order</value></data>
+  <data name="Profile_Ready" xml:space="preserve"><value>Profile {0}% ready</value></data>
+  <data name="Profile_Finish" xml:space="preserve"><value>Finish it</value></data>
+  <data name="Profile_About" xml:space="preserve"><value>About you</value></data>
+  <data name="Profile_Skip" xml:space="preserve"><value>Skip</value></data>
+  <data name="Profile_Done" xml:space="preserve"><value>Done</value></data>
+  <data name="Profile_Step" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Profile_age" xml:space="preserve"><value>How old are you?</value></data>
+  <data name="Profile_gender" xml:space="preserve"><value>You are…</value></data>
+  <data name="Profile_gender_woman" xml:space="preserve"><value>A woman</value></data>
+  <data name="Profile_gender_man" xml:space="preserve"><value>A man</value></data>
+  <data name="Profile_city" xml:space="preserve"><value>Where do you live?</value></data>
+  <data name="Profile_city_yerevan" xml:space="preserve"><value>Yerevan</value></data>
+  <data name="Profile_city_gyumri" xml:space="preserve"><value>Gyumri</value></data>
+  <data name="Profile_city_vanadzor" xml:space="preserve"><value>Vanadzor</value></data>
+  <data name="Profile_city_armenia" xml:space="preserve"><value>Elsewhere in Armenia</value></data>
+  <data name="Profile_city_abroad" xml:space="preserve"><value>Abroad</value></data>
+  <data name="Profile_relationship" xml:space="preserve"><value>Your relationship</value></data>
+  <data name="Profile_relationship_single" xml:space="preserve"><value>Not in a relationship</value></data>
+  <data name="Profile_relationship_dating" xml:space="preserve"><value>In a relationship</value></data>
+  <data name="Profile_relationship_married" xml:space="preserve"><value>Married</value></data>
+  <data name="Profile_occupation" xml:space="preserve"><value>Do you study or work?</value></data>
+  <data name="Profile_occupation_study" xml:space="preserve"><value>Study</value></data>
+  <data name="Profile_occupation_work" xml:space="preserve"><value>Work</value></data>
+  <data name="Profile_occupation_both" xml:space="preserve"><value>Both</value></data>
+  <data name="Profile_occupation_neither" xml:space="preserve"><value>Neither</value></data>
+  <data name="Profile_hobbies" xml:space="preserve"><value>What do you love doing?</value></data>
+  <data name="Profile_hobbies_music" xml:space="preserve"><value>Music</value></data>
+  <data name="Profile_hobbies_sport" xml:space="preserve"><value>Sport</value></data>
+  <data name="Profile_hobbies_travel" xml:space="preserve"><value>Travel</value></data>
+  <data name="Profile_hobbies_cooking" xml:space="preserve"><value>Cooking</value></data>
+  <data name="Profile_hobbies_games" xml:space="preserve"><value>Games</value></data>
+  <data name="Profile_hobbies_books" xml:space="preserve"><value>Books</value></data>
+  <data name="Profile_hobbies_films" xml:space="preserve"><value>Films</value></data>
+  <data name="Profile_hobbies_art" xml:space="preserve"><value>Art</value></data>
+  <data name="Profile_hobbies_nature" xml:space="preserve"><value>Nature</value></data>
+  <data name="Profile_hobbies_dancing" xml:space="preserve"><value>Dancing</value></data>
+  <data name="Profile_hobbies_photography" xml:space="preserve"><value>Photography</value></data>
+  <data name="Profile_hobbies_tech" xml:space="preserve"><value>Tech</value></data>
+  <data name="Profile_music" xml:space="preserve"><value>What music do you like?</value></data>
+  <data name="Profile_music_pop" xml:space="preserve"><value>Pop</value></data>
+  <data name="Profile_music_rock" xml:space="preserve"><value>Rock</value></data>
+  <data name="Profile_music_armenian" xml:space="preserve"><value>Armenian</value></data>
+  <data name="Profile_music_rap" xml:space="preserve"><value>Rap</value></data>
+  <data name="Profile_music_classical" xml:space="preserve"><value>Classical</value></data>
+  <data name="Profile_music_jazz" xml:space="preserve"><value>Jazz</value></data>
+  <data name="Profile_music_electronic" xml:space="preserve"><value>Electronic</value></data>
+  <data name="Profile_food" xml:space="preserve"><value>Food you love</value></data>
+  <data name="Profile_food_armenian" xml:space="preserve"><value>Armenian</value></data>
+  <data name="Profile_food_italian" xml:space="preserve"><value>Italian</value></data>
+  <data name="Profile_food_asian" xml:space="preserve"><value>Asian</value></data>
+  <data name="Profile_food_fast-food" xml:space="preserve"><value>Fast food</value></data>
+  <data name="Profile_food_sweets" xml:space="preserve"><value>Sweets</value></data>
+  <data name="Profile_food_healthy" xml:space="preserve"><value>Healthy food</value></data>
+  <data name="Profile_weekend" xml:space="preserve"><value>Your ideal weekend</value></data>
+  <data name="Profile_weekend_home" xml:space="preserve"><value>At home</value></data>
+  <data name="Profile_weekend_friends" xml:space="preserve"><value>With friends</value></data>
+  <data name="Profile_weekend_nature" xml:space="preserve"><value>In nature</value></data>
+  <data name="Profile_weekend_travel" xml:space="preserve"><value>Travelling</value></data>
+  <data name="Profile_time" xml:space="preserve"><value>Morning person or night owl?</value></data>
+  <data name="Profile_time_morning" xml:space="preserve"><value>Morning person</value></data>
+  <data name="Profile_time_night" xml:space="preserve"><value>Night owl</value></data>
+  <data name="Profile_pets" xml:space="preserve"><value>Pets</value></data>
+  <data name="Profile_pets_dog" xml:space="preserve"><value>A dog</value></data>
+  <data name="Profile_pets_cat" xml:space="preserve"><value>A cat</value></data>
+  <data name="Profile_pets_other" xml:space="preserve"><value>Another pet</value></data>
+  <data name="Profile_pets_none" xml:space="preserve"><value>None</value></data>
+  <data name="Profile_travel" xml:space="preserve"><value>How often do you travel?</value></data>
+  <data name="Profile_travel_often" xml:space="preserve"><value>Often</value></data>
+  <data name="Profile_travel_sometimes" xml:space="preserve"><value>Sometimes</value></data>
+  <data name="Profile_travel_rarely" xml:space="preserve"><value>Rarely</value></data>
+  <data name="Profile_travel_dream" xml:space="preserve"><value>I dream of it</value></data>
+  <data name="Profile_sport" xml:space="preserve"><value>How often do you do sport?</value></data>
+  <data name="Profile_sport_daily" xml:space="preserve"><value>Every day</value></data>
+  <data name="Profile_sport_weekly" xml:space="preserve"><value>Every week</value></data>
+  <data name="Profile_sport_sometimes" xml:space="preserve"><value>Sometimes</value></data>
+  <data name="Profile_sport_never" xml:space="preserve"><value>Never</value></data>
+  <data name="Profile_social" xml:space="preserve"><value>In a group you are…</value></data>
+  <data name="Profile_social_introvert" xml:space="preserve"><value>More of a listener</value></data>
+  <data name="Profile_social_extrovert" xml:space="preserve"><value>The life of the party</value></data>
+  <data name="Profile_social_between" xml:space="preserve"><value>Somewhere between</value></data>
+  <data name="Profile_talk" xml:space="preserve"><value>What do you like talking about?</value></data>
+  <data name="Profile_talk_life" xml:space="preserve"><value>Life</value></data>
+  <data name="Profile_talk_love" xml:space="preserve"><value>Love</value></data>
+  <data name="Profile_talk_work" xml:space="preserve"><value>Work</value></data>
+  <data name="Profile_talk_dreams" xml:space="preserve"><value>Dreams</value></data>
+  <data name="Profile_talk_funny-stories" xml:space="preserve"><value>Funny stories</value></data>
+  <data name="Profile_talk_deep-topics" xml:space="preserve"><value>Deep topics</value></data>
+  <data name="Profile_age_18-24" xml:space="preserve"><value>18-24</value></data>
+  <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
+  <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
+  <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
 </root>

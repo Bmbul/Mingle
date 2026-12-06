@@ -17,7 +17,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Route("api/account")]
 public sealed class AccountController(UserManager<Account> users, SignInManager<Account> signIn, UserDeckStore decks,
-    CardPlayStore cardPlays, TimeProvider clock, ILogger<AccountController> log) : ControllerBase
+    CardPlayStore cardPlays, ProfileStore profiles, TimeProvider clock, ILogger<AccountController> log) : ControllerBase
 {
     public const string Policy = "account";
     public const int MinPassword = 8;
@@ -166,6 +166,18 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         await cardPlays.ClearAsync(me, ct);
         return NoContent();
     }
+
+    /// <summary>The "about you" answers.</summary>
+    [Authorize]
+    [HttpGet("profile")]
+    public async Task<IActionResult> Profile(CancellationToken ct) =>
+        AccountId(User) is { } me ? Ok(new ProfileAnswers(await profiles.GetAsync(me, ct))) : Unauthorized();
+
+    /// <summary>Saves the answers (unknown ones are dropped) and returns what was kept.</summary>
+    [Authorize]
+    [HttpPut("profile")]
+    public async Task<IActionResult> SaveProfile(ProfileAnswers body, CancellationToken ct) =>
+        AccountId(User) is { } me ? Ok(new ProfileAnswers(await profiles.SaveAsync(me, body?.Answers, ct))) : Unauthorized();
 
     /// <summary>The account id of whoever is signed in on this request, or null.</summary>
     public static Guid? AccountId(ClaimsPrincipal user) =>

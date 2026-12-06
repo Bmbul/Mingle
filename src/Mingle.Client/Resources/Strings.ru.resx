@@ -754,13 +754,13 @@
   <data name="Account_Error_too-many" xml:space="preserve"><value>Слишком много попыток отсюда. Подождите несколько минут.</value></data>
   <data name="Account_Error_failed" xml:space="preserve"><value>Что-то пошло не так. Попробуйте ещё раз.</value></data>
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
-  <data name="Privacy_Guests" xml:space="preserve"><value>Во все игры можно играть без аккаунта. Тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре.</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль) и созданные вами колоды. Почта нужна только для аккаунта, позже также для восстановления забытого пароля.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные вами колоды, сыгранные карточки и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
-  <data name="Privacy_Delete" xml:space="preserve"><value>На странице «Аккаунт» вы в любой момент можете удалить аккаунт; вместе с ним удаляются ваша почта, имя и колоды.</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>В настройках профиля вы в любой момент можете удалить аккаунт; всё перечисленное выше удаляется вместе с ним.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Друзья</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Заявки в друзья</value></data>
@@ -826,7 +826,7 @@
   <data name="Code_MoveCheck" xml:space="preserve"><value>Проверить цифру</value></data>
   <data name="Code_Lock" xml:space="preserve"><value>Закрепить место</value></data>
   <data name="Code_LockPick" xml:space="preserve"><value>Нажми место в коде другого</value></data>
-  <data name="Code_Matches" xml:space="preserve"><value>Совпадений: {0}</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>Совпадений с кодом: {0}</value></data>
   <data name="Code_Has" xml:space="preserve"><value>{0}: да, есть</value></data>
   <data name="Code_HasNot" xml:space="preserve"><value>{0}: нет</value></data>
   <data name="Code_SpotNone" xml:space="preserve"><value>📍 Ни одной на месте</value></data>
@@ -851,4 +851,95 @@
   <data name="Code_TheyChecked" xml:space="preserve"><value>{0}: проверка цифры {1}</value></data>
   <data name="Code_AboutYouRank" xml:space="preserve"><value>Твой порядок: нажимай с первого до последнего</value></data>
   <data name="Code_GuessThemRank" xml:space="preserve"><value>Угадай порядок: {0}</value></data>
+  <data name="Profile_Ready" xml:space="preserve"><value>Профиль готов на {0}%</value></data>
+  <data name="Profile_Finish" xml:space="preserve"><value>Заполнить</value></data>
+  <data name="Profile_About" xml:space="preserve"><value>Обо мне</value></data>
+  <data name="Profile_Skip" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="Profile_Done" xml:space="preserve"><value>Готово</value></data>
+  <data name="Profile_Step" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Profile_age" xml:space="preserve"><value>Сколько тебе лет?</value></data>
+  <data name="Profile_gender" xml:space="preserve"><value>Ты…</value></data>
+  <data name="Profile_gender_woman" xml:space="preserve"><value>Женщина</value></data>
+  <data name="Profile_gender_man" xml:space="preserve"><value>Мужчина</value></data>
+  <data name="Profile_city" xml:space="preserve"><value>Где ты живёшь?</value></data>
+  <data name="Profile_city_yerevan" xml:space="preserve"><value>Ереван</value></data>
+  <data name="Profile_city_gyumri" xml:space="preserve"><value>Гюмри</value></data>
+  <data name="Profile_city_vanadzor" xml:space="preserve"><value>Ванадзор</value></data>
+  <data name="Profile_city_armenia" xml:space="preserve"><value>В другом месте Армении</value></data>
+  <data name="Profile_city_abroad" xml:space="preserve"><value>За границей</value></data>
+  <data name="Profile_relationship" xml:space="preserve"><value>Отношения</value></data>
+  <data name="Profile_relationship_single" xml:space="preserve"><value>Не в отношениях</value></data>
+  <data name="Profile_relationship_dating" xml:space="preserve"><value>В отношениях</value></data>
+  <data name="Profile_relationship_married" xml:space="preserve"><value>В браке</value></data>
+  <data name="Profile_occupation" xml:space="preserve"><value>Учишься или работаешь?</value></data>
+  <data name="Profile_occupation_study" xml:space="preserve"><value>Учусь</value></data>
+  <data name="Profile_occupation_work" xml:space="preserve"><value>Работаю</value></data>
+  <data name="Profile_occupation_both" xml:space="preserve"><value>И то, и другое</value></data>
+  <data name="Profile_occupation_neither" xml:space="preserve"><value>Ни то, ни другое</value></data>
+  <data name="Profile_hobbies" xml:space="preserve"><value>Что ты любишь делать?</value></data>
+  <data name="Profile_hobbies_music" xml:space="preserve"><value>Музыка</value></data>
+  <data name="Profile_hobbies_sport" xml:space="preserve"><value>Спорт</value></data>
+  <data name="Profile_hobbies_travel" xml:space="preserve"><value>Путешествия</value></data>
+  <data name="Profile_hobbies_cooking" xml:space="preserve"><value>Готовка</value></data>
+  <data name="Profile_hobbies_games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Profile_hobbies_books" xml:space="preserve"><value>Книги</value></data>
+  <data name="Profile_hobbies_films" xml:space="preserve"><value>Фильмы</value></data>
+  <data name="Profile_hobbies_art" xml:space="preserve"><value>Искусство</value></data>
+  <data name="Profile_hobbies_nature" xml:space="preserve"><value>Природа</value></data>
+  <data name="Profile_hobbies_dancing" xml:space="preserve"><value>Танцы</value></data>
+  <data name="Profile_hobbies_photography" xml:space="preserve"><value>Фотография</value></data>
+  <data name="Profile_hobbies_tech" xml:space="preserve"><value>Технологии</value></data>
+  <data name="Profile_music" xml:space="preserve"><value>Какую музыку ты любишь?</value></data>
+  <data name="Profile_music_pop" xml:space="preserve"><value>Поп</value></data>
+  <data name="Profile_music_rock" xml:space="preserve"><value>Рок</value></data>
+  <data name="Profile_music_armenian" xml:space="preserve"><value>Армянская</value></data>
+  <data name="Profile_music_rap" xml:space="preserve"><value>Рэп</value></data>
+  <data name="Profile_music_classical" xml:space="preserve"><value>Классика</value></data>
+  <data name="Profile_music_jazz" xml:space="preserve"><value>Джаз</value></data>
+  <data name="Profile_music_electronic" xml:space="preserve"><value>Электронная</value></data>
+  <data name="Profile_food" xml:space="preserve"><value>Любимая кухня</value></data>
+  <data name="Profile_food_armenian" xml:space="preserve"><value>Армянская</value></data>
+  <data name="Profile_food_italian" xml:space="preserve"><value>Итальянская</value></data>
+  <data name="Profile_food_asian" xml:space="preserve"><value>Азиатская</value></data>
+  <data name="Profile_food_fast-food" xml:space="preserve"><value>Фастфуд</value></data>
+  <data name="Profile_food_sweets" xml:space="preserve"><value>Сладкое</value></data>
+  <data name="Profile_food_healthy" xml:space="preserve"><value>Здоровая еда</value></data>
+  <data name="Profile_weekend" xml:space="preserve"><value>Идеальные выходные</value></data>
+  <data name="Profile_weekend_home" xml:space="preserve"><value>Дома</value></data>
+  <data name="Profile_weekend_friends" xml:space="preserve"><value>С друзьями</value></data>
+  <data name="Profile_weekend_nature" xml:space="preserve"><value>На природе</value></data>
+  <data name="Profile_weekend_travel" xml:space="preserve"><value>В поездке</value></data>
+  <data name="Profile_time" xml:space="preserve"><value>Жаворонок или сова?</value></data>
+  <data name="Profile_time_morning" xml:space="preserve"><value>Жаворонок</value></data>
+  <data name="Profile_time_night" xml:space="preserve"><value>Сова</value></data>
+  <data name="Profile_pets" xml:space="preserve"><value>Питомцы</value></data>
+  <data name="Profile_pets_dog" xml:space="preserve"><value>Собака</value></data>
+  <data name="Profile_pets_cat" xml:space="preserve"><value>Кошка</value></data>
+  <data name="Profile_pets_other" xml:space="preserve"><value>Другой питомец</value></data>
+  <data name="Profile_pets_none" xml:space="preserve"><value>Нет</value></data>
+  <data name="Profile_travel" xml:space="preserve"><value>Как часто ты путешествуешь?</value></data>
+  <data name="Profile_travel_often" xml:space="preserve"><value>Часто</value></data>
+  <data name="Profile_travel_sometimes" xml:space="preserve"><value>Иногда</value></data>
+  <data name="Profile_travel_rarely" xml:space="preserve"><value>Редко</value></data>
+  <data name="Profile_travel_dream" xml:space="preserve"><value>Мечтаю</value></data>
+  <data name="Profile_sport" xml:space="preserve"><value>Как часто занимаешься спортом?</value></data>
+  <data name="Profile_sport_daily" xml:space="preserve"><value>Каждый день</value></data>
+  <data name="Profile_sport_weekly" xml:space="preserve"><value>Каждую неделю</value></data>
+  <data name="Profile_sport_sometimes" xml:space="preserve"><value>Иногда</value></data>
+  <data name="Profile_sport_never" xml:space="preserve"><value>Никогда</value></data>
+  <data name="Profile_social" xml:space="preserve"><value>В компании ты…</value></data>
+  <data name="Profile_social_introvert" xml:space="preserve"><value>Скорее слушаешь</value></data>
+  <data name="Profile_social_extrovert" xml:space="preserve"><value>Душа компании</value></data>
+  <data name="Profile_social_between" xml:space="preserve"><value>Где-то посередине</value></data>
+  <data name="Profile_talk" xml:space="preserve"><value>О чём ты любишь говорить?</value></data>
+  <data name="Profile_talk_life" xml:space="preserve"><value>Жизнь</value></data>
+  <data name="Profile_talk_love" xml:space="preserve"><value>Любовь</value></data>
+  <data name="Profile_talk_work" xml:space="preserve"><value>Работа</value></data>
+  <data name="Profile_talk_dreams" xml:space="preserve"><value>Мечты</value></data>
+  <data name="Profile_talk_funny-stories" xml:space="preserve"><value>Смешные истории</value></data>
+  <data name="Profile_talk_deep-topics" xml:space="preserve"><value>Глубокие темы</value></data>
+  <data name="Profile_age_18-24" xml:space="preserve"><value>18-24</value></data>
+  <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
+  <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
+  <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
 </root>

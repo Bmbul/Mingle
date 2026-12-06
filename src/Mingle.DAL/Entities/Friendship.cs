@@ -12,15 +12,6 @@ public sealed class Friendship
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 
-/// <summary>Two accounts played an online game together: how often and when last. Table <c>play_partners</c>, one row each way.</summary>
-public sealed class PlayPartner
-{
-    public Guid AccountId { get; set; }
-    public Guid PartnerId { get; set; }
-    public int Games { get; set; }
-    public DateTimeOffset LastPlayedAt { get; set; }
-}
-
 /// <summary>An invitation to an online room, from one friend to another. Table <c>room_invites</c>; shown for a couple of hours.</summary>
 public sealed class RoomInvite
 {

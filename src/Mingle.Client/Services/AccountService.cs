@@ -72,6 +72,24 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
         return null;
     }
 
+    /// <summary>The "about you" answers; empty when they can't be read.</summary>
+    public async Task<Dictionary<string, List<string>>> GetProfileAsync()
+    {
+        try { return (await http.GetFromJsonAsync("api/account/profile", ProfileJsonContext.Default.ProfileAnswers))?.Answers ?? []; }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return []; }
+    }
+
+    /// <summary>Saves the answers; false when the server can't be reached.</summary>
+    public async Task<bool> SaveProfileAsync(Dictionary<string, List<string>> answers)
+    {
+        try
+        {
+            using var response = await http.PutAsync("api/account/profile", JsonContent.Create(new ProfileAnswers(answers), ProfileJsonContext.Default.ProfileAnswers));
+            return response.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException) { return false; }
+    }
+
     private async Task<string?> SignInAsync(string path, HttpContent body)
     {
         HttpResponseMessage response;

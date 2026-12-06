@@ -14,18 +14,11 @@ public class FriendStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task A_request_becomes_a_friendship_once_accepted_and_played_with_suggests_the_rest()
+    public async Task A_request_becomes_a_friendship_once_accepted()
     {
         await using var db = await postgres.NewDatabaseAsync();
         var store = new FriendStore(db);
         var (ani, arman, lilit) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Lilit"));
-        var now = DateTimeOffset.UtcNow;
-
-        await store.RecordPlayedAsync([ani, arman, lilit], now);
-        await store.RecordPlayedAsync([ani, lilit], now.AddMinutes(5));
-        var lists = await store.ListAsync(ani);
-        Assert.Equal(["Lilit", "Arman"], lists.PlayedWith.Select(p => p.Username)); // most recent first
-        Assert.Equal(2, lists.PlayedWith[0].Games);
 
         Assert.Equal(FriendRequestResult.Sent, await store.RequestAsync(ani, "arman")); // any letter case
         Assert.Equal(FriendRequestResult.Already, await store.RequestAsync(ani, arman));
@@ -36,9 +29,8 @@ public class FriendStoreTests(PostgresFixture postgres)
 
         Assert.True(await store.AcceptAsync(arman, ani));
         Assert.True(await store.AreFriendsAsync(arman, ani));
-        lists = await store.ListAsync(ani);
+        var lists = await store.ListAsync(ani);
         Assert.Equal("Arman", Assert.Single(lists.Friends).Username);
-        Assert.Equal("Lilit", Assert.Single(lists.PlayedWith).Username); // a friend is no longer a suggestion
 
         // Asking someone who already asked me makes us friends at once.
         await store.RequestAsync(lilit, ani);

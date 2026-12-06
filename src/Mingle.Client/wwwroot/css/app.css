@@ -1348,3 +1348,12 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .code-clue { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-weight: 700; }
 .code-line { display: flex; align-items: baseline; gap: 10px; font-size: 14px; }
 .code-line-move { font-weight: 800; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+/* Profile: how ready it is, as a bar; and the "About you" questions with big chips. */
+.profile-ready { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; text-decoration: none; color: var(--text);
+    background: rgba(255, 122, 89, 0.12); border: 1px solid rgba(255, 122, 89, 0.4); }
+.profile-ready.done { background: var(--surface); border-color: var(--border); }
+.profile-ready:hover { color: var(--text); }
+.profile-ready-go { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--accent-text); font-weight: 800; font-size: 14px; }
+.profile-bar { display: block; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.profile-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
+.big-chip { min-height: 48px; padding: 0 18px; font-size: 16px; }

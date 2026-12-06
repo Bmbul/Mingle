@@ -12,4 +12,7 @@ public sealed class Account : IdentityUser<Guid>
 
     /// <summary>The name others see (friends, rooms); the username is the fixed sign-in handle. Starts as the username.</summary>
     public string DisplayName { get; set; } = "";
+
+    /// <summary>The "about you" answers as JSON (question id → answers), used to make AI-written cards personal.</summary>
+    public string Profile { get; set; } = "{}";
 }

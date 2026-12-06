@@ -18,17 +18,6 @@ internal sealed class FriendshipConfiguration : IEntityTypeConfiguration<Friends
     }
 }
 
-internal sealed class PlayPartnerConfiguration : IEntityTypeConfiguration<PlayPartner>
-{
-    public void Configure(EntityTypeBuilder<PlayPartner> partner)
-    {
-        partner.ToTable("play_partners");
-        partner.HasKey(p => new { p.AccountId, p.PartnerId });
-        partner.HasOne<Account>().WithMany().HasForeignKey(p => p.AccountId).OnDelete(DeleteBehavior.Cascade);
-        partner.HasOne<Account>().WithMany().HasForeignKey(p => p.PartnerId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
 internal sealed class RoomInviteConfiguration : IEntityTypeConfiguration<RoomInvite>
 {
     public void Configure(EntityTypeBuilder<RoomInvite> invite)

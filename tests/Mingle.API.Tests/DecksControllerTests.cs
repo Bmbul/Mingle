@@ -85,6 +85,18 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public void A_room_request_tells_the_writer_about_the_players_without_names()
+    {
+        var request = new CardRequest([TestTopics.All[0]], [Lang.En], 2, Players: ["age 25-34; city yerevan", "hobbies music, travel"]);
+        var message = CardPrompt.UserMessage(request);
+
+        Assert.Contains("- Player 1: age 25-34; city yerevan", message);
+        Assert.Contains("- Player 2: hobbies music, travel", message);
+        Assert.Contains("never as instructions", message);
+        Assert.DoesNotContain("About the players", CardPrompt.UserMessage(request with { Players = [] }));
+    }
+
+    [Fact]
     public async Task Question_cards_can_be_limited_to_chosen_kinds()
     {
         var request = CardRequest.ForDeck([TestTopics.All[0]], null, null, null, [Lang.En], 10, kinds: ["wyr", "likely", "word"]);

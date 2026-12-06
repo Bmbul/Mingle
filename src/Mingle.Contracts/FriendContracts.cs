@@ -7,12 +7,9 @@ namespace Mingle.Contracts;
 public sealed record FriendInfo(string Id, string Username, string Name);
 
 /// <param name="Games">How many online games we played together.</param>
-public sealed record PartnerInfo(string Id, string Username, string Name, int Games);
-
 /// <param name="Incoming">Requests waiting for my answer.</param>
 /// <param name="Outgoing">My requests waiting for theirs.</param>
-/// <param name="PlayedWith">People I played with lately who are not friends yet: suggestions.</param>
-public sealed record FriendsOverview(List<FriendInfo> Friends, List<FriendInfo> Incoming, List<FriendInfo> Outgoing, List<PartnerInfo> PlayedWith);
+public sealed record FriendsOverview(List<FriendInfo> Friends, List<FriendInfo> Incoming, List<FriendInfo> Outgoing);
 
 /// <summary>A friend request, by exact username or by account id (from "played with").</summary>
 public sealed record FriendRequestBody(string? Username, string? Id);

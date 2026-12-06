@@ -102,7 +102,7 @@
             Nav.NavigateTo("account?next=friends", replace: true);
             return;
         }
-        lists = await FriendApi.ListAsync() ?? new([], [], [], []);
+        lists = await FriendApi.ListAsync() ?? new([], [], []);
     }
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";

@@ -745,13 +745,13 @@
   <data name="Account_Error_too-many" xml:space="preserve"><value>Այստեղից չափազանց շատ փորձեր։ Սպասեք մի քանի րոպե։</value></data>
   <data name="Account_Error_failed" xml:space="preserve"><value>Ինչ-որ բան այն չգնաց։ Նորից փորձեք։</value></data>
   <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
-  <data name="Privacy_Guests" xml:space="preserve"><value>Բոլոր խաղերը կարելի է խաղալ առանց հաշվի։ Այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։</value></data>
+  <data name="Privacy_Guests" xml:space="preserve"><value>Մեկ հեռախոսով բոլոր խաղերը կարելի է խաղալ առանց հաշվի, և այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։ Առցանց խաղերի համար հաշիվ է պետք։</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը) և ձեր ստեղծած հավաքածուները։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար, հետագայում նաև մոռացված գաղտնաբառը վերականգնելու համար։</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած հավաքածուները, ձեր խաղացած քարտերը և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
-  <data name="Privacy_Delete" xml:space="preserve"><value>«Հաշիվ» էջում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ դրա հետ կջնջվեն ձեր էլ. փոստը, օգտանունը և հավաքածուները։</value></data>
+  <data name="Privacy_Delete" xml:space="preserve"><value>Պրոֆիլի կարգավորումներում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ վերը նշված ամեն ինչ կջնջվի դրա հետ։</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Ընկերներ</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Ընկերության հարցումներ</value></data>
@@ -815,7 +815,7 @@
   <data name="Code_MoveCheck" xml:space="preserve"><value>Ստուգել թվանշան</value></data>
   <data name="Code_Lock" xml:space="preserve"><value>Կողպել տեղը</value></data>
   <data name="Code_LockPick" xml:space="preserve"><value>Սեղմիր մյուսի կոդի տեղերից մեկը</value></data>
-  <data name="Code_Matches" xml:space="preserve"><value>{0} համընկնում</value></data>
+  <data name="Code_Matches" xml:space="preserve"><value>{0} թվանշանի համընկնում կոդում</value></data>
   <data name="Code_Has" xml:space="preserve"><value>{0}՝ այո, կա</value></data>
   <data name="Code_HasNot" xml:space="preserve"><value>{0}՝ չկա</value></data>
   <data name="Code_SpotNone" xml:space="preserve"><value>📍 Ոչ մեկը տեղում չէ</value></data>
@@ -836,8 +836,99 @@
   <data name="Code_Clue_RepeatLastHalf_0" xml:space="preserve"><value>Վերջին 2 թվանշանները տարբեր են</value></data>
   <data name="Code_Clue_FirstBigger_1" xml:space="preserve"><value>Առաջին թվանշանը մեծ է վերջինից</value></data>
   <data name="Code_Clue_FirstBigger_0" xml:space="preserve"><value>Առաջին թվանշանը մեծ չէ վերջինից</value></data>
-  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}՝ {1} → {2} համընկնում</value></data>
+  <data name="Code_TheyGuessed" xml:space="preserve"><value>{0}՝ {1} → {2} թվանշանի համընկնում</value></data>
   <data name="Code_TheyChecked" xml:space="preserve"><value>{0}՝ ստուգեց թվանշանը {1}</value></data>
   <data name="Code_AboutYouRank" xml:space="preserve"><value>Քո հերթականությունը՝ սեղմիր առաջինից վերջին</value></data>
   <data name="Code_GuessThemRank" xml:space="preserve"><value>Գուշակիր հերթականությունը՝ {0}</value></data>
+  <data name="Profile_Ready" xml:space="preserve"><value>Պրոֆիլը պատրաստ է {0}%-ով</value></data>
+  <data name="Profile_Finish" xml:space="preserve"><value>Լրացնել</value></data>
+  <data name="Profile_About" xml:space="preserve"><value>Իմ մասին</value></data>
+  <data name="Profile_Skip" xml:space="preserve"><value>Բաց թողնել</value></data>
+  <data name="Profile_Done" xml:space="preserve"><value>Պատրաստ է</value></data>
+  <data name="Profile_Step" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Profile_age" xml:space="preserve"><value>Քանի՞ տարեկան ես։</value></data>
+  <data name="Profile_gender" xml:space="preserve"><value>Դու…</value></data>
+  <data name="Profile_gender_woman" xml:space="preserve"><value>Կին</value></data>
+  <data name="Profile_gender_man" xml:space="preserve"><value>Տղամարդ</value></data>
+  <data name="Profile_city" xml:space="preserve"><value>Որտե՞ղ ես ապրում։</value></data>
+  <data name="Profile_city_yerevan" xml:space="preserve"><value>Երևան</value></data>
+  <data name="Profile_city_gyumri" xml:space="preserve"><value>Գյումրի</value></data>
+  <data name="Profile_city_vanadzor" xml:space="preserve"><value>Վանաձոր</value></data>
+  <data name="Profile_city_armenia" xml:space="preserve"><value>Հայաստանի այլ վայրում</value></data>
+  <data name="Profile_city_abroad" xml:space="preserve"><value>Արտասահմանում</value></data>
+  <data name="Profile_relationship" xml:space="preserve"><value>Քո հարաբերությունները</value></data>
+  <data name="Profile_relationship_single" xml:space="preserve"><value>Հարաբերությունների մեջ չեմ</value></data>
+  <data name="Profile_relationship_dating" xml:space="preserve"><value>Հարաբերությունների մեջ եմ</value></data>
+  <data name="Profile_relationship_married" xml:space="preserve"><value>Ամուսնացած</value></data>
+  <data name="Profile_occupation" xml:space="preserve"><value>Սովորո՞ւմ ես, թե՞ աշխատում։</value></data>
+  <data name="Profile_occupation_study" xml:space="preserve"><value>Սովորում եմ</value></data>
+  <data name="Profile_occupation_work" xml:space="preserve"><value>Աշխատում եմ</value></data>
+  <data name="Profile_occupation_both" xml:space="preserve"><value>Երկուսն էլ</value></data>
+  <data name="Profile_occupation_neither" xml:space="preserve"><value>Ոչ մեկը</value></data>
+  <data name="Profile_hobbies" xml:space="preserve"><value>Ի՞նչ ես սիրում անել։</value></data>
+  <data name="Profile_hobbies_music" xml:space="preserve"><value>Երաժշտություն</value></data>
+  <data name="Profile_hobbies_sport" xml:space="preserve"><value>Սպորտ</value></data>
+  <data name="Profile_hobbies_travel" xml:space="preserve"><value>Ճամփորդություն</value></data>
+  <data name="Profile_hobbies_cooking" xml:space="preserve"><value>Խոհարարություն</value></data>
+  <data name="Profile_hobbies_games" xml:space="preserve"><value>Խաղեր</value></data>
+  <data name="Profile_hobbies_books" xml:space="preserve"><value>Գրքեր</value></data>
+  <data name="Profile_hobbies_films" xml:space="preserve"><value>Ֆիլմեր</value></data>
+  <data name="Profile_hobbies_art" xml:space="preserve"><value>Արվեստ</value></data>
+  <data name="Profile_hobbies_nature" xml:space="preserve"><value>Բնություն</value></data>
+  <data name="Profile_hobbies_dancing" xml:space="preserve"><value>Պար</value></data>
+  <data name="Profile_hobbies_photography" xml:space="preserve"><value>Լուսանկարչություն</value></data>
+  <data name="Profile_hobbies_tech" xml:space="preserve"><value>Տեխնոլոգիաներ</value></data>
+  <data name="Profile_music" xml:space="preserve"><value>Ի՞նչ երաժշտություն ես սիրում։</value></data>
+  <data name="Profile_music_pop" xml:space="preserve"><value>Փոփ</value></data>
+  <data name="Profile_music_rock" xml:space="preserve"><value>Ռոք</value></data>
+  <data name="Profile_music_armenian" xml:space="preserve"><value>Հայկական</value></data>
+  <data name="Profile_music_rap" xml:space="preserve"><value>Ռեփ</value></data>
+  <data name="Profile_music_classical" xml:space="preserve"><value>Դասական</value></data>
+  <data name="Profile_music_jazz" xml:space="preserve"><value>Ջազ</value></data>
+  <data name="Profile_music_electronic" xml:space="preserve"><value>Էլեկտրոնային</value></data>
+  <data name="Profile_food" xml:space="preserve"><value>Սիրելի խոհանոցը</value></data>
+  <data name="Profile_food_armenian" xml:space="preserve"><value>Հայկական</value></data>
+  <data name="Profile_food_italian" xml:space="preserve"><value>Իտալական</value></data>
+  <data name="Profile_food_asian" xml:space="preserve"><value>Ասիական</value></data>
+  <data name="Profile_food_fast-food" xml:space="preserve"><value>Արագ սնունդ</value></data>
+  <data name="Profile_food_sweets" xml:space="preserve"><value>Քաղցրավենիք</value></data>
+  <data name="Profile_food_healthy" xml:space="preserve"><value>Առողջ սնունդ</value></data>
+  <data name="Profile_weekend" xml:space="preserve"><value>Քո իդեալական հանգստյան օրերը</value></data>
+  <data name="Profile_weekend_home" xml:space="preserve"><value>Տանը</value></data>
+  <data name="Profile_weekend_friends" xml:space="preserve"><value>Ընկերների հետ</value></data>
+  <data name="Profile_weekend_nature" xml:space="preserve"><value>Բնության գրկում</value></data>
+  <data name="Profile_weekend_travel" xml:space="preserve"><value>Ճամփորդելով</value></data>
+  <data name="Profile_time" xml:space="preserve"><value>Առավոտվա՞ մարդ ես, թե՞ գիշերային։</value></data>
+  <data name="Profile_time_morning" xml:space="preserve"><value>Առավոտվա</value></data>
+  <data name="Profile_time_night" xml:space="preserve"><value>Գիշերային</value></data>
+  <data name="Profile_pets" xml:space="preserve"><value>Ընտանի կենդանիներ</value></data>
+  <data name="Profile_pets_dog" xml:space="preserve"><value>Շուն</value></data>
+  <data name="Profile_pets_cat" xml:space="preserve"><value>Կատու</value></data>
+  <data name="Profile_pets_other" xml:space="preserve"><value>Այլ կենդանի</value></data>
+  <data name="Profile_pets_none" xml:space="preserve"><value>Չկան</value></data>
+  <data name="Profile_travel" xml:space="preserve"><value>Որքա՞ն հաճախ ես ճամփորդում։</value></data>
+  <data name="Profile_travel_often" xml:space="preserve"><value>Հաճախ</value></data>
+  <data name="Profile_travel_sometimes" xml:space="preserve"><value>Երբեմն</value></data>
+  <data name="Profile_travel_rarely" xml:space="preserve"><value>Հազվադեպ</value></data>
+  <data name="Profile_travel_dream" xml:space="preserve"><value>Երազում եմ</value></data>
+  <data name="Profile_sport" xml:space="preserve"><value>Որքա՞ն հաճախ ես սպորտով զբաղվում։</value></data>
+  <data name="Profile_sport_daily" xml:space="preserve"><value>Ամեն օր</value></data>
+  <data name="Profile_sport_weekly" xml:space="preserve"><value>Ամեն շաբաթ</value></data>
+  <data name="Profile_sport_sometimes" xml:space="preserve"><value>Երբեմն</value></data>
+  <data name="Profile_sport_never" xml:space="preserve"><value>Երբեք</value></data>
+  <data name="Profile_social" xml:space="preserve"><value>Ընկերների մեջ դու…</value></data>
+  <data name="Profile_social_introvert" xml:space="preserve"><value>Ավելի շատ լսում ես</value></data>
+  <data name="Profile_social_extrovert" xml:space="preserve"><value>Ուշադրության կենտրոնում ես</value></data>
+  <data name="Profile_social_between" xml:space="preserve"><value>Մեջտեղում ես</value></data>
+  <data name="Profile_talk" xml:space="preserve"><value>Ինչի՞ մասին ես սիրում խոսել։</value></data>
+  <data name="Profile_talk_life" xml:space="preserve"><value>Կյանք</value></data>
+  <data name="Profile_talk_love" xml:space="preserve"><value>Սեր</value></data>
+  <data name="Profile_talk_work" xml:space="preserve"><value>Աշխատանք</value></data>
+  <data name="Profile_talk_dreams" xml:space="preserve"><value>Երազանքներ</value></data>
+  <data name="Profile_talk_funny-stories" xml:space="preserve"><value>Զվարճալի պատմություններ</value></data>
+  <data name="Profile_talk_deep-topics" xml:space="preserve"><value>Խորը թեմաներ</value></data>
+  <data name="Profile_age_18-24" xml:space="preserve"><value>18-24</value></data>
+  <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
+  <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
+  <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
 </root>

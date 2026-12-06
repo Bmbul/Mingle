@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, FriendStore friends, CardPlayStore cardPlays, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -105,7 +105,6 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         var fresh = await FreshnessAsync(room);
         Guard(() => room.Start(me, available, Random.Shared.Next(), fresh));
         await Broadcast(room);
-        await RecordPlayed(room);
     }
 
     /// <summary>What the players at the table have played before, so the game deals them new cards.</summary>
@@ -123,6 +122,20 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         }
     }
 
+    /// <summary>What the signed-in players told about themselves, for personal AI cards; nothing if it can't be read.</summary>
+    private async Task<ImmutableArray<string>> AboutPlayersAsync(Room room)
+    {
+        try
+        {
+            return [.. await profiles.DescribeAsync(room.AccountIds(), Context.ConnectionAborted)];
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogWarning(ex, "Could not read the players' profiles.");
+            return [];
+        }
+    }
+
     /// <summary>A game that has just ended goes into its players' history.</summary>
     private async Task RecordCards(Room room)
     {
@@ -137,21 +150,6 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         }
     }
 
-    /// <summary>Signed-in players in a game that starts played together: they show up as friend suggestions.</summary>
-    private async Task RecordPlayed(Room room)
-    {
-        var accounts = room.AccountIds();
-        if (accounts.Count < 2) return;
-        try
-        {
-            await friends.RecordPlayedAsync(accounts, clock.GetUtcNow(), Context.ConnectionAborted);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Suggestions are a nicety: a database hiccup must not spoil the game.
-            log.LogWarning(ex, "Could not record who played together.");
-        }
-    }
 
     /// <summary>
     /// Everyone sees "writing your cards" while the AI works. If it cannot (no key, error, daily
@@ -161,7 +159,6 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     {
         var (picked, languages, playerCount, depths) = Guard(() => room.BeginWriting(me));
         await Broadcast(room);
-        await RecordPlayed(room);
 
         var seed = Random.Shared.Next();
         try
@@ -174,7 +171,9 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
                 if (writer.IsAvailable && !limit.TryTakeFor(visitor, config.Current.AiPerVisitor))
                     throw new CardWriterException("This visitor's AI share for today is used up.");
                 // Not tied to the host's connection: if the host drops, the room still gets its cards.
-                var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Count: config.Current.TopicCards, Depths: depths), CancellationToken.None);
+                var about = await AboutPlayersAsync(room);
+                var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Count: config.Current.TopicCards, Depths: depths,
+                    Players: about), CancellationToken.None);
                 cards = new Deck("topics", ImmutableDictionary<Lang, string>.Empty, written);
             }
             catch (CardWriterException ex)
