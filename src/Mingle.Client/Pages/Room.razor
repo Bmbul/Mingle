@@ -80,7 +80,7 @@ else if (room.Stage == RoomStage.Lobby)
             @if (room.YouAreHost)
             {
                 @* "New game, same group" may well be a different game: the host picks it here. *@
-                <a class="text-btn" href="@($"games?who=group&online=true&room={room.Code}")">@T["Setup_ChangeGame"]</a>
+                <a class="text-btn" href="@($"games?who={(room.Settings.Couple ? "couple" : "group")}&online=true&room={room.Code}")">@T["Setup_ChangeGame"]</a>
             }
         </div>
 
@@ -99,7 +99,7 @@ else if (room.Stage == RoomStage.Lobby)
                         @* The host can take a suggestion with one tap. *@
                         @if (room.YouAreHost)
                         {
-                            <a class="lobby-suggestion" href="@($"setup?game={wish.Id}&who=group&online=true&room={room.Code}")">🎲 @T["Lobby_Suggests", T[wish.NameKey]]</a>
+                            <a class="lobby-suggestion" href="@($"setup?game={wish.Id}&who={(room.Settings.Couple ? "couple" : "group")}&online=true&room={room.Code}")">🎲 @T["Lobby_Suggests", T[wish.NameKey]]</a>
                         }
                         else
                         {
@@ -141,7 +141,7 @@ else if (room.Stage == RoomStage.Lobby)
                         <button class="icon" aria-label="@T["End_Close"]" @onclick="() => suggesting = false"><Icon Name="close" /></button>
                     </div>
                     <div class="game-grid">
-                        @foreach (var (choice, i) in GameCatalog.For(online: true, couple: false).Select((g, i) => (g, i)))
+                        @foreach (var (choice, i) in GameCatalog.For(online: true, couple: room.Settings.Couple).Select((g, i) => (g, i)))
                         {
                             var id = choice.Id;
                             <button type="button" class="game-tile suggest-tile @(mine == id ? "picked" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"

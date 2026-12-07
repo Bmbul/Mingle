@@ -50,11 +50,12 @@ public sealed record TopicChoice(ImmutableArray<TopicOption> Offer, ImmutableArr
 /// <param name="Facts">Set when the room plays a fact game ("One truth", "Whose fact?") instead of questions; its prompts
 /// come from the chosen decks.</param>
 /// <param name="Guess">Set when the room plays "Guess the answer", with cards from the chosen decks.</param>
+/// <param name="Couple">The room was started from the couple games, so changing the game offers those again.</param>
 public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> DeckIds, DeckSource Source = DeckSource.Chosen,
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, bool Couple = false)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
