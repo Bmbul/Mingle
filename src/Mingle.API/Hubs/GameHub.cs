@@ -255,6 +255,13 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public Task MoveCode(CodeMove move) => Change((room, me) => room.ActOnCode(me, g => g.Move(me, move ?? throw new CodeRuleException("No move."))));
 
+    public Task ShuffleMap(int teams) => Change((room, me) => room.ActOnMap(me, g => g.Shuffle(teams), hostOnly: true));
+    public Task BeginMap() => Change((room, me) => room.ActOnMap(me, g => g.Begin(), hostOnly: true));
+    public Task ChooseMap(string district) => Change((room, me) => room.ActOnMap(me, g => g.Choose(me, district ?? "", room.Now)));
+    public Task AnswerMap(int option) => Change((room, me) => room.ActOnMap(me, g => g.Answer(me, option, room.Now)));
+    public Task TimeUpMap() => Change((room, me) => room.ActOnMap(me, g => g.TimeUp(room.Now)));
+    public Task NextMap() => Change((room, me) => room.ActOnMap(me, g => { if (g.Stage == MapStage.Result) g.Next(room.Now); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

@@ -931,4 +931,52 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Capture Yerevan</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Teams battle for Yerevan's districts</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>For teams: take turns capturing Yerevan's districts. A right answer takes an empty one; to take another team's, answer right while they miss theirs. Most points wins</value></data>
+  <data name="Map_Turns" xml:space="preserve"><value>Turns per team</value></data>
+  <data name="Map_Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Map_TeamCount" xml:space="preserve"><value>How many teams</value></data>
+  <data name="Map_Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Map_TurnOf" xml:space="preserve"><value>Turn {0} of {1}</value></data>
+  <data name="Map_YourTurn" xml:space="preserve"><value>Your team's turn: pick a district</value></data>
+  <data name="Map_TheirTurn" xml:space="preserve"><value>{0} is choosing…</value></data>
+  <data name="Map_PickDistrict" xml:space="preserve"><value>Pick a district on the map</value></data>
+  <data name="Map_Take" xml:space="preserve"><value>Take {0}</value></data>
+  <data name="Map_Attack" xml:space="preserve"><value>Attack {0}</value></data>
+  <data name="Map_Battle" xml:space="preserve"><value>{0} ⚔ {1} · {2}</value></data>
+  <data name="Map_Going" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Map_Took" xml:space="preserve"><value>{0} took {1}!</value></data>
+  <data name="Map_Kept" xml:space="preserve"><value>{0} defended {1}</value></data>
+  <data name="Map_Missed" xml:space="preserve"><value>{0} didn't take {1}</value></data>
+  <data name="Map_Again" xml:space="preserve"><value>Both right! Another pair of questions</value></data>
+  <data name="Map_NextPair" xml:space="preserve"><value>Next questions</value></data>
+  <data name="Map_Agree" xml:space="preserve"><value>Agree on one answer: a split counts as wrong</value></data>
+  <data name="Map_Watching" xml:space="preserve"><value>The other teams are answering</value></data>
+  <data name="Map_Answered" xml:space="preserve"><value>{0}/{1} answered</value></data>
+  <data name="Map_NoAnswer" xml:space="preserve"><value>No team answer: a split, or nobody picked</value></data>
+  <data name="Map_Wins" xml:space="preserve"><value>{0} wins!</value></data>
+  <data name="Map_Draw" xml:space="preserve"><value>A draw!</value></data>
+  <data name="Lobby_NeedFour" xml:space="preserve"><value>At least 4 players are needed.</value></data>
+  <data name="Map_Team0" xml:space="preserve"><value>Blue team</value></data>
+  <data name="Map_Team1" xml:space="preserve"><value>Pink team</value></data>
+  <data name="Map_Team2" xml:space="preserve"><value>Green team</value></data>
+  <data name="Map_Team3" xml:space="preserve"><value>Yellow team</value></data>
+  <data name="Map_Short0" xml:space="preserve"><value>Blue</value></data>
+  <data name="Map_Short1" xml:space="preserve"><value>Pink</value></data>
+  <data name="Map_Short2" xml:space="preserve"><value>Green</value></data>
+  <data name="Map_Short3" xml:space="preserve"><value>Yellow</value></data>
+  <data name="Map_D_kentron" xml:space="preserve"><value>Kentron</value></data>
+  <data name="Map_D_arabkir" xml:space="preserve"><value>Arabkir</value></data>
+  <data name="Map_D_ajapnyak" xml:space="preserve"><value>Ajapnyak</value></data>
+  <data name="Map_D_davtashen" xml:space="preserve"><value>Davtashen</value></data>
+  <data name="Map_D_avan" xml:space="preserve"><value>Avan</value></data>
+  <data name="Map_D_nornork" xml:space="preserve"><value>Nor Nork</value></data>
+  <data name="Map_D_norkmarash" xml:space="preserve"><value>Nork-Marash</value></data>
+  <data name="Map_D_kanaker" xml:space="preserve"><value>Kanaker-Zeytun</value></data>
+  <data name="Map_D_erebuni" xml:space="preserve"><value>Erebuni</value></data>
+  <data name="Map_D_nubarashen" xml:space="preserve"><value>Nubarashen</value></data>
+  <data name="Map_D_shengavit" xml:space="preserve"><value>Shengavit</value></data>
+  <data name="Map_D_malatia" xml:space="preserve"><value>Malatia-Sebastia</value></data>
+  <data name="Map_WaitingHost" xml:space="preserve"><value>Waiting for the host to go on…</value></data>
 </root>

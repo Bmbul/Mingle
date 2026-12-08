@@ -1,0 +1,327 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Գրավիր Երևանը» in an online room: 2–4 teams fight over Yerevan's districts. On its turn a team picks a district
+   next to its land; an empty one takes one right answer, someone else's is a battle where each side gets its own
+   question. Every player taps; the team's answer is what most of them picked, and a tie counts as wrong. *@
+@{
+    var view = Game;
+    var host = Room.YouAreHost;
+    var myTurn = view.MyTeam == view.TurnTeam;
+}
+
+@if (view.Stage == MapStage.Ended)
+{
+    var title = view.WinnerTeams.Length == 1 ? T["Map_Wins", TeamName(view.WinnerTeams[0])] : T["Map_Draw"];
+    <main class="main">
+        <EndHero Game="map" Title="@title" />
+        @Scores(view)
+        @Board(view, false)
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else if (view.Stage == MapStage.Teams)
+{
+    var most = Math.Min(MapGame.MaxTeams, Room.Players.Length / 2);
+    <main class="main">
+        <h1 class="h1">@T["Map_Teams"]</h1>
+        @foreach (var team in view.Teams)
+        {
+            <section class="map-team" style="--team:@Color(team.Index)">
+                <h2 class="map-team-name"><span class="map-dot"></span>@TeamName(team.Index)</h2>
+                <p>@string.Join(", ", team.PlayerIds.Select(NameOf))</p>
+            </section>
+        }
+        @if (host && most > 2)
+        {
+            <section class="stack">
+                <h2 class="label">@T["Map_TeamCount"]</h2>
+                <div class="chips">
+                    @foreach (var c in Enumerable.Range(2, most - 1))
+                    {
+                        <button class="chip @(view.Teams.Length == c ? "on" : "")" aria-pressed="@(view.Teams.Length == c ? "true" : "false")" @onclick="() => Rooms.ShuffleMap(c)">@c</button>
+                    }
+                </div>
+            </section>
+        }
+    </main>
+    <footer class="foot">
+        @if (host)
+        {
+            <div class="row gap">
+                <button class="btn2 grow" @onclick="() => Rooms.ShuffleMap(view.Teams.Length)">@T["Map_Shuffle"]</button>
+                <button class="btn grow" @onclick="Rooms.BeginMap">@T["Setup_Start"]</button>
+            </div>
+        }
+        else
+        {
+            <p class="muted center" role="status">@T["Lobby_WaitingHost"]</p>
+        }
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Map_TurnOf", view.Turn, view.Turns]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        @Scores(view)
+        @if (view.Stage == MapStage.Choosing)
+        {
+            <p class="h2 center" role="status">@(myTurn ? T["Map_YourTurn"] : T["Map_TheirTurn", TeamName(view.TurnTeam)])</p>
+            @Board(view, myTurn)
+        }
+        else
+        {
+            <p class="h2 center map-fight" role="status">@Fight(view)</p>
+            @if (view.Stage == MapStage.Answering)
+            {
+                var mine = view.Questions.FirstOrDefault(q => q.Team == view.MyTeam);
+                <p class="map-timer @(Hurry ? "low" : "")" aria-live="off">@SecondsLeft</p>
+                @if (mine is not null)
+                {
+                    @Question(view, mine, true)
+                    <p class="muted small center">@T["Map_Agree"]</p>
+                }
+                else
+                {
+                    <p class="muted center">@T["Map_Watching"]</p>
+                    @foreach (var q in view.Questions)
+                    {
+                        @Question(view, q, false)
+                    }
+                }
+            }
+            else
+            {
+                <p class="map-outcome">@Outcome(view)</p>
+                @foreach (var q in view.Questions)
+                {
+                    @Question(view, q, false)
+                }
+                @Board(view, false)
+            }
+        }
+    </main>
+    @if (view.Stage == MapStage.Choosing && myTurn)
+    {
+        <footer class="foot">
+            <button class="btn" disabled="@(chosen is null || !view.Choosable.Contains(chosen))" @onclick="Choose">
+                @(chosen is null ? T["Map_PickDistrict"] : Owner(view, chosen) is null ? T["Map_Take", District(chosen)] : T["Map_Attack", District(chosen)])
+            </button>
+        </footer>
+    }
+    else if (view.Stage == MapStage.Result)
+    {
+        <footer class="foot">
+            @if (host)
+            {
+                <button class="btn" @onclick="Rooms.NextMap">@T[view.Outcome == MapOutcome.Again ? "Map_NextPair" : "Facts_Next"]</button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public MapView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    /// <summary>Team colours, by team index: the games' sky, pink, green and yellow.</summary>
+    private static readonly string[] Colors = ["#4CC9F0", "#FF6FB5", "#3DDC97", "#FFD23F"];
+
+    /// <summary>Where each district sits on the drawn map (a 400 × 375 box), roughly as in the city.</summary>
+    private static readonly Dictionary<string, (int X, int Y)> Spots = new()
+    {
+        ["davtashen"] = (70, 50), ["arabkir"] = (170, 60), ["kanaker"] = (270, 50), ["avan"] = (355, 95),
+        ["ajapnyak"] = (60, 150), ["kentron"] = (175, 165), ["norkmarash"] = (270, 150), ["nornork"] = (355, 200),
+        ["malatia"] = (60, 255), ["shengavit"] = (160, 275), ["erebuni"] = (265, 255), ["nubarashen"] = (300, 330),
+    };
+
+    private bool confirmEnd;
+    private string? chosen;
+    private string? step;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private bool Hurry => SecondsLeft <= 5;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // A new turn or pair: forget the pick on the map, restart the clock from what the server says is left.
+        var now = $"{Game.Turn}/{Game.Pair}/{Game.Stage}";
+        if (now == step) return;
+        step = now;
+        chosen = null;
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage != MapStage.Answering) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpMap();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private RenderFragment Scores(MapView view) => __builder =>
+    {
+        <div class="map-scores">
+            @foreach (var team in view.Teams)
+            {
+                <span class="map-score @(team.Index == view.MyTeam ? "mine" : "") @(team.Index == view.TurnTeam && view.Stage != MapStage.Ended ? "turn" : "")" style="--team:@Color(team.Index)">
+                    <span class="map-dot"></span>@Short(team.Index) <b>@team.Points</b>
+                </span>
+            }
+        </div>
+    };
+
+    private RenderFragment Board(MapView view, bool picking) => __builder =>
+    {
+        <svg class="map" viewBox="0 0 400 375" role="group" aria-label="@T["Map_Game"]">
+            @foreach (var (a, b) in MapGame.Borders)
+            {
+                <line x1="@Spots[a].X" y1="@Spots[a].Y" x2="@Spots[b].X" y2="@Spots[b].Y" class="map-road" />
+            }
+            @foreach (var d in view.Districts)
+            {
+                var district = d;
+                var (x, y) = Spots[d.Id];
+                var can = picking && view.Choosable.Contains(d.Id);
+                var r = d.Value == 3 ? 46 : 40;
+                var lines = Lines(District(d.Id));
+                var css = $"map-district{(can ? " can" : "")}{(chosen == d.Id ? " on" : "")}{(view.Target == d.Id ? " target" : "")}{(d.Owner is null ? "" : " owned")}";
+                <g class="@css" role="@(can ? "button" : null)" tabindex="@(can ? "0" : null)" aria-label="@($"{District(d.Id)}, {d.Value}{(d.Owner is { } o ? ", " + TeamName(o) : "")}")"
+                   @onclick="() => { if (can) chosen = district.Id; }">
+                    <circle cx="@x" cy="@y" r="@r" style="@(d.Owner is { } owner ? $"fill:{Color(owner)}" : null)" />
+                    @for (var i = 0; i < lines.Length; i++)
+                    {
+                        @* A <g> around it: a bare <text> here would be Razor's own text tag. *@
+                        <g><text x="@x" y="@(y - 6 * (lines.Length - 1) + 13 * i)" class="map-name" textLength="@Fit(lines[i], r)" lengthAdjust="spacingAndGlyphs">@lines[i]</text></g>
+                    }
+                    <text x="@x" y="@(y + 6 * (lines.Length - 1) + 17)" class="map-value">@(new string('★', d.Value))</text>
+                </g>
+            }
+        </svg>
+    };
+
+    /// <param name="answering">My team's question while answering: the options are buttons.</param>
+    private RenderFragment Question(MapView view, MapQuestion q, bool answering) => __builder =>
+    {
+        <section class="map-question" style="--team:@Color(q.Team)">
+            <h2 class="map-team-name"><span class="map-dot"></span>@TeamName(q.Team)
+                @if (!answering && view.Stage == MapStage.Answering)
+                {
+                    <span class="muted small">@T["Map_Answered", q.AnsweredIds.Length, view.Teams[q.Team].PlayerIds.Length]</span>
+                }
+            </h2>
+            <p class="h2">@q.Text</p>
+            <div class="map-options">
+                @for (var i = 0; i < q.Options.Length; i++)
+                {
+                    var option = i;
+                    var who = q.Votes.Where(v => v.Option == option).Select(v => NameOf(v.PlayerId)).ToList();
+                    var css = $"map-option{(answering && view.MyPick == option ? " on" : "")}{(q.Correct == option ? " right" : "")}{(q.TeamAnswer == option && q.Correct != option ? " wrong" : "")}";
+                    <button type="button" class="@css" disabled="@(!answering)" aria-pressed="@(answering && view.MyPick == option ? "true" : "false")"
+                            @onclick="() => Rooms.AnswerMap(option)">
+                        <span>@q.Options[i]</span>
+                        @if (who.Count > 0)
+                        {
+                            <span class="map-voters">@string.Join(", ", who)</span>
+                        }
+                    </button>
+                }
+            </div>
+            @if (q.Correct is not null && q.TeamAnswer is null)
+            {
+                <p class="muted small">@T["Map_NoAnswer"]</p>
+            }
+        </section>
+    };
+
+    private string Fight(MapView view)
+    {
+        var place = District(view.Target ?? "");
+        var attack = view.Defender is { } d
+            ? T["Map_Battle", Short(view.TurnTeam), Short(d), place]
+            : T["Map_Going", Short(view.TurnTeam), place];
+        return view.Defender is not null && view.Pair > 1 ? $"{attack} · {view.Pair}/{MapGame.MaxPairs}" : attack;
+    }
+
+    private string Outcome(MapView view)
+    {
+        var place = District(view.Target ?? "");
+        return view.Outcome switch
+        {
+            MapOutcome.Took => T["Map_Took", TeamName(view.TurnTeam), place],
+            MapOutcome.Kept => T["Map_Kept", TeamName(view.Defender ?? 0), place],
+            MapOutcome.Again => T["Map_Again"],
+            _ => T["Map_Missed", TeamName(view.TurnTeam), place],
+        };
+    }
+
+    /// <summary>A district name in at most two lines: split at the hyphen, or at a space when it is long.</summary>
+    private static string[] Lines(string name)
+    {
+        var dash = name.IndexOf('-');
+        if (dash > 0) return [name[..(dash + 1)], name[(dash + 1)..]];
+        var space = name.IndexOf(' ');
+        return name.Length > 9 && space > 0 ? [name[..space], name[(space + 1)..]] : [name];
+    }
+
+    /// <summary>A name too wide for its circle is squeezed to fit; null leaves the rest as they are.</summary>
+    private static int? Fit(string line, int radius) => line.Length * 6.6 > radius * 1.7 ? (int)(radius * 1.7) : null;
+
+    private static int? Owner(MapView view, string id) => view.Districts.FirstOrDefault(d => d.Id == id)?.Owner;
+
+    private string District(string id) => T[$"Map_D_{id}"];
+    private string TeamName(int team) => T[$"Map_Team{team}"];
+    private string Short(int team) => T[$"Map_Short{team}"];
+    private static string Color(int team) => Colors[team % Colors.Length];
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task Choose()
+    {
+        if (chosen is null) return;
+        await Rooms.ChooseMap(chosen);
+        chosen = null;
+    }
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

@@ -540,6 +540,13 @@ namespace Mingle.DAL.Migrations
                             Audience = "AboutTurnPlayer",
                             Code = "coderank",
                             ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)27,
+                            Audience = "Everyone",
+                            Code = "quiz",
+                            ResponseType = "Free"
                         });
                 });
 

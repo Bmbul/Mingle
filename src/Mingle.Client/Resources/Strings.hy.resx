@@ -931,4 +931,52 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Գրավիր Երևանը</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Թիմերով պայքարեք Երևանի թաղամասերի համար</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>Թիմերի համար․ հերթով գրավեք Երևանի թաղամասերը։ Ազատ թաղամասը գրավվում է մեկ ճիշտ պատասխանով, ուրիշ թիմինը՝ եթե դուք ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
+  <data name="Map_Turns" xml:space="preserve"><value>Քայլ ամեն թիմի համար</value></data>
+  <data name="Map_Teams" xml:space="preserve"><value>Թիմեր</value></data>
+  <data name="Map_TeamCount" xml:space="preserve"><value>Քանի՞ թիմ</value></data>
+  <data name="Map_Shuffle" xml:space="preserve"><value>Խառնել</value></data>
+  <data name="Map_TurnOf" xml:space="preserve"><value>Քայլ {0}/{1}</value></data>
+  <data name="Map_YourTurn" xml:space="preserve"><value>Ձեր թիմի հերթն է․ ընտրեք թաղամաս</value></data>
+  <data name="Map_TheirTurn" xml:space="preserve"><value>{0}ն ընտրում է…</value></data>
+  <data name="Map_PickDistrict" xml:space="preserve"><value>Ընտրեք թաղամաս քարտեզի վրա</value></data>
+  <data name="Map_Take" xml:space="preserve"><value>Գրավել՝ {0}</value></data>
+  <data name="Map_Attack" xml:space="preserve"><value>Հարձակվել՝ {0}</value></data>
+  <data name="Map_Battle" xml:space="preserve"><value>{0} ⚔ {1} · {2}</value></data>
+  <data name="Map_Going" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Map_Took" xml:space="preserve"><value>{0}ը գրավեց՝ {1}</value></data>
+  <data name="Map_Kept" xml:space="preserve"><value>{0}ը պաշտպանեց՝ {1}</value></data>
+  <data name="Map_Missed" xml:space="preserve"><value>{0}ը չգրավեց՝ {1}</value></data>
+  <data name="Map_Again" xml:space="preserve"><value>Երկուսն էլ ճիշտ են։ Եվս մեկ զույգ հարց</value></data>
+  <data name="Map_NextPair" xml:space="preserve"><value>Հաջորդ հարցերը</value></data>
+  <data name="Map_Agree" xml:space="preserve"><value>Համաձայնեք մեկ պատասխանի շուրջ․ հավասար բաժանվելը սխալ է</value></data>
+  <data name="Map_Watching" xml:space="preserve"><value>Պատասխանում են մյուս թիմերը</value></data>
+  <data name="Map_Answered" xml:space="preserve"><value>Պատասխանել են՝ {0}/{1}</value></data>
+  <data name="Map_NoAnswer" xml:space="preserve"><value>Թիմը պատասխան չտվեց․ ձայները բաժանվեցին կամ ոչ ոք չընտրեց</value></data>
+  <data name="Map_Wins" xml:space="preserve"><value>{0}ը հաղթեց</value></data>
+  <data name="Map_Draw" xml:space="preserve"><value>Ոչ-ոքի</value></data>
+  <data name="Lobby_NeedFour" xml:space="preserve"><value>Անհրաժեշտ է առնվազն 4 խաղացող։</value></data>
+  <data name="Map_Team0" xml:space="preserve"><value>Կապույտ թիմ</value></data>
+  <data name="Map_Team1" xml:space="preserve"><value>Վարդագույն թիմ</value></data>
+  <data name="Map_Team2" xml:space="preserve"><value>Կանաչ թիմ</value></data>
+  <data name="Map_Team3" xml:space="preserve"><value>Դեղին թիմ</value></data>
+  <data name="Map_Short0" xml:space="preserve"><value>Կապույտ</value></data>
+  <data name="Map_Short1" xml:space="preserve"><value>Վարդագույն</value></data>
+  <data name="Map_Short2" xml:space="preserve"><value>Կանաչ</value></data>
+  <data name="Map_Short3" xml:space="preserve"><value>Դեղին</value></data>
+  <data name="Map_D_kentron" xml:space="preserve"><value>Կենտրոն</value></data>
+  <data name="Map_D_arabkir" xml:space="preserve"><value>Արաբկիր</value></data>
+  <data name="Map_D_ajapnyak" xml:space="preserve"><value>Աջափնյակ</value></data>
+  <data name="Map_D_davtashen" xml:space="preserve"><value>Դավթաշեն</value></data>
+  <data name="Map_D_avan" xml:space="preserve"><value>Ավան</value></data>
+  <data name="Map_D_nornork" xml:space="preserve"><value>Նոր Նորք</value></data>
+  <data name="Map_D_norkmarash" xml:space="preserve"><value>Նորք-Մարաշ</value></data>
+  <data name="Map_D_kanaker" xml:space="preserve"><value>Քանաքեռ-Զեյթուն</value></data>
+  <data name="Map_D_erebuni" xml:space="preserve"><value>Էրեբունի</value></data>
+  <data name="Map_D_nubarashen" xml:space="preserve"><value>Նուբարաշեն</value></data>
+  <data name="Map_D_shengavit" xml:space="preserve"><value>Շենգավիթ</value></data>
+  <data name="Map_D_malatia" xml:space="preserve"><value>Մալաթիա-Սեբաստիա</value></data>
+  <data name="Map_WaitingHost" xml:space="preserve"><value>Սպասում ենք, որ սենյակի տերը շարունակի…</value></data>
 </root>

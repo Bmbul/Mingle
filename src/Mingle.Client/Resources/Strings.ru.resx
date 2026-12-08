@@ -942,4 +942,52 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Захвати Ереван</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Команды сражаются за районы Еревана</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>Для команд: по очереди захватывайте районы Еревана. Свободный район берётся одним верным ответом, чужой — если вы ответили верно, а они ошиблись. Побеждает тот, у кого больше очков</value></data>
+  <data name="Map_Turns" xml:space="preserve"><value>Ходов на команду</value></data>
+  <data name="Map_Teams" xml:space="preserve"><value>Команды</value></data>
+  <data name="Map_TeamCount" xml:space="preserve"><value>Сколько команд</value></data>
+  <data name="Map_Shuffle" xml:space="preserve"><value>Перемешать</value></data>
+  <data name="Map_TurnOf" xml:space="preserve"><value>Ход {0} из {1}</value></data>
+  <data name="Map_YourTurn" xml:space="preserve"><value>Ход вашей команды: выберите район</value></data>
+  <data name="Map_TheirTurn" xml:space="preserve"><value>{0} выбирает…</value></data>
+  <data name="Map_PickDistrict" xml:space="preserve"><value>Выберите район на карте</value></data>
+  <data name="Map_Take" xml:space="preserve"><value>Занять: {0}</value></data>
+  <data name="Map_Attack" xml:space="preserve"><value>Атаковать: {0}</value></data>
+  <data name="Map_Battle" xml:space="preserve"><value>{0} ⚔ {1} · {2}</value></data>
+  <data name="Map_Going" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="Map_Took" xml:space="preserve"><value>{0} захватила: {1}</value></data>
+  <data name="Map_Kept" xml:space="preserve"><value>{0} отстояла: {1}</value></data>
+  <data name="Map_Missed" xml:space="preserve"><value>{0} не заняла: {1}</value></data>
+  <data name="Map_Again" xml:space="preserve"><value>Обе ответили верно! Ещё пара вопросов</value></data>
+  <data name="Map_NextPair" xml:space="preserve"><value>Следующие вопросы</value></data>
+  <data name="Map_Agree" xml:space="preserve"><value>Договоритесь об одном ответе: ничья считается ошибкой</value></data>
+  <data name="Map_Watching" xml:space="preserve"><value>Отвечают другие команды</value></data>
+  <data name="Map_Answered" xml:space="preserve"><value>Ответили: {0}/{1}</value></data>
+  <data name="Map_NoAnswer" xml:space="preserve"><value>Нет ответа команды: голоса разделились или никто не выбрал</value></data>
+  <data name="Map_Wins" xml:space="preserve"><value>{0} побеждает!</value></data>
+  <data name="Map_Draw" xml:space="preserve"><value>Ничья!</value></data>
+  <data name="Lobby_NeedFour" xml:space="preserve"><value>Нужно минимум четыре игрока.</value></data>
+  <data name="Map_Team0" xml:space="preserve"><value>Синяя команда</value></data>
+  <data name="Map_Team1" xml:space="preserve"><value>Розовая команда</value></data>
+  <data name="Map_Team2" xml:space="preserve"><value>Зелёная команда</value></data>
+  <data name="Map_Team3" xml:space="preserve"><value>Жёлтая команда</value></data>
+  <data name="Map_Short0" xml:space="preserve"><value>Синие</value></data>
+  <data name="Map_Short1" xml:space="preserve"><value>Розовые</value></data>
+  <data name="Map_Short2" xml:space="preserve"><value>Зелёные</value></data>
+  <data name="Map_Short3" xml:space="preserve"><value>Жёлтые</value></data>
+  <data name="Map_D_kentron" xml:space="preserve"><value>Кентрон</value></data>
+  <data name="Map_D_arabkir" xml:space="preserve"><value>Арабкир</value></data>
+  <data name="Map_D_ajapnyak" xml:space="preserve"><value>Аджапняк</value></data>
+  <data name="Map_D_davtashen" xml:space="preserve"><value>Давташен</value></data>
+  <data name="Map_D_avan" xml:space="preserve"><value>Аван</value></data>
+  <data name="Map_D_nornork" xml:space="preserve"><value>Нор-Норк</value></data>
+  <data name="Map_D_norkmarash" xml:space="preserve"><value>Норк-Мараш</value></data>
+  <data name="Map_D_kanaker" xml:space="preserve"><value>Канакер-Зейтун</value></data>
+  <data name="Map_D_erebuni" xml:space="preserve"><value>Эребуни</value></data>
+  <data name="Map_D_nubarashen" xml:space="preserve"><value>Нубарашен</value></data>
+  <data name="Map_D_shengavit" xml:space="preserve"><value>Шенгавит</value></data>
+  <data name="Map_D_malatia" xml:space="preserve"><value>Малатия-Себастия</value></data>
+  <data name="Map_WaitingHost" xml:space="preserve"><value>Ждём, когда хозяин комнаты продолжит…</value></data>
 </root>

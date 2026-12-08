@@ -60,7 +60,7 @@ public enum InputMode { Spoken, Text, Choice, PlayerVote, Scale }
 /// Which game a card belongs to. Question games play only question cards; blitz and "Give it to…" have their own
 /// cards and their own decks, and a deck never mixes styles.
 /// </summary>
-public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code }
+public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code, Quiz }
 
 /// <param name="Style">The game the kind belongs to: normal games, mixes and fallbacks use only question kinds.</param>
 /// <param name="FixedOptions">Two answers the kind always offers ("Cringe" / "Fine"), so its cards hold only a text.</param>
@@ -138,10 +138,14 @@ public static class CardKinds
     /// <summary>«Կոդը»: four things the other player ({@}) puts in their order; the one it is about orders them first.</summary>
     public static readonly CardKind CodeRank = new("coderank", ResponseType.Free, Audience.AboutTurnPlayer, DeckStyle.Code, Extras: 4);
 
+    /// <summary>A quiz question with four answers, the right one first (the game shuffles them): trivia and odd facts
+    /// for the team games.</summary>
+    public static readonly CardKind Quiz = new("quiz", ResponseType.Free, Audience.Everyone, DeckStyle.Quiz, Extras: 4);
+
     public static ImmutableArray<CardKind> All { get; } =
         [OpenQuestion, FinishSentence, WouldYouRather, MostLikelyTo, GuessMyAnswer, RateIt, CringeOrFine,
          Association, NameThree, LetterCategory, Handoff, FactPrompt, RankIt, OddPair, MatchPrompt, NeverHaveI,
-         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank];
+         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank, Quiz];
 
     /// <summary>The kinds normal games play.</summary>
     public static ImmutableArray<CardKind> Regular { get; } = [.. All.Where(k => k.IsQuestion)];

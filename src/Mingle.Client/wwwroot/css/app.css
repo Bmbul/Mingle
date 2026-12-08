@@ -1357,3 +1357,36 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .profile-bar { display: block; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
 .profile-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
 .big-chip { min-height: 48px; padding: 0 18px; font-size: 16px; }
+
+/* «Գրավիր Երևանը»: the map, team chips and the team questions. */
+.map { width: 100%; max-width: 420px; align-self: center; display: block; }
+.map-road { stroke: var(--border-strong); stroke-width: 3; }
+.map-district circle { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 2; }
+.map-district text { text-anchor: middle; dominant-baseline: middle; fill: var(--text); pointer-events: none; }
+.map-district.owned text { fill: #14110F; }
+.map-name { font-size: 11px; font-weight: 700; }
+.map-value { font-size: 10px; opacity: 0.75; }
+.map-district.can { cursor: pointer; }
+.map-district.can circle { stroke: var(--text); stroke-width: 3; stroke-dasharray: 6 4; }
+.map-district.on circle, .map-district.target circle { stroke: var(--text); stroke-width: 5; stroke-dasharray: none; }
+.map-district, .map-district:focus { outline: none; }
+.map-district:focus-visible circle { stroke: var(--accent); stroke-width: 5; }
+.map-scores { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.map-score { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 14px; }
+.map-score.turn { border: 2px solid var(--team); }
+.map-score.mine b { text-decoration: underline; }
+.map-dot { display: inline-block; width: 12px; height: 12px; border-radius: 6px; background: var(--team); flex: none; }
+.map-team, .map-question { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); border-left: 6px solid var(--team); }
+.map-team p { margin: 0; }
+.map-team-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 16px; font-weight: 800; }
+.map-options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.map-option { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border-strong); color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+.map-option:disabled { cursor: default; opacity: 1; }
+.map-option.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.map-option.right { border: 2px solid #3DDC97; background: rgba(61, 220, 151, 0.18); }
+.map-option.wrong { border: 2px solid #FF5A5F; background: rgba(255, 90, 95, 0.15); }
+.map-voters { font-size: 12px; opacity: 0.75; }
+.map-timer { margin: 0; text-align: center; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.map-timer.low { color: #FF5A5F; }
+.map-fight { margin: 0; }
+.map-outcome { margin: 0; text-align: center; font-size: 22px; font-weight: 800; }

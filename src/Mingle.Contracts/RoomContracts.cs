@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, bool Couple = false)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, bool Couple = false)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -97,7 +97,8 @@ public sealed record RoomView(
     HigherView? Higher = null,
     MeYouView? MeYou = null,
     PickView? Pick = null,
-    CodeView? CodeGame = null)
+    CodeView? CodeGame = null,
+    MapView? Map = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -214,6 +215,20 @@ public interface IGameHub
     Task AnswerCode(ImmutableArray<int> aboutMe, ImmutableArray<int> guessOther);
     Task MoveCode(CodeMove move);
     Task NextCode();
+
+    // «Գրավիր Երևանը» (Capture Yerevan).
+    /// <summary>Host, before the start: split everyone into this many teams again.</summary>
+    Task ShuffleMap(int teams);
+    /// <summary>Host: the teams are good, start.</summary>
+    Task BeginMap();
+    /// <summary>The team whose turn it is goes for a district.</summary>
+    Task ChooseMap(string district);
+    /// <summary>Your pick (0–3) for your team's question.</summary>
+    Task AnswerMap(int option);
+    /// <summary>The answer time ran out on this phone; the server checks its own clock.</summary>
+    Task TimeUpMap();
+    /// <summary>Host: everyone has seen the result, go on.</summary>
+    Task NextMap();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>
