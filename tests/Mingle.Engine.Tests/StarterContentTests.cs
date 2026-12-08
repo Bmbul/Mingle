@@ -13,6 +13,15 @@ public class StarterContentTests
 
     private static Deck Load(string id) => Decks.Single(d => d.Id == id);
 
+    [Theory]
+    [MemberData(nameof(DeckFiles))]
+    public void Every_card_topic_exists(string file)
+    {
+        // The database refuses a card whose topic it doesn't know, and the app can't start with a failed migration.
+        var topics = StarterContent.Current().Topics.Select(t => t.Code).ToHashSet();
+        Assert.All(Load(file).Cards, card => Assert.All(card.Topics, topic => Assert.True(topics.Contains(topic), $"{card.Id}: no topic \"{topic}\"")));
+    }
+
     [Fact]
     public void Starter_decks_are_present()
     {
