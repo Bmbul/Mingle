@@ -1390,3 +1390,20 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .map-timer.low { color: #FF5A5F; }
 .map-fight { margin: 0; }
 .map-outcome { margin: 0; text-align: center; font-size: 22px; font-weight: 800; }
+
+/* «Սաբոտաժ»: the sabotage effects, the shop and the round's hits. */
+.sab-flip { transform: rotate(180deg); }
+.map-option.sab-fog { opacity: 0.35; }
+.sab-alert { padding: 10px 14px; border-radius: 14px; background: rgba(255, 90, 95, 0.15); border: 2px solid #FF5A5F; text-align: center; }
+.sab-alert h2, .sab-alert p { margin: 0; }
+.sab-hit { margin: 0; text-align: center; font-weight: 700; }
+.sab-gain { margin-left: auto; font-size: 14px; }
+.sab-shop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sab-item { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border-strong); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.sab-item.on { border: 2px solid var(--text); background: var(--surface-2); }
+.sab-item:disabled { opacity: 0.4; cursor: default; }
+.sab-icon { font-size: 24px; line-height: 1; }
+.sab-name { font-weight: 800; font-size: 15px; }
+.sab-desc { font-size: 12px; opacity: 0.75; }
+.sab-cost { margin-top: auto; font-weight: 700; font-size: 14px; }
+.chip .map-dot { margin-right: 2px; }

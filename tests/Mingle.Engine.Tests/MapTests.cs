@@ -37,13 +37,24 @@ public class MapTests
         var game = new MapGame(People(7), new MapSettings(), [Q(1)], seed: 1);
         Assert.Equal(3, game.TeamCount);
         Assert.Equal([3, 2, 2], View(game).Teams.Select(t => t.PlayerIds.Length).OrderDescending());
-        Assert.Throws<MapRuleException>(() => game.Shuffle(4)); // 4 teams of 7 leaves someone alone
+        Assert.Throws<MapRuleException>(() => game.Shuffle(5)); // four teams at most
         game.Shuffle(2);
         game.Begin();
         var view = View(game);
         Assert.Equal(MapStage.Choosing, view.Stage);
         Assert.All(view.Teams, t => Assert.Equal(1, t.Points));
-        Assert.Throws<MapRuleException>(() => new MapGame(People(3), new MapSettings(), [Q(1)], seed: 1));
+        Assert.Throws<MapRuleException>(() => new MapGame(People(1), new MapSettings(), [Q(1)], seed: 1));
+    }
+
+    [Theory]
+    [InlineData(2, 2)]
+    [InlineData(3, 3)]
+    [InlineData(4, 2)]
+    public void Two_or_three_players_each_play_as_their_own_team(int players, int teams)
+    {
+        var game = new MapGame(People(players), new MapSettings(), [Q(1)], seed: 1);
+        Assert.Equal(teams, game.TeamCount);
+        Assert.All(View(game).Teams, t => Assert.Equal(players / teams, t.PlayerIds.Length));
     }
 
     [Fact]

@@ -27,42 +27,7 @@
 }
 else if (view.Stage == MapStage.Teams)
 {
-    var most = Math.Min(MapGame.MaxTeams, Room.Players.Length / 2);
-    <main class="main">
-        <h1 class="h1">@T["Map_Teams"]</h1>
-        @foreach (var team in view.Teams)
-        {
-            <section class="map-team" style="--team:@Color(team.Index)">
-                <h2 class="map-team-name"><span class="map-dot"></span>@TeamName(team.Index)</h2>
-                <p>@string.Join(", ", team.PlayerIds.Select(NameOf))</p>
-            </section>
-        }
-        @if (host && most > 2)
-        {
-            <section class="stack">
-                <h2 class="label">@T["Map_TeamCount"]</h2>
-                <div class="chips">
-                    @foreach (var c in Enumerable.Range(2, most - 1))
-                    {
-                        <button class="chip @(view.Teams.Length == c ? "on" : "")" aria-pressed="@(view.Teams.Length == c ? "true" : "false")" @onclick="() => Rooms.ShuffleMap(c)">@c</button>
-                    }
-                </div>
-            </section>
-        }
-    </main>
-    <footer class="foot">
-        @if (host)
-        {
-            <div class="row gap">
-                <button class="btn2 grow" @onclick="() => Rooms.ShuffleMap(view.Teams.Length)">@T["Map_Shuffle"]</button>
-                <button class="btn grow" @onclick="Rooms.BeginMap">@T["Setup_Start"]</button>
-            </div>
-        }
-        else
-        {
-            <p class="muted center" role="status">@T["Lobby_WaitingHost"]</p>
-        }
-    </footer>
+    <TeamPicker Room="Room" Teams="view.Teams" OnShuffle="Rooms.ShuffleMap" OnBegin="Rooms.BeginMap" />
 }
 else
 {
@@ -97,7 +62,10 @@ else
                 @if (mine is not null)
                 {
                     @Question(view, mine, true)
-                    <p class="muted small center">@T["Map_Agree"]</p>
+                    @if (view.Teams[mine.Team].PlayerIds.Length > 1)
+                    {
+                        <p class="muted small center">@T["Map_Agree"]</p>
+                    }
                 }
                 else
                 {
@@ -146,9 +114,6 @@ else
     [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
     [Parameter, EditorRequired] public MapView Game { get; set; } = default!;
     [Parameter] public EventCallback OnHome { get; set; }
-
-    /// <summary>Team colours, by team index: the games' sky, pink, green and yellow.</summary>
-    private static readonly string[] Colors = ["#4CC9F0", "#FF6FB5", "#3DDC97", "#FFD23F"];
 
     /// <summary>Where each district sits on the drawn map (a 400 × 375 box), roughly as in the city.</summary>
     private static readonly Dictionary<string, (int X, int Y)> Spots = new()
@@ -309,7 +274,7 @@ else
     private string District(string id) => T[$"Map_D_{id}"];
     private string TeamName(int team) => T[$"Map_Team{team}"];
     private string Short(int team) => T[$"Map_Short{team}"];
-    private static string Color(int team) => Colors[team % Colors.Length];
+    private static string Color(int team) => TeamColors.Of(team);
     private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
 
     private async Task Choose()

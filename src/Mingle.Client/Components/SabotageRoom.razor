@@ -1,0 +1,309 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Սաբոտաժ» in an online room: teams answer their own quiz question each round; right answers earn coins, and
+   between rounds coins buy sabotages against the others (half the time, the screen upside down, swapping answers,
+   answers one by one, stealing the reward) or a shield. Coins are the score. *@
+@{
+    var view = Game;
+    var host = Room.YouAreHost;
+}
+
+@if (view.Stage == SabotageStage.Teams)
+{
+    <TeamPicker Room="Room" Teams="view.Teams" OnShuffle="Rooms.ShuffleSabotage" OnBegin="Rooms.BeginSabotage" />
+}
+else if (view.Stage == SabotageStage.Ended)
+{
+    var title = view.WinnerTeams.Length == 1 ? T["Map_Wins", TeamName(view.WinnerTeams[0])] : T["Map_Draw"];
+    <main class="main">
+        <EndHero Game="sabotage" Title="@title" />
+        @Scores(view)
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Sabotage_RoundOf", view.Round, view.Rounds]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        @Scores(view)
+        @if (view.Stage == SabotageStage.Answering && view.Questions.FirstOrDefault() is { } ask)
+        {
+            var onMe = view.Hits.Where(h => h.Target == view.MyTeam).ToList();
+            @if (onMe.Count > 0)
+            {
+                <section class="sab-alert" role="status">
+                    <h2 class="h2">@T["Sabotage_OnYou"]</h2>
+                    @foreach (var h in onMe)
+                    {
+                        <p>@HitLine(h)</p>
+                    }
+                </section>
+            }
+            <p class="map-timer @(Hurry ? "low" : "")" aria-live="off">@SecondsLeft</p>
+            <section class="map-question @(Has(view, Sabotage.Flip) ? "sab-flip" : "")" style="--team:@TeamColors.Of(ask.Team)">
+                <p class="h2">@ask.Text</p>
+                <div class="map-options">
+                    @foreach (var i in Order(view))
+                    {
+                        var option = i;
+                        var hidden = Has(view, Sabotage.Fog) && FogHides(Order(view).IndexOf(i));
+                        var who = ask.Votes.Where(v => v.Option == option).Select(v => NameOf(v.PlayerId)).ToList();
+                        <button type="button" class="map-option @(view.MyPick == option ? "on" : "") @(hidden ? "sab-fog" : "")" disabled="@(hidden || SecondsLeft == 0)"
+                                aria-pressed="@(view.MyPick == option ? "true" : "false")" @onclick="() => Rooms.AnswerSabotage(option)">
+                            <span>@(hidden ? "…" : ask.Options[i])</span>
+                            @if (who.Count > 0 && !hidden)
+                            {
+                                <span class="map-voters">@string.Join(", ", who)</span>
+                            }
+                        </button>
+                    }
+                </div>
+            </section>
+            <p class="muted small center">@(SecondsLeft == 0 || ask.AnsweredIds.Length == view.Teams[ask.Team].PlayerIds.Length ? T["Sabotage_WaitOthers"] : view.Teams[ask.Team].PlayerIds.Length > 1 ? T["Map_Agree"] : "")</p>
+        }
+        else if (view.Stage == SabotageStage.Result)
+        {
+            @if (!view.Hits.IsEmpty)
+            {
+                <section class="stack-tight">
+                    @foreach (var h in view.Hits)
+                    {
+                        <p class="sab-hit">@HitLine(h)</p>
+                    }
+                </section>
+            }
+            @foreach (var q in view.Questions)
+            {
+                var gain = view.Gains.Length > q.Team ? view.Gains[q.Team] : 0;
+                <section class="map-question" style="--team:@TeamColors.Of(q.Team)">
+                    <h2 class="map-team-name"><span class="map-dot"></span>@TeamName(q.Team) <span class="sab-gain">@(gain > 0 ? $"+{gain}" : "+0") 🪙</span></h2>
+                    <p class="h2">@q.Text</p>
+                    <div class="map-options">
+                        @for (var i = 0; i < q.Options.Length; i++)
+                        {
+                            var option = i;
+                            var who = q.Votes.Where(v => v.Option == option).Select(v => NameOf(v.PlayerId)).ToList();
+                            <div class="map-option @(q.Correct == option ? "right" : "") @(q.TeamAnswer == option && q.Correct != option ? "wrong" : "")">
+                                <span>@q.Options[i]</span>
+                                @if (who.Count > 0)
+                                {
+                                    <span class="map-voters">@string.Join(", ", who)</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    @if (q.TeamAnswer is null)
+                    {
+                        <p class="muted small">@T["Map_NoAnswer"]</p>
+                    }
+                    else if (q.TeamAnswer == q.Correct && gain == 0)
+                    {
+                        <p class="muted small">💰 @T["Sabotage_Stolen"]</p>
+                    }
+                </section>
+            }
+        }
+        else if (view.Stage == SabotageStage.Shop)
+        {
+            var mine = view.MyTeam ?? 0;
+            var coins = view.Teams[mine].Points;
+            <h1 class="h1">@T["Sabotage_Shop"]</h1>
+            <p class="muted">@T["Sabotage_ShopHint"]</p>
+            <div class="sab-shop">
+                @foreach (var kind in Enum.GetValues<Sabotage>())
+                {
+                    var k = kind;
+                    var cost = SabotageGame.Costs[k];
+                    var on = picking == k || (picking is null && view.MyBuy?.Kind == k);
+                    <button type="button" class="sab-item @(on ? "on" : "")" disabled="@(coins < cost)" aria-pressed="@(on ? "true" : "false")" @onclick="() => Pick(k)">
+                        <span class="sab-icon" aria-hidden="true">@Icon(k)</span>
+                        <span class="sab-name">@T[$"Sabotage_{k}"]</span>
+                        <span class="sab-desc">@T[$"Sabotage_{k}_Desc"]</span>
+                        <span class="sab-cost">@cost 🪙</span>
+                    </button>
+                }
+            </div>
+            @if (picking is { } p && p != Sabotage.Shield)
+            {
+                <section class="stack">
+                    <h2 class="label">@T["Sabotage_Against"]</h2>
+                    <div class="chips">
+                        @foreach (var team in view.Teams.Where(t => t.Index != mine))
+                        {
+                            var target = team.Index;
+                            <button class="chip" style="--team:@TeamColors.Of(target)" @onclick="() => Buy(p, target)"><span class="map-dot"></span> @Short(target)</button>
+                        }
+                    </div>
+                </section>
+            }
+            <p class="muted center" role="status">
+                @(view.MyBuy is { Kind: { } chosen } buy ? T["Sabotage_Chosen", Choice(chosen, buy.Target)] : view.MyBuy is not null ? T["Sabotage_Passed"] : "")
+                <br />@T["Sabotage_Decided", view.DecidedTeams.Length, view.Teams.Length]
+            </p>
+        }
+    </main>
+    @if (view.Stage == SabotageStage.Result)
+    {
+        <footer class="foot">
+            @if (host)
+            {
+                <button class="btn" @onclick="Rooms.NextSabotage">@T["Facts_Next"]</button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+    else if (view.Stage == SabotageStage.Shop)
+    {
+        <footer class="foot">
+            <div class="row gap">
+                <button class="btn2 grow" @onclick="Pass">@T["Sabotage_Pass"]</button>
+                @if (host)
+                {
+                    <button class="btn grow" @onclick="Rooms.CloseSabotageShop">@T["Sabotage_StartRound"]</button>
+                }
+            </div>
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public SabotageView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    private string? step;
+    private DateTime startedAt;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+    /// <summary>In the shop: the sabotage tapped, waiting for its target.</summary>
+    private Sabotage? picking;
+    /// <summary>Shuffle sabotage: the order the options are shown in right now.</summary>
+    private ImmutableArray<int> order = [0, 1, 2, 3];
+    private readonly Random shuffle = new();
+
+    private bool Hurry => SecondsLeft <= 5;
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+    private double Elapsed => (DateTime.UtcNow - startedAt).TotalSeconds;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // A new round or stage: restart the clock from what the server says is left.
+        var now = $"{Game.Round}/{Game.Stage}";
+        if (now == step) return;
+        step = now;
+        picking = null;
+        order = [0, 1, 2, 3];
+        startedAt = DateTime.UtcNow;
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage != SabotageStage.Answering) return;
+        // Shuffle sabotage: the answers swap places every two seconds.
+        if (Has(Game, Sabotage.Shuffle) && (int)Elapsed % 2 == 0) order = [.. order.OrderBy(_ => shuffle.Next())];
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpSabotage();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    /// <summary>A sabotage that lands on my team this round (a shield blocks them all).</summary>
+    private static bool Has(SabotageView view, Sabotage kind) => view.Hits.Any(h => h.Target == view.MyTeam && h.Kind == kind && !h.Blocked);
+
+    private ImmutableArray<int> Order(SabotageView view) => Has(view, Sabotage.Shuffle) ? order : [0, 1, 2, 3];
+
+    /// <summary>Fog: the answer in place <paramref name="place"/> shows up after that many three-second steps.</summary>
+    private bool FogHides(int place) => Elapsed < place * 3;
+
+    private RenderFragment Scores(SabotageView view) => __builder =>
+    {
+        <div class="map-scores">
+            @foreach (var team in view.Teams)
+            {
+                <span class="map-score @(team.Index == view.MyTeam ? "mine" : "")" style="--team:@TeamColors.Of(team.Index)">
+                    <span class="map-dot"></span>@Short(team.Index) <b>@team.Points</b> 🪙
+                </span>
+            }
+        </div>
+    };
+
+    private string HitLine(SabotageHit h) =>
+        h.Kind == Sabotage.Shield
+            ? $"{Short(h.From)}: {Icon(h.Kind)} {T["Sabotage_Shield"]}"
+            : $"{Short(h.From)} → {Short(h.Target ?? 0)}: {Icon(h.Kind)} {T[$"Sabotage_{h.Kind}"]}{(h.Blocked ? " · 🛡 " + T["Sabotage_Blocked"] : "")}";
+
+    private string Choice(Sabotage kind, int? target) =>
+        target is { } t ? $"{Icon(kind)} {T[$"Sabotage_{kind}"]} → {Short(t)}" : $"{Icon(kind)} {T[$"Sabotage_{kind}"]}";
+
+    private static string Icon(Sabotage kind) => kind switch
+    {
+        Sabotage.HalfTime => "⏱",
+        Sabotage.Flip => "🙃",
+        Sabotage.Shuffle => "🔀",
+        Sabotage.Fog => "🌫",
+        Sabotage.Steal => "💰",
+        _ => "🛡",
+    };
+
+    private async Task Pick(Sabotage kind)
+    {
+        // A shield needs no target: buy it at once.
+        if (kind == Sabotage.Shield) { picking = null; await Rooms.BuySabotage(kind, null); return; }
+        picking = picking == kind ? null : kind;
+    }
+
+    private async Task Buy(Sabotage kind, int target)
+    {
+        picking = null;
+        await Rooms.BuySabotage(kind, target);
+    }
+
+    private async Task Pass()
+    {
+        picking = null;
+        await Rooms.BuySabotage(null, null);
+    }
+
+    private string TeamName(int team) => T[$"Map_Team{team}"];
+    private string Short(int team) => T[$"Map_Short{team}"];
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

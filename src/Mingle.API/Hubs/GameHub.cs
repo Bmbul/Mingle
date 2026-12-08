@@ -262,6 +262,14 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task TimeUpMap() => Change((room, me) => room.ActOnMap(me, g => g.TimeUp(room.Now)));
     public Task NextMap() => Change((room, me) => room.ActOnMap(me, g => { if (g.Stage == MapStage.Result) g.Next(room.Now); }, hostOnly: true));
 
+    public Task ShuffleSabotage(int teams) => Change((room, me) => room.ActOnSabotage(me, g => g.Shuffle(teams), hostOnly: true));
+    public Task BeginSabotage() => Change((room, me) => room.ActOnSabotage(me, g => g.Begin(room.Now), hostOnly: true));
+    public Task AnswerSabotage(int option) => Change((room, me) => room.ActOnSabotage(me, g => g.Answer(me, option, room.Now)));
+    public Task TimeUpSabotage() => Change((room, me) => room.ActOnSabotage(me, g => g.TimeUp(room.Now)));
+    public Task NextSabotage() => Change((room, me) => room.ActOnSabotage(me, g => { if (g.Stage == SabotageStage.Result) g.Next(); }, hostOnly: true));
+    public Task BuySabotage(Sabotage? kind, int? target) => Change((room, me) => room.ActOnSabotage(me, g => g.Buy(me, kind, target, room.Now)));
+    public Task CloseSabotageShop() => Change((room, me) => room.ActOnSabotage(me, g => { if (g.Stage == SabotageStage.Shop) g.CloseShop(room.Now); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

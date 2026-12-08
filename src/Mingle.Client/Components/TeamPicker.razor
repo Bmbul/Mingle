@@ -1,0 +1,54 @@
+@using System.Collections.Immutable
+@inject Text T
+
+@* The team games' first screen: who is on which team. The host picks how many teams, shuffles until happy and
+   starts; everyone else waits. *@
+@{
+    var most = Math.Min(Mingle.Engine.Teams.Max, Room.Players.Length);
+}
+<main class="main">
+    <h1 class="h1">@T["Map_Teams"]</h1>
+    @foreach (var team in Teams)
+    {
+        <section class="map-team" style="--team:@TeamColors.Of(team.Index)">
+            <h2 class="map-team-name"><span class="map-dot"></span>@T[$"Map_Team{team.Index}"]</h2>
+            <p>@string.Join(", ", team.PlayerIds.Select(NameOf))</p>
+        </section>
+    }
+    @if (Room.YouAreHost && most > 2)
+    {
+        <section class="stack">
+            <h2 class="label">@T["Map_TeamCount"]</h2>
+            <div class="chips">
+                @foreach (var c in Enumerable.Range(2, most - 1))
+                {
+                    var count = c;
+                    <button class="chip @(Teams.Length == count ? "on" : "")" aria-pressed="@(Teams.Length == count ? "true" : "false")" @onclick="() => OnShuffle.InvokeAsync(count)">@count</button>
+                }
+            </div>
+        </section>
+    }
+</main>
+<footer class="foot">
+    @if (Room.YouAreHost)
+    {
+        <div class="row gap">
+            <button class="btn2 grow" @onclick="() => OnShuffle.InvokeAsync(Teams.Length)">@T["Map_Shuffle"]</button>
+            <button class="btn grow" @onclick="OnBegin">@T["Setup_Start"]</button>
+        </div>
+    }
+    else
+    {
+        <p class="muted center" role="status">@T["Lobby_WaitingHost"]</p>
+    }
+</footer>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public ImmutableArray<MapTeam> Teams { get; set; }
+    /// <summary>Host: split again into this many teams.</summary>
+    [Parameter] public EventCallback<int> OnShuffle { get; set; }
+    [Parameter] public EventCallback OnBegin { get; set; }
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+}

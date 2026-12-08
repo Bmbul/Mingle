@@ -43,7 +43,8 @@ public static class GameCatalog
         new("meyou", "MeYou_Game", "heart", Pink, "2", Phone: false, Online: true),
         new("pick", "Pick_Game", "trophy", Green, "2", Phone: false, Online: true),
         new("code", "Code_Game", "lock", Violet, "2", Phone: false, Online: true),
-        new("map", "Map_Game", "flag", Coral, "4+", Phone: false, Online: true),
+        new("map", "Map_Game", "flag", Coral, "2+", Phone: false, Online: true),
+        new("sabotage", "Sabotage_Game", "bomb", Pink, "2+", Phone: false, Online: true),
     ];
 
     public static GameInfo? Find(string? id) => All.FirstOrDefault(g => g.Id == id);
@@ -78,11 +79,11 @@ public static class GameCatalog
     // Who is playing comes first: a couple sees no 3+ games and the best games for two on top; a group sees the party
     // games on top. Each list is in the order its screen shows it.
     private static readonly string[] CouplePhone = ["questions", "guess", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
-    private static readonly string[] CoupleOnline = ["code", "meyou", "pick", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
+    private static readonly string[] CoupleOnline = ["code", "meyou", "pick", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
         ["handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
-        ["map", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+        ["map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
     /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>

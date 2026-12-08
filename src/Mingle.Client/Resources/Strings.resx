@@ -957,7 +957,6 @@
   <data name="Map_NoAnswer" xml:space="preserve"><value>No team answer: a split, or nobody picked</value></data>
   <data name="Map_Wins" xml:space="preserve"><value>{0} wins!</value></data>
   <data name="Map_Draw" xml:space="preserve"><value>A draw!</value></data>
-  <data name="Lobby_NeedFour" xml:space="preserve"><value>At least 4 players are needed.</value></data>
   <data name="Map_Team0" xml:space="preserve"><value>Blue team</value></data>
   <data name="Map_Team1" xml:space="preserve"><value>Pink team</value></data>
   <data name="Map_Team2" xml:space="preserve"><value>Green team</value></data>
@@ -979,4 +978,32 @@
   <data name="Map_D_shengavit" xml:space="preserve"><value>Shengavit</value></data>
   <data name="Map_D_malatia" xml:space="preserve"><value>Malatia-Sebastia</value></data>
   <data name="Map_WaitingHost" xml:space="preserve"><value>Waiting for the host to go on…</value></data>
+  <data name="Sabotage_Game" xml:space="preserve"><value>Sabotage</value></data>
+  <data name="Tile_sabotage" xml:space="preserve"><value>Team quiz: spend coins to mess with the others</value></data>
+  <data name="Sabotage_Line" xml:space="preserve"><value>For teams: every round each team answers its own question, and a right answer earns 100 coins. Between rounds spend coins on sabotages against the others, or a shield. The most coins wins</value></data>
+  <data name="Sabotage_RoundOf" xml:space="preserve"><value>Round {0} of {1}</value></data>
+  <data name="Sabotage_HalfTime" xml:space="preserve"><value>Half time</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>10 seconds instead of 20</value></data>
+  <data name="Sabotage_Flip" xml:space="preserve"><value>Upside down</value></data>
+  <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Their screen turns over</value></data>
+  <data name="Sabotage_Shuffle" xml:space="preserve"><value>Shuffle</value></data>
+  <data name="Sabotage_Shuffle_Desc" xml:space="preserve"><value>Answers keep swapping places</value></data>
+  <data name="Sabotage_Fog" xml:space="preserve"><value>Fog</value></data>
+  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Answers show up one by one</value></data>
+  <data name="Sabotage_Steal" xml:space="preserve"><value>Steal</value></data>
+  <data name="Sabotage_Steal_Desc" xml:space="preserve"><value>If they're right, the coins are yours</value></data>
+  <data name="Sabotage_Shield" xml:space="preserve"><value>Shield</value></data>
+  <data name="Sabotage_Shield_Desc" xml:space="preserve"><value>Blocks every sabotage on you</value></data>
+  <data name="Sabotage_Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="Sabotage_Against" xml:space="preserve"><value>Against whom?</value></data>
+  <data name="Sabotage_Pass" xml:space="preserve"><value>Skip, keep coins</value></data>
+  <data name="Sabotage_Chosen" xml:space="preserve"><value>Your team chose: {0}</value></data>
+  <data name="Sabotage_Passed" xml:space="preserve"><value>Your team is keeping its coins</value></data>
+  <data name="Sabotage_Decided" xml:space="preserve"><value>{0}/{1} teams have chosen</value></data>
+  <data name="Sabotage_StartRound" xml:space="preserve"><value>Start the round</value></data>
+  <data name="Sabotage_Blocked" xml:space="preserve"><value>blocked</value></data>
+  <data name="Sabotage_OnYou" xml:space="preserve"><value>You've been sabotaged!</value></data>
+  <data name="Sabotage_WaitOthers" xml:space="preserve"><value>Waiting for the other teams…</value></data>
+  <data name="Sabotage_Stolen" xml:space="preserve"><value>Right, but the coins were stolen</value></data>
+  <data name="Sabotage_ShopHint" xml:space="preserve"><value>One sabotage for the next round, or keep your coins</value></data>
 </root>

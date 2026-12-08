@@ -61,8 +61,8 @@ public sealed class MapRuleException(string message) : Exception(message);
 /// </summary>
 public sealed class MapGame : IPlaysCards
 {
-    public const int MinPlayers = 4;
-    public const int MaxTeams = 4;
+    public const int MinPlayers = 2;
+    public const int MaxTeams = Teams.Max;
     public const int MaxPairs = 3;
     public const int AnswerSeconds = 20;
 
@@ -131,11 +131,8 @@ public sealed class MapGame : IPlaysCards
         cards = [.. pool.Where(c => c.KindId == CardKinds.Quiz.Id && c.Texts.Values.All(t => t.Options.Length == 4))
             .DistinctBy(c => c.Id).Freshest(fresh, random)];
         if (cards.IsEmpty) throw new MapRuleException("The chosen decks have no quiz questions.");
-        Shuffle(DefaultTeams(this.players.Length));
+        Shuffle(Teams.DefaultCount(this.players.Length));
     }
-
-    /// <summary>Two players a team, two to four teams: 4–5 players make 2, 6–7 make 3, 8 or more make 4.</summary>
-    public static int DefaultTeams(int players) => Math.Clamp(players / 2, 2, MaxTeams);
 
     public int TeamCount => teams.Count;
     public int Turns => teams.Count * settings.TurnsPerTeam;
@@ -147,10 +144,8 @@ public sealed class MapGame : IPlaysCards
     public void Shuffle(int count)
     {
         if (Stage != MapStage.Teams) throw new MapRuleException("The teams are set.");
-        if (count < 2 || count > MaxTeams || count * 2 > players.Length) throw new MapRuleException("Every team needs at least 2 players.");
-        var order = players.Select(p => p.Id).OrderBy(_ => random.Next()).ToList();
-        teams = [.. Enumerable.Range(0, count).Select(_ => new List<string>())];
-        for (var i = 0; i < order.Count; i++) teams[i % count].Add(order[i]);
+        if (!Teams.Fits(count, players.Length)) throw new MapRuleException("2 to 4 teams, each with someone on it.");
+        teams = Teams.Split(players.Select(p => p.Id), count, random);
     }
 
     public void Begin()
@@ -242,13 +237,7 @@ public sealed class MapGame : IPlaysCards
         if (Stage == MapStage.Ended) Turn = Turns;
     }
 
-    /// <summary>What most of the team picked; null for a tie or no answer.</summary>
-    private static int? TeamAnswer(Ask ask)
-    {
-        var counts = ask.Votes.Values.GroupBy(v => v).Select(g => (Option: g.Key, Count: g.Count())).OrderByDescending(g => g.Count).ToList();
-        if (counts.Count == 0 || (counts.Count > 1 && counts[0].Count == counts[1].Count)) return null;
-        return counts[0].Option;
-    }
+    private static int? TeamAnswer(Ask ask) => Teams.Majority(ask.Votes.Values);
 
     /// <summary>Districts next to the team's land that it doesn't hold; anywhere else, once it holds nothing.</summary>
     public ImmutableArray<string> Choosable(int team)

@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, bool Couple = false)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, bool Couple = false)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -98,7 +98,8 @@ public sealed record RoomView(
     MeYouView? MeYou = null,
     PickView? Pick = null,
     CodeView? CodeGame = null,
-    MapView? Map = null)
+    MapView? Map = null,
+    SabotageView? Sabotage = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -229,6 +230,22 @@ public interface IGameHub
     Task TimeUpMap();
     /// <summary>Host: everyone has seen the result, go on.</summary>
     Task NextMap();
+
+    // «Սաբոտաժ» (Sabotage quiz).
+    /// <summary>Host, before the start: split everyone into this many teams again.</summary>
+    Task ShuffleSabotage(int teams);
+    /// <summary>Host: the teams are good, start.</summary>
+    Task BeginSabotage();
+    /// <summary>Your pick (0–3) for your team's question.</summary>
+    Task AnswerSabotage(int option);
+    /// <summary>The answer time ran out on this phone; the server checks its own clock.</summary>
+    Task TimeUpSabotage();
+    /// <summary>Host: everyone has seen the result, open the shop (or end after the last round).</summary>
+    Task NextSabotage();
+    /// <summary>Your team's sabotage for the next round and its target (none for a shield); null kind passes.</summary>
+    Task BuySabotage(Sabotage? kind, int? target);
+    /// <summary>Host: start the next round without waiting for every team to choose.</summary>
+    Task CloseSabotageShop();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>

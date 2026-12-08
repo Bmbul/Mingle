@@ -957,7 +957,6 @@
   <data name="Map_NoAnswer" xml:space="preserve"><value>Թիմը պատասխան չտվեց․ ձայները բաժանվեցին կամ ոչ ոք չընտրեց</value></data>
   <data name="Map_Wins" xml:space="preserve"><value>{0}ը հաղթեց</value></data>
   <data name="Map_Draw" xml:space="preserve"><value>Ոչ-ոքի</value></data>
-  <data name="Lobby_NeedFour" xml:space="preserve"><value>Անհրաժեշտ է առնվազն 4 խաղացող։</value></data>
   <data name="Map_Team0" xml:space="preserve"><value>Կապույտ թիմ</value></data>
   <data name="Map_Team1" xml:space="preserve"><value>Վարդագույն թիմ</value></data>
   <data name="Map_Team2" xml:space="preserve"><value>Կանաչ թիմ</value></data>
@@ -979,4 +978,32 @@
   <data name="Map_D_shengavit" xml:space="preserve"><value>Շենգավիթ</value></data>
   <data name="Map_D_malatia" xml:space="preserve"><value>Մալաթիա-Սեբաստիա</value></data>
   <data name="Map_WaitingHost" xml:space="preserve"><value>Սպասում ենք, որ սենյակի տերը շարունակի…</value></data>
+  <data name="Sabotage_Game" xml:space="preserve"><value>Սաբոտաժ</value></data>
+  <data name="Tile_sabotage" xml:space="preserve"><value>Թիմային վիկտորինա․ մետաղադրամներով խանգարեք մյուսներին</value></data>
+  <data name="Sabotage_Line" xml:space="preserve"><value>Թիմերի համար․ ամեն ռաունդ յուրաքանչյուր թիմ պատասխանում է իր հարցին, ճիշտ պատասխանը բերում է 100 մետաղադրամ։ Ռաունդների միջև ծախսեք դրանք մյուսներին խանգարելու կամ վահանի վրա։ Հաղթում է ամենաշատ մետաղադրամ ունեցողը</value></data>
+  <data name="Sabotage_RoundOf" xml:space="preserve"><value>Ռաունդ {0}/{1}</value></data>
+  <data name="Sabotage_HalfTime" xml:space="preserve"><value>Կես ժամանակ</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>20-ի փոխարեն 10 վայրկյան</value></data>
+  <data name="Sabotage_Flip" xml:space="preserve"><value>Գլխիվայր</value></data>
+  <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Նրանց էկրանը շուռ է գալիս</value></data>
+  <data name="Sabotage_Shuffle" xml:space="preserve"><value>Խառնաշփոթ</value></data>
+  <data name="Sabotage_Shuffle_Desc" xml:space="preserve"><value>Պատասխաններն անընդհատ տեղերը փոխում են</value></data>
+  <data name="Sabotage_Fog" xml:space="preserve"><value>Մառախուղ</value></data>
+  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Պատասխանները հայտնվում են մեկ-մեկ</value></data>
+  <data name="Sabotage_Steal" xml:space="preserve"><value>Գողություն</value></data>
+  <data name="Sabotage_Steal_Desc" xml:space="preserve"><value>Եթե ճիշտ պատասխանեն, մետաղադրամները ձերն են</value></data>
+  <data name="Sabotage_Shield" xml:space="preserve"><value>Վահան</value></data>
+  <data name="Sabotage_Shield_Desc" xml:space="preserve"><value>Պաշտպանում է ձեր դեմ բոլոր սաբոտաժներից</value></data>
+  <data name="Sabotage_Shop" xml:space="preserve"><value>Խանութ</value></data>
+  <data name="Sabotage_Against" xml:space="preserve"><value>Ո՞ւմ դեմ</value></data>
+  <data name="Sabotage_Pass" xml:space="preserve"><value>Բաց թողնել</value></data>
+  <data name="Sabotage_Chosen" xml:space="preserve"><value>Ձեր թիմի ընտրությունը՝ {0}</value></data>
+  <data name="Sabotage_Passed" xml:space="preserve"><value>Ձեր թիմը խնայում է մետաղադրամները</value></data>
+  <data name="Sabotage_Decided" xml:space="preserve"><value>Ընտրել են՝ {0}/{1} թիմ</value></data>
+  <data name="Sabotage_StartRound" xml:space="preserve"><value>Սկսել ռաունդը</value></data>
+  <data name="Sabotage_Blocked" xml:space="preserve"><value>կասեցվեց</value></data>
+  <data name="Sabotage_OnYou" xml:space="preserve"><value>Ձեզ խանգարում են</value></data>
+  <data name="Sabotage_WaitOthers" xml:space="preserve"><value>Սպասում ենք մյուս թիմերին…</value></data>
+  <data name="Sabotage_Stolen" xml:space="preserve"><value>Ճիշտ էր, բայց մետաղադրամները գողացան</value></data>
+  <data name="Sabotage_ShopHint" xml:space="preserve"><value>Մեկ սաբոտաժ հաջորդ ռաունդի համար, կամ պահեք մետաղադրամները</value></data>
 </root>

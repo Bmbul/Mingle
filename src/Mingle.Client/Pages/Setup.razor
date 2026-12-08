@@ -336,6 +336,19 @@
         </div>
     </section>
     }
+    @if (sabotageGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Odd_Rounds"]</h2>
+        <div class="chips">
+            @foreach (var count in new[] { 8, 10, 12 })
+            {
+                var c = count;
+                <button class="chip @(sabotageRounds == c ? "on" : "")" aria-pressed="@(sabotageRounds == c ? "true" : "false")" @onclick="() => sabotageRounds = c">@c</button>
+            }
+        </div>
+    </section>
+    }
     @if (mapGame)
     {
     <section class="stack">
@@ -426,7 +439,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -561,6 +574,9 @@
     /// <summary>«Գրավիր Երևանը»: teams fight over Yerevan's districts with quiz questions.</summary>
     private bool mapGame => game == "map";
     private int mapTurns = 6;
+    /// <summary>«Սաբոտաժ»: a team quiz where coins buy sabotages against the other teams.</summary>
+    private bool sabotageGame => game == "sabotage";
+    private int sabotageRounds = 10;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -590,7 +606,7 @@
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
            ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
-           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game")]
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -610,7 +626,7 @@
     }
 
     /// <summary>The kind of deck the chosen game plays.</summary>
-    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : meYouGame ? DeckStyle.MeYou : pickGame ? DeckStyle.Pick : codeGame ? DeckStyle.Code : mapGame ? DeckStyle.Quiz : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
+    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : meYouGame ? DeckStyle.MeYou : pickGame ? DeckStyle.Pick : codeGame ? DeckStyle.Code : mapGame || sabotageGame ? DeckStyle.Quiz : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
     private bool storyBlind = true;
     private bool storyLong;
     private string storyTheme = "random";
@@ -722,6 +738,7 @@
             else if (pickGame) parts.Add(T["Pick_Line"]);
             else if (codeGame) parts.Add(T["Code_Line"]);
             else if (mapGame) parts.Add(T["Map_Line"]);
+            else if (sabotageGame) parts.Add(T["Sabotage_Line"]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
             else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
@@ -749,11 +766,11 @@
         // A bomb round keeps one card until it goes off, so a sentence to finish does not fit; categories do.
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
-        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame || meYouGame || pickGame || codeGame || mapGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
+        : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
         : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
         : deck.CountReadableBy(TableLanguages);
 
-    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame || codeGame || mapGame
+    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame
         ? decks.Where(d => deckIds.Contains(d.Id)).Sum(Readable)
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
@@ -863,7 +880,8 @@
                 mirrorGame ? new MirrorSettings(mirrorLaps) : null, auctionGame ? new AuctionSettings(auctionLots) : null,
                 closestGame ? new ClosestSettings(closestCards) : null, higherGame ? new HigherSettings(higherTraits, higherDifference, higherFirstOpen) : null,
                 meYouGame ? new MeYouSettings(cardCount) : null, pickGame ? new PickSettings(cfg.PickDeal, cfg.PickKeep) : null,
-                codeGame ? new CodeSettings() : null, mapGame ? new MapSettings(mapTurns) : null, Couple);
+                codeGame ? new CodeSettings() : null, mapGame ? new MapSettings(mapTurns) : null,
+                sabotageGame ? new SabotageSettings(sabotageRounds) : null, Couple);
             if (ForRoom)
             {
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.

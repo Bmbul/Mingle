@@ -968,7 +968,6 @@
   <data name="Map_NoAnswer" xml:space="preserve"><value>Нет ответа команды: голоса разделились или никто не выбрал</value></data>
   <data name="Map_Wins" xml:space="preserve"><value>{0} побеждает!</value></data>
   <data name="Map_Draw" xml:space="preserve"><value>Ничья!</value></data>
-  <data name="Lobby_NeedFour" xml:space="preserve"><value>Нужно минимум четыре игрока.</value></data>
   <data name="Map_Team0" xml:space="preserve"><value>Синяя команда</value></data>
   <data name="Map_Team1" xml:space="preserve"><value>Розовая команда</value></data>
   <data name="Map_Team2" xml:space="preserve"><value>Зелёная команда</value></data>
@@ -990,4 +989,32 @@
   <data name="Map_D_shengavit" xml:space="preserve"><value>Шенгавит</value></data>
   <data name="Map_D_malatia" xml:space="preserve"><value>Малатия-Себастия</value></data>
   <data name="Map_WaitingHost" xml:space="preserve"><value>Ждём, когда хозяин комнаты продолжит…</value></data>
+  <data name="Sabotage_Game" xml:space="preserve"><value>Саботаж</value></data>
+  <data name="Tile_sabotage" xml:space="preserve"><value>Командная викторина: тратьте монеты, чтобы мешать другим</value></data>
+  <data name="Sabotage_Line" xml:space="preserve"><value>Для команд: в каждом раунде каждая команда отвечает на свой вопрос, верный ответ приносит 100 монет. Между раундами тратьте монеты на саботаж против других или на щит. Побеждает тот, у кого больше монет</value></data>
+  <data name="Sabotage_RoundOf" xml:space="preserve"><value>Раунд {0} из {1}</value></data>
+  <data name="Sabotage_HalfTime" xml:space="preserve"><value>Полвремени</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>10 секунд вместо 20</value></data>
+  <data name="Sabotage_Flip" xml:space="preserve"><value>Вверх ногами</value></data>
+  <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Их экран переворачивается</value></data>
+  <data name="Sabotage_Shuffle" xml:space="preserve"><value>Перемешка</value></data>
+  <data name="Sabotage_Shuffle_Desc" xml:space="preserve"><value>Ответы постоянно меняются местами</value></data>
+  <data name="Sabotage_Fog" xml:space="preserve"><value>Туман</value></data>
+  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Ответы появляются по одному</value></data>
+  <data name="Sabotage_Steal" xml:space="preserve"><value>Кража</value></data>
+  <data name="Sabotage_Steal_Desc" xml:space="preserve"><value>Если ответят верно, монеты ваши</value></data>
+  <data name="Sabotage_Shield" xml:space="preserve"><value>Щит</value></data>
+  <data name="Sabotage_Shield_Desc" xml:space="preserve"><value>Защищает от всех саботажей</value></data>
+  <data name="Sabotage_Shop" xml:space="preserve"><value>Магазин</value></data>
+  <data name="Sabotage_Against" xml:space="preserve"><value>Против кого?</value></data>
+  <data name="Sabotage_Pass" xml:space="preserve"><value>Пропустить</value></data>
+  <data name="Sabotage_Chosen" xml:space="preserve"><value>Выбор вашей команды: {0}</value></data>
+  <data name="Sabotage_Passed" xml:space="preserve"><value>Ваша команда бережёт монеты</value></data>
+  <data name="Sabotage_Decided" xml:space="preserve"><value>Выбрали команд: {0}/{1}</value></data>
+  <data name="Sabotage_StartRound" xml:space="preserve"><value>Начать раунд</value></data>
+  <data name="Sabotage_Blocked" xml:space="preserve"><value>заблокировано</value></data>
+  <data name="Sabotage_OnYou" xml:space="preserve"><value>Вам мешают!</value></data>
+  <data name="Sabotage_WaitOthers" xml:space="preserve"><value>Ждём другие команды…</value></data>
+  <data name="Sabotage_Stolen" xml:space="preserve"><value>Верно, но монеты украли</value></data>
+  <data name="Sabotage_ShopHint" xml:space="preserve"><value>Один саботаж на следующий раунд, или сберегите монеты</value></data>
 </root>
