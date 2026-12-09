@@ -1438,3 +1438,4 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .tun-traitor p { margin: 0; }
 .tun-alert { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 90, 95, 0.18); border: 2px solid #FF5A5F; font-weight: 700; text-align: center; }
 .tun-vote-line { margin: 0; text-align: center; }
+.profile-answer { width: 100%; padding: 10px 18px; text-align: left; font: inherit; font-weight: 700; color: var(--text); background: var(--surface); cursor: pointer; }

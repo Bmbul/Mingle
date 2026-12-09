@@ -5,7 +5,7 @@
 @inject NavigationManager Nav
 @inject PlayedCards Played
 
-@* The profile: who you are (the name others see, editable; the username, fixed), your decks, friends, and a quiet
+@* The profile: who you are (the name others see, editable; the username, fixed), friends, your decks, and a quiet
    link to settings. A guest signs in or creates an account here. *@
 
 <PageTitle>@T["Account_Title"] · Mingle</PageTitle>
@@ -45,14 +45,15 @@
             <span class="profile-ready-go">@(percent >= 100 ? "" : T["Profile_Finish"])<Icon Name="forward" Size="18" /></span>
         </a>
 
-        <h2 class="label">@T["Decks_Title"]</h2>
-        <DeckList />
-
         <a class="link-row profile-link" href="friends">
             <Icon Name="people" Size="20" />
             <span class="grow">@T["Friends_Title"]</span>
             <Icon Name="forward" Size="20" />
         </a>
+
+        <h2 class="label">@T["Decks_Title"]</h2>
+        <DeckList />
+
         @PlayedRow()
     }
     else
@@ -66,10 +67,12 @@
             @if (signUp)
             {
                 <label class="label" for="acc-email">@T["Account_Email"]</label>
-                <input id="acc-email" class="field" type="email" autocomplete="email" @bind="email" />
+                <input id="acc-email" class="field" type="email" autocomplete="email" @bind="email" aria-invalid="@Bad("email")" aria-describedby="acc-email-error" />
+                @FieldError("email")
                 <label class="label" for="acc-name">@T["Account_Username"]</label>
-                <input id="acc-name" class="field" autocomplete="username" maxlength="24" @bind="username" />
-                <span class="muted small">@T["Account_UsernameHint"]</span>
+                <input id="acc-name" class="field" autocomplete="username" maxlength="24" @bind="username" aria-invalid="@Bad("username")" aria-describedby="acc-name-hint acc-username-error" />
+                <span id="acc-name-hint" class="muted small">@T["Account_UsernameHint"]</span>
+                @FieldError("username")
             }
             else
             {
@@ -77,10 +80,11 @@
                 <input id="acc-login" class="field" autocomplete="username" @bind="login" />
             }
             <label class="label" for="acc-pass">@T["Account_Password"]</label>
-            <input id="acc-pass" class="field" type="password" autocomplete="@(signUp ? "new-password" : "current-password")" @bind="password" />
+            <input id="acc-pass" class="field" type="password" autocomplete="@(signUp ? "new-password" : "current-password")" @bind="password" aria-invalid="@Bad("password")" aria-describedby="acc-password-error" />
             @if (signUp)
             {
                 <span class="muted small">@T["Account_PasswordHint"]</span>
+                @FieldError("password")
             }
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
@@ -135,7 +139,29 @@
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 
-    private void Switch(bool toSignUp) => (signUp, message) = (toSignUp, null);
+    private void Switch(bool toSignUp)
+    {
+        (signUp, message) = (toSignUp, null);
+        fieldErrors.Clear();
+    }
+
+    // Sign-up problems under the field they belong to, all at once: the email, the username, the password.
+    private readonly Dictionary<string, string> fieldErrors = [];
+
+    private static string? FieldOf(string error) => error switch
+    {
+        AccountErrors.BadEmail or AccountErrors.EmailTaken => "email",
+        AccountErrors.BadUsername or AccountErrors.UsernameTaken => "username",
+        AccountErrors.WeakPassword => "password",
+        _ => null,
+    };
+
+    private string Bad(string field) => fieldErrors.ContainsKey(field) ? "true" : "false";
+
+    private RenderFragment FieldError(string field) => @<text>@if (fieldErrors.TryGetValue(field, out var error))
+    {
+        <span id="@($"acc-{field}-error")" class="error-inline small" role="alert">@error</span>
+    }</text>;
 
     private RenderFragment Message() => @<text>@if (message is not null)
     {
@@ -144,6 +170,13 @@
 
     private async Task Submit()
     {
+        fieldErrors.Clear();
+        if (signUp && AccountRules.SignUpProblems(email, username, password) is { Count: > 0 } problems)
+        {
+            foreach (var p in problems) fieldErrors[FieldOf(p)!] = T[$"Account_Error_{p}"];
+            message = null;
+            return;
+        }
         await Run(async () => signUp
             ? await Accounts.RegisterAsync(email, username, password)
             : await Accounts.LoginAsync(login, password), after: () =>
@@ -166,7 +199,9 @@
         try
         {
             var error = await call();
-            (message, failed) = error is null ? (after(), false) : (T[$"Account_Error_{error}"], true);
+            // A sign-up refusal (the email or username taken) goes under its field; anything else below the form.
+            if (signUp && error is not null && FieldOf(error) is { } field) fieldErrors[field] = T[$"Account_Error_{error}"];
+            else (message, failed) = error is null ? (after(), false) : (T[$"Account_Error_{error}"], true);
         }
         catch (HttpRequestException)
         {

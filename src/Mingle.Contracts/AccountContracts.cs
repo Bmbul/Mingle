@@ -37,6 +37,31 @@ public static class AccountErrors
     public const string Locked = "locked";
 }
 
+/// <summary>The sign-up rules, the same on the phone (to show every problem at once) and on the server.</summary>
+public static class AccountRules
+{
+    public const int MinPassword = 8;
+    public const int MinUsername = 3, MaxUsername = 24;
+
+    /// <summary>Letters of any alphabet, digits and . _ -, no spaces: "Ani", "Արման_7".</summary>
+    public static bool IsUsername(string name) =>
+        name.Length is >= MinUsername and <= MaxUsername && name.All(c => char.IsLetterOrDigit(c) || c is '.' or '_' or '-');
+
+    public static bool IsEmail(string email) =>
+        email.Length is > 3 and <= 254 && email.IndexOf('@') is > 0 && email.IndexOf('@') == email.LastIndexOf('@')
+        && email.LastIndexOf('.') > email.IndexOf('@') + 1 && !email.Contains(' ') && !email.EndsWith('.');
+
+    /// <summary>Every problem with a sign-up, as <see cref="AccountErrors"/> codes, in the order of the form.</summary>
+    public static List<string> SignUpProblems(string email, string username, string password)
+    {
+        var problems = new List<string>();
+        if (!IsEmail(email.Trim())) problems.Add(AccountErrors.BadEmail);
+        if (!IsUsername(username.Trim())) problems.Add(AccountErrors.BadUsername);
+        if (password.Length < MinPassword || string.IsNullOrWhiteSpace(password)) problems.Add(AccountErrors.WeakPassword);
+        return problems;
+    }
+}
+
 /// <summary>A refused account call: one of <see cref="AccountErrors"/>.</summary>
 public sealed record AccountError(string Error);
 

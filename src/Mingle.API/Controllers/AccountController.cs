@@ -20,8 +20,8 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     CardPlayStore cardPlays, ProfileStore profiles, TimeProvider clock, ILogger<AccountController> log) : ControllerBase
 {
     public const string Policy = "account";
-    public const int MinPassword = 8;
-    public const int MinUsername = 3, MaxUsername = 24;
+    public const int MinPassword = AccountRules.MinPassword;
+    public const int MaxUsername = AccountRules.MaxUsername;
 
     /// <summary>Sign-ups and sign-ins per address: plenty for people, far too few for guessing passwords.</summary>
     public static void AddLimit(Microsoft.AspNetCore.RateLimiting.RateLimiterOptions options) =>
@@ -40,9 +40,7 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     {
         var email = body.Email?.Trim() ?? "";
         var username = body.Username?.Trim() ?? "";
-        if (!IsEmail(email)) return Refuse(AccountErrors.BadEmail);
-        if (!IsUsername(username)) return Refuse(AccountErrors.BadUsername);
-        if ((body.Password ?? "").Length < MinPassword) return Refuse(AccountErrors.WeakPassword);
+        if (AccountRules.SignUpProblems(email, username, body.Password ?? "") is [var problem, ..]) return Refuse(problem);
         if (await users.FindByEmailAsync(email) is not null) return Refuse(AccountErrors.EmailTaken);
         if (await users.FindByNameAsync(username) is not null) return Refuse(AccountErrors.UsernameTaken);
 
@@ -190,14 +188,6 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         new(a.Id.ToString(), a.UserName ?? "", a.Email ?? "", a.DisplayName is { Length: > 0 } n ? n : a.UserName ?? "");
 
     private BadRequestObjectResult Refuse(string error) => BadRequest(new AccountError(error));
-
-    /// <summary>Letters of any alphabet, digits and . _ -, no spaces: "Ani", "Արման_7".</summary>
-    public static bool IsUsername(string name) =>
-        name.Length is >= MinUsername and <= MaxUsername && name.All(c => char.IsLetterOrDigit(c) || c is '.' or '_' or '-');
-
-    public static bool IsEmail(string email) =>
-        email.Length is > 3 and <= 254 && email.IndexOf('@') is > 0 && email.IndexOf('@') == email.LastIndexOf('@')
-        && email.LastIndexOf('.') > email.IndexOf('@') + 1 && !email.Contains(' ') && !email.EndsWith('.');
 
     /// <summary>Identity's refusals, in our few words.</summary>
     private static string ErrorFor(IdentityResult result)

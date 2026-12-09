@@ -3,15 +3,16 @@
 @inject AccountService Accounts
 @inject NavigationManager Nav
 
-@* "About you": one quick question per screen, answered with taps and saved as you go; every one can be skipped. The
-   answers (no names) help the AI write cards that fit the players in a room. *@
+@* "About you": one quick question per screen, answered with taps and saved as you go; every one can be skipped. Once
+   all are answered, it opens on the list of answers instead, and a tap changes one. The answers (no names) help the
+   AI write cards that fit the players in a room. *@
 
 <PageTitle>@T["Profile_About"] · Mingle</PageTitle>
 
 <header class="top">
     <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     <h1 class="h1 grow">@T["Profile_About"]</h1>
-    @if (answers is not null)
+    @if (answers is not null && !overview && !single)
     {
         <span class="muted small">@T["Profile_Step", step + 1, ProfileQuestions.All.Length]</span>
     }
@@ -22,13 +23,34 @@
     {
         <p class="muted center">@T["Online_Connecting"]</p>
     }
+    else if (overview)
+    {
+        <div class="stack-tight">
+            @for (var i = 0; i < ProfileQuestions.All.Length; i++)
+            {
+                var at = i;
+                var question = ProfileQuestions.All[i];
+                var picked = answers.GetValueOrDefault(question.Id) ?? [];
+                <button type="button" class="link-row profile-answer" @onclick="() => Edit(at)">
+                    <span class="grow stack-tight">
+                        <span class="muted small">@T[$"Profile_{question.Id}"]</span>
+                        <span>@(picked.Count == 0 ? "—" : string.Join(", ", picked.Select(o => T[$"Profile_{question.Id}_{o}"])))</span>
+                    </span>
+                    <Icon Name="forward" Size="18" />
+                </button>
+            }
+        </div>
+    }
     else
     {
         var q = ProfileQuestions.All[step];
         var picked = answers.GetValueOrDefault(q.Id) ?? [];
-        <div class="profile-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProfileQuestions.Percent(answers)">
-            <span style="width:@(100 * (step + 1) / ProfileQuestions.All.Length)%"></span>
-        </div>
+        @if (!single)
+        {
+            <div class="profile-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@ProfileQuestions.Percent(answers)">
+                <span style="width:@(100 * (step + 1) / ProfileQuestions.All.Length)%"></span>
+            </div>
+        }
         <h2 class="h1">@T[$"Profile_{q.Id}"]</h2>
         <div class="chips" role="group" aria-label="@T[$"Profile_{q.Id}"]">
             @foreach (var option in q.Options)
@@ -43,13 +65,16 @@
     }
 </main>
 
-@if (answers is not null)
+@if (answers is not null && !overview)
 {
-    var last = step == ProfileQuestions.All.Length - 1;
+    var last = single || step == ProfileQuestions.All.Length - 1;
     var answered = answers.ContainsKey(ProfileQuestions.All[step].Id);
     <footer class="foot">
         <div class="row gap">
-            <button class="btn2 grow" disabled="@busy" @onclick="Next">@T["Profile_Skip"]</button>
+            @if (!single)
+            {
+                <button class="btn2 grow" disabled="@busy" @onclick="Next">@T["Profile_Skip"]</button>
+            }
             <button class="btn grow" disabled="@(busy || !answered)" @onclick="Next">@T[last ? "Profile_Done" : "Facts_Next"]</button>
         </div>
     </footer>
@@ -59,6 +84,9 @@
     private Dictionary<string, List<string>>? answers;
     private int step;
     private bool busy;
+    // Everything answered: the list of answers; a tap there changes just that one (single), then back to the list.
+    private bool overview;
+    private bool single;
 
     protected override async Task OnInitializedAsync()
     {
@@ -72,6 +100,7 @@
         // Pick up where they left off: the first question not answered yet.
         var open = ProfileQuestions.All.ToList().FindIndex(q => !answers.ContainsKey(q.Id));
         step = open < 0 ? 0 : open;
+        overview = open < 0;
     }
 
     private void Toggle(ProfileQuestion q, string option)
@@ -89,7 +118,10 @@
         busy = true;
         await Accounts.SaveProfileAsync(answers!);
         busy = false;
-        if (step < ProfileQuestions.All.Length - 1) step++;
+        if (single) (overview, single) = (true, false);
+        else if (step < ProfileQuestions.All.Length - 1) step++;
         else Nav.NavigateTo("account");
     }
+
+    private void Edit(int at) => (step, overview, single) = (at, false, true);
 }
