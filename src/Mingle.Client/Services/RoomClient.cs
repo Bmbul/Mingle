@@ -141,6 +141,17 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task NextSabotage() => Send(nameof(IGameHub.NextSabotage));
     public Task BuySabotage(Sabotage? kind, int? target) => Send(nameof(IGameHub.BuySabotage), kind, target);
     public Task CloseSabotageShop() => Send(nameof(IGameHub.CloseSabotageShop));
+    public Task ReadyTunnel() => Send(nameof(IGameHub.ReadyTunnel));
+    public Task BeginTunnel() => Send(nameof(IGameHub.BeginTunnel));
+    public Task PowerTunnel(TraitorPower kind, string targetId) => Send(nameof(IGameHub.PowerTunnel), kind, targetId);
+    public Task RecruitTunnel(string targetId) => Send(nameof(IGameHub.RecruitTunnel), targetId);
+    public Task GuessTunnel(string targetId) => Send(nameof(IGameHub.GuessTunnel), targetId);
+    public Task CheckTunnel(string targetId) => Send(nameof(IGameHub.CheckTunnel), targetId);
+    public Task ChooseTunnel(int door) => Send(nameof(IGameHub.ChooseTunnel), door);
+    public Task TimeUpTunnel() => Send(nameof(IGameHub.TimeUpTunnel));
+    public Task NextTunnel() => Send(nameof(IGameHub.NextTunnel));
+    public Task VoteTunnel(string targetId) => Send(nameof(IGameHub.VoteTunnel), targetId);
+    public Task CloseTunnelVote() => Send(nameof(IGameHub.CloseTunnelVote));
     public Task ChoosePick(ImmutableArray<string> cardIds) => Send(nameof(IGameHub.ChoosePick), cardIds);
     public Task VotePick(string cardId) => Send(nameof(IGameHub.VotePick), cardId);
     public Task BidAuction(int amount) => Send(nameof(IGameHub.BidAuction), amount);

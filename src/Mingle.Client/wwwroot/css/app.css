@@ -1410,3 +1410,31 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 
 /* A friend's invitation floats over any screen, at the top. */
 .invite-toast { position: fixed; top: 8px; left: 8px; right: 8px; max-width: 464px; margin: 0 auto; z-index: 60; background: var(--surface); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+
+/* «Թունելներ»: the role card, the lantern, the clue, the doors and the traitor's panel. */
+.tun-role { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 18px; border-radius: 22px; background: var(--surface); border: 2px solid var(--border-strong); text-align: center; }
+.tun-role.traitor { border-color: #FF5A5F; background: rgba(255, 90, 95, 0.12); }
+.tun-role p { margin: 0; }
+.tun-role-icon { font-size: 48px; line-height: 1; }
+.tun-status { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 0; font-size: 20px; }
+.tun-light { filter: grayscale(1); opacity: 0.35; }
+.tun-light.on { filter: none; opacity: 1; }
+.tun-gold { margin-left: 6px; font-weight: 700; font-size: 14px; }
+.tun-kind { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); text-align: center; font-weight: 700; }
+.tun-clue { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 18px; background: var(--surface); border: 2px solid var(--accent); }
+.tun-clue p { margin: 0; }
+.tun-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tun-door { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 6px; border-radius: 16px 16px 6px 6px; background: var(--surface); border: 2px solid var(--border-strong); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.tun-door:disabled { cursor: default; opacity: 1; }
+.tun-door.on, .tun-door.chosen { border-color: var(--text); background: var(--surface-2); }
+.tun-door.chosen { box-shadow: 0 0 0 3px var(--accent); }
+.tun-door.trap { border-color: #FF5A5F; }
+.tun-door.gold { border-color: #FFD23F; }
+.tun-door.safe { border-color: #3DDC97; }
+.tun-door-icon { font-size: 28px; line-height: 1; }
+.tun-mirror { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); text-align: center; }
+.tun-mirror p { margin: 0; }
+.tun-traitor { padding: 12px 14px; border-radius: 16px; border: 2px dashed #FF5A5F; background: rgba(255, 90, 95, 0.08); }
+.tun-traitor p { margin: 0; }
+.tun-alert { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 90, 95, 0.18); border: 2px solid #FF5A5F; font-weight: 700; text-align: center; }
+.tun-vote-line { margin: 0; text-align: center; }

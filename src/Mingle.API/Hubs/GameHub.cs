@@ -270,6 +270,18 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task BuySabotage(Sabotage? kind, int? target) => Change((room, me) => room.ActOnSabotage(me, g => g.Buy(me, kind, target, room.Now)));
     public Task CloseSabotageShop() => Change((room, me) => room.ActOnSabotage(me, g => { if (g.Stage == SabotageStage.Shop) g.CloseShop(room.Now); }, hostOnly: true));
 
+    public Task ReadyTunnel() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Roles) g.Ready(me, room.Now); }));
+    public Task BeginTunnel() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Roles) g.Begin(room.Now); }, hostOnly: true));
+    public Task PowerTunnel(TraitorPower kind, string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.UsePower(me, kind, targetId ?? "")));
+    public Task RecruitTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Recruit(me, targetId ?? "")));
+    public Task GuessTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Guess(me, targetId ?? "")));
+    public Task CheckTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Check(me, targetId ?? "")));
+    public Task ChooseTunnel(int door) => Change((room, me) => room.ActOnTunnels(me, g => g.Choose(me, door)));
+    public Task TimeUpTunnel() => Change((room, me) => room.ActOnTunnels(me, g => g.TimeUp(room.Now)));
+    public Task NextTunnel() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Reveal) g.Next(room.Now); }, hostOnly: true));
+    public Task VoteTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Vote(me, targetId ?? "")));
+    public Task CloseTunnelVote() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Vote) g.CloseVote(); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

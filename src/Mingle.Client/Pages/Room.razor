@@ -198,7 +198,7 @@ else if (room.Stage == RoomStage.Lobby)
             var tooFew = room.Players.Length < MinPlayers(room);
             // The couple games are for exactly two.
             var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null) && room.Players.Length > 2;
-            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
+            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 3 ? T["Lobby_NeedFour"] : MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
             <button class="btn" disabled="@(tooFew || tooMany || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
         }
         else
@@ -229,6 +229,10 @@ else if (room.Closest is { } closestView)
 else if (room.MeYou is { } meYouView)
 {
     <MeYouRoom Room="room" MeYou="meYouView" OnHome="LeaveRoom" />
+}
+else if (room.Tunnels is { } tunnelView)
+{
+    <TunnelRoom Room="room" Game="tunnelView" OnHome="LeaveRoom" />
 }
 else if (room.Sabotage is { } sabotageView)
 {
@@ -402,6 +406,7 @@ else if (room.Summary is { } summary)
         : room.Settings.CodeGame is not null ? "code"
         : room.Settings.Map is not null ? "map"
         : room.Settings.Sabotage is not null ? "sabotage"
+        : room.Settings.Tunnels is not null ? "tunnels"
         : room.Settings.Auction is not null ? "auction"
         : room.Settings.Match is not null ? "match"
         : "questions")!;
@@ -467,6 +472,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Auction is not null ? AuctionGame.MinPlayers
         : room.Settings.Map is not null ? MapGame.MinPlayers
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
+        : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : Game.MinPlayers;
 
     private static Lang[] RoomLanguages(RoomView room) => [.. room.Players.Select(p => p.Lang).Distinct()];

@@ -1017,4 +1017,90 @@
   <data name="Sabotage_WaitOthers" xml:space="preserve"><value>Ждём другие команды…</value></data>
   <data name="Sabotage_Stolen" xml:space="preserve"><value>Верно, но монеты украли</value></data>
   <data name="Sabotage_ShopHint" xml:space="preserve"><value>Один саботаж на следующий раунд, или сберегите монеты</value></data>
+  <data name="Lobby_NeedFour" xml:space="preserve"><value>Нужно минимум четыре игрока.</value></data>
+  <data name="Tunnels_Game" xml:space="preserve"><value>Тоннели</value></data>
+  <data name="Tile_tunnels" xml:space="preserve"><value>Выберитесь из тоннелей: среди вас предатель</value></data>
+  <data name="Tunnels_Line" xml:space="preserve"><value>Для 4–10 человек в одной комнате: пройдите тоннели до выхода, пока не погас фонарь. Несколько игроков получают тайную подсказку о дверях, ведущий выбирает дверь. Тайные предатели видят всю карту и врут. У выхода вычислите предателя</value></data>
+  <data name="Tunnels_Rooms" xml:space="preserve"><value>Комнат до выхода</value></data>
+  <data name="Tunnels_RoomOf" xml:space="preserve"><value>Комната {0} из {1}</value></data>
+  <data name="Tunnels_YouTraitor" xml:space="preserve"><value>Ты предатель</value></data>
+  <data name="Tunnels_YouTraitorGoal" xml:space="preserve"><value>Заводи группу в ловушки и не попадись. Ты видишь всю карту: ври о своей подсказке и пользуйся своими ходами.</value></data>
+  <data name="Tunnels_YouExplorer" xml:space="preserve"><value>Ты исследователь</value></data>
+  <data name="Tunnels_YouExplorerGoal" xml:space="preserve"><value>Доберитесь до выхода, пока горит фонарь, и вычислите предателя. Некоторые подсказки ложные, даже у честных игроков.</value></data>
+  <data name="Tunnels_Partners" xml:space="preserve"><value>Предатели: {0}</value></data>
+  <data name="Tunnels_Ready" xml:space="preserve"><value>Готово</value></data>
+  <data name="Tunnels_ReadyCount" xml:space="preserve"><value>Готовы: {0}/{1}</value></data>
+  <data name="Tunnels_StartNow" xml:space="preserve"><value>Начать сейчас</value></data>
+  <data name="Tunnels_Leader" xml:space="preserve"><value>Ведущий: {0}</value></data>
+  <data name="Tunnels_YouLead" xml:space="preserve"><value>В этой комнате ведёшь ты: выслушай всех и выбери дверь</value></data>
+  <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Тёмная комната: подсказок нет, доверься чутью</value></data>
+  <data name="Tunnels_Kind_TwoTraps" xml:space="preserve"><value>💀 Две ловушки: безопасна только одна дверь</value></data>
+  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Тоннель рушится: 30 секунд на выбор</value></data>
+  <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Зеркальная комната: ведущий тайно проверяет подсказку одного игрока</value></data>
+  <data name="Tunnels_YourClue" xml:space="preserve"><value>Твоя подсказка</value></data>
+  <data name="Tunnels_NoClue" xml:space="preserve"><value>В этой комнате у тебя нет подсказки: слушай и суди</value></data>
+  <data name="Tunnels_Map" xml:space="preserve"><value>Ты видишь, что за дверями: это видят только предатели</value></data>
+  <data name="Tunnels_Door0" xml:space="preserve"><value>Левая</value></data>
+  <data name="Tunnels_Door1" xml:space="preserve"><value>Средняя</value></data>
+  <data name="Tunnels_Door2" xml:space="preserve"><value>Правая</value></data>
+  <data name="Tunnels_Safe" xml:space="preserve"><value>Безопасно</value></data>
+  <data name="Tunnels_Gold" xml:space="preserve"><value>Золото</value></data>
+  <data name="Tunnels_Trap" xml:space="preserve"><value>Ловушка</value></data>
+  <data name="Tunnels_Open0" xml:space="preserve"><value>Открыть левую дверь</value></data>
+  <data name="Tunnels_Open1" xml:space="preserve"><value>Открыть среднюю дверь</value></data>
+  <data name="Tunnels_Open2" xml:space="preserve"><value>Открыть правую дверь</value></data>
+  <data name="Tunnels_PickDoor" xml:space="preserve"><value>Выбери дверь</value></data>
+  <data name="Tunnels_Out_Trap" xml:space="preserve"><value>💀 Ловушка! Фонарь тускнеет</value></data>
+  <data name="Tunnels_Out_Gold" xml:space="preserve"><value>🪙 Золото!</value></data>
+  <data name="Tunnels_Out_Safe" xml:space="preserve"><value>✅ Безопасно, идём дальше</value></data>
+  <data name="Tunnels_Out_Dark" xml:space="preserve"><value>Фонарь погас…</value></data>
+  <data name="Tunnels_Cut" xml:space="preserve"><value>✂️ Перерезать</value></data>
+  <data name="Tunnels_Cut_Desc" xml:space="preserve"><value>В следующей комнате останется без подсказки</value></data>
+  <data name="Tunnels_Poison" xml:space="preserve"><value>☠️ Отравить</value></data>
+  <data name="Tunnels_Poison_Desc" xml:space="preserve"><value>Следующая подсказка будет ложной, и он(а) не узнает</value></data>
+  <data name="Tunnels_PowerHint" xml:space="preserve"><value>Твой ход на следующую комнату (один за комнату)</value></data>
+  <data name="Tunnels_PowerUsed" xml:space="preserve"><value>Сделано: {0} → {1}</value></data>
+  <data name="Tunnels_Recruit" xml:space="preserve"><value>🗡 Переманить исследователя (один раз)</value></data>
+  <data name="Tunnels_Recruited" xml:space="preserve"><value>Тебя переманили: теперь ты на стороне предателей. Веди их в ловушки!</value></data>
+  <data name="Tunnels_Guess" xml:space="preserve"><value>Угадай, кого проверит ведущий: угадаешь — зеркало разобьётся</value></data>
+  <data name="Tunnels_MirrorPick" xml:space="preserve"><value>Зеркало на…</value></data>
+  <data name="Tunnels_MirrorWait" xml:space="preserve"><value>Ведущий смотрит в зеркало…</value></data>
+  <data name="Tunnels_MirrorUsed" xml:space="preserve"><value>Зеркало: {0} → {1}</value></data>
+  <data name="Tunnels_MirrorBroke" xml:space="preserve"><value>Предатель угадал: зеркало разбилось!</value></data>
+  <data name="Tunnels_Seen_Real" xml:space="preserve"><value>Настоящая подсказка была у игрока {0}</value></data>
+  <data name="Tunnels_Seen_False" xml:space="preserve"><value>Ложная подсказка была у игрока {0}</value></data>
+  <data name="Tunnels_Seen_None" xml:space="preserve"><value>У игрока {0} не было подсказки</value></data>
+  <data name="Tunnels_SeenOnly" xml:space="preserve"><value>Это видишь только ты: рассказывать или нет — решать тебе</value></data>
+  <data name="Tunnels_VoteTitle" xml:space="preserve"><value>У выхода: кто был предателем?</value></data>
+  <data name="Tunnels_Voted" xml:space="preserve"><value>Проголосовали: {0}/{1}</value></data>
+  <data name="Tunnels_CloseVote" xml:space="preserve"><value>Завершить голосование</value></data>
+  <data name="Tunnels_ExplorersWon" xml:space="preserve"><value>Исследователи победили!</value></data>
+  <data name="Tunnels_TraitorsWon" xml:space="preserve"><value>Предатели победили!</value></data>
+  <data name="Tunnels_WasTraitor" xml:space="preserve"><value>Предателями были: {0}</value></data>
+  <data name="Tunnels_Accused" xml:space="preserve"><value>Больше всего голосов: {0}</value></data>
+  <data name="Tunnels_NoAccused" xml:space="preserve"><value>Голоса разделились: никого не поймали</value></data>
+  <data name="Tunnels_Escaped" xml:space="preserve"><value>Выбрались с {0} 🪙</value></data>
+  <data name="Tunnels_Clue_NotTrap_0" xml:space="preserve"><value>Левая дверь — не ловушка</value></data>
+  <data name="Tunnels_Clue_NotTrap_1" xml:space="preserve"><value>Средняя дверь — не ловушка</value></data>
+  <data name="Tunnels_Clue_NotTrap_2" xml:space="preserve"><value>Правая дверь — не ловушка</value></data>
+  <data name="Tunnels_Clue_GoldAt_0" xml:space="preserve"><value>Золото за левой дверью</value></data>
+  <data name="Tunnels_Clue_GoldAt_1" xml:space="preserve"><value>Золото за средней дверью</value></data>
+  <data name="Tunnels_Clue_GoldAt_2" xml:space="preserve"><value>Золото за правой дверью</value></data>
+  <data name="Tunnels_Clue_TrapSide" xml:space="preserve"><value>Ловушка за одной из боковых дверей</value></data>
+  <data name="Tunnels_Clue_TrapMiddle" xml:space="preserve"><value>Ловушка за средней дверью</value></data>
+  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>Золото прямо рядом с ловушкой</value></data>
+  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>Золото и ловушка не рядом</value></data>
+  <data name="Tunnels_Clue_TrapLeftOfGold" xml:space="preserve"><value>Ловушка левее золота</value></data>
+  <data name="Tunnels_Clue_TrapRightOfGold" xml:space="preserve"><value>Ловушка правее золота</value></data>
+  <data name="Tunnels_Clue_OneWrong" xml:space="preserve"><value>Одна из подсказок в этой комнате ложная</value></data>
+  <data name="Tunnels_Clue_AllTrue" xml:space="preserve"><value>Все подсказки в этой комнате правдивы</value></data>
+  <data name="Tunnels_Clue_Count" xml:space="preserve"><value>В этой комнате роздано подсказок: {0}</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_0" xml:space="preserve"><value>Ни у кого нет подсказки про левую дверь</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_1" xml:space="preserve"><value>Ни у кого нет подсказки про среднюю дверь</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_2" xml:space="preserve"><value>Ни у кого нет подсказки про правую дверь</value></data>
+  <data name="Tunnels_Clue_HasClue" xml:space="preserve"><value>Настоящая подсказка в этой комнате есть у игрока {0}</value></data>
+  <data name="Tunnels_Clue_NoClue" xml:space="preserve"><value>У игрока {0} в этой комнате нет подсказки</value></data>
+  <data name="Tunnels_Clue_NotTraitor" xml:space="preserve"><value>Не предатель: {0}</value></data>
+  <data name="Tunnels_Clue_OneOfTwo" xml:space="preserve"><value>Один из этих двоих — предатель: {0}, {1}</value></data>
+  <data name="Tunnels_WasTraitor1" xml:space="preserve"><value>Предатель: {0}</value></data>
 </root>

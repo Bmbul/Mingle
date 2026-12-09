@@ -45,6 +45,7 @@ public static class GameCatalog
         new("code", "Code_Game", "lock", Violet, "2", Phone: false, Online: true),
         new("map", "Map_Game", "flag", Coral, "2+", Phone: false, Online: true),
         new("sabotage", "Sabotage_Game", "bomb", Pink, "2+", Phone: false, Online: true),
+        new("tunnels", "Tunnels_Game", "door", Violet, "4+", Phone: false, Online: true),
     ];
 
     public static GameInfo? Find(string? id) => All.FirstOrDefault(g => g.Id == id);
@@ -83,7 +84,7 @@ public static class GameCatalog
     private static readonly string[] GroupPhone =
         ["handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
-        ["map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+        ["tunnels", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
     /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>

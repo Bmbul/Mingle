@@ -1,0 +1,385 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Թունելներ» in an online room: the group crawls to the exit, room by room; a few players get a private clue, the
+   secret traitors see the whole map, and the leader picks the door. Played by talking: the phone only shows your
+   role, your clue and (for the leader) the doors. *@
+@{
+    var view = Game;
+    var host = Room.YouAreHost;
+    var leading = view.LeaderId == Room.YouId;
+}
+
+@if (view.Stage == TunnelStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="tunnels" Title="@T[view.TraitorsWon == true ? "Tunnels_TraitorsWon" : "Tunnels_ExplorersWon"]" />
+        <section class="card stack-tight">
+            <p class="h2">@T[view.Traitors.Length == 1 ? "Tunnels_WasTraitor1" : "Tunnels_WasTraitor", Names(view.Traitors)]</p>
+            @if (view.Lantern == 0)
+            {
+                <p>@T["Tunnels_Out_Dark"]</p>
+            }
+            else
+            {
+                <p>@(view.Accused is { } a ? T["Tunnels_Accused", NameOf(a)] : T["Tunnels_NoAccused"])</p>
+                <p class="muted">@T["Tunnels_Escaped", view.Gold]</p>
+            }
+        </section>
+        @if (!view.Votes.IsEmpty)
+        {
+            <section class="stack-tight">
+                @foreach (var (voter, target) in view.Votes)
+                {
+                    <p class="tun-vote-line">@NameOf(voter) → @NameOf(target)</p>
+                }
+            </section>
+        }
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else if (view.Stage == TunnelStage.Roles)
+{
+    var ready = view.ReadyIds.Contains(Room.YouId);
+    @Header(view)
+    <main class="main">
+        <section class="tun-role @(view.Traitor ? "traitor" : "")">
+            <span class="tun-role-icon" aria-hidden="true">@(view.Traitor ? "🗡" : "🏮")</span>
+            <h1 class="h1">@T[view.Traitor ? "Tunnels_YouTraitor" : "Tunnels_YouExplorer"]</h1>
+            <p>@T[view.Traitor ? "Tunnels_YouTraitorGoal" : "Tunnels_YouExplorerGoal"]</p>
+            @if (view.Traitor && view.Traitors.Length > 1)
+            {
+                <p class="h2">@T["Tunnels_Partners", Names(view.Traitors)]</p>
+            }
+        </section>
+        <p class="muted center" role="status">@T["Tunnels_ReadyCount", view.ReadyIds.Length, Room.Players.Length]</p>
+    </main>
+    <footer class="foot">
+        <div class="row gap">
+            @if (host)
+            {
+                <button class="btn2 grow" @onclick="Rooms.BeginTunnel">@T["Tunnels_StartNow"]</button>
+            }
+            <button class="btn grow" disabled="@ready" @onclick="Rooms.ReadyTunnel">@T["Tunnels_Ready"]</button>
+        </div>
+    </footer>
+}
+else
+{
+    @Header(view)
+    <main class="main">
+        <p class="tun-status" aria-label="@($"{view.Lantern}/{TunnelGame.Lights}")">
+            @for (var i = 0; i < TunnelGame.Lights; i++)
+            {
+                <span class="tun-light @(i < view.Lantern ? "on" : "")">🏮</span>
+            }
+            <span class="tun-gold">@view.Gold 🪙</span>
+        </p>
+        @if (view.Stage == TunnelStage.Vote)
+        {
+            <h1 class="h1">@T["Tunnels_VoteTitle"]</h1>
+            <div class="chips">
+                @foreach (var p in Room.Players.Where(p => p.Id != Room.YouId))
+                {
+                    var id = p.Id;
+                    <button class="chip @(view.MyVote == id ? "on" : "")" aria-pressed="@(view.MyVote == id ? "true" : "false")" @onclick="() => Rooms.VoteTunnel(id)">@p.Name</button>
+                }
+            </div>
+            <p class="muted center" role="status">@T["Tunnels_Voted", view.VotedIds.Length, Room.Players.Length]</p>
+        }
+        else
+        {
+            @if (view.JustRecruited)
+            {
+                <p class="tun-alert" role="alert">@T["Tunnels_Recruited"]</p>
+            }
+            @if (view.Kind != RoomKind.Normal)
+            {
+                <p class="tun-kind">@T[$"Tunnels_Kind_{view.Kind}"]</p>
+            }
+            @if (view.Stage == TunnelStage.Talk)
+            {
+                <p class="h2 center">@(leading ? T["Tunnels_YouLead"] : T["Tunnels_Leader", NameOf(view.LeaderId)])</p>
+                @if (view.SecondsLeft is not null)
+                {
+                    <p class="map-timer @(Hurry ? "low" : "")" aria-live="off">@SecondsLeft</p>
+                }
+                <section class="tun-clue">
+                    @if (view.MyClue is { } clue)
+                    {
+                        <span class="label">@T["Tunnels_YourClue"]</span>
+                        <p class="h2">@ClueText(clue)</p>
+                    }
+                    else
+                    {
+                        <p class="muted">@T[view.Kind == RoomKind.Dark ? "Tunnels_Kind_Dark" : "Tunnels_NoClue"]</p>
+                    }
+                </section>
+                @Mirror(view, leading)
+                @if (view.Traitor)
+                {
+                    @TraitorPanel(view)
+                }
+                @Doors(view, leading)
+            }
+            else
+            {
+                <p class="map-outcome">@Outcome(view)</p>
+                @Doors(view, false)
+                @Mirror(view, leading)
+            }
+        }
+    </main>
+    @if (view.Stage == TunnelStage.Talk && leading)
+    {
+        <footer class="foot">
+            <button class="btn" disabled="@(door is null || (view.Kind == RoomKind.Mirror && view.MirrorTarget is null))" @onclick="Open">
+                @(door is { } d ? T[$"Tunnels_Open{d}"] : T["Tunnels_PickDoor"])
+            </button>
+        </footer>
+    }
+    else if (view.Stage == TunnelStage.Reveal || view.Stage == TunnelStage.Vote)
+    {
+        <footer class="foot">
+            @if (host)
+            {
+                <button class="btn" @onclick="() => view.Stage == TunnelStage.Vote ? Rooms.CloseTunnelVote() : Rooms.NextTunnel()">
+                    @T[view.Stage == TunnelStage.Vote ? "Tunnels_CloseVote" : "Facts_Next"]
+                </button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public TunnelView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    private int? door;
+    /// <summary>The traitor's move being set up: which power, or the recruit (null kind).</summary>
+    private string? arming;
+    private string? step;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private bool Hurry => SecondsLeft <= 5;
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // A new room or stage: forget the door picked here, restart the collapse clock from the server's.
+        var now = $"{Game.Room}/{Game.Stage}";
+        if (now == step) return;
+        step = now;
+        door = null;
+        arming = null;
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage != TunnelStage.Talk || Game.SecondsLeft is null) return;
+        StateHasChanged();
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpTunnel();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private RenderFragment Header(TunnelView view) => __builder =>
+    {
+    <header class="top spread">
+        <span class="muted">@(view.Room == 0 ? T["Tunnels_Game"] : T["Tunnels_RoomOf", view.Room, view.Rooms])</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    };
+
+    private RenderFragment Doors(TunnelView view, bool picking) => __builder =>
+    {
+        <div class="tun-doors" role="group">
+            @for (var i = 0; i < 3; i++)
+            {
+                var d = i;
+                DoorKind? behind = view.Map.IsEmpty ? null : view.Map[d];
+                var css = $"tun-door{(door == d && picking ? " on" : "")}{(view.Chosen == d ? " chosen" : "")}{(behind is { } k ? " " + k.ToString().ToLowerInvariant() : "")}";
+                <button type="button" class="@css" disabled="@(!picking)" aria-pressed="@(door == d ? "true" : "false")" @onclick="() => door = d">
+                    <span class="tun-door-icon" aria-hidden="true">@(behind switch { DoorKind.Trap => "💀", DoorKind.Gold => "🪙", DoorKind.Safe => "✅", _ => "🚪" })</span>
+                    <span>@T[$"Tunnels_Door{d}"]</span>
+                    @if (behind is { } b)
+                    {
+                        <span class="small">@T[$"Tunnels_{b}"]</span>
+                    }
+                </button>
+            }
+        </div>
+        @if (view.Traitor && view.Stage == TunnelStage.Talk)
+        {
+            <p class="muted small center">@T["Tunnels_Map"]</p>
+        }
+    };
+
+    private RenderFragment Mirror(TunnelView view, bool leading) => __builder =>
+    {
+        @if (view.Kind == RoomKind.Mirror)
+        {
+            @if (view.MirrorTarget is null && view.Stage == TunnelStage.Talk)
+            {
+                @if (leading)
+                {
+                    <section class="stack">
+                        <h2 class="label">@T["Tunnels_MirrorPick"]</h2>
+                        <div class="chips">
+                            @foreach (var p in Room.Players.Where(p => p.Id != Room.YouId))
+                            {
+                                var id = p.Id;
+                                <button class="chip" @onclick="() => Rooms.CheckTunnel(id)">🪞 @p.Name</button>
+                            }
+                        </div>
+                    </section>
+                }
+                else
+                {
+                    <p class="muted center">@T["Tunnels_MirrorWait"]</p>
+                }
+            }
+            else if (view.MirrorTarget is { } target)
+            {
+                <section class="tun-mirror" role="status">
+                    @if (view.MirrorBroke)
+                    {
+                        <p class="h2">@T["Tunnels_MirrorBroke"]</p>
+                    }
+                    else
+                    {
+                        <p>@T["Tunnels_MirrorUsed", NameOf(view.LeaderId), NameOf(target)]</p>
+                        @if (view.MirrorSeen is { } seen)
+                        {
+                            <p class="h2">@T[$"Tunnels_Seen_{seen}", NameOf(target)]</p>
+                            <p class="muted small">@T["Tunnels_SeenOnly"]</p>
+                        }
+                    }
+                </section>
+            }
+        }
+    };
+
+    private RenderFragment TraitorPanel(TunnelView view) => __builder =>
+    {
+        var others = Room.Players.Where(p => p.Id != Room.YouId).ToList();
+        <section class="tun-traitor stack-tight">
+            @if (view.Traitors.Length > 1)
+            {
+                <p class="small">@T["Tunnels_Partners", Names(view.Traitors)]</p>
+            }
+            @if (view.Kind == RoomKind.Mirror && view.MirrorTarget is null && !view.Traitors.Contains(view.LeaderId))
+            {
+                <span class="label">@T["Tunnels_Guess"]</span>
+                <div class="chips">
+                    @foreach (var p in others.Where(p => p.Id != view.LeaderId))
+                    {
+                        var id = p.Id;
+                        <button class="chip @(view.MyGuess == id ? "on" : "")" aria-pressed="@(view.MyGuess == id ? "true" : "false")" @onclick="() => Rooms.GuessTunnel(id)">@p.Name</button>
+                    }
+                </div>
+            }
+            @if (view.Power is { } used)
+            {
+                <p class="small">@T["Tunnels_PowerUsed", T[$"Tunnels_{used.Kind}"], NameOf(used.Target)]</p>
+            }
+            else if (view.Room < view.Rooms)
+            {
+                <span class="label">@T["Tunnels_PowerHint"]</span>
+                <div class="chips">
+                    <button class="chip @(arming == "Cut" ? "on" : "")" disabled="@(view.CutsLeft == 0)" @onclick="@(() => arming = arming == "Cut" ? null : "Cut")">@T["Tunnels_Cut"] · @view.CutsLeft</button>
+                    <button class="chip @(arming == "Poison" ? "on" : "")" disabled="@(view.PoisonsLeft == 0)" @onclick="@(() => arming = arming == "Poison" ? null : "Poison")">@T["Tunnels_Poison"] · @view.PoisonsLeft</button>
+                </div>
+                @if (arming is "Cut" or "Poison")
+                {
+                    <p class="muted small">@T[$"Tunnels_{arming}_Desc"]</p>
+                    <div class="chips">
+                        @foreach (var p in others)
+                        {
+                            var id = p.Id;
+                            var kind = arming == "Cut" ? TraitorPower.Cut : TraitorPower.Poison;
+                            <button class="chip" @onclick="() => Use(kind, id)">@p.Name</button>
+                        }
+                    </div>
+                }
+            }
+            @if (view.CanRecruit)
+            {
+                <span class="label">@T["Tunnels_Recruit"]</span>
+                <div class="chips">
+                    @foreach (var p in others.Where(p => !view.Traitors.Contains(p.Id)))
+                    {
+                        var id = p.Id;
+                        <button class="chip" @onclick="() => Rooms.RecruitTunnel(id)">@p.Name</button>
+                    }
+                </div>
+            }
+        </section>
+    };
+
+    private string Outcome(TunnelView view) =>
+        view.Lantern == 0 ? T["Tunnels_Out_Dark"]
+        : view.Chosen is { } c && !view.Map.IsEmpty ? T[$"Tunnels_Out_{view.Map[c]}"] : "";
+
+    /// <summary>A clue in words: door clues name the door, people clues the player.</summary>
+    private string ClueText(Clue clue) => clue.Kind switch
+    {
+        ClueKind.NotTrap or ClueKind.GoldAt or ClueKind.NobodyAbout => T[$"Tunnels_Clue_{clue.Kind}_{clue.A}"],
+        ClueKind.Count => T["Tunnels_Clue_Count", clue.A],
+        ClueKind.HasClue or ClueKind.NoClue or ClueKind.NotTraitor => T[$"Tunnels_Clue_{clue.Kind}", NameOf(clue.P ?? "")],
+        ClueKind.OneOfTwo => T["Tunnels_Clue_OneOfTwo", NameOf(clue.P ?? ""), NameOf(clue.Q ?? "")],
+        _ => T[$"Tunnels_Clue_{clue.Kind}"],
+    };
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+    private string Names(ImmutableArray<string> ids) => string.Join(", ", ids.Select(NameOf));
+
+    private async Task Use(TraitorPower kind, string target)
+    {
+        arming = null;
+        await Rooms.PowerTunnel(kind, target);
+    }
+
+    private async Task Open()
+    {
+        if (door is not { } d) return;
+        await Rooms.ChooseTunnel(d);
+    }
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

@@ -1006,4 +1006,90 @@
   <data name="Sabotage_WaitOthers" xml:space="preserve"><value>Waiting for the other teams…</value></data>
   <data name="Sabotage_Stolen" xml:space="preserve"><value>Right, but the coins were stolen</value></data>
   <data name="Sabotage_ShopHint" xml:space="preserve"><value>One sabotage for the next round, or keep your coins</value></data>
+  <data name="Lobby_NeedFour" xml:space="preserve"><value>At least 4 players are needed.</value></data>
+  <data name="Tunnels_Game" xml:space="preserve"><value>The tunnels</value></data>
+  <data name="Tile_tunnels" xml:space="preserve"><value>Escape the tunnels: one of you is a traitor</value></data>
+  <data name="Tunnels_Line" xml:space="preserve"><value>For 4–10 in one room: crawl through the tunnels to the exit before the lantern goes out. A few players get a secret clue about the doors, the leader picks one. Secret traitors see the whole map and lie. At the exit, vote out the traitor</value></data>
+  <data name="Tunnels_Rooms" xml:space="preserve"><value>Rooms to the exit</value></data>
+  <data name="Tunnels_RoomOf" xml:space="preserve"><value>Room {0} of {1}</value></data>
+  <data name="Tunnels_YouTraitor" xml:space="preserve"><value>You are the traitor</value></data>
+  <data name="Tunnels_YouTraitorGoal" xml:space="preserve"><value>Lead the group into traps without getting caught. You see the whole map: lie about your clue, and use your moves.</value></data>
+  <data name="Tunnels_YouExplorer" xml:space="preserve"><value>You are an explorer</value></data>
+  <data name="Tunnels_YouExplorerGoal" xml:space="preserve"><value>Reach the exit with the lantern still lit, and work out who the traitor is. Some clues are false, even honest players' ones.</value></data>
+  <data name="Tunnels_Partners" xml:space="preserve"><value>The traitors: {0}</value></data>
+  <data name="Tunnels_Ready" xml:space="preserve"><value>I'm ready</value></data>
+  <data name="Tunnels_ReadyCount" xml:space="preserve"><value>{0}/{1} ready</value></data>
+  <data name="Tunnels_StartNow" xml:space="preserve"><value>Start now</value></data>
+  <data name="Tunnels_Leader" xml:space="preserve"><value>Leader: {0}</value></data>
+  <data name="Tunnels_YouLead" xml:space="preserve"><value>You lead this room: listen, then pick a door</value></data>
+  <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Dark room: no clues, trust your gut</value></data>
+  <data name="Tunnels_Kind_TwoTraps" xml:space="preserve"><value>💀 Two traps: only one door is safe</value></data>
+  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ The tunnel is collapsing: 30 seconds to choose</value></data>
+  <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Mirror room: the leader secretly checks one player's clue</value></data>
+  <data name="Tunnels_YourClue" xml:space="preserve"><value>Your clue</value></data>
+  <data name="Tunnels_NoClue" xml:space="preserve"><value>No clue for you this room: listen and judge</value></data>
+  <data name="Tunnels_Map" xml:space="preserve"><value>You see what's behind the doors: only traitors do</value></data>
+  <data name="Tunnels_Door0" xml:space="preserve"><value>Left</value></data>
+  <data name="Tunnels_Door1" xml:space="preserve"><value>Middle</value></data>
+  <data name="Tunnels_Door2" xml:space="preserve"><value>Right</value></data>
+  <data name="Tunnels_Safe" xml:space="preserve"><value>Safe</value></data>
+  <data name="Tunnels_Gold" xml:space="preserve"><value>Gold</value></data>
+  <data name="Tunnels_Trap" xml:space="preserve"><value>Trap</value></data>
+  <data name="Tunnels_Open0" xml:space="preserve"><value>Open the left door</value></data>
+  <data name="Tunnels_Open1" xml:space="preserve"><value>Open the middle door</value></data>
+  <data name="Tunnels_Open2" xml:space="preserve"><value>Open the right door</value></data>
+  <data name="Tunnels_PickDoor" xml:space="preserve"><value>Tap a door</value></data>
+  <data name="Tunnels_Out_Trap" xml:space="preserve"><value>💀 A trap! The lantern dims</value></data>
+  <data name="Tunnels_Out_Gold" xml:space="preserve"><value>🪙 Gold!</value></data>
+  <data name="Tunnels_Out_Safe" xml:space="preserve"><value>✅ Safe, on we go</value></data>
+  <data name="Tunnels_Out_Dark" xml:space="preserve"><value>The lantern went out in the dark…</value></data>
+  <data name="Tunnels_Cut" xml:space="preserve"><value>✂️ Cut</value></data>
+  <data name="Tunnels_Cut_Desc" xml:space="preserve"><value>They get no clue next room</value></data>
+  <data name="Tunnels_Poison" xml:space="preserve"><value>☠️ Poison</value></data>
+  <data name="Tunnels_Poison_Desc" xml:space="preserve"><value>Their next clue will be false, and they won't know</value></data>
+  <data name="Tunnels_PowerHint" xml:space="preserve"><value>Your move for the next room (one per room)</value></data>
+  <data name="Tunnels_PowerUsed" xml:space="preserve"><value>Done: {0} → {1}</value></data>
+  <data name="Tunnels_Recruit" xml:space="preserve"><value>🗡 Turn an explorer to your side (once)</value></data>
+  <data name="Tunnels_Recruited" xml:space="preserve"><value>You've been turned: you're on the traitors' side now. Lead them into traps!</value></data>
+  <data name="Tunnels_Guess" xml:space="preserve"><value>Guess whom the leader will check: if you're right, the mirror breaks</value></data>
+  <data name="Tunnels_MirrorPick" xml:space="preserve"><value>Use the mirror on…</value></data>
+  <data name="Tunnels_MirrorWait" xml:space="preserve"><value>The leader is looking into the mirror…</value></data>
+  <data name="Tunnels_MirrorUsed" xml:space="preserve"><value>Mirror: {0} → {1}</value></data>
+  <data name="Tunnels_MirrorBroke" xml:space="preserve"><value>The traitor guessed it: the mirror broke!</value></data>
+  <data name="Tunnels_Seen_Real" xml:space="preserve"><value>Had a real clue: {0}</value></data>
+  <data name="Tunnels_Seen_False" xml:space="preserve"><value>Had a false clue: {0}</value></data>
+  <data name="Tunnels_Seen_None" xml:space="preserve"><value>Had no clue: {0}</value></data>
+  <data name="Tunnels_SeenOnly" xml:space="preserve"><value>Only you see this: share it, or don't</value></data>
+  <data name="Tunnels_VoteTitle" xml:space="preserve"><value>At the exit: who was the traitor?</value></data>
+  <data name="Tunnels_Voted" xml:space="preserve"><value>{0}/{1} voted</value></data>
+  <data name="Tunnels_CloseVote" xml:space="preserve"><value>Close the vote</value></data>
+  <data name="Tunnels_ExplorersWon" xml:space="preserve"><value>The explorers won!</value></data>
+  <data name="Tunnels_TraitorsWon" xml:space="preserve"><value>The traitors won!</value></data>
+  <data name="Tunnels_WasTraitor" xml:space="preserve"><value>The traitors were: {0}</value></data>
+  <data name="Tunnels_Accused" xml:space="preserve"><value>Most votes: {0}</value></data>
+  <data name="Tunnels_NoAccused" xml:space="preserve"><value>The vote was split: nobody was caught</value></data>
+  <data name="Tunnels_Escaped" xml:space="preserve"><value>Escaped with {0} 🪙</value></data>
+  <data name="Tunnels_Clue_NotTrap_0" xml:space="preserve"><value>The left door is not the trap</value></data>
+  <data name="Tunnels_Clue_NotTrap_1" xml:space="preserve"><value>The middle door is not the trap</value></data>
+  <data name="Tunnels_Clue_NotTrap_2" xml:space="preserve"><value>The right door is not the trap</value></data>
+  <data name="Tunnels_Clue_GoldAt_0" xml:space="preserve"><value>The gold is behind the left door</value></data>
+  <data name="Tunnels_Clue_GoldAt_1" xml:space="preserve"><value>The gold is behind the middle door</value></data>
+  <data name="Tunnels_Clue_GoldAt_2" xml:space="preserve"><value>The gold is behind the right door</value></data>
+  <data name="Tunnels_Clue_TrapSide" xml:space="preserve"><value>The trap is behind one of the side doors</value></data>
+  <data name="Tunnels_Clue_TrapMiddle" xml:space="preserve"><value>The trap is behind the middle door</value></data>
+  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>The gold is right next to the trap</value></data>
+  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>The gold and the trap are not side by side</value></data>
+  <data name="Tunnels_Clue_TrapLeftOfGold" xml:space="preserve"><value>The trap is to the left of the gold</value></data>
+  <data name="Tunnels_Clue_TrapRightOfGold" xml:space="preserve"><value>The trap is to the right of the gold</value></data>
+  <data name="Tunnels_Clue_OneWrong" xml:space="preserve"><value>One of the clues in this room is wrong</value></data>
+  <data name="Tunnels_Clue_AllTrue" xml:space="preserve"><value>All clues in this room are true</value></data>
+  <data name="Tunnels_Clue_Count" xml:space="preserve"><value>{0} clues were given out in this room</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_0" xml:space="preserve"><value>Nobody has a clue about the left door</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_1" xml:space="preserve"><value>Nobody has a clue about the middle door</value></data>
+  <data name="Tunnels_Clue_NobodyAbout_2" xml:space="preserve"><value>Nobody has a clue about the right door</value></data>
+  <data name="Tunnels_Clue_HasClue" xml:space="preserve"><value>Has a real clue this room: {0}</value></data>
+  <data name="Tunnels_Clue_NoClue" xml:space="preserve"><value>Has no clue this room: {0}</value></data>
+  <data name="Tunnels_Clue_NotTraitor" xml:space="preserve"><value>Not a traitor: {0}</value></data>
+  <data name="Tunnels_Clue_OneOfTwo" xml:space="preserve"><value>One of these two is a traitor: {0}, {1}</value></data>
+  <data name="Tunnels_WasTraitor1" xml:space="preserve"><value>The traitor was: {0}</value></data>
 </root>

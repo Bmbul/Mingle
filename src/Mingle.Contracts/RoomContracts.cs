@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, bool Couple = false)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -99,7 +99,8 @@ public sealed record RoomView(
     PickView? Pick = null,
     CodeView? CodeGame = null,
     MapView? Map = null,
-    SabotageView? Sabotage = null)
+    SabotageView? Sabotage = null,
+    TunnelView? Tunnels = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -246,6 +247,30 @@ public interface IGameHub
     Task BuySabotage(Sabotage? kind, int? target);
     /// <summary>Host: start the next round without waiting for every team to choose.</summary>
     Task CloseSabotageShop();
+
+    // «Թունելներ» (The tunnels).
+    /// <summary>I've seen my role.</summary>
+    Task ReadyTunnel();
+    /// <summary>Host: open the first room without waiting for everyone.</summary>
+    Task BeginTunnel();
+    /// <summary>Traitor: cut a player off from clues, or poison their clue, for the next room.</summary>
+    Task PowerTunnel(TraitorPower kind, string targetId);
+    /// <summary>Traitor, at the lantern's last light: turn an explorer.</summary>
+    Task RecruitTunnel(string targetId);
+    /// <summary>Traitor, in a mirror room: guess whom the leader will check.</summary>
+    Task GuessTunnel(string targetId);
+    /// <summary>Leader of a mirror room: check one player's clue.</summary>
+    Task CheckTunnel(string targetId);
+    /// <summary>Leader: open a door (0 left, 1 middle, 2 right).</summary>
+    Task ChooseTunnel(int door);
+    /// <summary>A collapse room's time ran out on this phone; the server checks its own clock.</summary>
+    Task TimeUpTunnel();
+    /// <summary>Host: everyone has seen the doors, go on.</summary>
+    Task NextTunnel();
+    /// <summary>At the exit: who was a traitor?</summary>
+    Task VoteTunnel(string targetId);
+    /// <summary>Host: end the vote without waiting for everyone.</summary>
+    Task CloseTunnelVote();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>
