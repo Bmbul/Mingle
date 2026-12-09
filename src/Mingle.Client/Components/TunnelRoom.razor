@@ -139,7 +139,7 @@ else
     {
         <footer class="foot">
             <button class="btn" disabled="@(door is null || (view.Kind == RoomKind.Mirror && view.MirrorTarget is null))" @onclick="Open">
-                @(door is { } d ? T[$"Tunnels_Open{d}"] : T["Tunnels_PickDoor"])
+                @(door is { } d ? T["Tunnels_OpenN", d + 1] : T["Tunnels_PickDoor"])
             </button>
         </footer>
     }
@@ -225,14 +225,14 @@ else
     private RenderFragment Doors(TunnelView view, bool picking) => __builder =>
     {
         <div class="tun-doors" role="group">
-            @for (var i = 0; i < 3; i++)
+            @for (var i = 0; i < TunnelGame.DoorCount; i++)
             {
                 var d = i;
                 DoorKind? behind = view.Map.IsEmpty ? null : view.Map[d];
                 var css = $"tun-door{(door == d && picking ? " on" : "")}{(view.Chosen == d ? " chosen" : "")}{(behind is { } k ? " " + k.ToString().ToLowerInvariant() : "")}";
                 <button type="button" class="@css" disabled="@(!picking)" aria-pressed="@(door == d ? "true" : "false")" @onclick="() => door = d">
                     <span class="tun-door-icon" aria-hidden="true">@(behind switch { DoorKind.Trap => "💀", DoorKind.Gold => "🪙", DoorKind.Safe => "✅", _ => "🚪" })</span>
-                    <span>@T[$"Tunnels_Door{d}"]</span>
+                    <span>@T["Tunnels_DoorN", d + 1]</span>
                     @if (behind is { } b)
                     {
                         <span class="small">@T[$"Tunnels_{b}"]</span>
@@ -355,7 +355,8 @@ else
     /// <summary>A clue in words: door clues name the door, people clues the player.</summary>
     private string ClueText(Clue clue) => clue.Kind switch
     {
-        ClueKind.NotTrap or ClueKind.GoldAt or ClueKind.NobodyAbout => T[$"Tunnels_Clue_{clue.Kind}_{clue.A}"],
+        ClueKind.NotGold or ClueKind.IsTrap or ClueKind.NobodyAbout => T[$"Tunnels_Clue_{clue.Kind}", clue.A + 1],
+        ClueKind.OneTrapAmong or ClueKind.NotBothTraps => T[$"Tunnels_Clue_{clue.Kind}", clue.A + 1, clue.B + 1],
         ClueKind.Count => T["Tunnels_Clue_Count", clue.A],
         ClueKind.HasClue or ClueKind.NoClue or ClueKind.NotTraitor => T[$"Tunnels_Clue_{clue.Kind}", NameOf(clue.P ?? "")],
         ClueKind.OneOfTwo => T["Tunnels_Clue_OneOfTwo", NameOf(clue.P ?? ""), NameOf(clue.Q ?? "")],

@@ -46,14 +46,14 @@ public class TunnelTests
         Assert.Equal(TunnelStage.Talk, game.Stage);
         var traitor = game.Traitors.First();
         var explorer = People(players).First(p => !game.Traitors.Contains(p.Id)).Id;
-        Assert.Equal(3, game.ForPlayer(traitor, Now).Map.Length);
+        Assert.Equal(TunnelGame.DoorCount, game.ForPlayer(traitor, Now).Map.Length);
         Assert.Empty(game.ForPlayer(explorer, Now).Map);
         Assert.Empty(game.ForPlayer(explorer, Now).Traitors);
         Assert.Equal(traitorCount, game.ForPlayer(traitor, Now).Traitors.Length);
     }
 
     [Fact]
-    public void Clues_are_true_unless_marked_false_and_dark_rooms_have_none()
+    public void Clues_are_true_unless_marked_false_and_every_room_with_clues_can_be_solved()
     {
         // Many rooms over many games: every clue is true exactly when it isn't one of the false ones.
         for (var seed = 0; seed < 40; seed++)
@@ -62,18 +62,27 @@ public class TunnelTests
             while (game.Stage != TunnelStage.Vote && game.Stage != TunnelStage.Ended)
             {
                 var holders = People(8).Select(p => p.Id).Where(id => game.ClueOf(id) is not null).ToList();
+                // Four doors: two traps, the gold and a safe one; a three-trap room keeps one safe door.
+                Assert.Equal(TunnelGame.DoorCount, game.Doors.Length);
+                Assert.Equal(game.Kind == RoomKind.ThreeTraps ? 3 : 2, game.Doors.Count(d => d == DoorKind.Trap));
+                Assert.Equal(1, game.Doors.Count(d => d == DoorKind.Safe));
                 if (game.Kind == RoomKind.Dark) Assert.Empty(holders);
                 else Assert.NotEmpty(holders);
                 foreach (var id in holders)
                 {
                     var clue = game.ClueOf(id)!;
-                    if (clue.Kind <= ClueKind.TrapRightOfGold) Assert.Equal(!game.IsFalse(id), game.Holds(clue));
+                    if (clue.AboutDoors) Assert.Equal(!game.IsFalse(id), game.Holds(clue));
                     else Assert.False(game.IsFalse(id)); // clue and people clues are always true
                     if (clue.Kind == ClueKind.NotTraitor) Assert.DoesNotContain(clue.P!, game.Traitors);
                     if (clue.Kind == ClueKind.NoClue) Assert.Null(game.ClueOf(clue.P!));
                     if (clue.Kind == ClueKind.OneWrong) Assert.Contains(holders, game.IsFalse);
                     if (clue.Kind == ClueKind.AllTrue) Assert.DoesNotContain(holders, game.IsFalse);
                 }
+                // Solvable: the true door clues point to a safe door, and a false one faces at least two true ones.
+                var trueDoor = holders.Where(id => !game.IsFalse(id) && game.ClueOf(id)!.AboutDoors).Select(id => game.ClueOf(id)!).ToList();
+                if (holders.Count > 0) Assert.True(game.PointsToSafeDoor(trueDoor), $"seed {seed} room {game.Room}: true clues don't point to a safe door");
+                if (holders.Any(game.IsFalse)) Assert.True(trueDoor.Count >= 2 || People(8).Count(p => game.ClueOf(p.Id) is null) == 0,
+                    $"seed {seed} room {game.Room}: a false clue against {trueDoor.Count} true ones");
                 Open(game, Safe(game));
                 game.Next(Now);
             }
@@ -207,5 +216,72 @@ public class TunnelTests
             return;
         }
         Assert.Fail("No collapse room came up.");
+    }
+
+    /// <summary>A game sitting in a room of the given kind, to ask about its clues and layouts.</summary>
+    private static TunnelGame InRoom(RoomKind kind)
+    {
+        for (var seed = 0; seed < 500; seed++)
+        {
+            var game = Started(players: 6, rooms: 10, seed: seed);
+            while (game.Kind != kind && game.Stage == TunnelStage.Talk && game.Room < 10)
+            {
+                Open(game, Safe(game));
+                game.Next(Now);
+            }
+            if (game.Kind == kind && game.Stage == TunnelStage.Talk) return game;
+        }
+        throw new InvalidOperationException($"No {kind} room came up.");
+    }
+
+    [Theory]
+    [InlineData(RoomKind.Normal)]
+    [InlineData(RoomKind.ThreeTraps)]
+    public void No_single_clue_gives_a_safe_door_but_every_layout_can_be_solved_with_two_or_three(RoomKind kind)
+    {
+        var game = InRoom(kind);
+        var layouts = game.Layouts().ToList();
+        Assert.Equal(kind == RoomKind.ThreeTraps ? 4 : 12, layouts.Count);
+        var clues = game.DoorClues().ToList();
+
+        // Not obvious: whatever the doors hide, no clue on its own (true or false) leaves a door that can't be a trap.
+        foreach (var clue in clues) Assert.False(game.PointsToSafeDoor([clue]), $"{clue} alone gives a safe door");
+
+        // Solvable: for every layout, some two (or at worst three) of its true clues together do.
+        foreach (var layout in layouts)
+        {
+            var truths = clues.Where(c => TunnelGame.Holds(c, layout)).ToList();
+            bool Solves(IEnumerable<Clue> set) =>
+                Enumerable.Range(0, TunnelGame.DoorCount).Any(d => layouts.Where(l => set.All(c => TunnelGame.Holds(c, l))).All(l => l[d] != DoorKind.Trap));
+            var pair = truths.SelectMany((a, i) => truths.Skip(i + 1).Select(b => new[] { a, b })).Any(Solves);
+            var triple = pair || truths.SelectMany((a, i) => truths.Skip(i + 1).SelectMany((b, j) => truths.Skip(i + j + 2).Select(c => new[] { a, b, c }))).Any(Solves);
+            Assert.True(triple, $"layout {string.Join(",", layout)} can't be solved with three clues");
+        }
+    }
+
+    [Fact]
+    public void Every_room_dealt_takes_at_least_two_true_clues_to_solve_and_they_are_enough()
+    {
+        var rooms = 0;
+        for (var seed = 0; seed < 200; seed++)
+        {
+            var players = 4 + seed % 7;
+            var game = Started(players: players, rooms: 10, seed: seed);
+            while (game.Stage == TunnelStage.Talk)
+            {
+                if (game.Kind != RoomKind.Dark)
+                {
+                    var ids = People(players).Select(p => p.Id).ToList();
+                    var trueDoor = ids.Where(id => game.ClueOf(id) is { AboutDoors: true } && !game.IsFalse(id)).Select(id => game.ClueOf(id)!).ToList();
+                    Assert.True(trueDoor.Count >= TunnelGame.MinTrueClues, $"seed {seed} room {game.Room}: {trueDoor.Count} true door clues");
+                    Assert.True(game.PointsToSafeDoor(trueDoor), $"seed {seed} room {game.Room}: true clues don't find a safe door");
+                    Assert.All(ids.Select(game.ClueOf).OfType<Clue>().Where(c => c.AboutDoors), c => Assert.False(game.PointsToSafeDoor([c])));
+                    rooms++;
+                }
+                Open(game, Safe(game));
+                game.Next(Now);
+            }
+        }
+        Assert.True(rooms > 500);
     }
 }

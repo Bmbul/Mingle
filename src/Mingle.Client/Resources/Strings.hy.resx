@@ -1023,21 +1023,14 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Առաջնորդը՝ {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>Այս սենյակում դու ես առաջնորդը․ լսիր ու ընտրիր դուռը</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Մութ սենյակ․ հուշումներ չկան, վստահիր ներքին ձայնիդ</value></data>
-  <data name="Tunnels_Kind_TwoTraps" xml:space="preserve"><value>💀 Երկու թակարդ․ միայն մեկ դուռն է ապահով</value></data>
   <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Թունելը փլվում է․ 30 վայրկյան ունեք</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Հայելու սենյակ․ առաջնորդը գաղտնի ստուգում է մեկի հուշումը</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Քո հուշումը</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>Այս սենյակում հուշում չունես․ լսիր ու դատիր</value></data>
   <data name="Tunnels_Map" xml:space="preserve"><value>Դու տեսնում ես, թե ինչ կա դռների հետևում․ միայն դավաճաններն են տեսնում</value></data>
-  <data name="Tunnels_Door0" xml:space="preserve"><value>Ձախ</value></data>
-  <data name="Tunnels_Door1" xml:space="preserve"><value>Միջին</value></data>
-  <data name="Tunnels_Door2" xml:space="preserve"><value>Աջ</value></data>
   <data name="Tunnels_Safe" xml:space="preserve"><value>Ապահով</value></data>
   <data name="Tunnels_Gold" xml:space="preserve"><value>Ոսկի</value></data>
   <data name="Tunnels_Trap" xml:space="preserve"><value>Թակարդ</value></data>
-  <data name="Tunnels_Open0" xml:space="preserve"><value>Բացել ձախ դուռը</value></data>
-  <data name="Tunnels_Open1" xml:space="preserve"><value>Բացել միջին դուռը</value></data>
-  <data name="Tunnels_Open2" xml:space="preserve"><value>Բացել աջ դուռը</value></data>
   <data name="Tunnels_PickDoor" xml:space="preserve"><value>Ընտրիր դուռը</value></data>
   <data name="Tunnels_Out_Trap" xml:space="preserve"><value>💀 Թակարդ է․ լապտերը թուլացավ</value></data>
   <data name="Tunnels_Out_Gold" xml:space="preserve"><value>🪙 Ոսկի՛</value></data>
@@ -1069,27 +1062,31 @@
   <data name="Tunnels_Accused" xml:space="preserve"><value>Ամենաշատ ձայներ՝ {0}</value></data>
   <data name="Tunnels_NoAccused" xml:space="preserve"><value>Ձայները բաժանվեցին․ ոչ ոք չբռնվեց</value></data>
   <data name="Tunnels_Escaped" xml:space="preserve"><value>Դուրս եկաք՝ {0} 🪙</value></data>
-  <data name="Tunnels_Clue_NotTrap_0" xml:space="preserve"><value>Ձախ դուռը թակարդ չէ</value></data>
-  <data name="Tunnels_Clue_NotTrap_1" xml:space="preserve"><value>Միջին դուռը թակարդ չէ</value></data>
-  <data name="Tunnels_Clue_NotTrap_2" xml:space="preserve"><value>Աջ դուռը թակարդ չէ</value></data>
-  <data name="Tunnels_Clue_GoldAt_0" xml:space="preserve"><value>Ոսկին ձախ դռան հետևում է</value></data>
-  <data name="Tunnels_Clue_GoldAt_1" xml:space="preserve"><value>Ոսկին միջին դռան հետևում է</value></data>
-  <data name="Tunnels_Clue_GoldAt_2" xml:space="preserve"><value>Ոսկին աջ դռան հետևում է</value></data>
-  <data name="Tunnels_Clue_TrapSide" xml:space="preserve"><value>Թակարդը կողային դռներից մեկի հետևում է</value></data>
-  <data name="Tunnels_Clue_TrapMiddle" xml:space="preserve"><value>Թակարդը միջին դռան հետևում է</value></data>
-  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>Ոսկին թակարդի հենց կողքին է</value></data>
-  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>Ոսկին ու թակարդը կողք կողքի չեն</value></data>
-  <data name="Tunnels_Clue_TrapLeftOfGold" xml:space="preserve"><value>Թակարդը ոսկուց ձախ է</value></data>
-  <data name="Tunnels_Clue_TrapRightOfGold" xml:space="preserve"><value>Թակարդը ոսկուց աջ է</value></data>
   <data name="Tunnels_Clue_OneWrong" xml:space="preserve"><value>Այս սենյակի հուշումներից մեկը սխալ է</value></data>
   <data name="Tunnels_Clue_AllTrue" xml:space="preserve"><value>Այս սենյակի բոլոր հուշումները ճիշտ են</value></data>
   <data name="Tunnels_Clue_Count" xml:space="preserve"><value>Այս սենյակում բաժանվել է {0} հուշում</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_0" xml:space="preserve"><value>Ձախ դռան մասին ոչ ոք հուշում չունի</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_1" xml:space="preserve"><value>Միջին դռան մասին ոչ ոք հուշում չունի</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_2" xml:space="preserve"><value>Աջ դռան մասին ոչ ոք հուշում չունի</value></data>
   <data name="Tunnels_Clue_HasClue" xml:space="preserve"><value>Այս սենյակում իրական հուշում ունի՝ {0}</value></data>
   <data name="Tunnels_Clue_NoClue" xml:space="preserve"><value>Այս սենյակում հուշում չունի՝ {0}</value></data>
   <data name="Tunnels_Clue_NotTraitor" xml:space="preserve"><value>Դավաճան չէ՝ {0}</value></data>
   <data name="Tunnels_Clue_OneOfTwo" xml:space="preserve"><value>Այս երկուսից մեկը դավաճան է՝ {0}, {1}</value></data>
   <data name="Tunnels_WasTraitor1" xml:space="preserve"><value>Դավաճանը՝ {0}</value></data>
+  <data name="Tunnels_DoorN" xml:space="preserve"><value>Դուռ {0}</value></data>
+  <data name="Tunnels_OpenN" xml:space="preserve"><value>Բացել թիվ {0} դուռը</value></data>
+  <data name="Tunnels_Kind_ThreeTraps" xml:space="preserve"><value>💀 Երեք թակարդ․ միայն մեկ դուռն է ապահով</value></data>
+  <data name="Tunnels_Clue_NobodyAbout" xml:space="preserve"><value>Թիվ {0} դռան մասին ոչ ոք հուշում չունի</value></data>
+  <data name="Tunnels_Clue_TrapsAdjacent" xml:space="preserve"><value>Երկու թակարդները կողք կողքի են</value></data>
+  <data name="Tunnels_Clue_TrapsApart" xml:space="preserve"><value>Երկու թակարդները կողք կողքի չեն</value></data>
+  <data name="Tunnels_Clue_OneTrapEachHalf" xml:space="preserve"><value>Ամեն կեսում մեկ թակարդ կա (1–2 և 3–4 դռներ)</value></data>
+  <data name="Tunnels_Clue_TrapsSameHalf" xml:space="preserve"><value>Երկու թակարդներն էլ նույն կեսում են (1–2 կամ 3–4 դռներ)</value></data>
+  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>Ոսկին թակարդի հենց կողքին է</value></data>
+  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>Ոսկու կողքին թակարդ չկա</value></data>
+  <data name="Tunnels_Clue_EndsHaveTrap" xml:space="preserve"><value>Ծայրի դռներից (1 կամ 4) առնվազն մեկի հետևում թակարդ կա</value></data>
+  <data name="Tunnels_Clue_NotGold" xml:space="preserve"><value>Թիվ {0} դռան հետևում ոսկի չկա</value></data>
+  <data name="Tunnels_Clue_OneTrapAmong" xml:space="preserve"><value>Թիվ {0} և թիվ {1} դռներից ճիշտ մեկն է թակարդ</value></data>
+  <data name="Tunnels_Clue_NotBothTraps" xml:space="preserve"><value>Թիվ {0} և թիվ {1} դռներից առնվազն մեկը թակարդ չէ</value></data>
+  <data name="Tunnels_Clue_IsTrap" xml:space="preserve"><value>Թիվ {0} դուռը թակարդ է</value></data>
+  <data name="Tunnels_Clue_SafeAtEnd" xml:space="preserve"><value>Ապահով դուռը ծայրերից մեկն է (1 կամ 4)</value></data>
+  <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>Ապահով դուռը մեջտեղի դռներից է (2 կամ 3)</value></data>
+  <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>Ապահով դուռը ձախ կեսում է (1 կամ 2)</value></data>
+  <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>Ապահով դուռը աջ կեսում է (3 կամ 4)</value></data>
 </root>

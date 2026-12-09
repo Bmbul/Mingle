@@ -1423,7 +1423,7 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .tun-kind { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--surface-2); text-align: center; font-weight: 700; }
 .tun-clue { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: 18px; background: var(--surface); border: 2px solid var(--accent); }
 .tun-clue p { margin: 0; }
-.tun-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tun-doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .tun-door { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 6px; border-radius: 16px 16px 6px 6px; background: var(--surface); border: 2px solid var(--border-strong); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .tun-door:disabled { cursor: default; opacity: 1; }
 .tun-door.on, .tun-door.chosen { border-color: var(--text); background: var(--surface-2); }

@@ -1023,21 +1023,14 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Leader: {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>You lead this room: listen, then pick a door</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Dark room: no clues, trust your gut</value></data>
-  <data name="Tunnels_Kind_TwoTraps" xml:space="preserve"><value>💀 Two traps: only one door is safe</value></data>
   <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ The tunnel is collapsing: 30 seconds to choose</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Mirror room: the leader secretly checks one player's clue</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Your clue</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>No clue for you this room: listen and judge</value></data>
   <data name="Tunnels_Map" xml:space="preserve"><value>You see what's behind the doors: only traitors do</value></data>
-  <data name="Tunnels_Door0" xml:space="preserve"><value>Left</value></data>
-  <data name="Tunnels_Door1" xml:space="preserve"><value>Middle</value></data>
-  <data name="Tunnels_Door2" xml:space="preserve"><value>Right</value></data>
   <data name="Tunnels_Safe" xml:space="preserve"><value>Safe</value></data>
   <data name="Tunnels_Gold" xml:space="preserve"><value>Gold</value></data>
   <data name="Tunnels_Trap" xml:space="preserve"><value>Trap</value></data>
-  <data name="Tunnels_Open0" xml:space="preserve"><value>Open the left door</value></data>
-  <data name="Tunnels_Open1" xml:space="preserve"><value>Open the middle door</value></data>
-  <data name="Tunnels_Open2" xml:space="preserve"><value>Open the right door</value></data>
   <data name="Tunnels_PickDoor" xml:space="preserve"><value>Tap a door</value></data>
   <data name="Tunnels_Out_Trap" xml:space="preserve"><value>💀 A trap! The lantern dims</value></data>
   <data name="Tunnels_Out_Gold" xml:space="preserve"><value>🪙 Gold!</value></data>
@@ -1069,27 +1062,31 @@
   <data name="Tunnels_Accused" xml:space="preserve"><value>Most votes: {0}</value></data>
   <data name="Tunnels_NoAccused" xml:space="preserve"><value>The vote was split: nobody was caught</value></data>
   <data name="Tunnels_Escaped" xml:space="preserve"><value>Escaped with {0} 🪙</value></data>
-  <data name="Tunnels_Clue_NotTrap_0" xml:space="preserve"><value>The left door is not the trap</value></data>
-  <data name="Tunnels_Clue_NotTrap_1" xml:space="preserve"><value>The middle door is not the trap</value></data>
-  <data name="Tunnels_Clue_NotTrap_2" xml:space="preserve"><value>The right door is not the trap</value></data>
-  <data name="Tunnels_Clue_GoldAt_0" xml:space="preserve"><value>The gold is behind the left door</value></data>
-  <data name="Tunnels_Clue_GoldAt_1" xml:space="preserve"><value>The gold is behind the middle door</value></data>
-  <data name="Tunnels_Clue_GoldAt_2" xml:space="preserve"><value>The gold is behind the right door</value></data>
-  <data name="Tunnels_Clue_TrapSide" xml:space="preserve"><value>The trap is behind one of the side doors</value></data>
-  <data name="Tunnels_Clue_TrapMiddle" xml:space="preserve"><value>The trap is behind the middle door</value></data>
-  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>The gold is right next to the trap</value></data>
-  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>The gold and the trap are not side by side</value></data>
-  <data name="Tunnels_Clue_TrapLeftOfGold" xml:space="preserve"><value>The trap is to the left of the gold</value></data>
-  <data name="Tunnels_Clue_TrapRightOfGold" xml:space="preserve"><value>The trap is to the right of the gold</value></data>
   <data name="Tunnels_Clue_OneWrong" xml:space="preserve"><value>One of the clues in this room is wrong</value></data>
   <data name="Tunnels_Clue_AllTrue" xml:space="preserve"><value>All clues in this room are true</value></data>
   <data name="Tunnels_Clue_Count" xml:space="preserve"><value>{0} clues were given out in this room</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_0" xml:space="preserve"><value>Nobody has a clue about the left door</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_1" xml:space="preserve"><value>Nobody has a clue about the middle door</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_2" xml:space="preserve"><value>Nobody has a clue about the right door</value></data>
   <data name="Tunnels_Clue_HasClue" xml:space="preserve"><value>Has a real clue this room: {0}</value></data>
   <data name="Tunnels_Clue_NoClue" xml:space="preserve"><value>Has no clue this room: {0}</value></data>
   <data name="Tunnels_Clue_NotTraitor" xml:space="preserve"><value>Not a traitor: {0}</value></data>
   <data name="Tunnels_Clue_OneOfTwo" xml:space="preserve"><value>One of these two is a traitor: {0}, {1}</value></data>
   <data name="Tunnels_WasTraitor1" xml:space="preserve"><value>The traitor was: {0}</value></data>
+  <data name="Tunnels_DoorN" xml:space="preserve"><value>Door {0}</value></data>
+  <data name="Tunnels_OpenN" xml:space="preserve"><value>Open door {0}</value></data>
+  <data name="Tunnels_Kind_ThreeTraps" xml:space="preserve"><value>💀 Three traps: only one door is safe</value></data>
+  <data name="Tunnels_Clue_NobodyAbout" xml:space="preserve"><value>Nobody has a clue about door {0}</value></data>
+  <data name="Tunnels_Clue_TrapsAdjacent" xml:space="preserve"><value>The two traps are side by side</value></data>
+  <data name="Tunnels_Clue_TrapsApart" xml:space="preserve"><value>The two traps are not side by side</value></data>
+  <data name="Tunnels_Clue_OneTrapEachHalf" xml:space="preserve"><value>One trap on each half (doors 1–2 and 3–4)</value></data>
+  <data name="Tunnels_Clue_TrapsSameHalf" xml:space="preserve"><value>Both traps are on the same half (doors 1–2 or 3–4)</value></data>
+  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>The gold is right next to a trap</value></data>
+  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>No trap right next to the gold</value></data>
+  <data name="Tunnels_Clue_EndsHaveTrap" xml:space="preserve"><value>At least one end door (1 or 4) hides a trap</value></data>
+  <data name="Tunnels_Clue_NotGold" xml:space="preserve"><value>Door {0} does not hide the gold</value></data>
+  <data name="Tunnels_Clue_OneTrapAmong" xml:space="preserve"><value>Exactly one of doors {0} and {1} is a trap</value></data>
+  <data name="Tunnels_Clue_NotBothTraps" xml:space="preserve"><value>At least one of doors {0} and {1} is not a trap</value></data>
+  <data name="Tunnels_Clue_IsTrap" xml:space="preserve"><value>Door {0} is a trap</value></data>
+  <data name="Tunnels_Clue_SafeAtEnd" xml:space="preserve"><value>The safe door is an end door (1 or 4)</value></data>
+  <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>The safe door is a middle one (2 or 3)</value></data>
+  <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>The safe door is on the left half (1 or 2)</value></data>
+  <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>The safe door is on the right half (3 or 4)</value></data>
 </root>

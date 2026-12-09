@@ -1034,21 +1034,14 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Ведущий: {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>В этой комнате ведёшь ты: выслушай всех и выбери дверь</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Тёмная комната: подсказок нет, доверься чутью</value></data>
-  <data name="Tunnels_Kind_TwoTraps" xml:space="preserve"><value>💀 Две ловушки: безопасна только одна дверь</value></data>
   <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Тоннель рушится: 30 секунд на выбор</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Зеркальная комната: ведущий тайно проверяет подсказку одного игрока</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Твоя подсказка</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>В этой комнате у тебя нет подсказки: слушай и суди</value></data>
   <data name="Tunnels_Map" xml:space="preserve"><value>Ты видишь, что за дверями: это видят только предатели</value></data>
-  <data name="Tunnels_Door0" xml:space="preserve"><value>Левая</value></data>
-  <data name="Tunnels_Door1" xml:space="preserve"><value>Средняя</value></data>
-  <data name="Tunnels_Door2" xml:space="preserve"><value>Правая</value></data>
   <data name="Tunnels_Safe" xml:space="preserve"><value>Безопасно</value></data>
   <data name="Tunnels_Gold" xml:space="preserve"><value>Золото</value></data>
   <data name="Tunnels_Trap" xml:space="preserve"><value>Ловушка</value></data>
-  <data name="Tunnels_Open0" xml:space="preserve"><value>Открыть левую дверь</value></data>
-  <data name="Tunnels_Open1" xml:space="preserve"><value>Открыть среднюю дверь</value></data>
-  <data name="Tunnels_Open2" xml:space="preserve"><value>Открыть правую дверь</value></data>
   <data name="Tunnels_PickDoor" xml:space="preserve"><value>Выбери дверь</value></data>
   <data name="Tunnels_Out_Trap" xml:space="preserve"><value>💀 Ловушка! Фонарь тускнеет</value></data>
   <data name="Tunnels_Out_Gold" xml:space="preserve"><value>🪙 Золото!</value></data>
@@ -1080,27 +1073,31 @@
   <data name="Tunnels_Accused" xml:space="preserve"><value>Больше всего голосов: {0}</value></data>
   <data name="Tunnels_NoAccused" xml:space="preserve"><value>Голоса разделились: никого не поймали</value></data>
   <data name="Tunnels_Escaped" xml:space="preserve"><value>Выбрались с {0} 🪙</value></data>
-  <data name="Tunnels_Clue_NotTrap_0" xml:space="preserve"><value>Левая дверь — не ловушка</value></data>
-  <data name="Tunnels_Clue_NotTrap_1" xml:space="preserve"><value>Средняя дверь — не ловушка</value></data>
-  <data name="Tunnels_Clue_NotTrap_2" xml:space="preserve"><value>Правая дверь — не ловушка</value></data>
-  <data name="Tunnels_Clue_GoldAt_0" xml:space="preserve"><value>Золото за левой дверью</value></data>
-  <data name="Tunnels_Clue_GoldAt_1" xml:space="preserve"><value>Золото за средней дверью</value></data>
-  <data name="Tunnels_Clue_GoldAt_2" xml:space="preserve"><value>Золото за правой дверью</value></data>
-  <data name="Tunnels_Clue_TrapSide" xml:space="preserve"><value>Ловушка за одной из боковых дверей</value></data>
-  <data name="Tunnels_Clue_TrapMiddle" xml:space="preserve"><value>Ловушка за средней дверью</value></data>
-  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>Золото прямо рядом с ловушкой</value></data>
-  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>Золото и ловушка не рядом</value></data>
-  <data name="Tunnels_Clue_TrapLeftOfGold" xml:space="preserve"><value>Ловушка левее золота</value></data>
-  <data name="Tunnels_Clue_TrapRightOfGold" xml:space="preserve"><value>Ловушка правее золота</value></data>
   <data name="Tunnels_Clue_OneWrong" xml:space="preserve"><value>Одна из подсказок в этой комнате ложная</value></data>
   <data name="Tunnels_Clue_AllTrue" xml:space="preserve"><value>Все подсказки в этой комнате правдивы</value></data>
   <data name="Tunnels_Clue_Count" xml:space="preserve"><value>В этой комнате роздано подсказок: {0}</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_0" xml:space="preserve"><value>Ни у кого нет подсказки про левую дверь</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_1" xml:space="preserve"><value>Ни у кого нет подсказки про среднюю дверь</value></data>
-  <data name="Tunnels_Clue_NobodyAbout_2" xml:space="preserve"><value>Ни у кого нет подсказки про правую дверь</value></data>
   <data name="Tunnels_Clue_HasClue" xml:space="preserve"><value>Настоящая подсказка в этой комнате есть у игрока {0}</value></data>
   <data name="Tunnels_Clue_NoClue" xml:space="preserve"><value>У игрока {0} в этой комнате нет подсказки</value></data>
   <data name="Tunnels_Clue_NotTraitor" xml:space="preserve"><value>Не предатель: {0}</value></data>
   <data name="Tunnels_Clue_OneOfTwo" xml:space="preserve"><value>Один из этих двоих — предатель: {0}, {1}</value></data>
   <data name="Tunnels_WasTraitor1" xml:space="preserve"><value>Предатель: {0}</value></data>
+  <data name="Tunnels_DoorN" xml:space="preserve"><value>Дверь {0}</value></data>
+  <data name="Tunnels_OpenN" xml:space="preserve"><value>Открыть дверь №{0}</value></data>
+  <data name="Tunnels_Kind_ThreeTraps" xml:space="preserve"><value>💀 Три ловушки: безопасна только одна дверь</value></data>
+  <data name="Tunnels_Clue_NobodyAbout" xml:space="preserve"><value>Ни у кого нет подсказки про дверь №{0}</value></data>
+  <data name="Tunnels_Clue_TrapsAdjacent" xml:space="preserve"><value>Две ловушки стоят рядом</value></data>
+  <data name="Tunnels_Clue_TrapsApart" xml:space="preserve"><value>Две ловушки стоят не рядом</value></data>
+  <data name="Tunnels_Clue_OneTrapEachHalf" xml:space="preserve"><value>В каждой половине по ловушке (двери 1–2 и 3–4)</value></data>
+  <data name="Tunnels_Clue_TrapsSameHalf" xml:space="preserve"><value>Обе ловушки в одной половине (двери 1–2 или 3–4)</value></data>
+  <data name="Tunnels_Clue_GoldNextToTrap" xml:space="preserve"><value>Золото прямо рядом с ловушкой</value></data>
+  <data name="Tunnels_Clue_GoldNotNextToTrap" xml:space="preserve"><value>Рядом с золотом ловушек нет</value></data>
+  <data name="Tunnels_Clue_EndsHaveTrap" xml:space="preserve"><value>Хотя бы за одной крайней дверью (1 или 4) ловушка</value></data>
+  <data name="Tunnels_Clue_NotGold" xml:space="preserve"><value>За дверью №{0} нет золота</value></data>
+  <data name="Tunnels_Clue_OneTrapAmong" xml:space="preserve"><value>Ровно одна из дверей №{0} и №{1} — ловушка</value></data>
+  <data name="Tunnels_Clue_NotBothTraps" xml:space="preserve"><value>Хотя бы одна из дверей №{0} и №{1} — не ловушка</value></data>
+  <data name="Tunnels_Clue_IsTrap" xml:space="preserve"><value>Дверь №{0} — ловушка</value></data>
+  <data name="Tunnels_Clue_SafeAtEnd" xml:space="preserve"><value>Безопасная дверь — крайняя (1 или 4)</value></data>
+  <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>Безопасная дверь — одна из средних (2 или 3)</value></data>
+  <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>Безопасная дверь в левой половине (1 или 2)</value></data>
+  <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>Безопасная дверь в правой половине (3 или 4)</value></data>
 </root>

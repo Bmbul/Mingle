@@ -6,25 +6,32 @@ public enum TunnelStage { Roles, Talk, Reveal, Vote, Ended }
 
 public enum DoorKind { Safe, Gold, Trap }
 
-/// <summary>Dark: no clues. TwoTraps: only one door is safe. Collapse: 30 seconds to choose. Mirror: the leader
+/// <summary>Dark: no clues. ThreeTraps: only one door of four is safe. Collapse: 30 seconds to choose. Mirror: the leader
 /// secretly checks one player's clue first.</summary>
-public enum RoomKind { Normal, Dark, TwoTraps, Collapse, Mirror }
+public enum RoomKind { Normal, Dark, ThreeTraps, Collapse, Mirror }
 
 /// <summary>
-/// What a clue says. Door clues (<see cref="NotTrap"/> to <see cref="TrapRightOfGold"/>) can be false (the old map
-/// or the traitor's poison); clue and people clues are always true. Doors are 0 (left), 1 (middle), 2 (right).
+/// What a clue says. Door clues (<see cref="NotGold"/> to <see cref="SafeRightHalf"/>) can be false; none of them gives a safe door
+/// on its own, (the old map
+/// or the traitor's poison); clue and people clues are always true. Doors are 0 to 3, left to right (shown as 1 to 4).
 /// </summary>
 public enum ClueKind
 {
-    NotTrap, GoldAt, TrapSide, TrapMiddle, GoldNextToTrap, GoldNotNextToTrap, TrapLeftOfGold, TrapRightOfGold,
+    NotGold, OneTrapAmong, NotBothTraps, TrapsAdjacent, TrapsApart, OneTrapEachHalf, TrapsSameHalf, GoldNextToTrap,
+    GoldNotNextToTrap, EndsHaveTrap, IsTrap, SafeAtEnd, SafeInMiddle, SafeLeftHalf, SafeRightHalf,
     OneWrong, AllTrue, Count, NobodyAbout,
     HasClue, NoClue, NotTraitor, OneOfTwo,
 }
 
 /// <param name="A">A door, or the number of clues for <see cref="ClueKind.Count"/>.</param>
+/// <param name="B">The second door of a clue about two doors.</param>
 /// <param name="P">A player, for people clues.</param>
 /// <param name="Q">The second player of <see cref="ClueKind.OneOfTwo"/>.</param>
-public sealed record Clue(ClueKind Kind, int A = 0, string? P = null, string? Q = null);
+public sealed record Clue(ClueKind Kind, int A = 0, int B = 0, string? P = null, string? Q = null)
+{
+    /// <summary>A clue about the doors (the only kind that can be false).</summary>
+    public bool AboutDoors => Kind <= ClueKind.SafeRightHalf;
+}
 
 /// <summary>What the mirror showed the leader about one player's clue this room.</summary>
 public enum MirrorSeen { Real, False, None }
@@ -103,6 +110,7 @@ public sealed class TunnelRuleException(string message) : Exception(message);
 public sealed class TunnelGame : IPlaysCards
 {
     public const int MinPlayers = 4;
+    public const int DoorCount = 4;
     public const int Lights = 3;
     public const int Cuts = 2;
     public const int Poisons = 2;
@@ -167,7 +175,7 @@ public sealed class TunnelGame : IPlaysCards
     private List<RoomKind> PlanRooms()
     {
         RoomKind[] bag = [RoomKind.Normal, RoomKind.Normal, RoomKind.Normal, RoomKind.Normal, RoomKind.Mirror, RoomKind.Mirror,
-            RoomKind.Dark, RoomKind.TwoTraps, RoomKind.Collapse];
+            RoomKind.Dark, RoomKind.ThreeTraps, RoomKind.Collapse];
         var plan = Enumerable.Range(0, settings.Rooms).Select(i => i == 0 ? RoomKind.Normal : bag[random.Next(bag.Length)]).ToList();
         foreach (var at in Enumerable.Range(1, settings.Rooms - 1).OrderBy(_ => random.Next()))
         {
@@ -244,7 +252,7 @@ public sealed class TunnelGame : IPlaysCards
     {
         if (Stage != TunnelStage.Talk) throw new TunnelRuleException("Not now.");
         if (playerId != Leader) throw new TunnelRuleException("Only the leader chooses.");
-        if (door is < 0 or > 2) throw new TunnelRuleException("No such door.");
+        if (door is < 0 or >= DoorCount) throw new TunnelRuleException("No such door.");
         if (Kind == RoomKind.Mirror && mirrorTarget is null) throw new TunnelRuleException("Use the mirror first.");
         Open(door);
     }
@@ -252,7 +260,7 @@ public sealed class TunnelGame : IPlaysCards
     /// <summary>A collapse room's time is up: the tunnel picks a door at random. Too early does nothing.</summary>
     public void TimeUp(DateTimeOffset now)
     {
-        if (Stage == TunnelStage.Talk && Kind == RoomKind.Collapse && now >= deadline) Open(random.Next(3));
+        if (Stage == TunnelStage.Talk && Kind == RoomKind.Collapse && now >= deadline) Open(random.Next(DoorCount));
     }
 
     /// <summary>Host, after the reveal: the next room, the vote at the exit, or the end when the lantern went out.</summary>
@@ -314,9 +322,9 @@ public sealed class TunnelGame : IPlaysCards
         mirrorBroke = false;
         recruited = null;
         Chosen = null;
-        doors = Kind == RoomKind.TwoTraps
-            ? [.. new[] { DoorKind.Trap, DoorKind.Trap, DoorKind.Safe }.OrderBy(_ => random.Next())]
-            : [.. new[] { DoorKind.Trap, DoorKind.Gold, DoorKind.Safe }.OrderBy(_ => random.Next())];
+        doors = Kind == RoomKind.ThreeTraps
+            ? [.. new[] { DoorKind.Trap, DoorKind.Trap, DoorKind.Trap, DoorKind.Safe }.OrderBy(_ => random.Next())]
+            : [.. new[] { DoorKind.Trap, DoorKind.Trap, DoorKind.Gold, DoorKind.Safe }.OrderBy(_ => random.Next())];
         Deal();
         deadline = now.AddSeconds(CollapseSeconds);
         Stage = TunnelStage.Talk;
@@ -324,8 +332,10 @@ public sealed class TunnelGame : IPlaysCards
 
     /// <summary>
     /// A few random players get a clue (nobody is told how many); the traitors' cut keeps one out, their poison makes
-    /// one false, and in some rooms one explorer gets a false clue from the old map. Then each holder gets a door clue,
-    /// or now and then a clue about the clues or about the people.
+    /// one false, and in some rooms one explorer gets a false clue from the old map. A false clue always faces at least
+    /// two true door clues, so the odd one out can be found, and the true door clues together always point to a safe
+    /// door: the room is solvable for a group that trusts the right people. Now and then a holder gets a clue about
+    /// the clues or about the people instead.
     /// </summary>
     private void Deal()
     {
@@ -341,19 +351,77 @@ public sealed class TunnelGame : IPlaysCards
 
         if (poisoned is not null && holders.Contains(poisoned)) falseClues.Add(poisoned);
         var honest = holders.Where(h => !falseClues.Contains(h) && !traitors.Contains(h)).ToList();
-        if (holders.Count >= 2 && honest.Count > 0 && random.Next(10) < 4) falseClues.Add(honest[random.Next(honest.Count)]);
+        var oldMap = holders.Count >= 3 && honest.Count > 0 && random.Next(10) < 4 ? honest[random.Next(honest.Count)] : null;
+        if (oldMap is not null) falseClues.Add(oldMap);
 
-        // One clue about the clues and one about people now and then; the rest are about the doors.
+        // At least two true door clues in every room: a false one is outnumbered, and the room takes combining clues.
+        const int needed = MinTrueClues;
+        int TrueCount() => holders.Count(h => !falseClues.Contains(h));
+        var extra = pool.Skip(holders.Count).ToList();
+        while (TrueCount() < needed && extra.Count > 0) { holders.Add(extra[0]); extra.RemoveAt(0); }
+        if (TrueCount() < needed && oldMap is not null) falseClues.Remove(oldMap);
+
+        // A clue about the clues, or about people, only when two true door clues are still left beside it.
         var trueOnes = holders.Where(h => !falseClues.Contains(h)).OrderBy(_ => random.Next()).ToList();
-        var meta = trueOnes.Count >= 2 && random.Next(10) < 4 ? trueOnes[0] : null;
-        var people = Room >= 2 && trueOnes.Count(h => h != meta) >= 2 && random.Next(10) < 4 ? trueOnes.First(h => h != meta) : null;
+        var meta = trueOnes.Count >= needed + 1 && random.Next(10) < 4 ? trueOnes[0] : null;
+        var people = Room >= 2 && trueOnes.Count(h => h != meta) >= needed + 1 && random.Next(10) < 4 ? trueOnes.First(h => h != meta) : null;
 
-        var used = new HashSet<Clue>();
-        foreach (var h in holders.Where(h => h != meta && h != people))
-            clues[h] = DoorClue(!falseClues.Contains(h), used);
+        // True door clues that find a safe door together but not one by one; one more holder when two can't.
+        var doorHolders = trueOnes.Where(h => h != meta && h != people).ToList();
+        var set = SolvableSet(doorHolders.Count);
+        while (set is null && extra.Count > 0)
+        {
+            holders.Add(extra[0]);
+            doorHolders.Add(extra[0]);
+            extra.RemoveAt(0);
+            set = SolvableSet(doorHolders.Count);
+        }
+        set ??= [.. DoorClues().Where(Holds).OrderBy(_ => random.Next()).Take(doorHolders.Count)];
+        for (var i = 0; i < doorHolders.Count; i++) clues[doorHolders[i]] = set[i];
+        var used = new HashSet<Clue>(set);
+        foreach (var h in falseClues) clues[h] = DoorClue(false, used);
         if (people is not null && PeopleClue(people, holders) is { } pc) clues[people] = pc;
         else if (people is not null) clues[people] = DoorClue(true, used);
         if (meta is not null) clues[meta] = MetaClue(holders);
+    }
+
+    /// <summary>The fewest true door clues a room deals: one is never enough to find a safe door.</summary>
+    public const int MinTrueClues = 2;
+
+    /// <summary><paramref name="count"/> different true door clues that point to a safe door together, while none
+    /// does alone; null when a few hundred draws find none.</summary>
+    private List<Clue>? SolvableSet(int count)
+    {
+        var options = DoorClues().Where(Holds).ToList();
+        if (count < 2 || options.Count < count) return null;
+        for (var attempt = 0; attempt < 300; attempt++)
+        {
+            var pick = options.OrderBy(_ => random.Next()).Take(count).ToList();
+            if (PointsToSafeDoor(pick) && pick.All(c => !PointsToSafeDoor([c]))) return pick;
+        }
+        return null;
+    }
+
+    /// <summary>Whether some door is never the trap in any layout these door clues allow.</summary>
+    public bool PointsToSafeDoor(IEnumerable<Clue> doorClues)
+    {
+        var fits = Layouts().Where(l => doorClues.All(c => Holds(c, l))).ToList();
+        return Enumerable.Range(0, DoorCount).Any(d => fits.All(l => l[d] != DoorKind.Trap));
+    }
+
+    /// <summary>Every way this room's doors could be laid out: two traps, the gold and a safe door, or three traps.</summary>
+    public IEnumerable<DoorKind[]> Layouts()
+    {
+        if (Kind == RoomKind.ThreeTraps)
+        {
+            for (var safe = 0; safe < DoorCount; safe++)
+                yield return [.. Enumerable.Range(0, DoorCount).Select(d => d == safe ? DoorKind.Safe : DoorKind.Trap)];
+            yield break;
+        }
+        for (var gold = 0; gold < DoorCount; gold++)
+            for (var safe = 0; safe < DoorCount; safe++)
+                if (safe != gold)
+                    yield return [.. Enumerable.Range(0, DoorCount).Select(d => d == gold ? DoorKind.Gold : d == safe ? DoorKind.Safe : DoorKind.Trap)];
     }
 
     private Clue DoorClue(bool truth, HashSet<Clue> used)
@@ -365,44 +433,75 @@ public sealed class TunnelGame : IPlaysCards
         return clue;
     }
 
-    /// <summary>Every door clue that fits this room: with two traps there is no gold to talk about.</summary>
-    private IEnumerable<Clue> DoorClues()
+    /// <summary>
+    /// Every door clue that fits this room. None names a safe door outright (no "door 3 is not a trap"): each leaves
+    /// at least two doors that could hide a trap, so finding a safe one always takes two clues or more.
+    /// </summary>
+    public IEnumerable<Clue> DoorClues()
     {
-        for (var d = 0; d < 3; d++) yield return new Clue(ClueKind.NotTrap, d);
-        if (Kind == RoomKind.TwoTraps) yield break;
-        for (var d = 0; d < 3; d++) yield return new Clue(ClueKind.GoldAt, d);
-        foreach (var k in new[] { ClueKind.TrapSide, ClueKind.TrapMiddle, ClueKind.GoldNextToTrap, ClueKind.GoldNotNextToTrap,
-            ClueKind.TrapLeftOfGold, ClueKind.TrapRightOfGold })
+        var pairs = Enumerable.Range(0, DoorCount).SelectMany(a => Enumerable.Range(a + 1, DoorCount - a - 1).Select(b => (a, b))).ToList();
+        if (Kind == RoomKind.ThreeTraps)
+        {
+            for (var d = 0; d < DoorCount; d++) yield return new Clue(ClueKind.IsTrap, d);
+            foreach (var (a, b) in pairs) yield return new Clue(ClueKind.OneTrapAmong, a, b);
+            foreach (var k in new[] { ClueKind.SafeAtEnd, ClueKind.SafeInMiddle, ClueKind.SafeLeftHalf, ClueKind.SafeRightHalf })
+                yield return new Clue(k);
+            yield break;
+        }
+        for (var d = 0; d < DoorCount; d++) yield return new Clue(ClueKind.NotGold, d);
+        foreach (var (a, b) in pairs)
+        {
+            yield return new Clue(ClueKind.OneTrapAmong, a, b);
+            yield return new Clue(ClueKind.NotBothTraps, a, b);
+        }
+        foreach (var k in new[] { ClueKind.TrapsAdjacent, ClueKind.TrapsApart, ClueKind.OneTrapEachHalf, ClueKind.TrapsSameHalf,
+            ClueKind.GoldNextToTrap, ClueKind.GoldNotNextToTrap, ClueKind.EndsHaveTrap })
             yield return new Clue(k);
     }
 
     /// <summary>Whether a door clue is true in this room.</summary>
-    public bool Holds(Clue clue)
+    public bool Holds(Clue clue) => Holds(clue, doors);
+
+    public static bool Holds(Clue clue, IReadOnlyList<DoorKind> layout)
     {
-        var trap = Array.IndexOf(doors, DoorKind.Trap);
-        var gold = Array.IndexOf(doors, DoorKind.Gold);
+        var traps = Enumerable.Range(0, layout.Count).Where(d => layout[d] == DoorKind.Trap).ToList();
+        var gold = layout.ToList().IndexOf(DoorKind.Gold);
+        var safe = layout.ToList().IndexOf(DoorKind.Safe);
+        var nextToGold = gold >= 0 && traps.Any(t => Math.Abs(t - gold) == 1);
+        var leftHalf = traps.Count(t => t < layout.Count / 2);
+        bool Trap(int d) => layout[d] == DoorKind.Trap;
         return clue.Kind switch
         {
-            ClueKind.NotTrap => doors[clue.A] != DoorKind.Trap,
-            ClueKind.GoldAt => doors[clue.A] == DoorKind.Gold,
-            ClueKind.TrapSide => trap != 1,
-            ClueKind.TrapMiddle => trap == 1,
-            ClueKind.GoldNextToTrap => Math.Abs(gold - trap) == 1,
-            ClueKind.GoldNotNextToTrap => Math.Abs(gold - trap) == 2,
-            ClueKind.TrapLeftOfGold => trap < gold,
-            ClueKind.TrapRightOfGold => trap > gold,
+            ClueKind.NotGold => layout[clue.A] != DoorKind.Gold,
+            ClueKind.OneTrapAmong => Trap(clue.A) != Trap(clue.B),
+            ClueKind.NotBothTraps => !(Trap(clue.A) && Trap(clue.B)),
+            ClueKind.TrapsAdjacent => traps.Count == 2 && traps[1] - traps[0] == 1,
+            ClueKind.TrapsApart => traps.Count == 2 && traps[1] - traps[0] > 1,
+            ClueKind.OneTrapEachHalf => traps.Count == 2 && leftHalf == 1,
+            ClueKind.TrapsSameHalf => traps.Count == 2 && leftHalf != 1,
+            ClueKind.GoldNextToTrap => gold >= 0 && nextToGold,
+            ClueKind.GoldNotNextToTrap => gold >= 0 && !nextToGold,
+            ClueKind.EndsHaveTrap => Trap(0) || Trap(layout.Count - 1),
+            ClueKind.IsTrap => Trap(clue.A),
+            ClueKind.SafeAtEnd => safe == 0 || safe == layout.Count - 1,
+            ClueKind.SafeInMiddle => safe > 0 && safe < layout.Count - 1,
+            ClueKind.SafeLeftHalf => safe < layout.Count / 2,
+            ClueKind.SafeRightHalf => safe >= layout.Count / 2,
             _ => true,
         };
     }
 
     private Clue MetaClue(List<string> holders)
     {
-        var aboutDoors = clues.Values.Where(c => c.Kind is ClueKind.NotTrap or ClueKind.GoldAt).Select(c => c.A).ToHashSet();
-        var untouched = Enumerable.Range(0, 3).Where(d => !aboutDoors.Contains(d)).ToList();
+        // "Nobody has a clue about door 2" only when every clue names its doors (none speaks of all of them).
+        var named = new[] { ClueKind.NotGold, ClueKind.IsTrap, ClueKind.OneTrapAmong, ClueKind.NotBothTraps };
+        var aboutDoors = clues.Values.Where(c => named.Contains(c.Kind))
+            .SelectMany(c => c.Kind is ClueKind.OneTrapAmong or ClueKind.NotBothTraps ? [c.A, c.B] : new[] { c.A }).ToHashSet();
+        var untouched = Enumerable.Range(0, DoorCount).Where(d => !aboutDoors.Contains(d)).ToList();
         return random.Next(3) switch
         {
             0 => new Clue(ClueKind.Count, holders.Count),
-            1 when untouched.Count > 0 && clues.Values.All(c => c.Kind is ClueKind.NotTrap or ClueKind.GoldAt) =>
+            1 when untouched.Count > 0 && clues.Values.All(c => named.Contains(c.Kind)) =>
                 new Clue(ClueKind.NobodyAbout, untouched[random.Next(untouched.Count)]),
             _ => new Clue(falseClues.Count > 0 ? ClueKind.OneWrong : ClueKind.AllTrue),
         };
