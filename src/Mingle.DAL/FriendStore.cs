@@ -92,9 +92,9 @@ public sealed class FriendStore(MingleDbContext db)
         var mine = await db.Friendships.AsNoTracking()
             .Where(f => f.Accepted && ((f.RequesterId == me && wanted.Contains(f.AddresseeId)) || (f.AddresseeId == me && wanted.Contains(f.RequesterId))))
             .Select(f => f.RequesterId == me ? f.AddresseeId : f.RequesterId).ToListAsync(ct);
-        // The same friend invited to the same room again moves to the top instead of showing twice.
+        // A new invite replaces any earlier one I sent that friend, so after a new room they only see the new one.
         var since = now - InviteLife;
-        db.RoomInvites.RemoveRange(await db.RoomInvites.Where(i => i.FromId == me && i.RoomCode == roomCode && mine.Contains(i.ToId)).ToListAsync(ct));
+        db.RoomInvites.RemoveRange(await db.RoomInvites.Where(i => i.FromId == me && mine.Contains(i.ToId)).ToListAsync(ct));
         db.RoomInvites.RemoveRange(await db.RoomInvites.Where(i => i.CreatedAt < since).ToListAsync(ct)); // old ones go
         foreach (var friend in mine) db.RoomInvites.Add(new RoomInvite { FromId = me, ToId = friend, RoomCode = roomCode, CreatedAt = now });
         await db.SaveChangesAsync(ct);

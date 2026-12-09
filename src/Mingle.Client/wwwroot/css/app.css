@@ -1407,3 +1407,6 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .sab-desc { font-size: 12px; opacity: 0.75; }
 .sab-cost { margin-top: auto; font-weight: 700; font-size: 14px; }
 .chip .map-dot { margin-right: 2px; }
+
+/* A friend's invitation floats over any screen, at the top. */
+.invite-toast { position: fixed; top: 8px; left: 8px; right: 8px; max-width: 464px; margin: 0 auto; z-index: 60; background: var(--surface); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }

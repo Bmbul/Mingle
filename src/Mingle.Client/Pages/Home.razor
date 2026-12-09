@@ -2,9 +2,6 @@
 @inject Text T
 @inject GameSession Session
 @inject RecentGames Recents
-@inject AccountService Accounts
-@inject FriendsService Friends
-@implements IDisposable
 
 <PageTitle>Mingle</PageTitle>
 
@@ -13,17 +10,6 @@
         <h1 class="brand">Mingle<span class="brand-dot">.</span></h1>
         <LangPicker />
     </header>
-
-    @* Friends' invitations to their online rooms: tap to join. *@
-    @foreach (var invite in invites)
-    {
-        var inv = invite;
-        <div class="card invite-card" role="status">
-            <span class="grow">@T["Friends_Invites", inv.From]</span>
-            <button class="icon" aria-label="@T["Friends_Dismiss"]" @onclick="() => Dismiss(inv)"><Icon Name="close" Size="18" /></button>
-            <a class="btn small-btn" href="@($"join/{inv.RoomCode}")">@T["Friends_Join"]</a>
-        </div>
-    }
 
     @if (Session.InProgress)
     {
@@ -77,24 +63,9 @@
 
 @code {
     private IReadOnlyList<RecentGames.Entry> recent = [];
-    private List<InviteInfo> invites = [];
-    // While home is open, friends' invitations are checked every half minute (there are no push notifications).
-    private Timer? poll;
 
     protected override async Task OnInitializedAsync()
     {
         recent = await Recents.GetAsync();
-        if (await Accounts.GetAsync() is null) return; // invitations are only for signed-in players
-        invites = await Friends.InvitesAsync();
-        poll = new Timer(_ => InvokeAsync(async () => { invites = await Friends.InvitesAsync(); StateHasChanged(); }),
-            null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
     }
-
-    private async Task Dismiss(InviteInfo invite)
-    {
-        invites.Remove(invite);
-        await Friends.DismissAsync(invite.Id);
-    }
-
-    public void Dispose() => poll?.Dispose();
 }

@@ -54,6 +54,9 @@ public class FriendStoreTests(PostgresFixture postgres)
         Assert.Equal(1, await store.InviteAsync(ani, "ABCD", [arman], now.AddMinutes(1))); // again: still one invite
         var invite = Assert.Single(await store.InvitesAsync(arman, now.AddMinutes(2)));
         Assert.Equal(("Ani", "ABCD"), (invite.From, invite.RoomCode));
+        Assert.Equal(1, await store.InviteAsync(ani, "WXYZ", [arman], now.AddMinutes(2))); // a new room replaces the old invite
+        invite = Assert.Single(await store.InvitesAsync(arman, now.AddMinutes(3)));
+        Assert.Equal("WXYZ", invite.RoomCode);
         Assert.Empty(await store.InvitesAsync(stranger, now));
         Assert.Empty(await store.InvitesAsync(arman, now + FriendStore.InviteLife + TimeSpan.FromMinutes(5)));
 

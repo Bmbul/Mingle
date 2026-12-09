@@ -1,0 +1,52 @@
+@implements IDisposable
+@inject Text T
+@inject AccountService Accounts
+@inject FriendsService Friends
+@inject NavigationManager Nav
+
+@* A friend's newest invitation to their online room, on every screen (also at the end of a game, where friends
+   wait for the next one). Not for the room you are already in. Checked every 15 seconds: there are no push
+   notifications. *@
+@if (Shown is { } inv)
+{
+    <div class="card invite-card invite-toast" role="status">
+        <span class="grow">@T["Friends_Invites", inv.From]</span>
+        <button class="icon" aria-label="@T["Friends_Dismiss"]" @onclick="() => Dismiss(inv)"><Icon Name="close" Size="18" /></button>
+        <a class="btn small-btn" href="@($"join/{inv.RoomCode}")" @onclick="() => Dismiss(inv)">@T["Friends_Join"]</a>
+    </div>
+}
+
+@code {
+    private List<InviteInfo> invites = [];
+    private Timer? poll;
+
+    private InviteInfo? Shown => invites.FirstOrDefault(i =>
+        !Nav.ToBaseRelativePath(Nav.Uri).StartsWith($"room/{i.RoomCode}", StringComparison.OrdinalIgnoreCase));
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        poll = new Timer(_ => InvokeAsync(Check), null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+    }
+
+    private async Task Check()
+    {
+        // Invitations are only for signed-in players; a guest asks nothing.
+        invites = await Accounts.GetAsync() is null ? [] : await Friends.InvitesAsync();
+        StateHasChanged();
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => StateHasChanged();
+
+    private async Task Dismiss(InviteInfo invite)
+    {
+        invites.Remove(invite);
+        await Friends.DismissAsync(invite.Id);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        poll?.Dispose();
+    }
+}
