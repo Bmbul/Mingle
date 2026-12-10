@@ -29,11 +29,19 @@ public static class ContentSql
             foreach (var sql in DeckCards(change.Decks)) yield return sql;
         }
 
+        foreach (var depth in change.CardDepths.GroupBy(d => d.Value))
+            yield return $"UPDATE cards SET depth = {depth.Key} WHERE id IN ({IdList("card", depth.Select(d => d.Key))}) AND source = 'Curated';";
+
         foreach (var sql in Remove(change.RemovedDecks, change.RemovedCards, change.RemovedStories, [])) yield return sql;
     }
 
     /// <summary>Deletes what <see cref="Apply"/> added (texts it changed are not put back).</summary>
     public static IEnumerable<string> Undo(ContentChange change) =>
+        change.CardDepths.IsEmpty ? UndoAdded(change)
+        // Depth changes go back to the first level, which every starter card had before.
+        : [$"UPDATE cards SET depth = 1 WHERE id IN ({IdList("card", change.CardDepths.Keys)}) AND source = 'Curated';", .. UndoAdded(change)];
+
+    private static IEnumerable<string> UndoAdded(ContentChange change) =>
         Remove([.. change.Decks.Select(d => d.Id)], [.. change.Decks.SelectMany(d => d.Cards).Select(c => c.Id)],
             [.. change.Stories.Select(s => s.Key)], [.. change.Topics.Select(t => t.Code)]);
 

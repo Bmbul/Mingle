@@ -933,7 +933,6 @@
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
   <data name="Map_Game" xml:space="preserve"><value>Capture Yerevan</value></data>
   <data name="Tile_map" xml:space="preserve"><value>Teams battle for Yerevan's districts</value></data>
-  <data name="Map_Line" xml:space="preserve"><value>For teams: take turns capturing Yerevan's districts. A right answer takes an empty one; to take another team's, answer right while they miss theirs. Most points wins</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Turns per team</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Teams</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>How many teams</value></data>
@@ -1089,4 +1088,97 @@
   <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>The safe door is a middle one (2 or 3)</value></data>
   <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>The safe door is on the left half (1 or 2)</value></data>
   <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>The safe door is on the right half (3 or 4)</value></data>
+  <data name="Map_Board" xml:space="preserve"><value>Map</value></data>
+  <data name="Map_Board_yerevan" xml:space="preserve"><value>Yerevan</value></data>
+  <data name="Map_Board_armenia" xml:space="preserve"><value>Armenia</value></data>
+  <data name="Map_Board_great-armenia" xml:space="preserve"><value>Great Armenia</value></data>
+  <data name="Map_Board_western-armenia" xml:space="preserve"><value>Western Armenia</value></data>
+  <data name="Map_Board_world" xml:space="preserve"><value>World</value></data>
+  <data name="Map_Siege" xml:space="preserve"><value>Siege</value></data>
+  <data name="Map_AttackShort" xml:space="preserve"><value>Attack</value></data>
+  <data name="Map_Break" xml:space="preserve"><value>Break the siege: {0}</value></data>
+  <data name="Map_AttackCapital" xml:space="preserve"><value>Attack the capital: {0}</value></data>
+  <data name="Map_Besieged" xml:space="preserve"><value>{0} laid siege to {1}: {2} has 2 turns to fight back</value></data>
+  <data name="Map_Broke" xml:space="preserve"><value>{0} broke the siege: {1}</value></data>
+  <data name="Map_SiegeHolds" xml:space="preserve"><value>The siege holds: {0}</value></data>
+  <data name="Map_CapitalHeld" xml:space="preserve"><value>{0} held its capital: {1}</value></data>
+  <data name="Map_DuelGoesOn" xml:space="preserve"><value>The duel goes on</value></data>
+  <data name="Map_Duel" xml:space="preserve"><value>Capital duel · {0}/{1} · two wrong answers lose</value></data>
+  <data name="Map_DuelScore" xml:space="preserve"><value>Wrong: {0} {1} · {2} {3}</value></data>
+  <data name="Map_SiegeLine" xml:space="preserve"><value>⛺ {0} ← {1} · {2} turns left</value></data>
+  <data name="Map_Ev_SiegeWon" xml:space="preserve"><value>{0} won the siege: {1}</value></data>
+  <data name="Map_Ev_CutOff" xml:space="preserve"><value>Cut off from its capital, now no-one's: {0}</value></data>
+  <data name="Map_Ev_Out" xml:space="preserve"><value>{0} is out</value></data>
+  <data name="Map_D_shirak" xml:space="preserve"><value>Shirak</value></data>
+  <data name="Map_D_lori" xml:space="preserve"><value>Lori</value></data>
+  <data name="Map_D_tavush" xml:space="preserve"><value>Tavush</value></data>
+  <data name="Map_D_aragatsotn" xml:space="preserve"><value>Aragatsotn</value></data>
+  <data name="Map_D_kotayk" xml:space="preserve"><value>Kotayk</value></data>
+  <data name="Map_D_gegharkunik" xml:space="preserve"><value>Gegharkunik</value></data>
+  <data name="Map_D_armavir" xml:space="preserve"><value>Armavir</value></data>
+  <data name="Map_D_yerevan" xml:space="preserve"><value>Yerevan</value></data>
+  <data name="Map_D_ararat" xml:space="preserve"><value>Ararat</value></data>
+  <data name="Map_D_vayotsdzor" xml:space="preserve"><value>Vayots Dzor</value></data>
+  <data name="Map_D_syunik" xml:space="preserve"><value>Syunik</value></data>
+  <data name="Map_D_bardzrhayk" xml:space="preserve"><value>Upper Armenia</value></data>
+  <data name="Map_D_tsopk" xml:space="preserve"><value>Tsopk</value></data>
+  <data name="Map_D_aghdznik" xml:space="preserve"><value>Aghdznik</value></data>
+  <data name="Map_D_turuberan" xml:space="preserve"><value>Turuberan</value></data>
+  <data name="Map_D_mokk" xml:space="preserve"><value>Mokk</value></data>
+  <data name="Map_D_korchayk" xml:space="preserve"><value>Korchayk</value></data>
+  <data name="Map_D_parskahayk" xml:space="preserve"><value>Parskahayk</value></data>
+  <data name="Map_D_vaspurakan" xml:space="preserve"><value>Vaspurakan</value></data>
+  <data name="Map_D_artsakh" xml:space="preserve"><value>Artsakh</value></data>
+  <data name="Map_D_paytakaran" xml:space="preserve"><value>Paytakaran</value></data>
+  <data name="Map_D_utik" xml:space="preserve"><value>Utik</value></data>
+  <data name="Map_D_gugark" xml:space="preserve"><value>Gugark</value></data>
+  <data name="Map_D_tayk" xml:space="preserve"><value>Tayk</value></data>
+  <data name="Map_D_ayrarat" xml:space="preserve"><value>Ayrarat</value></data>
+  <data name="Map_D_trapizon" xml:space="preserve"><value>Trebizond</value></data>
+  <data name="Map_D_sebastia" xml:space="preserve"><value>Sebastia</value></data>
+  <data name="Map_D_karin" xml:space="preserve"><value>Karin</value></data>
+  <data name="Map_D_kharberd" xml:space="preserve"><value>Kharberd</value></data>
+  <data name="Map_D_baghesh" xml:space="preserve"><value>Baghesh</value></data>
+  <data name="Map_D_van" xml:space="preserve"><value>Van</value></data>
+  <data name="Map_D_tigranakert" xml:space="preserve"><value>Tigranakert</value></data>
+  <data name="Map_D_cilicia" xml:space="preserve"><value>Cilicia</value></data>
+  <data name="Map_D_northamerica" xml:space="preserve"><value>North America</value></data>
+  <data name="Map_D_centralamerica" xml:space="preserve"><value>Central America</value></data>
+  <data name="Map_D_southamerica" xml:space="preserve"><value>South America</value></data>
+  <data name="Map_D_europe" xml:space="preserve"><value>Europe</value></data>
+  <data name="Map_D_russia" xml:space="preserve"><value>Russia</value></data>
+  <data name="Map_D_centralasia" xml:space="preserve"><value>Central Asia</value></data>
+  <data name="Map_D_middleeast" xml:space="preserve"><value>Middle East</value></data>
+  <data name="Map_D_africa" xml:space="preserve"><value>Africa</value></data>
+  <data name="Map_D_southasia" xml:space="preserve"><value>South Asia</value></data>
+  <data name="Map_D_eastasia" xml:space="preserve"><value>East Asia</value></data>
+  <data name="Map_D_southeastasia" xml:space="preserve"><value>Southeast Asia</value></data>
+  <data name="Map_D_oceania" xml:space="preserve"><value>Oceania</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>For teams: take turns capturing the map's districts. A right answer takes an empty one; to take another team's, answer right while they miss theirs. Most points wins</value></data>
+  <data name="Map_LineAdvanced" xml:space="preserve"><value>Advanced: each team starts in its capital ♛ (worth double). Besiege a district with a right answer: it changes hands unless its owner fights back within 2 turns. Lose your capital and you start over as rebels; land cut off from its capital becomes no-one's; a whole region 🏆 adds a bonus. Most points wins</value></data>
+  <data name="Map_Rules" xml:space="preserve"><value>Rules</value></data>
+  <data name="Map_Classic" xml:space="preserve"><value>Classic</value></data>
+  <data name="Map_Advanced" xml:space="preserve"><value>Advanced</value></data>
+  <data name="Map_CapitalFell" xml:space="preserve"><value>{0} took the capital! {1} starts over as rebels</value></data>
+  <data name="Map_Ev_Rebels" xml:space="preserve"><value>{0} lost its capital and starts over from {1}</value></data>
+  <data name="Map_Region" xml:space="preserve"><value>🏆 {0}: {1} · +{2}</value></data>
+  <data name="Map_RegionHeld" xml:space="preserve"><value>🏆 {0}: {1} · +{2} · {3}</value></data>
+  <data name="Map_R_yerevan-north" xml:space="preserve"><value>North</value></data>
+  <data name="Map_R_yerevan-east" xml:space="preserve"><value>East</value></data>
+  <data name="Map_R_yerevan-south" xml:space="preserve"><value>South</value></data>
+  <data name="Map_R_armenia-north" xml:space="preserve"><value>North</value></data>
+  <data name="Map_R_armenia-valley" xml:space="preserve"><value>Ararat Valley</value></data>
+  <data name="Map_R_armenia-sevan" xml:space="preserve"><value>Sevan</value></data>
+  <data name="Map_R_armenia-south" xml:space="preserve"><value>South</value></data>
+  <data name="Map_R_great-west" xml:space="preserve"><value>West</value></data>
+  <data name="Map_R_great-south" xml:space="preserve"><value>South</value></data>
+  <data name="Map_R_great-east" xml:space="preserve"><value>East</value></data>
+  <data name="Map_R_great-north" xml:space="preserve"><value>North</value></data>
+  <data name="Map_R_western-north" xml:space="preserve"><value>North</value></data>
+  <data name="Map_R_western-south" xml:space="preserve"><value>South</value></data>
+  <data name="Map_R_western-west" xml:space="preserve"><value>West</value></data>
+  <data name="Map_R_world-americas" xml:space="preserve"><value>The Americas</value></data>
+  <data name="Map_R_world-far-east" xml:space="preserve"><value>Far East</value></data>
+  <data name="Map_R_world-north" xml:space="preserve"><value>North</value></data>
+  <data name="Map_R_world-south" xml:space="preserve"><value>South</value></data>
 </root>

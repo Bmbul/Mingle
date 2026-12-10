@@ -3,9 +3,10 @@
 @inject Text T
 @inject RoomClient Rooms
 
-@* «Գրավիր Երևանը» in an online room: 2–4 teams fight over Yerevan's districts. On its turn a team picks a district
-   next to its land; an empty one takes one right answer, someone else's is a battle where each side gets its own
-   question. Every player taps; the team's answer is what most of them picked, and a tie counts as wrong. *@
+@* «Գրավիր Երևանը» in an online room: 2–4 teams fight over a map (Yerevan, Armenia, Great Armenia, Western Armenia or
+   the world). Each starts in its capital ♛. On its turn a team takes an empty district, attacks or besieges someone
+   else's, breaks a siege on its own, or duels for a capital. Every player taps; the team's answer is what most of them
+   picked, and a tie counts as wrong. *@
 @{
     var view = Game;
     var host = Room.YouAreHost;
@@ -49,8 +50,14 @@ else
         @Scores(view)
         @if (view.Stage == MapStage.Choosing)
         {
+            @foreach (var e in view.Events.IsDefault ? [] : view.Events)
+            {
+                <p class="map-event">@EventLine(e)</p>
+            }
             <p class="h2 center" role="status">@(myTurn ? T["Map_YourTurn"] : T["Map_TheirTurn", TeamName(view.TurnTeam)])</p>
             @Board(view, myTurn)
+            @Sieges(view)
+            @Regions(view)
         }
         else
         {
@@ -58,6 +65,7 @@ else
             @if (view.Stage == MapStage.Answering)
             {
                 var mine = view.Questions.FirstOrDefault(q => q.Team == view.MyTeam);
+                @Duel(view)
                 <p class="map-timer @(Hurry ? "low" : "")" aria-live="off">@SecondsLeft</p>
                 @if (mine is not null)
                 {
@@ -79,20 +87,44 @@ else
             else
             {
                 <p class="map-outcome">@Outcome(view)</p>
+                @Duel(view)
+                @foreach (var e in view.Events.IsDefault ? [] : view.Events)
+                {
+                    <p class="map-event">@EventLine(e)</p>
+                }
                 @foreach (var q in view.Questions)
                 {
                     @Question(view, q, false)
                 }
                 @Board(view, false)
+                @Sieges(view)
+                @Regions(view)
             }
         }
     </main>
     @if (view.Stage == MapStage.Choosing && myTurn)
     {
+        var owner = chosen is null ? null : Owner(view, chosen);
+        var enemy = owner is not null && owner != view.MyTeam;
+        var capital = chosen is not null && view.Teams.Any(t => t.Capital == chosen);
+        var besieged = chosen is not null && !view.Sieges.IsDefault && view.Sieges.Any(s => s.District == chosen);
         <footer class="foot">
-            <button class="btn" disabled="@(chosen is null || !view.Choosable.Contains(chosen))" @onclick="Choose">
-                @(chosen is null ? T["Map_PickDistrict"] : Owner(view, chosen) is null ? T["Map_Take", District(chosen)] : T["Map_Attack", District(chosen)])
-            </button>
+            @if (enemy && !capital && view.CanSiege)
+            {
+                <div class="row gap">
+                    <button class="btn2 grow" disabled="@besieged" @onclick="() => Choose(true)">⛺ @T["Map_Siege"]</button>
+                    <button class="btn grow" @onclick="() => Choose(false)">⚔ @T["Map_AttackShort"]</button>
+                </div>
+            }
+            else
+            {
+                <button class="btn" disabled="@(chosen is null || !view.Choosable.Contains(chosen))" @onclick="() => Choose(false)">
+                    @(chosen is null ? T["Map_PickDistrict"]
+                        : owner == view.MyTeam ? T["Map_Break", District(chosen)]
+                        : capital ? T["Map_AttackCapital", District(chosen)]
+                        : T["Map_Take", District(chosen)])
+                </button>
+            }
         </footer>
     }
     else if (view.Stage == MapStage.Result)
@@ -114,14 +146,6 @@ else
     [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
     [Parameter, EditorRequired] public MapView Game { get; set; } = default!;
     [Parameter] public EventCallback OnHome { get; set; }
-
-    /// <summary>Where each district sits on the drawn map (a 400 × 375 box), roughly as in the city.</summary>
-    private static readonly Dictionary<string, (int X, int Y)> Spots = new()
-    {
-        ["davtashen"] = (70, 50), ["arabkir"] = (170, 60), ["kanaker"] = (270, 50), ["avan"] = (355, 95),
-        ["ajapnyak"] = (60, 150), ["kentron"] = (175, 165), ["norkmarash"] = (270, 150), ["nornork"] = (355, 200),
-        ["malatia"] = (60, 255), ["shengavit"] = (160, 275), ["erebuni"] = (265, 255), ["nubarashen"] = (300, 330),
-    };
 
     private bool confirmEnd;
     private string? chosen;
@@ -166,7 +190,7 @@ else
         <div class="map-scores">
             @foreach (var team in view.Teams)
             {
-                <span class="map-score @(team.Index == view.MyTeam ? "mine" : "") @(team.Index == view.TurnTeam && view.Stage != MapStage.Ended ? "turn" : "")" style="--team:@Color(team.Index)">
+                <span class="map-score @(team.Index == view.MyTeam ? "mine" : "") @(team.Index == view.TurnTeam && view.Stage != MapStage.Ended ? "turn" : "") @(team.Out ? "out" : "")" style="--team:@Color(team.Index)">
                     <span class="map-dot"></span>@Short(team.Index) <b>@team.Points</b>
                 </span>
             }
@@ -175,28 +199,36 @@ else
 
     private RenderFragment Board(MapView view, bool picking) => __builder =>
     {
-        <svg class="map" viewBox="0 0 400 375" role="group" aria-label="@T["Map_Game"]">
-            @foreach (var (a, b) in MapGame.Borders)
+        var board = MapBoards.Get(view.Board);
+        var spots = board.Spots.ToDictionary(s => s.Id);
+        <svg class="map" viewBox="@($"0 0 {board.Width} {board.Height}")" role="group" aria-label="@T[$"Map_Board_{board.Id}"]">
+            @foreach (var (a, b) in board.Borders)
             {
-                <line x1="@Spots[a].X" y1="@Spots[a].Y" x2="@Spots[b].X" y2="@Spots[b].Y" class="map-road" />
+                <line x1="@spots[a].X" y1="@spots[a].Y" x2="@spots[b].X" y2="@spots[b].Y" class="map-road" />
             }
             @foreach (var d in view.Districts)
             {
                 var district = d;
-                var (x, y) = Spots[d.Id];
+                var (x, y) = (spots[d.Id].X, spots[d.Id].Y);
                 var can = picking && view.Choosable.Contains(d.Id);
-                var r = d.Value == 3 ? 46 : 40;
+                var r = d.Value == 3 ? 44 : 40;
+                var isCapital = view.Teams.Any(t => t.Capital == d.Id && !t.Out);
+                var siege = view.Sieges.IsDefault ? null : view.Sieges.FirstOrDefault(s => s.District == d.Id);
                 var lines = Lines(District(d.Id));
                 var css = $"map-district{(can ? " can" : "")}{(chosen == d.Id ? " on" : "")}{(view.Target == d.Id ? " target" : "")}{(d.Owner is null ? "" : " owned")}";
                 <g class="@css" role="@(can ? "button" : null)" tabindex="@(can ? "0" : null)" aria-label="@($"{District(d.Id)}, {d.Value}{(d.Owner is { } o ? ", " + TeamName(o) : "")}")"
                    @onclick="() => { if (can) chosen = district.Id; }">
                     <circle cx="@x" cy="@y" r="@r" style="@(d.Owner is { } owner ? $"fill:{Color(owner)}" : null)" />
+                    @if (siege is not null)
+                    {
+                        <circle cx="@x" cy="@y" r="@(r - 5)" class="map-siege" style="@($"stroke:{Color(siege.By)}")" />
+                    }
                     @for (var i = 0; i < lines.Length; i++)
                     {
                         @* A <g> around it: a bare <text> here would be Razor's own text tag. *@
                         <g><text x="@x" y="@(y - 6 * (lines.Length - 1) + 13 * i)" class="map-name" textLength="@Fit(lines[i], r)" lengthAdjust="spacingAndGlyphs">@lines[i]</text></g>
                     }
-                    <text x="@x" y="@(y + 6 * (lines.Length - 1) + 17)" class="map-value">@(new string('★', d.Value))</text>
+                    <text x="@x" y="@(y + 6 * (lines.Length - 1) + 17)" class="map-value">@(isCapital ? "♛ " : "")@(new string('★', d.Value))</text>
                 </g>
             }
         </svg>
@@ -242,6 +274,8 @@ else
         var attack = view.Defender is { } d
             ? T["Map_Battle", Short(view.TurnTeam), Short(d), place]
             : T["Map_Going", Short(view.TurnTeam), place];
+        if (view.Move == MapMove.Capital) return $"{attack} ♛";
+        if (view.Move == MapMove.Break) return $"{attack} ⛺";
         return view.Defender is not null && view.Pair > 1 ? $"{attack} · {view.Pair}/{MapGame.MaxPairs}" : attack;
     }
 
@@ -251,11 +285,64 @@ else
         return view.Outcome switch
         {
             MapOutcome.Took => T["Map_Took", TeamName(view.TurnTeam), place],
+            MapOutcome.Kept when view.Move == MapMove.Break => T["Map_SiegeHolds", place],
+            MapOutcome.Kept when view.Move == MapMove.Capital => T["Map_CapitalHeld", TeamName(view.Defender ?? 0), place],
             MapOutcome.Kept => T["Map_Kept", TeamName(view.Defender ?? 0), place],
-            MapOutcome.Again => T["Map_Again"],
+            MapOutcome.Again => view.Move == MapMove.Capital ? T["Map_DuelGoesOn"] : T["Map_Again"],
+            MapOutcome.Besieged => T["Map_Besieged", TeamName(view.TurnTeam), place, TeamName(view.Defender ?? 0)],
+            MapOutcome.Broke => T["Map_Broke", TeamName(view.TurnTeam), place],
+            MapOutcome.CapitalFell => T["Map_CapitalFell", TeamName(view.TurnTeam), TeamName(view.Defender ?? 0)],
             _ => T["Map_Missed", TeamName(view.TurnTeam), place],
         };
     }
+
+    /// <summary>The capital duel's count: how many each side got wrong, out of the two that lose.</summary>
+    private RenderFragment Duel(MapView view) => __builder =>
+    {
+        @if (view.Move == MapMove.Capital && view.Defender is { } d)
+        {
+            <p class="map-duel">@T["Map_Duel", view.Pair, MapGame.CapitalPairs]<br />
+                @T["Map_DuelScore", Short(view.TurnTeam), Marks(view.AttackerWrong), Short(d), Marks(view.DefenderWrong)]</p>
+        }
+    };
+
+    private static string Marks(int wrong) => wrong == 0 ? "–" : new string('✗', wrong);
+
+    private RenderFragment Sieges(MapView view) => __builder =>
+    {
+        @if (!view.Sieges.IsDefault)
+        {
+            @foreach (var s in view.Sieges)
+            {
+                <p class="map-event">@T["Map_SiegeLine", District(s.District), Short(s.By), s.TurnsLeft]</p>
+            }
+        }
+    };
+
+    /// <summary>The map's regions, what each is worth whole, and who holds one (advanced game only).</summary>
+    private RenderFragment Regions(MapView view) => __builder =>
+    {
+        @if (view.Advanced)
+        {
+            @foreach (var region in MapBoards.Get(view.Board).Regions)
+            {
+                var owners = region.Districts.Select(d => Owner(view, d)).Distinct().ToList();
+                var holder = owners.Count == 1 ? owners[0] : null;
+                var names = string.Join(", ", region.Districts.Select(District));
+                <p class="map-region @(holder is not null ? "held" : "")" style="@(holder is { } h ? $"--team:{Color(h)}" : null)">
+                    @(holder is { } held ? T["Map_RegionHeld", T[$"Map_R_{region.Id}"], names, region.Bonus, Short(held)] : T["Map_Region", T[$"Map_R_{region.Id}"], names, region.Bonus])
+                </p>
+            }
+        }
+    };
+
+    private string EventLine(MapEvent e) => e.Kind switch
+    {
+        MapEventKind.Rebels => T["Map_Ev_Rebels", TeamName(e.Team), District(e.District ?? "")],
+        MapEventKind.SiegeWon => T["Map_Ev_SiegeWon", TeamName(e.Team), District(e.District ?? "")],
+        MapEventKind.CutOff => T["Map_Ev_CutOff", District(e.District ?? "")],
+        _ => T["Map_Ev_Out", TeamName(e.Team)],
+    };
 
     /// <summary>A district name in at most two lines: split at the hyphen, or at a space when it is long.</summary>
     private static string[] Lines(string name)
@@ -267,7 +354,7 @@ else
     }
 
     /// <summary>A name too wide for its circle is squeezed to fit; null leaves the rest as they are.</summary>
-    private static int? Fit(string line, int radius) => line.Length * 6.6 > radius * 1.7 ? (int)(radius * 1.7) : null;
+    private static int? Fit(string line, int radius) => line.Length * 7.4 > radius * 1.7 ? (int)(radius * 1.7) : null;
 
     private static int? Owner(MapView view, string id) => view.Districts.FirstOrDefault(d => d.Id == id)?.Owner;
 
@@ -277,10 +364,10 @@ else
     private static string Color(int team) => TeamColors.Of(team);
     private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
 
-    private async Task Choose()
+    private async Task Choose(bool siege)
     {
         if (chosen is null) return;
-        await Rooms.ChooseMap(chosen);
+        await Rooms.ChooseMap(chosen, siege);
         chosen = null;
     }
 

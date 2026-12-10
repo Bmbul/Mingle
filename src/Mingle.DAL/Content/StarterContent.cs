@@ -36,7 +36,8 @@ public sealed record StarterContent(ImmutableArray<TopicRow> Topics, ImmutableAr
             var updated = change.Decks.SelectMany(d => d.Cards).DistinctBy(c => c.Id).ToDictionary(c => c.Id);
             var removed = change.RemovedCards.ToHashSet();
             foreach (var (id, deck) in decks.ToList())
-                decks[id] = deck with { Cards = [.. deck.Cards.Where(c => !removed.Contains(c.Id)).Select(c => updated.GetValueOrDefault(c.Id, c))] };
+                decks[id] = deck with { Cards = [.. deck.Cards.Where(c => !removed.Contains(c.Id)).Select(c => updated.GetValueOrDefault(c.Id, c))
+                    .Select(c => change.CardDepths.TryGetValue(c.Id, out var depth) ? c with { Depth = depth } : c)] };
         }
         return new([.. topics.Values], [.. stories.Values], [.. decks.Values]);
     }

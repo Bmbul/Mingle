@@ -223,8 +223,8 @@ public interface IGameHub
     Task ShuffleMap(int teams);
     /// <summary>Host: the teams are good, start.</summary>
     Task BeginMap();
-    /// <summary>The team whose turn it is goes for a district.</summary>
-    Task ChooseMap(string district);
+    /// <summary>The team whose turn it is goes for a district; <paramref name="siege"/> besieges it instead of attacking.</summary>
+    Task ChooseMap(string district, bool siege);
     /// <summary>Your pick (0–3) for your team's question.</summary>
     Task AnswerMap(int option);
     /// <summary>The answer time ran out on this phone; the server checks its own clock.</summary>

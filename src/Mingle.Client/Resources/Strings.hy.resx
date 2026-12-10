@@ -933,7 +933,6 @@
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
   <data name="Map_Game" xml:space="preserve"><value>Գրավիր Երևանը</value></data>
   <data name="Tile_map" xml:space="preserve"><value>Թիմերով պայքարեք Երևանի թաղամասերի համար</value></data>
-  <data name="Map_Line" xml:space="preserve"><value>Թիմերի համար․ հերթով գրավեք Երևանի թաղամասերը։ Ազատ թաղամասը գրավվում է մեկ ճիշտ պատասխանով, ուրիշ թիմինը՝ եթե դուք ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Քայլ ամեն թիմի համար</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Թիմեր</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>Քանի՞ թիմ</value></data>
@@ -1089,4 +1088,97 @@
   <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>Ապահով դուռը մեջտեղի դռներից է (2 կամ 3)</value></data>
   <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>Ապահով դուռը ձախ կեսում է (1 կամ 2)</value></data>
   <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>Ապահով դուռը աջ կեսում է (3 կամ 4)</value></data>
+  <data name="Map_Board" xml:space="preserve"><value>Քարտեզ</value></data>
+  <data name="Map_Board_yerevan" xml:space="preserve"><value>Երևան</value></data>
+  <data name="Map_Board_armenia" xml:space="preserve"><value>Հայաստան</value></data>
+  <data name="Map_Board_great-armenia" xml:space="preserve"><value>Մեծ Հայք</value></data>
+  <data name="Map_Board_western-armenia" xml:space="preserve"><value>Արևմտյան Հայաստան</value></data>
+  <data name="Map_Board_world" xml:space="preserve"><value>Աշխարհ</value></data>
+  <data name="Map_Siege" xml:space="preserve"><value>Պաշարել</value></data>
+  <data name="Map_AttackShort" xml:space="preserve"><value>Գրոհել</value></data>
+  <data name="Map_Break" xml:space="preserve"><value>Ճեղքել պաշարումը՝ {0}</value></data>
+  <data name="Map_AttackCapital" xml:space="preserve"><value>Գրոհել մայրաքաղաքը՝ {0}</value></data>
+  <data name="Map_Besieged" xml:space="preserve"><value>{0}ը պաշարեց՝ {1}։ {2}ն ունի 2 քայլ՝ հետ մղելու համար</value></data>
+  <data name="Map_Broke" xml:space="preserve"><value>{0}ը ճեղքեց պաշարումը՝ {1}</value></data>
+  <data name="Map_SiegeHolds" xml:space="preserve"><value>Պաշարումը շարունակվում է՝ {0}</value></data>
+  <data name="Map_CapitalHeld" xml:space="preserve"><value>{0}ը պահեց իր մայրաքաղաքը՝ {1}</value></data>
+  <data name="Map_DuelGoesOn" xml:space="preserve"><value>Մենամարտը շարունակվում է</value></data>
+  <data name="Map_Duel" xml:space="preserve"><value>Մայրաքաղաքի մենամարտ · {0}/{1} · երկու սխալը պարտություն է</value></data>
+  <data name="Map_DuelScore" xml:space="preserve"><value>Սխալներ՝ {0} {1} · {2} {3}</value></data>
+  <data name="Map_SiegeLine" xml:space="preserve"><value>⛺ {0} ← {1} · մնաց {2} քայլ</value></data>
+  <data name="Map_Ev_SiegeWon" xml:space="preserve"><value>{0}ը հաղթեց պաշարումը՝ {1}</value></data>
+  <data name="Map_Ev_CutOff" xml:space="preserve"><value>Կտրվեց մայրաքաղաքից և դարձավ ոչ մեկինը՝ {0}</value></data>
+  <data name="Map_Ev_Out" xml:space="preserve"><value>{0}ը դուրս է խաղից</value></data>
+  <data name="Map_D_shirak" xml:space="preserve"><value>Շիրակ</value></data>
+  <data name="Map_D_lori" xml:space="preserve"><value>Լոռի</value></data>
+  <data name="Map_D_tavush" xml:space="preserve"><value>Տավուշ</value></data>
+  <data name="Map_D_aragatsotn" xml:space="preserve"><value>Արագածոտն</value></data>
+  <data name="Map_D_kotayk" xml:space="preserve"><value>Կոտայք</value></data>
+  <data name="Map_D_gegharkunik" xml:space="preserve"><value>Գեղարքունիք</value></data>
+  <data name="Map_D_armavir" xml:space="preserve"><value>Արմավիր</value></data>
+  <data name="Map_D_yerevan" xml:space="preserve"><value>Երևան</value></data>
+  <data name="Map_D_ararat" xml:space="preserve"><value>Արարատ</value></data>
+  <data name="Map_D_vayotsdzor" xml:space="preserve"><value>Վայոց ձոր</value></data>
+  <data name="Map_D_syunik" xml:space="preserve"><value>Սյունիք</value></data>
+  <data name="Map_D_bardzrhayk" xml:space="preserve"><value>Բարձր Հայք</value></data>
+  <data name="Map_D_tsopk" xml:space="preserve"><value>Ծոփք</value></data>
+  <data name="Map_D_aghdznik" xml:space="preserve"><value>Աղձնիք</value></data>
+  <data name="Map_D_turuberan" xml:space="preserve"><value>Տուրուբերան</value></data>
+  <data name="Map_D_mokk" xml:space="preserve"><value>Մոկք</value></data>
+  <data name="Map_D_korchayk" xml:space="preserve"><value>Կորճայք</value></data>
+  <data name="Map_D_parskahayk" xml:space="preserve"><value>Պարսկահայք</value></data>
+  <data name="Map_D_vaspurakan" xml:space="preserve"><value>Վասպուրական</value></data>
+  <data name="Map_D_artsakh" xml:space="preserve"><value>Արցախ</value></data>
+  <data name="Map_D_paytakaran" xml:space="preserve"><value>Փայտակարան</value></data>
+  <data name="Map_D_utik" xml:space="preserve"><value>Ուտիք</value></data>
+  <data name="Map_D_gugark" xml:space="preserve"><value>Գուգարք</value></data>
+  <data name="Map_D_tayk" xml:space="preserve"><value>Տայք</value></data>
+  <data name="Map_D_ayrarat" xml:space="preserve"><value>Այրարատ</value></data>
+  <data name="Map_D_trapizon" xml:space="preserve"><value>Տրապիզոն</value></data>
+  <data name="Map_D_sebastia" xml:space="preserve"><value>Սեբաստիա</value></data>
+  <data name="Map_D_karin" xml:space="preserve"><value>Կարին</value></data>
+  <data name="Map_D_kharberd" xml:space="preserve"><value>Խարբերդ</value></data>
+  <data name="Map_D_baghesh" xml:space="preserve"><value>Բաղեշ</value></data>
+  <data name="Map_D_van" xml:space="preserve"><value>Վան</value></data>
+  <data name="Map_D_tigranakert" xml:space="preserve"><value>Տիգրանակերտ</value></data>
+  <data name="Map_D_cilicia" xml:space="preserve"><value>Կիլիկիա</value></data>
+  <data name="Map_D_northamerica" xml:space="preserve"><value>Հյուսիսային Ամերիկա</value></data>
+  <data name="Map_D_centralamerica" xml:space="preserve"><value>Կենտրոնական Ամերիկա</value></data>
+  <data name="Map_D_southamerica" xml:space="preserve"><value>Հարավային Ամերիկա</value></data>
+  <data name="Map_D_europe" xml:space="preserve"><value>Եվրոպա</value></data>
+  <data name="Map_D_russia" xml:space="preserve"><value>Ռուսաստան</value></data>
+  <data name="Map_D_centralasia" xml:space="preserve"><value>Կենտրոնական Ասիա</value></data>
+  <data name="Map_D_middleeast" xml:space="preserve"><value>Մերձավոր Արևելք</value></data>
+  <data name="Map_D_africa" xml:space="preserve"><value>Աֆրիկա</value></data>
+  <data name="Map_D_southasia" xml:space="preserve"><value>Հարավային Ասիա</value></data>
+  <data name="Map_D_eastasia" xml:space="preserve"><value>Արևելյան Ասիա</value></data>
+  <data name="Map_D_southeastasia" xml:space="preserve"><value>Հարավարևելյան Ասիա</value></data>
+  <data name="Map_D_oceania" xml:space="preserve"><value>Օվկիանիա</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>Թիմերի համար․ հերթով գրավեք քարտեզի թաղամասերը։ Ազատ թաղամասը գրավվում է մեկ ճիշտ պատասխանով, ուրիշ թիմինը՝ եթե դուք ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
+  <data name="Map_LineAdvanced" xml:space="preserve"><value>Ընդլայնված․ ամեն թիմ սկսում է իր մայրաքաղաքից ♛ (արժե կրկնակի)։ Ճիշտ պատասխանով պաշարեք թաղամասը․ այն փոխում է տիրոջը, եթե տերը 2 քայլում հետ չմղի։ Կորցնես մայրաքաղաքը՝ սկսում ես նորից որպես ապստամբ․ մայրաքաղաքից կտրված հողը դառնում է ոչ մեկինը, իսկ ամբողջ շրջանը 🏆 տալիս է հավելյալ միավոր։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
+  <data name="Map_Rules" xml:space="preserve"><value>Կանոններ</value></data>
+  <data name="Map_Classic" xml:space="preserve"><value>Դասական</value></data>
+  <data name="Map_Advanced" xml:space="preserve"><value>Ընդլայնված</value></data>
+  <data name="Map_CapitalFell" xml:space="preserve"><value>{0}ը գրավեց մայրաքաղաքը։ {1}ը սկսում է նորից՝ որպես ապստամբ</value></data>
+  <data name="Map_Ev_Rebels" xml:space="preserve"><value>{0}ը կորցրեց մայրաքաղաքը և նորից սկսում է այստեղից՝ {1}</value></data>
+  <data name="Map_Region" xml:space="preserve"><value>🏆 {0}՝ {1} · +{2}</value></data>
+  <data name="Map_RegionHeld" xml:space="preserve"><value>🏆 {0}՝ {1} · +{2} · {3}</value></data>
+  <data name="Map_R_yerevan-north" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Map_R_yerevan-east" xml:space="preserve"><value>Արևելք</value></data>
+  <data name="Map_R_yerevan-south" xml:space="preserve"><value>Հարավ</value></data>
+  <data name="Map_R_armenia-north" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Map_R_armenia-valley" xml:space="preserve"><value>Արարատյան դաշտ</value></data>
+  <data name="Map_R_armenia-sevan" xml:space="preserve"><value>Սևան</value></data>
+  <data name="Map_R_armenia-south" xml:space="preserve"><value>Հարավ</value></data>
+  <data name="Map_R_great-west" xml:space="preserve"><value>Արևմուտք</value></data>
+  <data name="Map_R_great-south" xml:space="preserve"><value>Հարավ</value></data>
+  <data name="Map_R_great-east" xml:space="preserve"><value>Արևելք</value></data>
+  <data name="Map_R_great-north" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Map_R_western-north" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Map_R_western-south" xml:space="preserve"><value>Հարավ</value></data>
+  <data name="Map_R_western-west" xml:space="preserve"><value>Արևմուտք</value></data>
+  <data name="Map_R_world-americas" xml:space="preserve"><value>Ամերիկաներ</value></data>
+  <data name="Map_R_world-far-east" xml:space="preserve"><value>Հեռավոր Արևելք</value></data>
+  <data name="Map_R_world-north" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Map_R_world-south" xml:space="preserve"><value>Հարավ</value></data>
 </root>

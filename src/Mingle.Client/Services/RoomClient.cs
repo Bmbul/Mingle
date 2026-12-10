@@ -130,7 +130,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task NextCode() => Send(nameof(IGameHub.NextCode));
     public Task ShuffleMap(int teams) => Send(nameof(IGameHub.ShuffleMap), teams);
     public Task BeginMap() => Send(nameof(IGameHub.BeginMap));
-    public Task ChooseMap(string district) => Send(nameof(IGameHub.ChooseMap), district);
+    public Task ChooseMap(string district, bool siege) => Send(nameof(IGameHub.ChooseMap), district, siege);
     public Task AnswerMap(int option) => Send(nameof(IGameHub.AnswerMap), option);
     public Task TimeUpMap() => Send(nameof(IGameHub.TimeUpMap));
     public Task NextMap() => Send(nameof(IGameHub.NextMap));

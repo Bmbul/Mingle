@@ -1439,3 +1439,9 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .tun-alert { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgba(255, 90, 95, 0.18); border: 2px solid #FF5A5F; font-weight: 700; text-align: center; }
 .tun-vote-line { margin: 0; text-align: center; }
 .profile-answer { width: 100%; padding: 10px 18px; text-align: left; font: inherit; font-weight: 700; color: var(--text); background: var(--surface); cursor: pointer; }
+.map-district .map-siege { fill: none; stroke-width: 4; stroke-dasharray: 5 4; }
+.map-event { margin: 0; text-align: center; font-size: 14px; font-weight: 700; }
+.map-duel { margin: 0; text-align: center; font-weight: 700; }
+.map-score.out { opacity: 0.45; text-decoration: line-through; }
+.map-region { margin: 0; padding: 6px 10px; border-radius: 12px; background: var(--surface); font-size: 13px; text-align: center; }
+.map-region.held { border: 2px solid var(--team); font-weight: 700; }

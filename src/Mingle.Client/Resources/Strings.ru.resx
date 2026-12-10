@@ -944,7 +944,6 @@
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
   <data name="Map_Game" xml:space="preserve"><value>Захвати Ереван</value></data>
   <data name="Tile_map" xml:space="preserve"><value>Команды сражаются за районы Еревана</value></data>
-  <data name="Map_Line" xml:space="preserve"><value>Для команд: по очереди захватывайте районы Еревана. Свободный район берётся одним верным ответом, чужой — если вы ответили верно, а они ошиблись. Побеждает тот, у кого больше очков</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Ходов на команду</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Команды</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>Сколько команд</value></data>
@@ -1100,4 +1099,97 @@
   <data name="Tunnels_Clue_SafeInMiddle" xml:space="preserve"><value>Безопасная дверь — одна из средних (2 или 3)</value></data>
   <data name="Tunnels_Clue_SafeLeftHalf" xml:space="preserve"><value>Безопасная дверь в левой половине (1 или 2)</value></data>
   <data name="Tunnels_Clue_SafeRightHalf" xml:space="preserve"><value>Безопасная дверь в правой половине (3 или 4)</value></data>
+  <data name="Map_Board" xml:space="preserve"><value>Карта</value></data>
+  <data name="Map_Board_yerevan" xml:space="preserve"><value>Ереван</value></data>
+  <data name="Map_Board_armenia" xml:space="preserve"><value>Армения</value></data>
+  <data name="Map_Board_great-armenia" xml:space="preserve"><value>Великая Армения</value></data>
+  <data name="Map_Board_western-armenia" xml:space="preserve"><value>Западная Армения</value></data>
+  <data name="Map_Board_world" xml:space="preserve"><value>Мир</value></data>
+  <data name="Map_Siege" xml:space="preserve"><value>Осада</value></data>
+  <data name="Map_AttackShort" xml:space="preserve"><value>Штурм</value></data>
+  <data name="Map_Break" xml:space="preserve"><value>Прорвать осаду: {0}</value></data>
+  <data name="Map_AttackCapital" xml:space="preserve"><value>Штурмовать столицу: {0}</value></data>
+  <data name="Map_Besieged" xml:space="preserve"><value>{0} осадила: {1}. {2} — 2 хода, чтобы отбиться</value></data>
+  <data name="Map_Broke" xml:space="preserve"><value>{0} прорвала осаду: {1}</value></data>
+  <data name="Map_SiegeHolds" xml:space="preserve"><value>Осада продолжается: {0}</value></data>
+  <data name="Map_CapitalHeld" xml:space="preserve"><value>{0} удержала столицу: {1}</value></data>
+  <data name="Map_DuelGoesOn" xml:space="preserve"><value>Дуэль продолжается</value></data>
+  <data name="Map_Duel" xml:space="preserve"><value>Дуэль за столицу · {0}/{1} · две ошибки — поражение</value></data>
+  <data name="Map_DuelScore" xml:space="preserve"><value>Ошибки: {0} {1} · {2} {3}</value></data>
+  <data name="Map_SiegeLine" xml:space="preserve"><value>⛺ {0} ← {1} · осталось ходов: {2}</value></data>
+  <data name="Map_Ev_SiegeWon" xml:space="preserve"><value>{0} выиграла осаду: {1}</value></data>
+  <data name="Map_Ev_CutOff" xml:space="preserve"><value>Отрезан от столицы и теперь ничей: {0}</value></data>
+  <data name="Map_Ev_Out" xml:space="preserve"><value>{0} выбывает</value></data>
+  <data name="Map_D_shirak" xml:space="preserve"><value>Ширак</value></data>
+  <data name="Map_D_lori" xml:space="preserve"><value>Лори</value></data>
+  <data name="Map_D_tavush" xml:space="preserve"><value>Тавуш</value></data>
+  <data name="Map_D_aragatsotn" xml:space="preserve"><value>Арагацотн</value></data>
+  <data name="Map_D_kotayk" xml:space="preserve"><value>Котайк</value></data>
+  <data name="Map_D_gegharkunik" xml:space="preserve"><value>Гегаркуник</value></data>
+  <data name="Map_D_armavir" xml:space="preserve"><value>Армавир</value></data>
+  <data name="Map_D_yerevan" xml:space="preserve"><value>Ереван</value></data>
+  <data name="Map_D_ararat" xml:space="preserve"><value>Арарат</value></data>
+  <data name="Map_D_vayotsdzor" xml:space="preserve"><value>Вайоц-Дзор</value></data>
+  <data name="Map_D_syunik" xml:space="preserve"><value>Сюник</value></data>
+  <data name="Map_D_bardzrhayk" xml:space="preserve"><value>Высокая Армения</value></data>
+  <data name="Map_D_tsopk" xml:space="preserve"><value>Цопк</value></data>
+  <data name="Map_D_aghdznik" xml:space="preserve"><value>Агдзник</value></data>
+  <data name="Map_D_turuberan" xml:space="preserve"><value>Туруберан</value></data>
+  <data name="Map_D_mokk" xml:space="preserve"><value>Мокк</value></data>
+  <data name="Map_D_korchayk" xml:space="preserve"><value>Корчайк</value></data>
+  <data name="Map_D_parskahayk" xml:space="preserve"><value>Парскаайк</value></data>
+  <data name="Map_D_vaspurakan" xml:space="preserve"><value>Васпуракан</value></data>
+  <data name="Map_D_artsakh" xml:space="preserve"><value>Арцах</value></data>
+  <data name="Map_D_paytakaran" xml:space="preserve"><value>Пайтакаран</value></data>
+  <data name="Map_D_utik" xml:space="preserve"><value>Утик</value></data>
+  <data name="Map_D_gugark" xml:space="preserve"><value>Гугарк</value></data>
+  <data name="Map_D_tayk" xml:space="preserve"><value>Тайк</value></data>
+  <data name="Map_D_ayrarat" xml:space="preserve"><value>Айрарат</value></data>
+  <data name="Map_D_trapizon" xml:space="preserve"><value>Трапезунд</value></data>
+  <data name="Map_D_sebastia" xml:space="preserve"><value>Себастия</value></data>
+  <data name="Map_D_karin" xml:space="preserve"><value>Карин</value></data>
+  <data name="Map_D_kharberd" xml:space="preserve"><value>Харберд</value></data>
+  <data name="Map_D_baghesh" xml:space="preserve"><value>Багеш</value></data>
+  <data name="Map_D_van" xml:space="preserve"><value>Ван</value></data>
+  <data name="Map_D_tigranakert" xml:space="preserve"><value>Тигранакерт</value></data>
+  <data name="Map_D_cilicia" xml:space="preserve"><value>Киликия</value></data>
+  <data name="Map_D_northamerica" xml:space="preserve"><value>Северная Америка</value></data>
+  <data name="Map_D_centralamerica" xml:space="preserve"><value>Центральная Америка</value></data>
+  <data name="Map_D_southamerica" xml:space="preserve"><value>Южная Америка</value></data>
+  <data name="Map_D_europe" xml:space="preserve"><value>Европа</value></data>
+  <data name="Map_D_russia" xml:space="preserve"><value>Россия</value></data>
+  <data name="Map_D_centralasia" xml:space="preserve"><value>Центральная Азия</value></data>
+  <data name="Map_D_middleeast" xml:space="preserve"><value>Ближний Восток</value></data>
+  <data name="Map_D_africa" xml:space="preserve"><value>Африка</value></data>
+  <data name="Map_D_southasia" xml:space="preserve"><value>Южная Азия</value></data>
+  <data name="Map_D_eastasia" xml:space="preserve"><value>Восточная Азия</value></data>
+  <data name="Map_D_southeastasia" xml:space="preserve"><value>Юго-Восточная Азия</value></data>
+  <data name="Map_D_oceania" xml:space="preserve"><value>Океания</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>Для команд: по очереди захватывайте районы карты. Свободный район берётся одним верным ответом, чужой — если вы ответили верно, а они ошиблись. Побеждает тот, у кого больше очков</value></data>
+  <data name="Map_LineAdvanced" xml:space="preserve"><value>Расширенные: каждая команда начинает в своей столице ♛ (стоит вдвое). Осада начинается с верного ответа: район переходит к осаждающим, если хозяин не отобьётся за 2 хода. Потеряешь столицу — начнёшь заново как повстанцы; земля, отрезанная от столицы, становится ничьей; целый регион 🏆 даёт бонус. Побеждает тот, у кого больше очков</value></data>
+  <data name="Map_Rules" xml:space="preserve"><value>Правила</value></data>
+  <data name="Map_Classic" xml:space="preserve"><value>Классические</value></data>
+  <data name="Map_Advanced" xml:space="preserve"><value>Расширенные</value></data>
+  <data name="Map_CapitalFell" xml:space="preserve"><value>{0} взяла столицу! {1} начинает заново как повстанцы</value></data>
+  <data name="Map_Ev_Rebels" xml:space="preserve"><value>{0} потеряла столицу и начинает заново отсюда: {1}</value></data>
+  <data name="Map_Region" xml:space="preserve"><value>🏆 {0}: {1} · +{2}</value></data>
+  <data name="Map_RegionHeld" xml:space="preserve"><value>🏆 {0}: {1} · +{2} · {3}</value></data>
+  <data name="Map_R_yerevan-north" xml:space="preserve"><value>Север</value></data>
+  <data name="Map_R_yerevan-east" xml:space="preserve"><value>Восток</value></data>
+  <data name="Map_R_yerevan-south" xml:space="preserve"><value>Юг</value></data>
+  <data name="Map_R_armenia-north" xml:space="preserve"><value>Север</value></data>
+  <data name="Map_R_armenia-valley" xml:space="preserve"><value>Араратская долина</value></data>
+  <data name="Map_R_armenia-sevan" xml:space="preserve"><value>Севан</value></data>
+  <data name="Map_R_armenia-south" xml:space="preserve"><value>Юг</value></data>
+  <data name="Map_R_great-west" xml:space="preserve"><value>Запад</value></data>
+  <data name="Map_R_great-south" xml:space="preserve"><value>Юг</value></data>
+  <data name="Map_R_great-east" xml:space="preserve"><value>Восток</value></data>
+  <data name="Map_R_great-north" xml:space="preserve"><value>Север</value></data>
+  <data name="Map_R_western-north" xml:space="preserve"><value>Север</value></data>
+  <data name="Map_R_western-south" xml:space="preserve"><value>Юг</value></data>
+  <data name="Map_R_western-west" xml:space="preserve"><value>Запад</value></data>
+  <data name="Map_R_world-americas" xml:space="preserve"><value>Америка</value></data>
+  <data name="Map_R_world-far-east" xml:space="preserve"><value>Дальний Восток</value></data>
+  <data name="Map_R_world-north" xml:space="preserve"><value>Север</value></data>
+  <data name="Map_R_world-south" xml:space="preserve"><value>Юг</value></data>
 </root>
