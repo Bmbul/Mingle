@@ -20,7 +20,7 @@ public sealed record MapEvent(MapEventKind Kind, int Team, string? District);
 
 /// <param name="TurnsPerTeam">How many turns each team gets before the game ends.</param>
 /// <param name="Board">Which map: see <see cref="MapBoards"/>.</param>
-/// <param name="Advanced">Capitals, sieges, capital duels, cut-off land and region bonuses; off, the classic game.</param>
+/// <param name="Advanced">Capitals, sieges, capital duels and cut-off land; off, the classic game. Regions count in both.</param>
 public sealed record MapSettings(int TurnsPerTeam = 6, string Board = "yerevan", bool Advanced = false);
 
 /// <summary>A district: <paramref name="Owner"/> is a team index, null while nobody holds it.</summary>
@@ -78,7 +78,7 @@ public sealed record MapView(
 public sealed class MapRuleException(string message) : Exception(message);
 
 /// <summary>
-/// «Գրավիր Երևանը» (Capture Yerevan, and the other maps): 2–4 teams fight over a map's districts. Each team starts in
+/// «Գրավիր քարտեզը» (Capture the map): 2–4 teams fight over a map's districts. Each team starts in
 /// its capital (worth double); on its turn a team goes for a district next to its land. An empty one is taken with one
 /// right answer. Someone else's is a battle: each side gets its own question (everyone is in one room); attacker right
 /// and defender wrong takes it, a wrong attacker loses, both right brings another pair, and after
@@ -410,11 +410,11 @@ public sealed class MapGame : IPlaysCards
             .Concat(mine.Where(sieges.ContainsKey)).Distinct().Order()];
     }
 
-    /// <summary>The team's land; in the advanced game its capital counts double and whole regions add their bonus.</summary>
+    /// <summary>The team's land and the bonus of every whole region it holds; in the advanced game its capital counts double.</summary>
     public int Points(int team)
     {
         var land = owners.Where(o => o.Value == team).Sum(o => board.Value(o.Key) * (Advanced && capitals.Length > team && capitals[team] == o.Key ? 2 : 1));
-        return Advanced ? land + board.Regions.Where(r => r.Districts.All(d => owners[d] == team)).Sum(r => r.Bonus) : land;
+        return land + board.Regions.Where(r => r.Districts.All(d => owners[d] == team)).Sum(r => r.Bonus);
     }
 
     public bool IsOut(int team) => outTeams.Contains(team);

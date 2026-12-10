@@ -931,8 +931,8 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
-  <data name="Map_Game" xml:space="preserve"><value>Գրավիր Երևանը</value></data>
-  <data name="Tile_map" xml:space="preserve"><value>Թիմերով պայքարեք Երևանի թաղամասերի համար</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Գրավիր քարտեզը</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Թիմերով պայքարեք քարտեզի տարածքների համար</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Քայլ ամեն թիմի համար</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Թիմեր</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>Քանի՞ թիմ</value></data>
@@ -1154,7 +1154,7 @@
   <data name="Map_D_eastasia" xml:space="preserve"><value>Արևելյան Ասիա</value></data>
   <data name="Map_D_southeastasia" xml:space="preserve"><value>Հարավարևելյան Ասիա</value></data>
   <data name="Map_D_oceania" xml:space="preserve"><value>Օվկիանիա</value></data>
-  <data name="Map_Line" xml:space="preserve"><value>Թիմերի համար․ հերթով գրավեք քարտեզի թաղամասերը։ Ազատ թաղամասը գրավվում է մեկ ճիշտ պատասխանով, ուրիշ թիմինը՝ եթե դուք ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>Թիմերի համար․ հերթով գրավեք քարտեզի թաղամասերը։ Ազատ թաղամասը գրավվում է մեկ ճիշտ պատասխանով, ուրիշ թիմինը՝ եթե դուք ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։ Ամբողջ շրջանը 🏆 տալիս է հավելյալ միավոր։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
   <data name="Map_LineAdvanced" xml:space="preserve"><value>Ընդլայնված․ ամեն թիմ սկսում է իր մայրաքաղաքից ♛ (արժե կրկնակի)։ Ճիշտ պատասխանով պաշարեք թաղամասը․ այն փոխում է տիրոջը, եթե տերը 2 քայլում հետ չմղի։ Կորցնես մայրաքաղաքը՝ սկսում ես նորից որպես ապստամբ․ մայրաքաղաքից կտրված հողը դառնում է ոչ մեկինը, իսկ ամբողջ շրջանը 🏆 տալիս է հավելյալ միավոր։ Հաղթում է ամենաշատ միավոր ունեցողը</value></data>
   <data name="Map_Rules" xml:space="preserve"><value>Կանոններ</value></data>
   <data name="Map_Classic" xml:space="preserve"><value>Դասական</value></data>

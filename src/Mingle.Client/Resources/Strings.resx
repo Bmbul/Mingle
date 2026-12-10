@@ -931,8 +931,8 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
-  <data name="Map_Game" xml:space="preserve"><value>Capture Yerevan</value></data>
-  <data name="Tile_map" xml:space="preserve"><value>Teams battle for Yerevan's districts</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Capture the map</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Teams battle for the map's districts</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Turns per team</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Teams</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>How many teams</value></data>
@@ -1154,7 +1154,7 @@
   <data name="Map_D_eastasia" xml:space="preserve"><value>East Asia</value></data>
   <data name="Map_D_southeastasia" xml:space="preserve"><value>Southeast Asia</value></data>
   <data name="Map_D_oceania" xml:space="preserve"><value>Oceania</value></data>
-  <data name="Map_Line" xml:space="preserve"><value>For teams: take turns capturing the map's districts. A right answer takes an empty one; to take another team's, answer right while they miss theirs. Most points wins</value></data>
+  <data name="Map_Line" xml:space="preserve"><value>For teams: take turns capturing the map's districts. A right answer takes an empty one; to take another team's, answer right while they miss theirs. A whole region 🏆 adds a bonus. Most points wins</value></data>
   <data name="Map_LineAdvanced" xml:space="preserve"><value>Advanced: each team starts in its capital ♛ (worth double). Besiege a district with a right answer: it changes hands unless its owner fights back within 2 turns. Lose your capital and you start over as rebels; land cut off from its capital becomes no-one's; a whole region 🏆 adds a bonus. Most points wins</value></data>
   <data name="Map_Rules" xml:space="preserve"><value>Rules</value></data>
   <data name="Map_Classic" xml:space="preserve"><value>Classic</value></data>

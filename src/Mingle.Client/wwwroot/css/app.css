@@ -1358,9 +1358,15 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .profile-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
 .big-chip { min-height: 48px; padding: 0 18px; font-size: 16px; }
 
-/* «Գրավիր Երևանը»: the map, team chips and the team questions. */
-.map { width: 100%; max-width: 420px; align-self: center; display: block; }
-.map-road { stroke: var(--border-strong); stroke-width: 3; }
+/* «Գրավիր քարտեզը»: the map, team chips and the team questions. */
+.map { width: 100%; max-width: 420px; align-self: center; display: block; padding: 6px; box-sizing: border-box; border-radius: 22px; border: 1px solid var(--border);
+  background: radial-gradient(circle at 50% 40%, var(--surface-2), var(--surface) 70%); }
+.map-road { stroke: var(--text); stroke-width: 3.5; stroke-linecap: round; opacity: 0.35; }
+.map-road.held { stroke-width: 7; opacity: 0.9; }
+.map-zone { pointer-events: none; }
+.map-zone line { stroke-linecap: round; }
+.map-district circle { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
+.map-district .map-siege { filter: none; }
 .map-district circle { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 2; }
 .map-district text { text-anchor: middle; dominant-baseline: middle; fill: var(--text); pointer-events: none; }
 .map-district.owned text { fill: #14110F; }
@@ -1443,5 +1449,5 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .map-event { margin: 0; text-align: center; font-size: 14px; font-weight: 700; }
 .map-duel { margin: 0; text-align: center; font-weight: 700; }
 .map-score.out { opacity: 0.45; text-decoration: line-through; }
-.map-region { margin: 0; padding: 6px 10px; border-radius: 12px; background: var(--surface); font-size: 13px; text-align: center; }
-.map-region.held { border: 2px solid var(--team); font-weight: 700; }
+.map-region { margin: 0; padding: 6px 10px; border-radius: 12px; background: var(--surface); border-left: 6px solid var(--region); font-size: 13px; text-align: center; }
+.map-region.held { border: 2px solid var(--team); border-left: 6px solid var(--region); font-weight: 700; }

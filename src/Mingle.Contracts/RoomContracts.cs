@@ -218,7 +218,7 @@ public interface IGameHub
     Task MoveCode(CodeMove move);
     Task NextCode();
 
-    // «Գրավիր Երևանը» (Capture Yerevan).
+    // «Գրավիր քարտեզը» (Capture the map).
     /// <summary>Host, before the start: split everyone into this many teams again.</summary>
     Task ShuffleMap(int teams);
     /// <summary>Host: the teams are good, start.</summary>

@@ -3,7 +3,7 @@
 @inject Text T
 @inject RoomClient Rooms
 
-@* «Գրավիր Երևանը» in an online room: 2–4 teams fight over a map (Yerevan, Armenia, Great Armenia, Western Armenia or
+@* «Գրավիր քարտեզը» in an online room: 2–4 teams fight over a map (Yerevan, Armenia, Great Armenia, Western Armenia or
    the world). Each starts in its capital ♛. On its turn a team takes an empty district, attacks or besieges someone
    else's, breaks a siege on its own, or duels for a capital. Every player taps; the team's answer is what most of them
    picked, and a tie counts as wrong. *@
@@ -201,10 +201,34 @@ else
     {
         var board = MapBoards.Get(view.Board);
         var spots = board.Spots.ToDictionary(s => s.Id);
-        <svg class="map" viewBox="@($"0 0 {board.Width} {board.Height}")" role="group" aria-label="@T[$"Map_Board_{board.Id}"]">
+        <svg class="map" viewBox="@($"-14 -14 {board.Width + 28} {board.Height + 28}")" role="group" aria-label="@T[$"Map_Board_{board.Id}"]">
+            @* Regions: a patch of the region's colour, with a rim, under its districts and the roads between them. *@
+            @foreach (var (region, index) in board.Regions.Select((g, i) => (g, i)))
+            {
+                var colour = RegionColors[index % RegionColors.Length];
+                var inside = board.Borders.Where(b => region.Districts.Contains(b.A) && region.Districts.Contains(b.B)).ToList();
+                <g class="map-zone">
+                    @foreach (var (size, paint) in new[] { (52, colour), (49, $"color-mix(in srgb, {colour} 22%, var(--surface))") })
+                    {
+                        <g style="@($"fill:{paint};stroke:{paint}")">
+                            @foreach (var id in region.Districts)
+                            {
+                                <circle cx="@spots[id].X" cy="@spots[id].Y" r="@size" />
+                            }
+                            @foreach (var (a, b) in inside)
+                            {
+                                <line x1="@spots[a].X" y1="@spots[a].Y" x2="@spots[b].X" y2="@spots[b].Y" stroke-width="@(2 * size)" />
+                            }
+                        </g>
+                    }
+                </g>
+            }
+            @* Roads; one between two districts of the same team takes the team's colour, so its land reads as one. *@
             @foreach (var (a, b) in board.Borders)
             {
-                <line x1="@spots[a].X" y1="@spots[a].Y" x2="@spots[b].X" y2="@spots[b].Y" class="map-road" />
+                var (ownA, ownB) = (Owner(view, a), Owner(view, b));
+                <line x1="@spots[a].X" y1="@spots[a].Y" x2="@spots[b].X" y2="@spots[b].Y"
+                      class="map-road @(ownA is not null && ownA == ownB ? "held" : "")" style="@(ownA is { } team && ownA == ownB ? $"stroke:{Color(team)}" : null)" />
             }
             @foreach (var d in view.Districts)
             {
@@ -319,20 +343,17 @@ else
         }
     };
 
-    /// <summary>The map's regions, what each is worth whole, and who holds one (advanced game only).</summary>
+    /// <summary>The map's regions, what each is worth whole, and who holds one.</summary>
     private RenderFragment Regions(MapView view) => __builder =>
     {
-        @if (view.Advanced)
+        @foreach (var (region, index) in MapBoards.Get(view.Board).Regions.Select((g, i) => (g, i)))
         {
-            @foreach (var region in MapBoards.Get(view.Board).Regions)
-            {
-                var owners = region.Districts.Select(d => Owner(view, d)).Distinct().ToList();
-                var holder = owners.Count == 1 ? owners[0] : null;
-                var names = string.Join(", ", region.Districts.Select(District));
-                <p class="map-region @(holder is not null ? "held" : "")" style="@(holder is { } h ? $"--team:{Color(h)}" : null)">
-                    @(holder is { } held ? T["Map_RegionHeld", T[$"Map_R_{region.Id}"], names, region.Bonus, Short(held)] : T["Map_Region", T[$"Map_R_{region.Id}"], names, region.Bonus])
-                </p>
-            }
+            var owners = region.Districts.Select(d => Owner(view, d)).Distinct().ToList();
+            var holder = owners.Count == 1 ? owners[0] : null;
+            var names = string.Join(", ", region.Districts.Select(District));
+            <p class="map-region @(holder is not null ? "held" : "")" style="--region:@RegionColors[index % RegionColors.Length];@(holder is { } h ? $"--team:{Color(h)}" : null)">
+                @(holder is { } held ? T["Map_RegionHeld", T[$"Map_R_{region.Id}"], names, region.Bonus, Short(held)] : T["Map_Region", T[$"Map_R_{region.Id}"], names, region.Bonus])
+            </p>
         }
     };
 
@@ -355,6 +376,9 @@ else
 
     /// <summary>A name too wide for its circle is squeezed to fit; null leaves the rest as they are.</summary>
     private static int? Fit(string line, int radius) => line.Length * 7.4 > radius * 1.7 ? (int)(radius * 1.7) : null;
+
+    /// <summary>Ring colours for regions, apart from the team colours.</summary>
+    private static readonly string[] RegionColors = ["#F5C542", "#4FC3F7", "#E57BFF", "#9CCC65"];
 
     private static int? Owner(MapView view, string id) => view.Districts.FirstOrDefault(d => d.Id == id)?.Owner;
 

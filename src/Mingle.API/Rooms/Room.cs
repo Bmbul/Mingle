@@ -37,7 +37,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private PickGame? pick;
     /// <summary>«Կոդը», when the settings ask for it.</summary>
     private CodeGame? codeGame;
-    /// <summary>«Գրավիր Երևանը», when the settings ask for it.</summary>
+    /// <summary>«Գրավիր քարտեզը», when the settings ask for it.</summary>
     private MapGame? map;
     /// <summary>«Սաբոտաժ», when the settings ask for it.</summary>
     private SabotageGame? sabotage;
@@ -670,7 +670,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public void ActOnCode(string playerId, Action<CodeGame> move) =>
         ActOn<CodeGame, CodeRuleException>(playerId, () => codeGame, move, g => g.Stage == CodeStage.Ended, false);
 
-    /// <summary>One move in «Գրավիր Երևանը»; <paramref name="hostOnly"/> for the host's moves.</summary>
+    /// <summary>One move in «Գրավիր քարտեզը»; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnMap(string playerId, Action<MapGame> move, bool hostOnly = false) =>
         ActOn<MapGame, MapRuleException>(playerId, () => map, move, g => g.Stage == MapStage.Ended, hostOnly);
 

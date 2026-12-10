@@ -370,7 +370,7 @@ public class MapTests
     }
 
     [Fact]
-    public void A_whole_region_adds_its_bonus_in_the_advanced_game_only()
+    public void A_whole_region_adds_its_bonus_in_either_game()
     {
         foreach (var advanced in new[] { false, true })
         {
@@ -386,7 +386,7 @@ public class MapTests
                 game.Next(Now);
             }
             // Nubarashen 1 (double as a capital in the advanced game) + Erebuni 2 + Shengavit 2, and the region's 2.
-            Assert.Equal(advanced ? 2 + 2 + 2 + 2 : 1 + 2 + 2, View(game).Teams[south].Points);
+            Assert.Equal(advanced ? 2 + 2 + 2 + 2 : 1 + 2 + 2 + 2, View(game).Teams[south].Points);
         }
     }
 
