@@ -1021,25 +1021,29 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .card-face .scoreboard .score-points { font-size: 16px; }
 .scoreboard .score-points { font-size: 20px; }
 
-/* "End the game?": a bottom sheet over a dimmed screen, in the new look */
+/* "End the game?": a card a little below the middle of the screen, within thumb reach, over a dimmed game.
+   Centred in the lower 70% with inset + auto margins (not a transform, which would shrink its full-screen dim layer). */
 .confirm {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; max-width: 560px; margin: 0 auto;
+    position: fixed; inset: 30% 12px 0; z-index: 30; max-width: 420px; height: fit-content; margin: auto;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
     display: flex; flex-direction: column; align-items: stretch; gap: 18px; text-align: center;
-    padding: 26px 20px calc(22px + env(safe-area-inset-bottom)); border: 0; border-radius: 28px 28px 0 0;
+    padding: 24px 20px 22px; border: 1px solid var(--border-strong); border-radius: 28px;
     background: var(--surface);
-    animation: confirm-up 0.18s ease-out;
+    animation: confirm-fade 0.18s ease-out;
 }
 /* A full-screen layer behind the sheet: dims the game and catches every tap, so nothing under it can be pressed. */
 .confirm::after { content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(0, 0, 0, 0.6); }
-.confirm::before {
-    content: "🏁"; align-self: center; width: 64px; height: 64px; border-radius: 22px; display: grid; place-items: center;
-    font-size: 32px; background: #FFD23F;
-}
-.confirm .h2 { font-size: 24px; font-weight: 800; }
-.confirm .row { flex-direction: column; gap: 10px; }
-.confirm .btn2, .confirm .btn { min-height: 54px; border-radius: 18px; font-size: 17px; font-weight: 800; }
-.confirm .btn2 { background: var(--text); color: var(--bg); border: 0; }
+.confirm .h2 { font-size: 22px; font-weight: 800; }
+/* The two buttons are a short centred column, not edge to edge. */
+.confirm .row { flex-direction: column; align-items: center; gap: 10px; }
+.confirm .row > .btn, .confirm .row > .btn2 { flex: none; width: min(260px, 100%); }
+.confirm .btn2, .confirm .btn { min-height: 50px; border-radius: 16px; font-size: 16px; font-weight: 800; }
+/* Ending is what you came to do, so it's the coral button on top; keeping on is a quiet gray outline under it.
+   The 22 games put "Keep playing" first in the markup, so the order is set here. */
+.confirm .row > .btn { order: -1; }
+.confirm .btn2 { background: transparent; color: var(--text); border: 1px solid var(--border-strong); }
 @keyframes confirm-up { from { bottom: -40px; opacity: 0; } to { bottom: 0; opacity: 1; } }
+@keyframes confirm-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .confirm { animation: none; } }
 
 /* Other bottom sheets (save a deck, delete a deck, the deck editor's helpers): same look as "End the game?" */
