@@ -27,12 +27,24 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 services.Replace(ServiceDescriptor.Singleton<IDeckSource, TestDecks>());
                 services.Replace(ServiceDescriptor.Singleton<ITopicSource, TestTopics>());
                 services.Replace(ServiceDescriptor.Singleton<IStorySource, TestStories>());
+                // Signing keys live in the database in the real app; here there is none, so they stay in memory.
+                services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(
+                    new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(
+                        o => o.XmlRepository = new MemoryKeys()));
                 // A test request is signed in by a header instead of an account cookie (no database here).
                 services.AddAuthentication().AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, TestSignIn>(TestSignIn.SchemeName, null);
                 services.PostConfigure<Microsoft.AspNetCore.Authentication.AuthenticationOptions>(o =>
                     o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = TestSignIn.SchemeName);
             });
         }
+    }
+
+    /// <summary>Signing keys kept in memory, for the test app that has no database.</summary>
+    private sealed class MemoryKeys : Microsoft.AspNetCore.DataProtection.Repositories.IXmlRepository
+    {
+        private readonly List<System.Xml.Linq.XElement> keys = [];
+        public IReadOnlyCollection<System.Xml.Linq.XElement> GetAllElements() { lock (keys) return [.. keys]; }
+        public void StoreElement(System.Xml.Linq.XElement element, string friendlyName) { lock (keys) keys.Add(element); }
     }
 
     /// <summary>A connected player that records every view the server sends.</summary>
