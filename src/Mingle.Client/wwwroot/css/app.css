@@ -1567,3 +1567,10 @@ form.row.narrow { max-width: 280px; }
 .seg > button > .ic, .segs > .seg > .ic, .mode-switch > button > .ic { flex-shrink: 0; }
 /* Phones: the icon goes above the label, so a long word (պատասխաններ) gets the button's full width. */
 @media (max-width: 460px) { .seg > button, .mode-switch > button { flex-direction: column; gap: 4px; padding: 8px 6px; } }
+
+/* «Կտորներ»: the pieces look like torn paper. */
+.piece { margin: 0; padding: 14px 16px 20px; border-radius: 6px 6px 0 0; background: #FFF3D1; color: #2A2113; font-size: 18px; font-weight: 700; line-height: 1.35; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%; }
+.piece.small { padding: 10px 14px 16px; font-size: 15px; font-weight: 600; }
+.piece.extra { opacity: 0.55; }
+.piece-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.piece-options .map-option { justify-content: center; min-height: 52px; overflow-wrap: anywhere; }

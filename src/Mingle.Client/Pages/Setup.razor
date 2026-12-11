@@ -276,7 +276,7 @@
         <p class="muted small">@HowToPlayLine</p>
     }
 
-    @if (!PicksInLobby && !stories && !tunnelsGame)
+    @if (!PicksInLobby && !stories && !tunnelsGame && !piecesGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_Decks"]</h2>
@@ -340,6 +340,19 @@
             {
                 var c = count;
                 <button class="chip @(tunnelRooms == c ? "on" : "")" aria-pressed="@(tunnelRooms == c ? "true" : "false")" @onclick="() => tunnelRooms = c">@c</button>
+            }
+        </div>
+    </section>
+    }
+    @if (piecesGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Odd_Rounds"]</h2>
+        <div class="chips">
+            @foreach (var count in new[] { 4, 6, 8 })
+            {
+                var c = count;
+                <button class="chip @(pieceRounds == c ? "on" : "")" aria-pressed="@(pieceRounds == c ? "true" : "false")" @onclick="() => pieceRounds = c">@c</button>
             }
         </div>
     </section>
@@ -464,7 +477,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame && !piecesGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -608,6 +621,9 @@
     /// <summary>«Թունելներ»: the group crawls to the exit while secret traitors lead it into traps; no cards.</summary>
     private bool tunnelsGame => game == "tunnels";
     private int tunnelRooms = 8;
+    /// <summary>«Կտորներ»: teams put together a puzzle whose pieces are on different phones; no cards.</summary>
+    private bool piecesGame => game == "pieces";
+    private int pieceRounds = 6;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -637,7 +653,7 @@
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
            ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
-           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game")]
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("pieces", "puzzle", "Pieces_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -771,6 +787,7 @@
             else if (mapGame) parts.Add(T[mapAdvanced ? "Map_LineAdvanced" : "Map_Line"]);
             else if (sabotageGame) parts.Add(T["Sabotage_Line"]);
             else if (tunnelsGame) parts.Add(T["Tunnels_Line"]);
+            else if (piecesGame) parts.Add(T["Pieces_Line"]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
             else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
@@ -809,14 +826,14 @@
 
     private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : Game.MinPlayers;
 
-    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
+    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || piecesGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
     private string Summary =>
         loading ? T["Setup_Loading"]
         : loadFailed ? T["Setup_LoadFailed"]
         : createError is not null ? createError
         : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : handoff || whoseFact || oddGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
-        : stories || tunnelsGame ? ""
+        : stories || tunnelsGame || piecesGame ? ""
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
         : MatchingCards == 0 ? T["Setup_NoCards"]
@@ -914,7 +931,8 @@
                 meYouGame ? new MeYouSettings(cardCount) : null, pickGame ? new PickSettings(cfg.PickDeal, cfg.PickKeep) : null,
                 codeGame ? new CodeSettings() : null, mapGame ? new MapSettings(mapTurns, mapBoard, mapAdvanced) : null,
                 sabotageGame ? new SabotageSettings(sabotageRounds) : null,
-                tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple);
+                tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple,
+                piecesGame ? new PieceSettings(pieceRounds) : null);
             if (ForRoom)
             {
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.

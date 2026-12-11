@@ -1196,4 +1196,18 @@
   <data name="Map_R_world-far-east" xml:space="preserve"><value>Հեռավոր Արևելք</value></data>
   <data name="Map_R_world-north" xml:space="preserve"><value>Հյուսիս</value></data>
   <data name="Map_R_world-south" xml:space="preserve"><value>Հարավ</value></data>
+  <data name="Pieces_Game" xml:space="preserve"><value>Կտորներ</value></data>
+  <data name="Tile_pieces" xml:space="preserve"><value>Ամեն մեկի մոտ մի կտոր է․ միասին գտեք պատասխանը</value></data>
+  <data name="Pieces_Line" xml:space="preserve"><value>2 և ավելի հոգու համար, նույն սենյակում կամ զանգով․ ամեն հեռախոս ցույց է տալիս միայն մի քանի կտոր։ Կարդացեք բարձրաձայն, բայց էկրանը ցույց մի՛ տվեք։ Միասին գտեք պատասխանը, և մեկը կնշի այն ամբողջ թիմի համար։ 4 հոգուց սկսած մրցում են երկու թիմ</value></data>
+  <data name="Pieces_WhoDidIt" xml:space="preserve"><value>Ո՞վ է արել</value></data>
+  <data name="Pieces_Torn" xml:space="preserve"><value>Պատռված նամակ</value></data>
+  <data name="Pieces_Yours" xml:space="preserve"><value>Սա միայն դու ես տեսնում</value></data>
+  <data name="Pieces_YouCaptain" xml:space="preserve"><value>Թիմի պատասխանը դու ես նշում</value></data>
+  <data name="Pieces_Captain" xml:space="preserve"><value>Թիմի պատասխանը նշում է {0}</value></data>
+  <data name="Pieces_Anyone" xml:space="preserve"><value>Վերջին վայրկյաններն են․ թիմից ով ուզի՝ կարող է պատասխանել</value></data>
+  <data name="Pieces_Sure" xml:space="preserve"><value>Պատասխանել՝ {0}</value></data>
+  <data name="Pieces_Pick" xml:space="preserve"><value>Ընտրիր պատասխանը</value></data>
+  <data name="Pieces_Answered" xml:space="preserve"><value>Ձեր թիմի պատասխանը՝ {0}</value></data>
+  <data name="Pieces_Extra" xml:space="preserve"><value>Ավելորդ էր</value></data>
+  <data name="Pieces_Solved" xml:space="preserve"><value>Գտաք {0}-ը {1}-ից</value></data>
 </root>

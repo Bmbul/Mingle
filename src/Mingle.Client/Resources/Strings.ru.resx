@@ -1207,4 +1207,18 @@
   <data name="Map_R_world-far-east" xml:space="preserve"><value>Дальний Восток</value></data>
   <data name="Map_R_world-north" xml:space="preserve"><value>Север</value></data>
   <data name="Map_R_world-south" xml:space="preserve"><value>Юг</value></data>
+  <data name="Pieces_Game" xml:space="preserve"><value>Кусочки</value></data>
+  <data name="Tile_pieces" xml:space="preserve"><value>У каждого свой кусочек: соберите ответ вместе</value></data>
+  <data name="Pieces_Line" xml:space="preserve"><value>Для 2 и более, в одной комнате или на созвоне. На каждом телефоне только часть кусочков: читайте вслух, но экран не показывайте. Соберите всё вместе, и капитан даст один ответ за команду. От 4 игроков соревнуются две команды</value></data>
+  <data name="Pieces_WhoDidIt" xml:space="preserve"><value>Кто это сделал?</value></data>
+  <data name="Pieces_Torn" xml:space="preserve"><value>Разорванное письмо</value></data>
+  <data name="Pieces_Yours" xml:space="preserve"><value>Это видишь только ты</value></data>
+  <data name="Pieces_YouCaptain" xml:space="preserve"><value>Ответ за команду даёшь ты</value></data>
+  <data name="Pieces_Captain" xml:space="preserve"><value>Ответ за команду даёт {0}</value></data>
+  <data name="Pieces_Anyone" xml:space="preserve"><value>Последние секунды: ответить может любой из команды</value></data>
+  <data name="Pieces_Sure" xml:space="preserve"><value>Ответить: {0}</value></data>
+  <data name="Pieces_Pick" xml:space="preserve"><value>Выбери ответ</value></data>
+  <data name="Pieces_Answered" xml:space="preserve"><value>Ответ вашей команды: {0}</value></data>
+  <data name="Pieces_Extra" xml:space="preserve"><value>Было лишним</value></data>
+  <data name="Pieces_Solved" xml:space="preserve"><value>Разгадано: {0} из {1}</value></data>
 </root>

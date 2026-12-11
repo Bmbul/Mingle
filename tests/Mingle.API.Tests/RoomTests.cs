@@ -49,6 +49,28 @@ public class RoomTests
     }
 
     [Fact]
+    public void Pieces_plays_in_a_room_without_decks_each_phone_with_its_own_pieces_and_language()
+    {
+        var (room, ani, arman) = Lobby();
+        room.UpdateSettings(ani.Id, Written with { DeckIds = [], Pieces = new PieceSettings(1) });
+        room.Start(ani.Id, [], 1);
+        room.ActOnPieces(ani.Id, g => g.Begin(room.Now), hostOnly: true);
+
+        var hers = room.ViewFor(ani.Id).Pieces!.Boards.Single();
+        var his = room.ViewFor(arman.Id).Pieces!.Boards.Single();
+        Assert.Contains(hers.Question, c => c is >= 'Ա' and <= 'և');
+        Assert.Contains(his.Question, char.IsAsciiLetter);
+        Assert.Equal(6, hers.Pieces.Length + his.Pieces.Length); // four needed, two that do not matter
+
+        var captain = hers.CaptainId;
+        Assert.Throws<RoomException>(() => room.ActOnPieces(captain == ani.Id ? arman.Id : ani.Id, g => g.Answer(captain == ani.Id ? arman.Id : ani.Id, 0, room.Now)));
+        room.ActOnPieces(captain, g => g.Answer(captain, 0, room.Now));
+        Assert.Throws<RoomException>(() => room.ActOnPieces(arman.Id, g => g.Next(room.Now), hostOnly: true));
+        room.ActOnPieces(ani.Id, g => g.Next(room.Now), hostOnly: true);
+        Assert.Equal(RoomStage.Ended, room.Stage);
+    }
+
+    [Fact]
     public void Only_the_host_can_change_settings_or_start()
     {
         var (room, _, arman) = Lobby();

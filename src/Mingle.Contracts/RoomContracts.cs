@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -100,7 +100,8 @@ public sealed record RoomView(
     CodeView? CodeGame = null,
     MapView? Map = null,
     SabotageView? Sabotage = null,
-    TunnelView? Tunnels = null)
+    TunnelView? Tunnels = null,
+    PieceView? Pieces = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -274,6 +275,18 @@ public interface IGameHub
     Task VoteTunnel(string targetId);
     /// <summary>Host: end the vote without waiting for everyone.</summary>
     Task CloseTunnelVote();
+
+    // «Կտորներ» (Pieces).
+    /// <summary>Host, before the start: split everyone again into this many teams.</summary>
+    Task ShufflePieces(int teams);
+    /// <summary>Host: the teams are set, start.</summary>
+    Task BeginPieces();
+    /// <summary>My team's one answer (0–3): the captain's, or anyone's in the last seconds.</summary>
+    Task AnswerPieces(int option);
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpPieces();
+    /// <summary>Host: after the result, on to the next round.</summary>
+    Task NextPieces();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>

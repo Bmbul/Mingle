@@ -14,8 +14,9 @@ public sealed class CardFreshness(IReadOnlyDictionary<string, CardSeen> seen)
     public int Count => seen.Count;
 
     /// <summary>Smaller is fresher.</summary>
-    public (int By, long Last) Rank(Card card) =>
-        seen.TryGetValue(card.Id, out var s) ? (s.By, s.Last.UtcTicks) : (0, 0L);
+    public (int By, long Last) Rank(Card card) => Rank(card.Id);
+
+    public (int By, long Last) Rank(string id) => seen.TryGetValue(id, out var s) ? (s.By, s.Last.UtcTicks) : (0, 0L);
 
     public bool Seen(Card card) => seen.ContainsKey(card.Id);
 }

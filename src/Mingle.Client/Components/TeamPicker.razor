@@ -4,7 +4,7 @@
 @* The team games' first screen: who is on which team. The host picks how many teams, shuffles until happy and
    starts; everyone else waits. *@
 @{
-    var most = Math.Min(Mingle.Engine.Teams.Max, Room.Players.Length);
+    var most = Most ?? Math.Min(Mingle.Engine.Teams.Max, Room.Players.Length);
 }
 <main class="main">
     <h1 class="h1">@T["Map_Teams"]</h1>
@@ -15,12 +15,12 @@
             <p>@string.Join(", ", team.PlayerIds.Select(NameOf))</p>
         </section>
     }
-    @if (Room.YouAreHost && most > 2)
+    @if (Room.YouAreHost && most > Least)
     {
         <section class="stack">
             <h2 class="label">@T["Map_TeamCount"]</h2>
             <div class="chips">
-                @foreach (var c in Enumerable.Range(2, most - 1))
+                @foreach (var c in Enumerable.Range(Least, most - Least + 1))
                 {
                     var count = c;
                     <button class="chip @(Teams.Length == count ? "on" : "")" aria-pressed="@(Teams.Length == count ? "true" : "false")" @onclick="() => OnShuffle.InvokeAsync(count)">@count</button>
@@ -33,7 +33,10 @@
     @if (Room.YouAreHost)
     {
         <div class="row gap">
-            <button class="btn2 grow" @onclick="() => OnShuffle.InvokeAsync(Teams.Length)">@T["Map_Shuffle"]</button>
+            @if (Teams.Length > 1)
+            {
+                <button class="btn2 grow" @onclick="() => OnShuffle.InvokeAsync(Teams.Length)">@T["Map_Shuffle"]</button>
+            }
             <button class="btn grow" @onclick="OnBegin">@T["Setup_Start"]</button>
         </div>
     }
@@ -46,6 +49,9 @@
 @code {
     [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
     [Parameter, EditorRequired] public ImmutableArray<MapTeam> Teams { get; set; }
+    /// <summary>The fewest and the most teams to choose from; by default two to as many as the team games allow.</summary>
+    [Parameter] public int Least { get; set; } = 2;
+    [Parameter] public int? Most { get; set; }
     /// <summary>Host: split again into this many teams.</summary>
     [Parameter] public EventCallback<int> OnShuffle { get; set; }
     [Parameter] public EventCallback OnBegin { get; set; }

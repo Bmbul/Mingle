@@ -43,6 +43,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private SabotageGame? sabotage;
     /// <summary>«Թունելներ», when the settings ask for it.</summary>
     private TunnelGame? tunnels;
+    /// <summary>«Կտորներ», while that is the game.</summary>
+    private PieceGame? pieces;
     /// <summary>"Life auction", when the settings ask for it.</summary>
     private AuctionGame? auction;
     /// <summary>"Closest wins", when the settings ask for it.</summary>
@@ -117,7 +119,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (Stage != RoomStage.Ended || cardsTaken) return null;
             cardsTaken = true;
             IPlaysCards? side = (IPlaysCards?)facts ?? (IPlaysCards?)guess ?? (IPlaysCards?)odd ?? (IPlaysCards?)match ?? (IPlaysCards?)never
-                ?? (IPlaysCards?)mirror ?? (IPlaysCards?)higher ?? (IPlaysCards?)meYou ?? (IPlaysCards?)pick ?? (IPlaysCards?)codeGame ?? (IPlaysCards?)map ?? (IPlaysCards?)sabotage ?? (IPlaysCards?)tunnels ?? (IPlaysCards?)auction ?? closest;
+                ?? (IPlaysCards?)mirror ?? (IPlaysCards?)higher ?? (IPlaysCards?)meYou ?? (IPlaysCards?)pick ?? (IPlaysCards?)codeGame ?? (IPlaysCards?)map ?? (IPlaysCards?)sabotage ?? (IPlaysCards?)tunnels ?? (IPlaysCards?)pieces ?? (IPlaysCards?)auction ?? closest;
             var cards = side?.PlayedCardIds ?? (game is null ? [] : Game.PlayedCardIds(game));
             return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], [.. cards]);
         }
@@ -414,6 +416,20 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 Touch();
                 return;
             }
+            if (settings.Pieces is { } pieceSettings)
+            {
+                try
+                {
+                    pieces = new PieceGame(members.Select(m => m.ToPlayer()), pieceSettings, seed, fresh);
+                }
+                catch (PieceRuleException ex)
+                {
+                    throw new RoomException(ex.Message);
+                }
+                Stage = RoomStage.Playing;
+                Touch();
+                return;
+            }
             if (settings.Sabotage is { } sabotageSettings)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
@@ -698,6 +714,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public void ActOnTunnels(string playerId, Action<TunnelGame> move, bool hostOnly = false) =>
         ActOn<TunnelGame, TunnelRuleException>(playerId, () => tunnels, move, g => g.Stage == TunnelStage.Ended, hostOnly);
 
+    /// <summary>One move in «Կտորներ»; the last round's Next ends the room's game.</summary>
+    public void ActOnPieces(string playerId, Action<PieceGame> move, bool hostOnly = false) =>
+        ActOn<PieceGame, PieceRuleException>(playerId, () => pieces, move, g => g.Stage == PieceStage.Ended, hostOnly);
+
     /// <summary>The room's clock, for the games that time their answers.</summary>
     public DateTimeOffset Now => clock.GetUtcNow();
 
@@ -749,7 +769,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     {
         lock (gate)
         {
-            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null || higher is not null || meYou is not null || pick is not null || codeGame is not null || map is not null || sabotage is not null || tunnels is not null) && action is EndGame)
+            if ((facts is not null || guess is not null || odd is not null || match is not null || never is not null || mirror is not null || auction is not null || closest is not null || higher is not null || meYou is not null || pick is not null || codeGame is not null || map is not null || sabotage is not null || tunnels is not null || pieces is not null) && action is EndGame)
             {
                 EndSideGame(playerId);
                 return;
@@ -797,6 +817,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             map = null;
             sabotage = null;
             tunnels = null;
+            pieces = null;
             auction = null;
             closest = null;
             libraryCards = false;
@@ -825,6 +846,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         map?.End();
         sabotage?.End();
         tunnels?.End();
+        pieces?.End();
         auction?.End();
         closest?.End();
         Stage = RoomStage.Ended;
@@ -881,8 +903,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var mapView = Stage is RoomStage.Playing or RoomStage.Ended ? map?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var sabotageView = Stage is RoomStage.Playing or RoomStage.Ended ? sabotage?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var tunnelView = Stage is RoomStage.Playing or RoomStage.Ended ? tunnels?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
+        var pieceView = Stage is RoomStage.Playing or RoomStage.Ended ? pieces?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

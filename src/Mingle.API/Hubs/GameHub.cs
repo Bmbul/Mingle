@@ -283,6 +283,12 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task VoteTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Vote(me, targetId ?? "")));
     public Task CloseTunnelVote() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Vote) g.CloseVote(); }, hostOnly: true));
 
+    public Task ShufflePieces(int teams) => Change((room, me) => room.ActOnPieces(me, g => g.Shuffle(teams), hostOnly: true));
+    public Task BeginPieces() => Change((room, me) => room.ActOnPieces(me, g => g.Begin(room.Now), hostOnly: true));
+    public Task AnswerPieces(int option) => Change((room, me) => room.ActOnPieces(me, g => g.Answer(me, option, room.Now)));
+    public Task TimeUpPieces() => Change((room, me) => room.ActOnPieces(me, g => g.TimeUp(room.Now)));
+    public Task NextPieces() => Change((room, me) => room.ActOnPieces(me, g => { if (g.Stage == PieceStage.Result) g.Next(room.Now); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

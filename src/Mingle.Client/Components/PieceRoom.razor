@@ -1,0 +1,224 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Կտորներ» in an online room: every phone shows a few pieces of its team's puzzle, the team puts them together by
+   talking, and the captain gives the one answer. After the round everyone sees the whole puzzle. *@
+@{
+    var view = Game;
+    var alone = view.Teams.Length == 1;
+}
+
+@if (view.Stage == PieceStage.Teams)
+{
+    <TeamPicker Room="Room" Teams="view.Teams" Least="1" Most="PieceGame.MaxTeams(Room.Players.Length)" OnShuffle="Rooms.ShufflePieces" OnBegin="Rooms.BeginPieces" />
+}
+else if (view.Stage == PieceStage.Ended)
+{
+    var title = alone ? T["Pieces_Solved", view.Solved[0], view.Rounds]
+        : view.WinnerTeams.Length == 1 ? T["Map_Wins", T[$"Map_Team{view.WinnerTeams[0]}"]] : T["Map_Draw"];
+    <main class="main">
+        <EndHero Game="pieces" Title="@title" />
+        @Scores(view)
+        @if (!alone)
+        {
+            @foreach (var team in view.Teams)
+            {
+                <p class="muted center">@T[$"Map_Short{team.Index}"] · @T["Pieces_Solved", view.Solved[team.Index], view.Rounds]</p>
+            }
+        }
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Sabotage_RoundOf", view.Round, view.Rounds]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @if (view.Stage == PieceStage.Talking && view.Boards.FirstOrDefault() is { } mine)
+    {
+        var captain = mine.CaptainId == Room.YouId;
+        var open = mine.Picked is null && SecondsLeft > 0 && (captain || LastSeconds);
+        <main class="main">
+            <p class="map-timer @(LastSeconds ? "low" : "")" aria-live="off">@SecondsLeft</p>
+            <section class="stack-tight">
+                <span class="label center">@Kind(mine.Kind)</span>
+                <h1 class="h1 center">@mine.Question</h1>
+            </section>
+            <section class="stack">
+                <span class="label">@T["Pieces_Yours"]</span>
+                @foreach (var piece in mine.Pieces)
+                {
+                    <p class="piece">@piece</p>
+                }
+            </section>
+            <div class="piece-options" role="group" aria-label="@mine.Question">
+                @for (var i = 0; i < mine.Options.Length; i++)
+                {
+                    var option = i;
+                    var on = (mine.Picked ?? pick) == option;
+                    <button type="button" class="map-option @(on ? "on" : "")" disabled="@(!open)" aria-pressed="@(on ? "true" : "false")" @onclick="() => pick = option">@mine.Options[i]</button>
+                }
+            </div>
+        </main>
+        <footer class="foot">
+            @if (mine.Picked is { } given)
+            {
+                <p class="center" role="status">@T["Pieces_Answered", mine.Options[given]]</p>
+                @if (!alone)
+                {
+                    <p class="muted center">@T["Sabotage_WaitOthers"]</p>
+                }
+            }
+            else
+            {
+                <p class="center @(captain ? "" : "muted")" role="status">@(captain ? T["Pieces_YouCaptain"] : LastSeconds ? T["Pieces_Anyone"] : T["Pieces_Captain", NameOf(mine.CaptainId)])</p>
+                @if (open)
+                {
+                    <button class="btn" disabled="@(pick is null)" @onclick="Answer">@(pick is { } p ? T["Pieces_Sure", mine.Options[p]] : T["Pieces_Pick"])</button>
+                }
+            }
+        </footer>
+    }
+    else if (view.Stage == PieceStage.Result)
+    {
+        <main class="main">
+            @Scores(view)
+            @foreach (var board in view.Boards.OrderBy(b => b.Team != view.MyTeam))
+            {
+                <section class="map-question" style="--team:@TeamColors.Of(board.Team)">
+                    <h2 class="map-team-name">
+                        @if (!alone)
+                        {
+                            <span class="map-dot"></span>@T[$"Map_Team{board.Team}"]
+                        }
+                        else
+                        {
+                            @Kind(board.Kind)
+                        }
+                        <span class="sab-gain">+@board.Gain</span>
+                    </h2>
+                    <p class="h2">@board.Question</p>
+                    <div class="piece-options">
+                        @for (var i = 0; i < board.Options.Length; i++)
+                        {
+                            <div class="map-option @(board.Correct == i ? "right" : board.Picked == i ? "wrong" : "")">@board.Options[i]</div>
+                        }
+                    </div>
+                    @if (board.Picked is null)
+                    {
+                        <p class="muted small">@T["Map_NoAnswer"]</p>
+                    }
+                    @foreach (var piece in board.Pieces.Take(board.Needed ?? 0))
+                    {
+                        <p class="piece small">@piece</p>
+                    }
+                    @if (board.Pieces.Length > board.Needed)
+                    {
+                        <span class="label">@T["Pieces_Extra"]</span>
+                        @foreach (var piece in board.Pieces.Skip(board.Needed ?? 0))
+                        {
+                            <p class="piece small extra">@piece</p>
+                        }
+                    }
+                </section>
+            }
+        </main>
+        <footer class="foot">
+            @if (Room.YouAreHost)
+            {
+                <button class="btn" @onclick="Rooms.NextPieces">@T["Facts_Next"]</button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public PieceView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    /// <summary>The answer tapped here, not given yet.</summary>
+    private int? pick;
+    private string? step;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private bool LastSeconds => SecondsLeft <= PieceGame.AnyoneSeconds;
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // A new round or stage: forget the pick, restart the clock from what the server says is left.
+        var now = $"{Game.Round}/{Game.Stage}";
+        if (now == step) return;
+        step = now;
+        pick = null;
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage != PieceStage.Talking) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpPieces();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private async Task Answer()
+    {
+        if (pick is { } option) await Rooms.AnswerPieces(option);
+    }
+
+    private string Kind(PieceKind kind) => (kind == PieceKind.Torn ? "✉️ " : "🔎 ") + T[$"Pieces_{kind}"];
+
+    private RenderFragment Scores(PieceView view) => __builder =>
+    {
+        <div class="map-scores">
+            @foreach (var team in view.Teams)
+            {
+                <span class="map-score @(team.Index == view.MyTeam && view.Teams.Length > 1 ? "mine" : "")" style="--team:@TeamColors.Of(team.Index)">
+                    <span class="map-dot"></span>@T[$"Map_Short{team.Index}"] <b>@team.Points</b>
+                </span>
+            }
+        </div>
+    };
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

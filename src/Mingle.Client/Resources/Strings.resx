@@ -1196,4 +1196,18 @@
   <data name="Map_R_world-far-east" xml:space="preserve"><value>Far East</value></data>
   <data name="Map_R_world-north" xml:space="preserve"><value>North</value></data>
   <data name="Map_R_world-south" xml:space="preserve"><value>South</value></data>
+  <data name="Pieces_Game" xml:space="preserve"><value>Pieces</value></data>
+  <data name="Tile_pieces" xml:space="preserve"><value>Each of you has a piece: put it together</value></data>
+  <data name="Pieces_Line" xml:space="preserve"><value>For 2 or more, together in one room or on a call. Each phone shows only some of the pieces: read them aloud, but don't show your screen. Put them together and the captain gives the team's one answer. From 4 players, two teams compete</value></data>
+  <data name="Pieces_WhoDidIt" xml:space="preserve"><value>Who did it?</value></data>
+  <data name="Pieces_Torn" xml:space="preserve"><value>Torn message</value></data>
+  <data name="Pieces_Yours" xml:space="preserve"><value>Only you can see this</value></data>
+  <data name="Pieces_YouCaptain" xml:space="preserve"><value>You answer for the team</value></data>
+  <data name="Pieces_Captain" xml:space="preserve"><value>{0} answers for the team</value></data>
+  <data name="Pieces_Anyone" xml:space="preserve"><value>Last seconds: anyone on the team can answer</value></data>
+  <data name="Pieces_Sure" xml:space="preserve"><value>Answer: {0}</value></data>
+  <data name="Pieces_Pick" xml:space="preserve"><value>Pick an answer</value></data>
+  <data name="Pieces_Answered" xml:space="preserve"><value>Your team's answer: {0}</value></data>
+  <data name="Pieces_Extra" xml:space="preserve"><value>Didn't matter</value></data>
+  <data name="Pieces_Solved" xml:space="preserve"><value>Solved: {0} of {1}</value></data>
 </root>
