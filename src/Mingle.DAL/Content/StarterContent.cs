@@ -33,7 +33,7 @@ public sealed record StarterContent(ImmutableArray<TopicRow> Topics, ImmutableAr
             foreach (var id in change.RemovedStories) stories.Remove(id);
 
             // A card listed again anywhere is updated in every deck that holds it; a removed card leaves them all.
-            var updated = change.Decks.SelectMany(d => d.Cards).DistinctBy(c => c.Id).ToDictionary(c => c.Id);
+            var updated = change.Decks.SelectMany(d => d.Cards).Concat(change.ChangedCards).DistinctBy(c => c.Id).ToDictionary(c => c.Id);
             var removed = change.RemovedCards.ToHashSet();
             foreach (var (id, deck) in decks.ToList())
                 decks[id] = deck with { Cards = [.. deck.Cards.Where(c => !removed.Contains(c.Id)).Select(c => updated.GetValueOrDefault(c.Id, c))

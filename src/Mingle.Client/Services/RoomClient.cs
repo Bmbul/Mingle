@@ -33,6 +33,9 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public bool Reconnecting { get; private set; }
     public string? Error { get; private set; }
 
+    /// <summary>The room the host took this player out of, until they go somewhere else.</summary>
+    public string? RemovedFrom { get; private set; }
+
     public event Action? Changed;
 
     public async Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings)
@@ -81,6 +84,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task SendEmoji(string emoji) => Send(nameof(IGameHub.SendEmoji), emoji);
     public Task SuggestGame(string? gameId) => Send(nameof(IGameHub.SuggestGame), gameId);
     public Task StartGame() => Send(nameof(IGameHub.StartGame));
+    public Task RemovePlayer(string playerId) => Send(nameof(IGameHub.RemovePlayer), playerId);
     public Task SubmitAnswer(Answer answer) => Send(nameof(IGameHub.SubmitAnswer), answer);
     public Task Pass() => Send(nameof(IGameHub.Pass));
     public Task Next() => Send(nameof(IGameHub.Next));
@@ -216,6 +220,14 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
             views[view.Code] = view;
             if (view.Code == currentCode) Changed?.Invoke();
         });
+        hub.On<string>(nameof(IGameClient.RemovedFromRoom), async code =>
+        {
+            views.Remove(code);
+            if (code == currentCode) currentCode = null;
+            RemovedFrom = code;
+            await js.InvokeVoidAsync("mingle.remove", SeatKey(code));
+            Changed?.Invoke();
+        });
         hub.Reconnecting += _ =>
         {
             Reconnecting = true;
@@ -243,6 +255,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
         // The rooms played before are done with: forget their views.
         foreach (var code in views.Keys.Where(c => c != result.RoomCode).ToList()) views.Remove(code);
         currentCode = result.RoomCode;
+        RemovedFrom = null;
         Changed?.Invoke();
         await js.InvokeVoidAsync("mingle.set", SeatKey(result.RoomCode), new Seat(result.PlayerId, result.Token).ToString());
     }

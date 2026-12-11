@@ -98,6 +98,16 @@
   <data name="Online_ConnectFailed" xml:space="preserve"><value>Не удалось связаться с сервером. Проверьте подключение и попробуйте снова.</value></data>
   <data name="Online_RoomNotFound" xml:space="preserve"><value>Такой комнаты нет или она закрыта.</value></data>
   <data name="Online_WaitingOthers" xml:space="preserve"><value>Ждём остальных</value></data>
+  <data name="Lobby_Removed" xml:space="preserve"><value>Ведущий удалил тебя из этой комнаты</value></data>
+  <data name="Lobby_RemoveYes" xml:space="preserve"><value>Удалить?</value></data>
+  <data name="Lobby_Remove" xml:space="preserve"><value>Удалить {0} из комнаты</value></data>
+  <data name="Friends_Sent" xml:space="preserve"><value>Приглашён</value></data>
+  <data name="Friends_MyQr" xml:space="preserve"><value>Добавь меня по QR-коду</value></data>
+  <data name="Friends_QrHint" xml:space="preserve"><value>Пусть друг отсканирует его камерой телефона, или отправь ему ссылку. Работает 7 дней.</value></data>
+  <data name="Friends_ShareLink" xml:space="preserve"><value>Отправить ссылку</value></data>
+  <data name="AddFriend_Title" xml:space="preserve"><value>Добавить друга</value></data>
+  <data name="AddFriend_Ask" xml:space="preserve"><value>Добавить {0} в друзья?</value></data>
+  <data name="AddFriend_Expired" xml:space="preserve"><value>Эта ссылка больше не работает. Попроси новую.</value></data>
   <data name="Online_Leave" xml:space="preserve"><value>Выйти из комнаты</value></data>
   <data name="Online_You" xml:space="preserve"><value>вы</value></data>
   <data name="Setup_YourName" xml:space="preserve"><value>Ваше имя</value></data>

@@ -25,6 +25,22 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public async Task A_friend_link_comes_with_its_QR_code_and_a_made_up_link_does_nothing()
+    {
+        var guest = app.CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync("api/friends/link")).StatusCode);
+
+        var me = TestSignIn.SignedIn(app.CreateClient());
+        var link = await me.GetFromJsonAsync<Mingle.Contracts.FriendLink>("api/friends/link");
+        Assert.Contains("/add/", link!.Url);
+        Assert.StartsWith("<svg", link.QrSvg.TrimStart());
+
+        Assert.Equal(HttpStatusCode.NotFound, (await me.PostAsync("api/friends/link/made-up", null)).StatusCode);
+        var tampered = link.Url[(link.Url.LastIndexOf('/') + 1)..^2] + "xx";
+        Assert.Equal(HttpStatusCode.NotFound, (await me.GetAsync($"api/friends/link/{tampered}")).StatusCode);
+    }
+
+    [Fact]
     public async Task Friends_and_invitations_need_an_account()
     {
         var guest = app.CreateClient();

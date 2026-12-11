@@ -94,6 +94,16 @@
   <data name="Online_ConnectFailed" xml:space="preserve"><value>Չհաջողվեց կապվել սերվերի հետ։ Ստուգեք կապը և փորձեք կրկին։</value></data>
   <data name="Online_RoomNotFound" xml:space="preserve"><value>Այս սենյակը գոյություն չունի կամ փակվել է։</value></data>
   <data name="Online_WaitingOthers" xml:space="preserve"><value>Սպասում ենք մյուսներին</value></data>
+  <data name="Lobby_Removed" xml:space="preserve"><value>Հոսթը քեզ հեռացրեց այս սենյակից</value></data>
+  <data name="Lobby_RemoveYes" xml:space="preserve"><value>Հեռացնե՞լ</value></data>
+  <data name="Lobby_Remove" xml:space="preserve"><value>Հեռացնել {0}-ին սենյակից</value></data>
+  <data name="Friends_Sent" xml:space="preserve"><value>Հրավիրված է</value></data>
+  <data name="Friends_MyQr" xml:space="preserve"><value>Ավելացրու ինձ QR կոդով</value></data>
+  <data name="Friends_QrHint" xml:space="preserve"><value>Թող ընկերդ սկանավորի հեռախոսի տեսախցիկով, կամ ուղարկիր նրան հղումը։ Գործում է 7 օր։</value></data>
+  <data name="Friends_ShareLink" xml:space="preserve"><value>Ուղարկել հղումը</value></data>
+  <data name="AddFriend_Title" xml:space="preserve"><value>Ավելացնել ընկեր</value></data>
+  <data name="AddFriend_Ask" xml:space="preserve"><value>Ավելացնե՞լ {0}-ին որպես ընկեր</value></data>
+  <data name="AddFriend_Expired" xml:space="preserve"><value>Այս հղումն այլևս չի գործում։ Խնդրիր նորը։</value></data>
   <data name="Online_Leave" xml:space="preserve"><value>Լքել սենյակը</value></data>
   <data name="Online_You" xml:space="preserve"><value>դուք</value></data>
   <data name="Setup_YourName" xml:space="preserve"><value>Ձեր անունը</value></data>

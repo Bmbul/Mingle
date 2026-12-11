@@ -301,6 +301,14 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task RevealClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Reveal(), hostOnly: true));
     public Task NextClosest() => Change((room, me) => room.ActOnClosest(me, g => { if (g.Stage == ClosestStage.Revealed) g.Next(); }));
 
+    public async Task RemovePlayer(string playerId)
+    {
+        var (room, me) = Seat();
+        var gone = Guard(() => room.Remove(me, playerId));
+        await Task.WhenAll(gone.Select(c => Clients.Client(c).RemovedFromRoom(room.Code)));
+        await Broadcast(room);
+    }
+
     public async Task Leave()
     {
         var (room, me) = Seat();

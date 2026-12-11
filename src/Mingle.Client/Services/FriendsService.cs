@@ -27,6 +27,36 @@ public sealed class FriendsService(HttpClient http)
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return "offline"; }
     }
 
+    /// <summary>My friend link and its QR code; null when offline.</summary>
+    public async Task<FriendLink?> LinkAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/friends/link", Json.FriendLink); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>Whose friend link this is; null when it is made up, has run out, or we are offline.</summary>
+    public async Task<FriendLinkOwner?> LinkOwnerAsync(string token)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"api/friends/link/{Uri.EscapeDataString(token)}");
+            return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync(Json.FriendLinkOwner) : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
+    }
+
+    /// <summary>Uses a friend link; answers <c>friends</c>, <c>already</c>, <c>self</c>, <c>not-found</c>, <c>too-many</c> or <c>offline</c>.</summary>
+    public async Task<string> UseLinkAsync(string token)
+    {
+        try
+        {
+            using var response = await http.PostAsync($"api/friends/link/{Uri.EscapeDataString(token)}", null);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) return "too-many";
+            return (await response.Content.ReadFromJsonAsync(Json.FriendRequestOutcome))?.Result ?? "failed";
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return "offline"; }
+    }
+
     public Task<bool> AcceptAsync(string id) => SendAsync(HttpMethod.Post, $"api/friends/{id}/accept");
 
     /// <summary>Declines, takes back a request, or ends a friendship.</summary>

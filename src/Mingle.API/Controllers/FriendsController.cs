@@ -1,9 +1,13 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.AspNetCore.RateLimiting;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
 using Mingle.DAL;
+using QRCoder;
 
 namespace Mingle.API.Controllers;
 
@@ -14,7 +18,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/friends")]
-public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, TimeProvider clock) : ControllerBase
+public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, TimeProvider clock, IDataProtectionProvider protection) : ControllerBase
 {
     private Guid Me => AccountController.AccountId(User) ?? throw new UnauthorizedAccessException();
 
@@ -42,6 +46,52 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
             FriendRequestResult.Self => BadRequest(new FriendRequestOutcome("self")),
             _ => NotFound(new FriendRequestOutcome("not-found")),
         };
+    }
+
+    /// <summary>How long a friend link (and its QR code) works.</summary>
+    public static readonly TimeSpan LinkLifetime = TimeSpan.FromDays(7);
+
+    // Signed, so a link can't be made up from a username; time-limited, so an old screenshot stops working.
+    private ITimeLimitedDataProtector Links => protection.CreateProtector("Mingle.FriendLink").ToTimeLimitedDataProtector();
+
+    /// <summary>My friend link and its QR code: whoever opens it and taps "Add" becomes my friend at once.</summary>
+    [HttpGet("link")]
+    public FriendLink Link()
+    {
+        // The id's 16 raw bytes keep the link short, so the QR code has big squares any camera reads.
+        var token = WebEncoders.Base64UrlEncode(Links.Protect(Me.ToByteArray(), LinkLifetime));
+        var url = $"{Request.Scheme}://{Request.Host}/add/{token}";
+        using var qr = QRCodeGenerator.GenerateQrCode(url, QRCodeGenerator.ECCLevel.L);
+        var svg = new SvgQRCode(qr).GetGraphic(8, "#06212C", "#FFFFFF", drawQuietZones: true, sizingMode: SvgQRCode.SizingMode.ViewBoxAttribute);
+        return new FriendLink(url, svg);
+    }
+
+    /// <summary>Whose link this is, for "add X as a friend?"; 404 when it is made up or has run out.</summary>
+    [HttpGet("link/{token}")]
+    public async Task<IActionResult> LinkOwner(string token, CancellationToken ct) =>
+        Owner(token) is { } id && await friends.AccountAsync(id, ct) is { } who
+            ? Ok(new FriendLinkOwner(who.Name, who.Username))
+            : NotFound();
+
+    /// <summary>Opens a friend link: we are friends now, no request to answer.</summary>
+    [HttpPost("link/{token}")]
+    [EnableRateLimiting(AccountController.Policy)]
+    public async Task<IActionResult> UseLink(string token, CancellationToken ct)
+    {
+        if (Owner(token) is not { } id) return NotFound(new FriendRequestOutcome("not-found"));
+        return await friends.BefriendAsync(Me, id, ct) switch
+        {
+            FriendRequestResult.BecameFriends => Ok(new FriendRequestOutcome("friends")),
+            FriendRequestResult.Already => Ok(new FriendRequestOutcome("already")),
+            FriendRequestResult.Self => BadRequest(new FriendRequestOutcome("self")),
+            _ => NotFound(new FriendRequestOutcome("not-found")),
+        };
+    }
+
+    private Guid? Owner(string token)
+    {
+        try { return Links.Unprotect(WebEncoders.Base64UrlDecode(token)) is { Length: 16 } bytes ? new Guid(bytes) : null; }
+        catch (Exception ex) when (ex is CryptographicException or FormatException) { return null; }
     }
 
     [HttpPost("{id:guid}/accept")]

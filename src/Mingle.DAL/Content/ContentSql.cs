@@ -16,7 +16,7 @@ public static class ContentSql
         if (!change.Topics.IsEmpty) yield return Topics(change.Topics);
         if (!change.Stories.IsEmpty) yield return Stories(change.Stories);
 
-        var cards = change.Decks.SelectMany(d => d.Cards).DistinctBy(c => c.Id).ToList();
+        var cards = change.Decks.SelectMany(d => d.Cards).Concat(change.ChangedCards).DistinctBy(c => c.Id).ToList();
         if (cards.Count > 0)
         {
             yield return Cards(cards);

@@ -41,6 +41,25 @@ public class FriendStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task A_friend_link_makes_friends_at_once()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new FriendStore(db);
+        var (ani, arman, lilit) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Lilit"));
+
+        Assert.Equal(FriendRequestResult.BecameFriends, await store.BefriendAsync(arman, ani)); // Arman opened Ani's link
+        Assert.True(await store.AreFriendsAsync(ani, arman));
+        Assert.Equal(FriendRequestResult.Already, await store.BefriendAsync(arman, ani));
+        Assert.Equal(FriendRequestResult.Self, await store.BefriendAsync(ani, ani));
+        Assert.Equal(FriendRequestResult.NotFound, await store.BefriendAsync(ani, Guid.NewGuid()));
+
+        await store.RequestAsync(ani, lilit); // a request still waiting: the link answers it
+        Assert.Equal(FriendRequestResult.BecameFriends, await store.BefriendAsync(lilit, ani));
+        Assert.True(await store.AreFriendsAsync(ani, lilit));
+        Assert.Equal("Ani", (await store.AccountAsync(ani))!.Name);
+    }
+
+    [Fact]
     public async Task Only_friends_get_invites_and_they_fade_after_a_while()
     {
         await using var db = await postgres.NewDatabaseAsync();

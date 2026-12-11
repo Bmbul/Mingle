@@ -123,6 +123,8 @@ public interface IGameHub
     Task SendEmoji(string emoji);
     /// <summary>Lobby only: suggest the next game (a games-screen id), or null to take it back.</summary>
     Task SuggestGame(string? gameId);
+    /// <summary>The host takes a player out of the lobby (before the game starts).</summary>
+    Task RemovePlayer(string playerId);
     Task StartGame();
     Task SubmitAnswer(Answer answer);
     Task Pass();
@@ -299,4 +301,7 @@ public interface IGameHub
 public interface IGameClient
 {
     Task RoomUpdated(RoomView view);
+
+    /// <summary>The host took this player out of the lobby of room <paramref name="code"/>.</summary>
+    Task RemovedFromRoom(string code);
 }

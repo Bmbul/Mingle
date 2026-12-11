@@ -84,6 +84,26 @@ public class StarterContentTests
     }
 
     [Fact]
+    public void Changed_cards_only_rewrite_cards_an_earlier_migration_added()
+    {
+        // Otherwise the SQL would add a card that no deck holds.
+        var seen = new HashSet<string>();
+        foreach (var change in StarterContent.Migrations().Select(m => m.Content()))
+        {
+            Assert.All(change.ChangedCards, c => Assert.True(seen.Contains(c.Id), $"{c.Id} is changed before any deck has it"));
+            seen.UnionWith(change.Decks.SelectMany(d => d.Cards).Select(c => c.Id));
+        }
+    }
+
+    [Fact]
+    public void No_quiz_question_is_asked_twice()
+    {
+        var questions = Decks.SelectMany(d => d.Cards).Where(c => c.KindId == "quiz").DistinctBy(c => c.Id)
+            .Select(c => c.Texts[Lang.En].Text.Trim().ToLowerInvariant()).ToList();
+        Assert.Empty(questions.GroupBy(q => q).Where(g => g.Count() > 1).Select(g => g.Key));
+    }
+
+    [Fact]
     public void Card_ids_are_unique_across_decks()
     {
         var ids = FileNames().SelectMany(f => Load(f).Cards).Select(c => c.Id).ToList();

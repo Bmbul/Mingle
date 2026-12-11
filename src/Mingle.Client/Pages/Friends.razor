@@ -3,6 +3,7 @@
 @inject FriendsService FriendApi
 @inject AccountService Accounts
 @inject NavigationManager Nav
+@inject IJSRuntime JS
 
 @* Friends: adding someone by their exact username first, then requests to answer and the friends themselves. Friends
    can invite each other to online rooms. *@
@@ -21,6 +22,23 @@
     }
     else
     {
+        @* The quickest way in person: a friend scans this with the phone camera and taps "Add". *@
+        <section class="stack">
+            <button class="btn2" aria-expanded="@(link is not null ? "true" : "false")" @onclick="ToggleQr"><Icon Name="people" Size="18" /> @T["Friends_MyQr"]</button>
+            @if (link is not null)
+            {
+                <div class="qr-card">
+                    <div class="qr" role="img" aria-label="@T["Friends_MyQr"]">@((MarkupString)link.QrSvg)</div>
+                    <p class="small center">@T["Friends_QrHint"]</p>
+                    <button class="btn" @onclick="ShareLink">@T["Friends_ShareLink"]</button>
+                    @if (linkNote is not null)
+                    {
+                        <p class="small center" role="status">@linkNote</p>
+                    }
+                </div>
+            }
+        </section>
+
         <section class="stack">
             <h2 class="label">@T["Friends_AddByName"]</h2>
             <form class="row gap" @onsubmit="() => Add(newName)" @onsubmit:preventDefault>
@@ -103,6 +121,25 @@
             return;
         }
         lists = await FriendApi.ListAsync() ?? new([], [], []);
+    }
+
+    // My friend link with its QR code, while it is shown.
+    private FriendLink? link;
+    private string? linkNote;
+
+    private async Task ToggleQr()
+    {
+        linkNote = null;
+        if (link is not null) { link = null; return; }
+        link = await FriendApi.LinkAsync();
+        if (link is null) linkNote = T["Friends_Result_offline"];
+    }
+
+    private async Task ShareLink()
+    {
+        if (link is null) return;
+        var result = await JS.InvokeAsync<string>("mingle.share", link.Url, "Mingle");
+        linkNote = result switch { "copied" => T["Lobby_Copied"], "failed" => link.Url, _ => null };
     }
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";

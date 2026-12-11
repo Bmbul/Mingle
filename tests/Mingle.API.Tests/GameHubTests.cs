@@ -115,6 +115,25 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
     }
 
     [Fact]
+    public async Task The_host_removes_a_player_and_that_phone_is_told()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var told = new TaskCompletionSource<string>();
+        arman.Hub.On<string>(nameof(IGameClient.RemovedFromRoom), code => told.TrySetResult(code));
+
+        var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.Hy, Settings);
+        var seat = await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
+        await ani.WaitFor(v => v.Players.Length == 2);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.RemovePlayer), seat.PlayerId);
+        Assert.Equal(created.RoomCode, await told.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        await ani.WaitFor(v => v.Players.Length == 1);
+    }
+
+    [Fact]
     public async Task Two_players_swiping_at_once_move_on_one_card_only()
     {
         await using var ani = new Player(app);

@@ -65,6 +65,23 @@ public sealed class FriendStore(MingleDbContext db)
         return FriendRequestResult.Sent;
     }
 
+    /// <summary>Makes us friends at once (I opened their friend link): no request to answer.</summary>
+    public async Task<FriendRequestResult> BefriendAsync(Guid me, Guid other, CancellationToken ct = default)
+    {
+        if (other == me) return FriendRequestResult.Self;
+        if (!await db.Users.AnyAsync(u => u.Id == other, ct)) return FriendRequestResult.NotFound;
+        var row = await Between(me, other).FirstOrDefaultAsync(ct);
+        if (row is { Accepted: true }) return FriendRequestResult.Already;
+        if (row is null) db.Friendships.Add(new Friendship { RequesterId = other, AddresseeId = me, Accepted = true });
+        else row.Accepted = true;
+        await db.SaveChangesAsync(ct);
+        return FriendRequestResult.BecameFriends;
+    }
+
+    /// <summary>The name and username of an account, for "add X as a friend?".</summary>
+    public Task<FriendRow?> AccountAsync(Guid id, CancellationToken ct = default) =>
+        db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new FriendRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "")).FirstOrDefaultAsync(ct);
+
     /// <summary>Accepts a request someone sent me; false when there is none.</summary>
     public async Task<bool> AcceptAsync(Guid me, Guid requester, CancellationToken ct = default)
     {

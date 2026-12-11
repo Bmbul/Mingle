@@ -1,0 +1,66 @@
+@page "/add/{Token}"
+@inject Text T
+@inject FriendsService FriendApi
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* Where a friend's QR code or link leads: "Add X as a friend?" and one tap. A guest signs in first and comes back. *@
+
+<PageTitle>@T["AddFriend_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="friends" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["AddFriend_Title"]</h1>
+</header>
+
+<main class="main center-stack">
+    @if (!loaded)
+    {
+        <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else if (owner is null)
+    {
+        <p class="h2 center" role="status">@T["AddFriend_Expired"]</p>
+        <a class="btn2" href="friends">@T["Friends_Title"]</a>
+    }
+    else if (result is not null)
+    {
+        <p class="h2 center" role="status">@T[$"Friends_Result_{result}"]</p>
+        <a class="btn" href="friends">@T["Friends_Title"]</a>
+    }
+    else
+    {
+        <span class="avatar add-friend-avatar" aria-hidden="true">@(owner.Name.Length > 0 ? owner.Name[..1].ToUpperInvariant() : "?")</span>
+        <p class="h2 center">@T["AddFriend_Ask", owner.Name]</p>
+        <p class="muted center">@@@owner.Username</p>
+        <button class="btn" disabled="@busy" @onclick="Add">@T["Friends_Add"]</button>
+        <a class="btn2" href="">@T["End_Home"]</a>
+    }
+</main>
+
+@code {
+    [Parameter] public string Token { get; set; } = "";
+
+    private bool loaded;
+    private bool busy;
+    private FriendLinkOwner? owner;
+    private string? result;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo($"account?next={Uri.EscapeDataString($"add/{Token}")}", replace: true);
+            return;
+        }
+        owner = await FriendApi.LinkOwnerAsync(Token);
+        loaded = true;
+    }
+
+    private async Task Add()
+    {
+        busy = true;
+        result = await FriendApi.UseLinkAsync(Token);
+        busy = false;
+    }
+}

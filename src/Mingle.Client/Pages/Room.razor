@@ -15,8 +15,15 @@
     <p class="banner-warn" role="status">@T["Online_Reconnecting"]</p>
 }
 
+@if (string.Equals(Rooms.RemovedFrom, Code, StringComparison.OrdinalIgnoreCase))
+{
+    <main class="main center-stack">
+        <p class="h2 center" role="status">@T["Lobby_Removed"]</p>
+        <a class="btn" href="">@T["End_Home"]</a>
+    </main>
+}
 @* Only this page's room: never another room's screen, even for a moment while the seat is being taken back. *@
-@if (Rooms.View is not { } room || !string.Equals(room.Code, Code, StringComparison.OrdinalIgnoreCase))
+else if (Rooms.View is not { } room || !string.Equals(room.Code, Code, StringComparison.OrdinalIgnoreCase))
 {
     <main class="main"><p class="muted center">@T["Online_Connecting"]</p></main>
 }
@@ -34,46 +41,40 @@ else if (room.Stage == RoomStage.Lobby)
             <button class="room-share" @onclick="Share"><Icon Name="share" Size="18" />@T["Lobby_Share"]</button>
             @if (Accounts.Me is not null)
             {
-                <button class="room-share" @onclick="OpenInvite"><Icon Name="people" Size="18" />@T["Friends_InviteButton"]</button>
+                @* The friends open right here, in a row you scroll sideways; one tap invites. *@
+                <button class="room-share" aria-expanded="@(friends is not null ? "true" : "false")" @onclick="ToggleFriends">
+                    <Icon Name="people" Size="18" />@T["Friends_InviteButton"]
+                </button>
+                @if (friends is { Count: 0 })
+                {
+                    <p class="small center">@T["Friends_NoneToInvite"] <a href="friends">@T["Friends_Title"]</a></p>
+                }
+                else if (friends is { } friendList)
+                {
+                    <div class="invite-scroll" role="list" aria-label="@T["Friends_InviteButton"]">
+                        @foreach (var f in friendList)
+                        {
+                            var friend = f;
+                            var sent = invited.Contains(f.Id);
+                            <button type="button" role="listitem" class="invite-friend @(sent ? "sent" : "")" disabled="@sent"
+                                    aria-label="@(sent ? $"{f.Name}, {T["Friends_Sent"]}" : $"{T["Friends_Send"]}: {f.Name}")"
+                                    @onclick="() => Invite(room.Code, friend.Id)">
+                                <span class="avatar">@(sent ? "✓" : f.Name[..1].ToUpperInvariant())</span>
+                                <span class="invite-name">@f.Name</span>
+                            </button>
+                        }
+                    </div>
+                }
+                @if (inviteNote is not null)
+                {
+                    <p class="small center" role="status">@inviteNote</p>
+                }
             }
             @if (shareNote is not null)
             {
                 <p class="small center" role="status">@shareNote</p>
             }
         </div>
-        @if (inviteFriends is { } friendList)
-        {
-            @* Friends see the invitation on their home screen and join with one tap. *@
-            <div class="sheet-backdrop" @onclick="() => inviteFriends = null"></div>
-            <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="invite-title">
-                <h2 id="invite-title" class="h2">@T["Friends_InviteButton"]</h2>
-                @if (friendList.Count == 0)
-                {
-                    <p class="muted">@T["Friends_NoneToInvite"]</p>
-                    <a class="btn2" href="friends">@T["Friends_Title"]</a>
-                }
-                else
-                {
-                    <div class="stack-tight invite-list">
-                        @foreach (var f in friendList)
-                        {
-                            var id = f.Id;
-                            var on = invitePicks.Contains(id);
-                            <button class="check-row @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")"
-                                    @onclick="() => { if (!invitePicks.Remove(id)) invitePicks.Add(id); }">@f.Name</button>
-                        }
-                    </div>
-                    @if (inviteNote is not null)
-                    {
-                        <p class="small" role="status">@inviteNote</p>
-                    }
-                    <div class="row gap">
-                        <button class="btn2 grow" @onclick="() => inviteFriends = null">@T["End_Close"]</button>
-                        <button class="btn grow" disabled="@(invitePicks.Count == 0)" @onclick="() => SendInvites(room.Code)">@T["Friends_Send"]</button>
-                    </div>
-                }
-            </div>
-        }
         <div class="lobby-game" style="--tile:@game.Color">
             <span class="lobby-game-icon"><Icon Name="@game.Icon" Size="22" /></span>
             <span class="row-title grow">@T[game.NameKey]</span>
@@ -111,7 +112,23 @@ else if (room.Stage == RoomStage.Lobby)
                 {
                     <span class="lobby-emoji" @key="@($"{player.Id}-{player.EmojiCount}")" aria-label="@player.Emoji">@player.Emoji</span>
                 }
-                <span class="lang-tag">@player.Lang.Code().ToUpperInvariant()</span>
+                @if (removing != player.Id)
+                {
+                    <span class="lang-tag">@player.Lang.Code().ToUpperInvariant()</span>
+                }
+                @if (room.YouAreHost && player.Id != room.YouId)
+                {
+                    var who = player;
+                    @* Two taps, so a slip of the finger never throws a friend out. *@
+                    @if (removing == who.Id)
+                    {
+                        <button class="chip lobby-remove-yes" @onclick="() => RemovePlayer(who.Id)">@T["Lobby_RemoveYes"]</button>
+                    }
+                    else
+                    {
+                        <button class="lobby-remove" aria-label="@T["Lobby_Remove", who.Name]" @onclick="() => removing = who.Id">✕</button>
+                    }
+                }
             </div>
         }
         @if (room.Players.Length < MinPlayers(room))
@@ -416,23 +433,22 @@ else if (room.Summary is { } summary)
     private bool confirmEnd;
     private ImmutableArray<Deck> decks = [];
     private string? shareNote;
-    // The "Invite friends" sheet: the friends to pick from (null when closed), the ones picked, and how it went.
-    private List<FriendInfo>? inviteFriends;
-    private readonly HashSet<string> invitePicks = [];
+    // Friends to invite from the lobby (null while the row is closed), and the ones invited this time.
+    private List<FriendInfo>? friends;
+    private readonly HashSet<string> invited = [];
     private string? inviteNote;
 
-    private async Task OpenInvite()
+    private async Task ToggleFriends()
     {
-        invitePicks.Clear();
-        inviteNote = null;
-        inviteFriends = (await Friends.ListAsync())?.Friends ?? [];
+        if (friends is not null) { friends = null; return; }
+        friends = [.. ((await Friends.ListAsync())?.Friends ?? []).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
 
-    private async Task SendInvites(string code)
+    private async Task Invite(string code, string friendId)
     {
-        var sent = await Friends.InviteAsync(code, invitePicks);
-        inviteNote = sent is { } n ? T.Plural("Friends_Invited", n) : T["Account_Error_failed"];
-        if (sent is not null) invitePicks.Clear();
+        var sent = await Friends.InviteAsync(code, [friendId]);
+        if (sent is null) inviteNote = T["Account_Error_failed"];
+        else { invited.Add(friendId); inviteNote = null; }
     }
 
     protected override async Task OnInitializedAsync()
@@ -556,6 +572,15 @@ else if (room.Summary is { } summary)
         {
             saving = false;
         }
+    }
+
+    // The player the host tapped ✕ on, waiting for the second tap.
+    private string? removing;
+
+    private async Task RemovePlayer(string playerId)
+    {
+        removing = null;
+        await Rooms.RemovePlayer(playerId);
     }
 
     private async Task LeaveRoom()

@@ -1280,7 +1280,6 @@ a.lobby-suggestion { text-decoration: underline; }
     font-weight: 800; border: 1px solid var(--border-strong); flex: none; }
 .friend-initial.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .card.invite-card { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 10px 12px; text-align: left; border-color: var(--accent); }
-.invite-list { max-height: 50vh; overflow-y: auto; }
 
 /* Profile: initial, the shown name and the handle; settings and privacy as quiet links at the bottom. */
 .profile-head { display: flex; align-items: center; gap: 12px; }
@@ -1451,3 +1450,23 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .map-score.out { opacity: 0.45; text-decoration: line-through; }
 .map-region { margin: 0; padding: 6px 10px; border-radius: 12px; background: var(--surface); border-left: 6px solid var(--region); font-size: 13px; text-align: center; }
 .map-region.held { border: 2px solid var(--team); border-left: 6px solid var(--region); font-weight: 700; }
+.nowrap { white-space: nowrap; }
+/* The host's ✕ in the lobby, and its "Remove?" second tap. */
+.lobby-remove { flex: none; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-strong); background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; }
+.chip.lobby-remove-yes { flex: none; min-height: 40px; padding: 0 10px; font-size: 13px; background: #FF5A5F; color: #fff; border-color: #FF5A5F; }
+.center-stack { display: flex; flex-direction: column; gap: 16px; justify-content: center; }
+/* Lobby: friends inside the room code panel, in a row you scroll sideways; one tap invites. */
+.room-code-card .invite-scroll { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin: 4px -18px 0; padding: 2px 18px 4px; scrollbar-width: none; }
+.invite-scroll::-webkit-scrollbar { display: none; }
+.invite-friend { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; background: none; border: none; color: #06212C; font: inherit; cursor: pointer; scroll-snap-align: start; }
+.invite-friend:disabled { cursor: default; opacity: 1; }
+.invite-friend .avatar { width: 54px; height: 54px; border-radius: 27px; font-size: 21px; font-weight: 800; background: #06212C; color: #fff; transition: transform 0.15s; }
+.invite-friend:active .avatar { transform: scale(0.92); }
+.invite-friend.sent .avatar { background: #3DDC97; color: #06212C; }
+.invite-name { max-width: 64px; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-code-card a { color: inherit; font-weight: 800; }
+/* My friend QR code: dark on white, so every phone camera reads it. */
+.qr-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; border-radius: 22px; background: #4CC9F0; color: #06212C; }
+.qr { align-self: center; width: min(240px, 70vw); padding: 10px; border-radius: 16px; background: #fff; line-height: 0; }
+.qr svg { width: 100%; height: auto; display: block; }
+.add-friend-avatar { align-self: center; width: 84px; height: 84px; border-radius: 42px; font-size: 34px; font-weight: 800; }

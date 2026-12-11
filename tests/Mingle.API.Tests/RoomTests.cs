@@ -195,6 +195,26 @@ public class RoomTests
     }
 
     [Fact]
+    public void The_host_removes_a_player_from_the_lobby_and_their_phone_hears_it()
+    {
+        var (room, ani, arman) = Lobby();
+        Assert.Throws<RoomException>(() => room.Remove(arman.Id, ani.Id)); // only the host
+        Assert.Throws<RoomException>(() => room.Remove(ani.Id, ani.Id));   // not themselves: that's Leave
+
+        Assert.Equal(["c-arman"], room.Remove(ani.Id, arman.Id));
+        Assert.Single(room.ViewFor(ani.Id).Players);
+        Assert.DoesNotContain(room.ViewsForEveryone(), v => v.ConnectionId == "c-arman");
+    }
+
+    [Fact]
+    public void Nobody_is_removed_once_the_game_has_started()
+    {
+        var (room, ani, arman) = Lobby();
+        room.Start(ani.Id, TestDecks.All, 1);
+        Assert.Throws<RoomException>(() => room.Remove(ani.Id, arman.Id));
+    }
+
+    [Fact]
     public void Ending_the_game_gives_everyone_a_summary()
     {
         var (room, ani, arman) = Lobby();

@@ -170,6 +170,22 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         }
     }
 
+    /// <summary>The host takes a player out of the lobby; returns the connections that should hear about it.</summary>
+    public IReadOnlyList<string> Remove(string hostPlayerId, string playerId)
+    {
+        lock (gate)
+        {
+            RequireHost(hostPlayerId);
+            if (Stage != RoomStage.Lobby) throw new RoomException("Players can only be removed before the game starts.");
+            if (playerId == hostPlayerId) throw new RoomException("Use Leave to leave the room.");
+            var member = Member(playerId);
+            var connections = member.Connections.ToList();
+            members.Remove(member);
+            Touch();
+            return connections;
+        }
+    }
+
     public void UpdateSettings(string playerId, RoomSettings newSettings)
     {
         lock (gate)

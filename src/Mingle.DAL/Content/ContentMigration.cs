@@ -76,6 +76,9 @@ public sealed record ContentChange
 
     public ImmutableArray<string> RemovedStories { get; init; } = [];
 
+    /// <summary>Cards already in starter decks, rewritten in place (text, options, depth); they keep their place in every deck.</summary>
+    public ImmutableArray<Engine.Card> ChangedCards { get; init; } = [];
+
     /// <summary>New difficulty (depth) for cards already in the starter decks, by card id; nothing else changes.</summary>
     public ImmutableDictionary<string, int> CardDepths { get; init; } = ImmutableDictionary<string, int>.Empty;
 }
