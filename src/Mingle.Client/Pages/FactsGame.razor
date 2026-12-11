@@ -35,7 +35,8 @@ else if (game.Stage == FactStage.Writing && Session.NextWriter is { } writer)
             <FactWriter @key="@($"{writer.Id}-{promptVersion}")" Kind="Session.Kind" FindTheLie="Session.FindTheLie"
                         FactsEach="Session.Settings.FactsEach" Lang="writer.Lang"
                         Prompts="@([.. game.PromptsFor(writer.Id).Select(id => game.PromptText(id, writer.Lang) ?? "")])"
-                        CanSwap="@(Session.Kind != FactGameKind.WhoseFact)" OnSwap="() => game.SwapPrompt(writer.Id)" OnDone="r => Write(writer, r)" />
+                        CanChoose="@game.CanChooseTopic(writer.Id, isHost: true)" Menu="@game.TopicMenu(writer.Lang)"
+                        OnChoose="r => game.ChoosePrompt(writer.Id, r.Index, r.Id, isHost: true)" OnDone="r => Write(writer, r)" />
         </main>
     }
 }

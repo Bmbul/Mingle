@@ -36,15 +36,48 @@ public class FactTests
     }
 
     [Fact]
-    public void Each_player_gets_a_different_prompt_and_can_swap_it()
+    public void Each_player_gets_a_different_prompt_and_can_pick_another_from_the_menu()
     {
         var game = OneTruth();
         var prompts = Three.Select(p => game.PromptsFor(p.Id).Single()).ToList();
         Assert.Equal(3, prompts.Distinct().Count());
 
-        var before = game.PromptsFor("a").Single();
-        game.SwapPrompt("a");
-        Assert.NotEqual(before, game.PromptsFor("a").Single());
+        var menu = game.TopicMenu(Lang.En);
+        Assert.Equal(FactGame.AnyTopic, menu[^1].Id);
+        Assert.Null(menu[^1].Text);
+        Assert.Equal(menu.Length, menu.Select(m => m.Id).Distinct().Count());
+        // The menu offers topics nobody was handed first.
+        Assert.DoesNotContain(menu.Take(2), m => prompts.Contains(m.Id));
+
+        game.ChoosePrompt("a", 0, menu[0].Id, isHost: false);
+        Assert.Equal(menu[0].Id, game.PromptsFor("a").Single());
+        Assert.Equal(prompts[1], game.PromptsFor("b").Single()); // only mine changed
+        game.ChoosePrompt("a", 0, FactGame.AnyTopic, isHost: false);
+        Assert.Null(game.PromptText(game.PromptsFor("a").Single(), Lang.En));
+        Assert.Throws<FactRuleException>(() => game.ChoosePrompt("a", 0, "made-up", isHost: false));
+        Assert.Throws<FactRuleException>(() => game.ChoosePrompt("a", 1, menu[0].Id, isHost: false));
+
+        game.Write("a", ["x", "y", "z"], 0);
+        Assert.False(game.CanChooseTopic("a", isHost: false));
+        Assert.Throws<FactRuleException>(() => game.ChoosePrompt("a", 0, menu[0].Id, isHost: false));
+    }
+
+    [Fact]
+    public void Whose_fact_topics_are_the_hosts_to_change_for_everyone_until_someone_writes()
+    {
+        var game = new FactGame(Three, new FactSettings(FactGameKind.WhoseFact, FactsEach: 2), Prompts(15), seed: 3);
+        var topic = game.TopicMenu(Lang.En)[0].Id;
+        Assert.False(game.ForPlayer("b", Lang.En).CanChooseTopic);
+        Assert.Empty(game.ForPlayer("b", Lang.En).TopicMenu);
+        Assert.Throws<FactRuleException>(() => game.ChoosePrompt("b", 1, topic, isHost: false));
+
+        Assert.True(game.ForPlayer("a", Lang.En, isHost: true).CanChooseTopic);
+        game.ChoosePrompt("a", 1, topic, isHost: true);
+        Assert.All(Three, p => Assert.Equal(topic, game.PromptsFor(p.Id)[1]));
+
+        game.Write("b", ["b-1", "b-2"]);
+        Assert.False(game.CanChooseTopic("a", isHost: true));
+        Assert.Throws<FactRuleException>(() => game.ChoosePrompt("a", 0, topic, isHost: true));
     }
 
     [Fact]
@@ -183,13 +216,18 @@ public class FactTests
     }
 
     [Fact]
-    public void True_or_false_can_swap_a_players_prompts()
+    public void True_or_false_picks_a_topic_for_each_fact()
     {
-        var game = new FactGame(Three, new FactSettings(FactGameKind.TrueOrFalse), Prompts(6), seed: 2);
-        var before = game.PromptsFor("a").Single();
-        Assert.True(game.ForPlayer("a", Lang.En).CanSwapPrompt);
-        game.SwapPrompt("a");
-        Assert.NotEqual(before, game.PromptsFor("a").Single());
+        var game = new FactGame(Three, new FactSettings(FactGameKind.TrueOrFalse, FactsEach: 2), Prompts(16), seed: 2);
+        var view = game.ForPlayer("a", Lang.En);
+        Assert.True(view.CanChooseTopic);
+        Assert.Equal(FactGame.TopicChoices + 1, view.TopicMenu.Length);
+        var first = game.PromptsFor("a")[0];
+        game.ChoosePrompt("a", 1, view.TopicMenu[3].Id, isHost: false);
+        Assert.Equal([first, view.TopicMenu[3].Id], game.PromptsFor("a").ToArray());
+
+        game.Write("a", ["one", "two"], 0b01);
+        Assert.Contains(game.PlayedCardIds, id => id == view.TopicMenu[3].Id); // counts as played, for freshness
     }
 }
 

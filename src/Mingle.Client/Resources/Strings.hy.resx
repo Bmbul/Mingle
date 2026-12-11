@@ -365,6 +365,7 @@
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Ամեն մեկը գրում է 3 փաստ, հետո քվեարկում է մյուսների փաստերի համար</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Ամեն մեկը գրում է փաստ իր մասին, դուք գուշակում եք՝ ումն է</value></data>
   <data name="Facts_Prompt" xml:space="preserve"><value>Գրիր այս մասին</value></data>
+  <data name="Facts_AnyTopic" xml:space="preserve"><value>Ինչի մասին ուզես</value></data>
   <data name="Facts_OtherPrompt" xml:space="preserve"><value>Ուրիշ թեմա</value></data>
   <data name="Facts_WriteTruthHint" xml:space="preserve"><value>Գրիր 3 փաստ քո մասին՝ մեկը ճիշտ, երկուսը հորինված։ Նշիր ճիշտը։</value></data>
   <data name="Facts_WriteLieHint" xml:space="preserve"><value>Գրիր 3 փաստ քո մասին՝ երկուսը ճիշտ, մեկը հորինված։ Նշիր սուտը։</value></data>

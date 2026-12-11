@@ -365,7 +365,8 @@
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Everyone writes 3 facts, then votes on everyone else's</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Everyone writes a fact about themselves; guess whose each one is</value></data>
   <data name="Facts_Prompt" xml:space="preserve"><value>Write about</value></data>
-  <data name="Facts_OtherPrompt" xml:space="preserve"><value>Another prompt</value></data>
+  <data name="Facts_AnyTopic" xml:space="preserve"><value>Anything you like</value></data>
+  <data name="Facts_OtherPrompt" xml:space="preserve"><value>Another topic</value></data>
   <data name="Facts_WriteTruthHint" xml:space="preserve"><value>Write three facts about yourself: one true, two made up. Mark the true one.</value></data>
   <data name="Facts_WriteLieHint" xml:space="preserve"><value>Write three facts about yourself: two true, one made up. Mark the lie.</value></data>
   <data name="Facts_FactN" xml:space="preserve"><value>Fact {0}</value></data>

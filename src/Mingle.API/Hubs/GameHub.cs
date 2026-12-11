@@ -205,7 +205,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     // arrive after the card has changed and must do nothing, not skip the new card.
     public Task WriteFacts(ImmutableArray<string> facts, int marked) =>
         Change((room, me) => room.ActOnFacts(me, f => f.Write(me, facts.IsDefault ? [] : facts, marked)));
-    public Task SwapPrompt() => Change((room, me) => room.ActOnFacts(me, f => f.SwapPrompt(me)));
+    public Task ChooseTopic(int index, string topicId) =>
+        Change((room, me) => room.ActOnFacts(me, f => f.ChoosePrompt(me, index, topicId ?? "", room.IsHost(me))));
     public Task BeginFacts() => Change((room, me) => room.ActOnFacts(me, f => f.Begin(), hostOnly: true));
     public Task VoteFact(string choice) => Change((room, me) => room.ActOnFacts(me, f => f.Vote(me, choice ?? "")));
     public Task RevealFact() => Change((room, me) => room.ActOnFacts(me, f => f.Reveal(), hostOnly: true));

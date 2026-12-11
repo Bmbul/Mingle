@@ -9,10 +9,11 @@
     {
         <div class="card fact-prompt">
             <span class="label">@T["Facts_Prompt"]</span>
-            <span class="h2" lang="@Lang.Code()">@Prompts.FirstOrDefault()</span>
-            @if (CanSwap)
+            <span class="h2" lang="@Lang.Code()">@TopicText(0)</span>
+            @if (CanChoose)
             {
-                <button class="text-btn" @onclick="OnSwap"><Icon Name="refresh" Size="16" /> @T["Facts_OtherPrompt"]</button>
+                <button class="text-btn" aria-expanded="@(openFor == 0 ? "true" : "false")" @onclick="() => Toggle(0)"><Icon Name="refresh" Size="16" /> @T["Facts_OtherPrompt"]</button>
+                @TopicMenu(0)
             }
         </div>
         <p class="muted small">@T[FindTheLie ? "Facts_WriteLieHint" : "Facts_WriteTruthHint"]</p>
@@ -20,10 +21,6 @@
     else if (Kind == FactGameKind.TrueOrFalse)
     {
         <p class="muted small">@T["Facts_WriteTrueOrFalseHint"]</p>
-        @if (CanSwap)
-        {
-            <button class="text-btn" @onclick="OnSwap"><Icon Name="refresh" Size="16" /> @T["Facts_OtherPrompt"]</button>
-        }
     }
     @for (var i = 0; i < Count; i++)
     {
@@ -32,7 +29,18 @@
         <div class="fact-input @(on ? "marked" : "")">
             @if (Kind != FactGameKind.OneTruth)
             {
-                <span class="label" lang="@Lang.Code()">@Prompts.ElementAtOrDefault(index)</span>
+                @if (CanChoose)
+                {
+                    @* Tap the topic to pick another one. *@
+                    <button class="topic-pick" aria-expanded="@(openFor == index ? "true" : "false")" @onclick="() => Toggle(index)">
+                        <span lang="@Lang.Code()">@TopicText(index)</span> <Icon Name="refresh" Size="14" />
+                    </button>
+                    @TopicMenu(index)
+                }
+                else
+                {
+                    <span class="label" lang="@Lang.Code()">@TopicText(index)</span>
+                }
             }
             <label class="visually-hidden" for="fact-@index">@T["Facts_FactN", index + 1]</label>
             <textarea id="fact-@index" class="field area" maxlength="@FactGame.MaxFactLength" placeholder="@T["Facts_FactN", index + 1]"
@@ -67,8 +75,11 @@
     [Parameter] public bool FindTheLie { get; set; }
     /// <summary>Whose fact and True or false: how many facts (one per prompt).</summary>
     [Parameter] public int FactsEach { get; set; } = 1;
-    [Parameter] public bool CanSwap { get; set; }
-    [Parameter] public EventCallback OnSwap { get; set; }
+    /// <summary>Topics can be changed now (in Whose fact, only by the host, for everyone).</summary>
+    [Parameter] public bool CanChoose { get; set; }
+    [Parameter] public ImmutableArray<FactTopic> Menu { get; set; } = [];
+    /// <summary>Which fact's topic, and the topic id picked.</summary>
+    [Parameter] public EventCallback<(int Index, string Id)> OnChoose { get; set; }
     /// <summary>The facts and what is marked: One truth, the true fact's position (or the lie's); True or false, one bit per true fact.</summary>
     [Parameter] public EventCallback<(ImmutableArray<string> Texts, int Marked)> OnDone { get; set; }
     [Parameter] public Lang Lang { get; set; }
@@ -86,6 +97,33 @@
             texts = [.. Enumerable.Repeat("", Count)];
             truth = new bool?[Count];
         }
+    }
+
+    // The fact whose topic menu is open.
+    private int? openFor;
+
+    private void Toggle(int index) => openFor = openFor == index ? null : index;
+
+    private string TopicText(int index) => Prompts.ElementAtOrDefault(index) is { Length: > 0 } text ? text : T["Facts_AnyTopic"];
+
+    private RenderFragment TopicMenu(int index) => __builder =>
+    {
+        if (openFor != index) return;
+        <div class="chips topic-menu" role="group" aria-label="@T["Facts_Prompt"]">
+            @foreach (var topic in Menu)
+            {
+                var label = topic.Text ?? T["Facts_AnyTopic"];
+                var on = label == TopicText(index);
+                <button class="chip @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" lang="@Lang.Code()"
+                        @onclick="() => Choose(index, topic.Id)">@label</button>
+            }
+        </div>
+    };
+
+    private async Task Choose(int index, string id)
+    {
+        openFor = null;
+        await OnChoose.InvokeAsync((index, id));
     }
 
     private bool AllWritten => texts.All(t => t.Trim().Length > 0);

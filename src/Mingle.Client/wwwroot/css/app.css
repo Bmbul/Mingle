@@ -1470,3 +1470,8 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .qr { align-self: center; width: min(240px, 70vw); padding: 10px; border-radius: 16px; background: #fff; line-height: 0; }
 .qr svg { width: 100%; height: auto; display: block; }
 .add-friend-avatar { align-self: center; width: 84px; height: 84px; border-radius: 42px; font-size: 34px; font-weight: 800; }
+/* Fact topics: tap the topic to pick another; the choices open right under it. */
+.topic-pick { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--line, rgba(255,255,255,.25)); background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: start; }
+.topic-menu { margin: 2px 0 4px; }
+.topic-menu { flex-direction: column; align-items: stretch; gap: 6px; }
+.topic-menu .chip { font-size: 14px; min-height: 38px; padding: 6px 14px; justify-content: flex-start; text-align: start; border-radius: 14px; }

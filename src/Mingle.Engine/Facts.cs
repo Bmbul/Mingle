@@ -60,15 +60,21 @@ public sealed record FactItemView(
 /// <summary>Whose fact, at the end: every fact with its author and how many found it.</summary>
 public sealed record FactRecap(string AuthorId, string Text, string? Prompt, int RightGuesses);
 
+/// <summary>A topic to write about; <paramref name="Text"/> is null for "anything".</summary>
+public sealed record FactTopic(string Id, string? Text);
+
 /// <summary>Everything one player's screen needs; built per player, so it never gives away a secret.</summary>
 /// <param name="MyPrompts">While writing: the prompts for this player's facts.</param>
+/// <param name="CanChooseTopic">While writing: this player may change topics (in Whose fact only the host, before anyone wrote).</param>
+/// <param name="TopicMenu">The topics to choose from, when <paramref name="CanChooseTopic"/>.</param>
 /// <param name="WroteIds">Who has written their facts.</param>
 /// <param name="Scores">When they can be shown: always in One truth, after each fact or at the end in Whose fact.</param>
 public sealed record FactView(
     FactSettings Settings,
     FactStage Stage,
     ImmutableArray<string> MyPrompts,
-    bool CanSwapPrompt,
+    bool CanChooseTopic,
+    ImmutableArray<FactTopic> TopicMenu,
     bool YouWrote,
     ImmutableArray<string> WroteIds,
     int ItemNumber,
@@ -88,6 +94,10 @@ public sealed class FactGame : IPlaysCards
     public const int FactsInOneTruth = 3;
     public const int MaxFactsEach = 3;
     public const int MaxFactLength = 160;
+    /// <summary>How many topics there are to choose from, besides "anything".</summary>
+    public const int TopicChoices = 10;
+    /// <summary>The topic id for "write about anything".</summary>
+    public const string AnyTopic = "any";
 
     public static int MinPlayers(FactGameKind kind) => kind == FactGameKind.WhoseFact ? 3 : 2;
 
@@ -96,6 +106,7 @@ public sealed class FactGame : IPlaysCards
     private readonly ImmutableArray<Card> prompts;
     private readonly HashSet<string> usedPrompts = [];
     private readonly Dictionary<string, ImmutableArray<string>> promptsFor = [];
+    private readonly ImmutableArray<string> topicMenu;
     private readonly Dictionary<string, (ImmutableArray<string> Texts, int Marked)> written = [];
     private readonly List<FactItem> items = [];
     private readonly List<Dictionary<string, string>> votes = [];
@@ -136,6 +147,8 @@ public sealed class FactGame : IPlaysCards
         {
             foreach (var p in this.players) promptsFor[p.Id] = DrawPrompts(Settings.FactsEach);
         }
+        // The menu prefers topics nobody was handed; a small deck fills it with the rest.
+        topicMenu = [.. this.prompts.OrderBy(c => usedPrompts.Contains(c.Id)).Take(TopicChoices).Select(c => c.Id), AnyTopic];
     }
 
     private ImmutableArray<string> DrawPrompts(int count)
@@ -156,15 +169,36 @@ public sealed class FactGame : IPlaysCards
 
     public ImmutableArray<string> WrittenIds => [.. players.Where(p => written.ContainsKey(p.Id)).Select(p => p.Id)];
 
-    /// <summary>Other prompts for this player, while they have not written yet (not in Whose fact, where everyone shares them).</summary>
-    public void SwapPrompt(string playerId)
+    /// <summary>
+    /// Picks the topic for one of a player's facts, before they write. Whose fact shares the topics, so only the host
+    /// changes them, for everyone, and only while nobody has written yet.
+    /// </summary>
+    public void ChoosePrompt(string playerId, int index, string topicId, bool isHost)
     {
         RequireStage(FactStage.Writing);
-        if (Settings.Kind == FactGameKind.WhoseFact) throw new FactRuleException("Everyone writes to the same prompts.");
-        if (written.ContainsKey(playerId)) throw new FactRuleException("Your facts are already in.");
         Require(playerId);
-        promptsFor[playerId] = DrawPrompts(Settings.FactsEach);
+        if (written.ContainsKey(playerId)) throw new FactRuleException("Your facts are already in.");
+        if (!topicMenu.Contains(topicId)) throw new FactRuleException("Pick one of the topics.");
+        var mine = PromptsFor(playerId);
+        if (index < 0 || index >= mine.Length) throw new FactRuleException("No such fact.");
+        if (Settings.Kind == FactGameKind.WhoseFact)
+        {
+            if (!isHost) throw new FactRuleException("The host chooses the topics.");
+            if (written.Count > 0) throw new FactRuleException("Someone already wrote to these topics.");
+            var shared = mine.SetItem(index, topicId);
+            foreach (var p in players) promptsFor[p.Id] = shared;
+        }
+        else promptsFor[playerId] = mine.SetItem(index, topicId);
+        if (topicId != AnyTopic) usedPrompts.Add(topicId);
     }
+
+    /// <summary>Whether this player may change topics now.</summary>
+    public bool CanChooseTopic(string playerId, bool isHost) =>
+        Stage == FactStage.Writing && !written.ContainsKey(playerId)
+        && (Settings.Kind != FactGameKind.WhoseFact || (isHost && written.Count == 0));
+
+    /// <summary>The topics to choose from, in this language; "anything" comes last with no text.</summary>
+    public ImmutableArray<FactTopic> TopicMenu(Lang lang) => [.. topicMenu.Select(id => new FactTopic(id, PromptText(id, lang)))];
 
     /// <summary>
     /// A player's facts. One truth: three, with <paramref name="marked"/> the position of the true one (or the lie).
@@ -335,10 +369,11 @@ public sealed class FactGame : IPlaysCards
     /// <summary>Whether the scores may be shown now: Whose fact with authors kept for the end shows them only then.</summary>
     public bool ScoresShown => Votes && (Stage == FactStage.Ended || Settings.RevealEachFact);
 
-    public FactView ForPlayer(string playerId, Lang lang) =>
-        Build(playerId, lang) with { Race = ScoreRace.From(race) };
+    /// <param name="isHost">Whose fact: only the host changes the shared topics.</param>
+    public FactView ForPlayer(string playerId, Lang lang, bool isHost = false) =>
+        Build(playerId, lang, isHost) with { Race = ScoreRace.From(race) };
 
-    private FactView Build(string playerId, Lang lang)
+    private FactView Build(string playerId, Lang lang, bool isHost)
     {
         var item = Current;
         FactItemView? itemView = null;
@@ -370,7 +405,8 @@ public sealed class FactGame : IPlaysCards
             Settings,
             Stage,
             Stage == FactStage.Writing ? [.. PromptsFor(playerId).Select(id => PromptText(id, lang) ?? "")] : [],
-            Stage == FactStage.Writing && Settings.Kind != FactGameKind.WhoseFact && !written.ContainsKey(playerId) && prompts.Length > Settings.FactsEach,
+            CanChooseTopic(playerId, isHost),
+            CanChooseTopic(playerId, isHost) ? TopicMenu(lang) : [],
             written.ContainsKey(playerId),
             WrittenIds,
             Math.Min(Index + 1, items.Count),

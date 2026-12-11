@@ -866,7 +866,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 this.config.TopicPicks);
         }
 
-        var factView = Stage is RoomStage.Playing or RoomStage.Ended ? facts?.ForPlayer(viewer.Id, viewer.Lang) : null;
+        var factView = Stage is RoomStage.Playing or RoomStage.Ended ? facts?.ForPlayer(viewer.Id, viewer.Lang, viewer.Id == hostId) : null;
         var guessView = Stage is RoomStage.Playing or RoomStage.Ended ? guess?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var oddView = Stage is RoomStage.Playing or RoomStage.Ended ? odd?.ForPlayer(viewer.Id, viewer.Lang) : null;
         var matchView = Stage is RoomStage.Playing or RoomStage.Ended ? match?.ForPlayer(viewer.Id, viewer.Lang) : null;
@@ -905,6 +905,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
 
     private RoomMember Member(string playerId) =>
         members.FirstOrDefault(m => m.Id == playerId) ?? throw new RoomException("You are not in this room.");
+
+    /// <summary>Read under the lock, inside a move.</summary>
+    public bool IsHost(string playerId) => hostId == playerId;
 
     private void RequireHost(string playerId)
     {

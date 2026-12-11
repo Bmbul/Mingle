@@ -141,7 +141,8 @@ public interface IGameHub
     /// <summary>Your facts; in "One truth" three, with <paramref name="marked"/> the true one (or the lie).</summary>
     Task WriteFacts(ImmutableArray<string> facts, int marked);
     /// <summary>"One truth": another prompt, before you have written.</summary>
-    Task SwapPrompt();
+    /// <summary>Fact games: the topic for one of my facts (in Whose fact, the host's pick for everyone).</summary>
+    Task ChooseTopic(int index, string topicId);
     /// <summary>Host: start with whoever has written, without waiting for the rest.</summary>
     Task BeginFacts();
     /// <summary>A position (One truth) or a player id (Whose fact).</summary>

@@ -371,6 +371,7 @@
   <data name="Facts_OneTruthOnlineLine" xml:space="preserve"><value>Каждый пишет 3 факта, потом голосует за чужие</value></data>
   <data name="Facts_WhoseFactLine" xml:space="preserve"><value>Каждый пишет факт о себе, остальные угадывают, чей он</value></data>
   <data name="Facts_Prompt" xml:space="preserve"><value>Напиши про</value></data>
+  <data name="Facts_AnyTopic" xml:space="preserve"><value>О чём хочешь</value></data>
   <data name="Facts_OtherPrompt" xml:space="preserve"><value>Другая тема</value></data>
   <data name="Facts_WriteTruthHint" xml:space="preserve"><value>Напиши 3 факта о себе: один правдивый, два выдуманных. Отметь правдивый.</value></data>
   <data name="Facts_WriteLieHint" xml:space="preserve"><value>Напиши 3 факта о себе: два правдивых, один выдуманный. Отметь ложь.</value></data>

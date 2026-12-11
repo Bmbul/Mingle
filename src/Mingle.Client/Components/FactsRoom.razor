@@ -34,7 +34,7 @@
         @if (!view.YouWrote)
         {
             <FactWriter Kind="settings.Kind" FindTheLie="settings.FindTheLie" FactsEach="settings.FactsEach" Lang="myLang"
-                        Prompts="view.MyPrompts" CanSwap="view.CanSwapPrompt" OnSwap="Rooms.SwapPrompt"
+                        Prompts="view.MyPrompts" CanChoose="view.CanChooseTopic" Menu="view.TopicMenu" OnChoose="r => Rooms.ChooseTopic(r.Index, r.Id)"
                         OnDone="r => Rooms.WriteFacts(r.Texts, r.Marked)" />
         }
         else
