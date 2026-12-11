@@ -25,19 +25,36 @@
     }
     else if (overview)
     {
-        <div class="stack-tight">
-            @for (var i = 0; i < ProfileQuestions.All.Length; i++)
+        @* The answers in three groups, each answer a tag in the player's own colour; a tap on a question changes it. *@
+        <div class="about" style="--you:@color">
+            @foreach (var (group, ids) in Groups)
             {
-                var at = i;
-                var question = ProfileQuestions.All[i];
-                var picked = answers.GetValueOrDefault(question.Id) ?? [];
-                <button type="button" class="link-row profile-answer" @onclick="() => Edit(at)">
-                    <span class="grow stack-tight">
-                        <span class="muted small">@T[$"Profile_{question.Id}"]</span>
-                        <span>@(picked.Count == 0 ? "—" : string.Join(", ", picked.Select(o => T[$"Profile_{question.Id}_{o}"])))</span>
-                    </span>
-                    <Icon Name="forward" Size="18" />
-                </button>
+                <section class="stack-tight">
+                    <h2 class="about-group">@T[$"Profile_Group_{group}"]</h2>
+                    <div class="list">
+                        @foreach (var id in ids)
+                        {
+                            var at = ProfileQuestions.All.Select(q => q.Id).ToList().IndexOf(id);
+                            var picked = answers.GetValueOrDefault(id) ?? [];
+                            <button type="button" class="about-row" @onclick="() => Edit(at)">
+                                <span class="grow about-q">
+                                    <span class="muted small">@T[$"Profile_{id}"]</span>
+                                    <span class="you-tags">
+                                        @if (picked.Count == 0)
+                                        {
+                                            <span class="you-tag empty">@T["Profile_Answer"]</span>
+                                        }
+                                        @foreach (var o in picked)
+                                        {
+                                            <span class="you-tag">@T[$"Profile_{id}_{o}"]</span>
+                                        }
+                                    </span>
+                                </span>
+                                <Icon Name="pen" Size="16" />
+                            </button>
+                        }
+                    </div>
+                </section>
             }
         </div>
     }
@@ -87,6 +104,17 @@
     // Everything answered: the list of answers; a tap there changes just that one (single), then back to the list.
     private bool overview;
     private bool single;
+    private string color = "";
+
+    // How the overview groups the questions; "life" takes every other one, so a new question never goes missing.
+    private static readonly string[] Basics = ["age", "gender", "city", "relationship", "occupation"];
+    private static readonly string[] Likes = ["hobbies", "music", "food", "talk"];
+    private static readonly (string Group, string[] Ids)[] Groups =
+    [
+        ("basics", Basics),
+        ("likes", Likes),
+        ("life", [.. ProfileQuestions.All.Select(q => q.Id).Except(Basics).Except(Likes)]),
+    ];
 
     protected override async Task OnInitializedAsync()
     {
@@ -96,6 +124,7 @@
             Nav.NavigateTo("account?next=account/about", replace: true);
             return;
         }
+        color = TeamColors.ForName(Accounts.Me?.Username ?? "");
         answers = await Accounts.GetProfileAsync();
         // Pick up where they left off: the first question not answered yet.
         var open = ProfileQuestions.All.ToList().FindIndex(q => !answers.ContainsKey(q.Id));

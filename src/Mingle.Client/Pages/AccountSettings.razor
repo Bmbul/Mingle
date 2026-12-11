@@ -17,19 +17,17 @@
     @if (Accounts.Me is { } me)
     {
         @* Everything about the account in one place: who you are, then privacy, signing out and deleting. *@
-        <form class="stack" @onsubmit="SaveName" @onsubmit:preventDefault>
-            <label class="label" for="edit-name">@T["Account_Name"]</label>
-            <div class="row gap">
-                <input id="edit-name" class="field grow" maxlength="24" @bind="name" @bind:event="oninput" />
-                @if (name.Trim() != me.Name)
-                {
-                    <button class="btn small-btn" type="submit" disabled="@busy">@T["Account_Save"]</button>
-                }
-            </div>
-            <label class="label" for="edit-user">@T["Account_Username"]</label>
-            <div class="field fixed-field" id="edit-user"><Icon Name="lock" Size="16" />@me.Username</div>
-            <label class="label" for="edit-email">@T["Account_Email"]</label>
-            <div class="field fixed-field" id="edit-email"><Icon Name="lock" Size="16" />@me.Email</div>
+        @* Who you are, short and centred: the name others see (the only thing to edit), then the username and email, locked. *@
+        <form class="settings-id" style="--you:@TeamColors.ForName(me.Username)" @onsubmit="SaveName" @onsubmit:preventDefault>
+            <span class="profile-initial">@(me.Name.Length > 0 ? me.Name[..1].ToUpperInvariant() : "?")</span>
+            <label class="muted small" for="edit-name">@T["Account_Name"]</label>
+            <input id="edit-name" class="field settings-name" maxlength="24" @bind="name" @bind:event="oninput" />
+            @if (name.Trim() != me.Name)
+            {
+                <button class="btn small-btn" type="submit" disabled="@busy">@T["Account_Save"]</button>
+            }
+            <span class="settings-locked"><Icon Name="lock" Size="14" /><span class="visually-hidden">@T["Account_Username"]</span>@@@me.Username</span>
+            <span class="settings-locked"><Icon Name="lock" Size="14" /><span class="visually-hidden">@T["Account_Email"]</span>@me.Email</span>
         </form>
 
         @if (message is not null)
@@ -37,16 +35,20 @@
             <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
         }
 
-        @* One list, every item the same kind of row; only deleting the account is red. *@
-        <div class="stack-tight settings-list settings-gap">
+        @* Three small groups: privacy, signing out, and (apart, in red) deleting the account. *@
+        <div class="list settings-gap">
             <a class="link-row" href="privacy"><span class="grow">@T["Privacy_Title"]</span><Icon Name="forward" Size="20" /></a>
+        </div>
+        <div class="list">
             <button class="link-row" disabled="@busy" @onclick="() => Logout(false)"><span class="grow">@T["Account_SignOut"]</span></button>
             <button class="link-row" disabled="@busy" @onclick="() => Logout(true)"><span class="grow">@T["Account_SignOutAll"]</span></button>
-            @if (!confirmDelete)
-            {
-                <button class="link-row danger-row" @onclick="() => confirmDelete = true"><span class="grow">@T["Account_Delete"]</span></button>
-            }
         </div>
+        @if (!confirmDelete)
+        {
+            <div class="list">
+                <button class="link-row danger-row" @onclick="() => confirmDelete = true"><span class="grow">@T["Account_Delete"]</span></button>
+            </div>
+        }
 
         @if (confirmDelete)
         {

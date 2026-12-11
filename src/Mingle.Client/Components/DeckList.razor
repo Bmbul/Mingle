@@ -6,13 +6,10 @@
 @* The signed-in player's decks, on their profile: make a new one, open, edit or delete their own, and remove ones
    added from a link. *@
 <section class="stack">
-    <a class="create-tile" href="decks/new">
-        <span class="create-tile-icon"><Icon Name="plus" Size="28" /></span>
-        <span class="play-tile-text">
-            <span class="create-tile-title">@T["Decks_New"]</span>
-            <span class="play-tile-sub">@T["Decks_NewSub"]</span>
-        </span>
-    </a>
+    <div class="decks-head">
+        <h2 class="label">@T["Decks_Title"]</h2>
+        <a class="btn2 small-btn decks-new" href="decks/new"><Icon Name="plus" Size="18" />@T["Decks_New"]</a>
+    </div>
 
     @if (loading)
     {

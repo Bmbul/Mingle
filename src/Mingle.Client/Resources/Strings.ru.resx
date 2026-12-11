@@ -149,7 +149,6 @@
   <data name="Writing_Library" xml:space="preserve"><value>Готовые карточки на ваши темы.</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>Мои колоды</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
-  <data name="Decks_NewSub" xml:space="preserve"><value>Напиши свои карточки и играй с друзьями</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>Колод пока нет. Создай свою или открой ссылку на колоду от друзей.</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Колода больше не существует</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>только просмотр</value></data>
@@ -778,6 +777,7 @@
   <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>
   <data name="Friends_Accept" xml:space="preserve"><value>Принять</value></data>
   <data name="Friends_Yours" xml:space="preserve"><value>Ваши друзья</value></data>
+  <data name="Friends_Waiting" xml:space="preserve"><value>Новые заявки: {0}</value></data>
   <data name="Friends_Remove" xml:space="preserve"><value>Удалить</value></data>
   <data name="Friends_Asked" xml:space="preserve"><value>заявка отправлена</value></data>
   <data name="Friends_TakeBack" xml:space="preserve"><value>Отозвать</value></data>
@@ -865,6 +865,10 @@
   <data name="Profile_Ready" xml:space="preserve"><value>Профиль готов на {0}%</value></data>
   <data name="Profile_Finish" xml:space="preserve"><value>Заполнить</value></data>
   <data name="Profile_About" xml:space="preserve"><value>Обо мне</value></data>
+  <data name="Profile_Group_basics" xml:space="preserve"><value>Основное</value></data>
+  <data name="Profile_Group_likes" xml:space="preserve"><value>Что я люблю</value></data>
+  <data name="Profile_Group_life" xml:space="preserve"><value>Образ жизни</value></data>
+  <data name="Profile_Answer" xml:space="preserve"><value>Ответить</value></data>
   <data name="Profile_Skip" xml:space="preserve"><value>Пропустить</value></data>
   <data name="Profile_Done" xml:space="preserve"><value>Готово</value></data>
   <data name="Profile_Step" xml:space="preserve"><value>{0} / {1}</value></data>

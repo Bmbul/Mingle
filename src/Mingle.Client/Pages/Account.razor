@@ -4,6 +4,7 @@
 @inject AccountService Accounts
 @inject NavigationManager Nav
 @inject PlayedCards Played
+@inject FriendsService FriendApi
 
 @* The profile: who you are (the name others see, editable; the username, fixed), friends, your decks, and a quiet
    link to settings. A guest signs in or creates an account here. *@
@@ -25,45 +26,83 @@
     }
     else if (Accounts.Me is { } me)
     {
-        <section class="profile-head">
-            <span class="profile-initial">@Initial(me.Name)</span>
-            <span class="grow profile-names">
-                <span class="h2">@me.Name</span>
-                <span class="muted small">@@@me.Username</span>
-            </span>
-        </section>
+        @* The "you" panel: who you are in your own colour, your answers as tags (or how far along they are), and your friends. *@
+        <section class="you" style="--you:@TeamColors.ForName(me.Username)">
+            <div class="profile-head">
+                <span class="profile-initial">@Initial(me.Name)</span>
+                <span class="grow profile-names">
+                    <span class="you-name">@me.Name</span>
+                    @if (!string.Equals(me.Name, me.Username, StringComparison.OrdinalIgnoreCase))
+                    {
+                        <span class="muted small">@@@me.Username</span>
+                    }
+                </span>
+            </div>
 
-        @* How ready the profile is; tapping it asks the "About you" questions. *@
-        <a class="profile-ready @(percent >= 100 ? "done" : "")" href="account/about">
-            <span class="grow stack-tight">
-                <span class="row-title">@(percent >= 100 ? T["Profile_About"] : T["Profile_Ready", percent])</span>
+            <a class="you-about" href="account/about">
+                @if (tags.Count > 0)
+                {
+                    <span class="you-tags">
+                        @foreach (var tag in tags.Take(MaxTags))
+                        {
+                            <span class="you-tag">@tag</span>
+                        }
+                        @if (tags.Count > MaxTags)
+                        {
+                            <span class="you-tag more">+@(tags.Count - MaxTags)</span>
+                        }
+                    </span>
+                }
                 @if (percent < 100)
                 {
-                    <span class="profile-bar"><span style="width:@(percent)%"></span></span>
+                    <span class="you-ready">
+                        <span class="grow stack-tight">
+                            <span class="small">@T["Profile_Ready", percent]</span>
+                            <span class="profile-bar"><span style="width:@(percent)%"></span></span>
+                        </span>
+                        <span class="profile-ready-go">@T["Profile_Finish"]<Icon Name="forward" Size="18" /></span>
+                    </span>
                 }
-            </span>
-            <span class="profile-ready-go">@(percent >= 100 ? "" : T["Profile_Finish"])<Icon Name="forward" Size="18" /></span>
-        </a>
+                else
+                {
+                    <span class="you-ready"><span class="grow small">@T["Profile_About"]</span><Icon Name="forward" Size="18" /></span>
+                }
+            </a>
 
-        <a class="link-row profile-link" href="friends">
-            <Icon Name="people" Size="20" />
-            <span class="grow">@T["Friends_Title"]</span>
-            <Icon Name="forward" Size="20" />
-        </a>
+            <a class="you-friends" href="friends">
+                <span class="row-title">@T["Friends_Title"]</span>
+                @if (friends is { Friends.Count: > 0 } f)
+                {
+                    <span class="you-faces" aria-hidden="true">
+                        @foreach (var friend in f.Friends.Take(4))
+                        {
+                            <span class="friend-initial" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
+                        }
+                    </span>
+                    <span class="you-count">@f.Friends.Count</span>
+                }
+                <span class="grow"></span>
+                @if (friends is { Incoming.Count: > 0 } r)
+                {
+                    <span class="you-badge" aria-hidden="true">@r.Incoming.Count</span>
+                    <span class="visually-hidden">@T["Friends_Waiting", r.Incoming.Count]</span>
+                }
+                <Icon Name="forward" Size="20" />
+            </a>
+        </section>
 
-        <h2 class="label">@T["Decks_Title"]</h2>
         <DeckList />
 
         @PlayedRow()
     }
     else
     {
-        <div class="chips" role="group">
+        <div class="chips chips-center" role="group">
             <button class="chip @(signUp ? "" : "on")" aria-pressed="@(signUp ? "false" : "true")" @onclick="() => Switch(false)">@T["Account_SignIn"]</button>
             <button class="chip @(signUp ? "on" : "")" aria-pressed="@(signUp ? "true" : "false")" @onclick="() => Switch(true)">@T["Account_Create"]</button>
         </div>
 
-        <form class="stack" @onsubmit="Submit" @onsubmit:preventDefault>
+        <form class="stack narrow" @onsubmit="Submit" @onsubmit:preventDefault>
             @if (signUp)
             {
                 <label class="label" for="acc-email">@T["Account_Email"]</label>
@@ -89,7 +128,7 @@
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
         </form>
-        <p class="muted small">@T["Account_NoReset"]</p>
+        <p class="muted small narrow center">@T["Account_NoReset"]</p>
         @PlayedRow()
         <a class="link-row" href="privacy">@T["Privacy_Title"]</a>
     }
@@ -109,9 +148,23 @@
 
     protected override async Task OnInitializedAsync()
     {
-        if (await Accounts.GetAsync() is not null) percent = ProfileQuestions.Percent(await Accounts.GetProfileAsync());
+        if (await Accounts.GetAsync() is not null) await LoadMine();
         played = await Played.CountAsync();
         loading = false;
+    }
+
+    // The answers as tags, in the player's language, and the friends with any waiting requests.
+    private const int MaxTags = 8;
+    private List<string> tags = [];
+    private FriendsOverview? friends;
+
+    /// <summary>What the "you" panel shows; run on opening and again right after signing in.</summary>
+    private async Task LoadMine()
+    {
+        var answers = await Accounts.GetProfileAsync();
+        percent = ProfileQuestions.Percent(answers);
+        tags = [.. ProfileQuestions.All.SelectMany(q => (answers.GetValueOrDefault(q.Id) ?? []).Select(o => T[$"Profile_{q.Id}_{o}"].ToString()))];
+        friends = await FriendApi.ListAsync();
     }
 
     // Cards this account (a guest: this phone) has played; new games deal the others first.
@@ -120,7 +173,7 @@
     private int percent;
     private bool sure;
 
-    private RenderFragment PlayedRow() => @<div class="link-row profile-link">
+    private RenderFragment PlayedRow() => @<div class="played-line">
         <span class="grow">@T["Played_Title"]: @played</span>
         @if (played > 0)
         {
@@ -186,6 +239,7 @@
             });
         // Back to where they came from ("New deck", a game's cards, friends), now signed in.
         if (Accounts.Me is not null && IsLocal(Next)) Nav.NavigateTo(Next!);
+        else if (Accounts.Me is not null) await LoadMine();
     }
 
     private static bool IsLocal(string? path) =>

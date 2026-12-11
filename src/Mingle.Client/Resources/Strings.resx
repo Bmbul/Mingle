@@ -145,7 +145,6 @@
   <data name="Writing_Library" xml:space="preserve"><value>Ready-made cards on your topics.</value></data>
   <data name="Decks_Title" xml:space="preserve"><value>My decks</value></data>
   <data name="Decks_New" xml:space="preserve"><value>New deck</value></data>
-  <data name="Decks_NewSub" xml:space="preserve"><value>Write your own cards and play them with friends</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>No decks yet. Make one, or open a deck link a friend sent you.</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Deck no longer exists</value></data>
   <data name="Decks_ViewOnly" xml:space="preserve"><value>view only</value></data>
@@ -769,6 +768,7 @@
   <data name="Friends_Decline" xml:space="preserve"><value>Decline</value></data>
   <data name="Friends_Accept" xml:space="preserve"><value>Accept</value></data>
   <data name="Friends_Yours" xml:space="preserve"><value>Your friends</value></data>
+  <data name="Friends_Waiting" xml:space="preserve"><value>New requests: {0}</value></data>
   <data name="Friends_Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Friends_Asked" xml:space="preserve"><value>asked</value></data>
   <data name="Friends_TakeBack" xml:space="preserve"><value>Take back</value></data>
@@ -854,6 +854,10 @@
   <data name="Profile_Ready" xml:space="preserve"><value>Profile {0}% ready</value></data>
   <data name="Profile_Finish" xml:space="preserve"><value>Finish it</value></data>
   <data name="Profile_About" xml:space="preserve"><value>About you</value></data>
+  <data name="Profile_Group_basics" xml:space="preserve"><value>Basics</value></data>
+  <data name="Profile_Group_likes" xml:space="preserve"><value>What I like</value></data>
+  <data name="Profile_Group_life" xml:space="preserve"><value>How I live</value></data>
+  <data name="Profile_Answer" xml:space="preserve"><value>Answer</value></data>
   <data name="Profile_Skip" xml:space="preserve"><value>Skip</value></data>
   <data name="Profile_Done" xml:space="preserve"><value>Done</value></data>
   <data name="Profile_Step" xml:space="preserve"><value>{0} / {1}</value></data>
