@@ -35,19 +35,15 @@
             <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
         }
 
-        @* Three small groups: privacy, signing out, and (apart, in red) deleting the account. *@
-        <div class="list settings-gap">
-            <a class="link-row" href="privacy"><span class="grow">@T["Privacy_Title"]</span><Icon Name="forward" Size="20" /></a>
-        </div>
-        <div class="list">
-            <button class="link-row" disabled="@busy" @onclick="() => Logout(false)"><span class="grow">@T["Account_SignOut"]</span></button>
-            <button class="link-row" disabled="@busy" @onclick="() => Logout(true)"><span class="grow">@T["Account_SignOutAll"]</span></button>
-        </div>
+        @* The actions as a short, quiet menu under who you are, no boxes; deleting the account is apart, small and red. *@
+        <nav class="settings-menu narrow">
+            <a class="menu-row" href="privacy"><Icon Name="lock" Size="18" /><span class="grow">@T["Privacy_Title"]</span><Icon Name="forward" Size="16" /></a>
+            <button class="menu-row" disabled="@busy" @onclick="() => Logout(false)"><Icon Name="door" Size="18" /><span class="grow">@T["Account_SignOut"]</span></button>
+            <button class="menu-row" disabled="@busy" @onclick="() => Logout(true)"><Icon Name="phone" Size="18" /><span class="grow">@T["Account_SignOutAll"]</span></button>
+        </nav>
         @if (!confirmDelete)
         {
-            <div class="list">
-                <button class="link-row danger-row" @onclick="() => confirmDelete = true"><span class="grow">@T["Account_Delete"]</span></button>
-            </div>
+            <button class="text-btn delete-link" @onclick="() => confirmDelete = true">@T["Account_Delete"]</button>
         }
 
         @if (confirmDelete)

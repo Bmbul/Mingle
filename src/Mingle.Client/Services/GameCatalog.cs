@@ -33,7 +33,7 @@ public static class GameCatalog
         new("handoff", "Setup_Handoff", "secret", Coral, "3+", Phone: true, Online: false),
         new("odd", "Odd_Game", "eye", Green, "3+", Phone: true, Online: true),
         new("onetruth", "Facts_OneTruth", "idea", Yellow, "2+", Phone: true, Online: true),
-        new("whosefact", "Facts_WhoseFact", "people", Pink, "3+", Phone: true, Online: true),
+        new("whosefact", "Facts_WhoseFact", "people", Violet, "3+", Phone: true, Online: true),
         new("trueorfalse", "Facts_TrueOrFalse", "check", Sky, "2+", Phone: true, Online: true),
         new("stories", "Setup_Stories", "book", Violet, "2+", Phone: true, Online: false),
         new("match", "Match_Game", "layers", Sky, "2+", Phone: false, Online: true),

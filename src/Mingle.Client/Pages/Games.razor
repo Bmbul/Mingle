@@ -26,10 +26,10 @@
     }
 
     <div class="game-grid">
-        @foreach (var (game, i) in GameCatalog.For(Online, Couple).Select((g, i) => (g, i)))
+        @foreach (var game in GameCatalog.For(Online, Couple))
         {
-            @* Colours go by place in the list, so neighbours never share one. *@
-            <a class="game-tile" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+            @* Each game wears its own colour, the same as in "Recent" and on decks. *@
+            <a class="game-tile" style="--tile:@game.Color"
                href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}{RoomPart}")">
                 <span class="game-tile-top">
                     <Icon Name="@game.Icon" Size="30" />

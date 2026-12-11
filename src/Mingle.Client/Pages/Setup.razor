@@ -27,7 +27,7 @@
     <h1 class="h1">@Title</h1>
 </header>
 
-<main class="main">
+<main class="main setup">
     @* Changing the game of a room you are already in: everyone is there, so no names. *@
     @if (!ForRoom)
     {
@@ -64,15 +64,8 @@
     }
 
     @* Choose the game first; each game then shows its own options below. Online has the games played on everyone's phone. *@
-    @if (Chosen is not null)
-    {
-    @* Opened from the games screen: the title names the game and Back returns to the list. *@
-    @if (!Online || !Questions)
-    {
-        <p class="muted small">@HowToPlayLine</p>
-    }
-    }
-    else
+    @* Opened from the games screen, the title already names the game; otherwise pick it here. *@
+    @if (Chosen is null)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_Game"]</h2>
@@ -85,11 +78,6 @@
                 </button>
             }
         </div>
-        @* Phones have no hover, so one short phrase says what the current choice means. *@
-        @if (!Online || !Questions)
-        {
-            <p class="muted small">@HowToPlayLine</p>
-        }
     </section>
     }
 
@@ -279,6 +267,13 @@
             </div>
         </section>
         }
+    }
+
+    @* Phones have no hover, so one line sums up the choices above. It sits below them: it grows with some choices,
+       and above them it would push the buttons down as you tap. *@
+    @if (!Online || !Questions)
+    {
+        <p class="muted small">@HowToPlayLine</p>
     }
 
     @if (!PicksInLobby && !stories && !tunnelsGame)

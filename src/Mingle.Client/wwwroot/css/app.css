@@ -965,13 +965,13 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .player-line .avatar { background: var(--tile, var(--accent-soft)); color: #14110F; font-weight: 800; }
 
-/* New look for every "picked" state (option cards, chips, switches): a light fill with dark text, like the
-   one phone / online switch, instead of the old coral outline on brown. */
-.option.on, .tile.on, .check-row.on { background: var(--text); border: 2px solid var(--text); color: var(--bg); }
-.option.on .muted, .tile.on .muted, .check-row.on .muted { color: rgba(15, 15, 20, 0.7); }
+/* A picked option card matches the two-option switches: a thin orange border, a faint orange fill and an orange
+   title; the description stays gray. Same border width as unpicked, so nothing shifts when you pick. */
+.option.on, .tile.on, .check-row.on { background: var(--accent-tint); border: 1px solid var(--accent); padding: 14px; color: var(--text); }
+.option.on .row-title, .tile.on .row-title, .check-row.on .row-title { color: var(--accent-text); }
 .option { border-radius: 20px; }
 .chip { font-weight: 700; }
-.chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.chip.on { background: var(--accent-tint); color: var(--accent-text); border-color: var(--accent); }
 .seg { border-radius: 18px; padding: 4px; background: var(--surface); }
 .seg button { border-radius: 14px; min-height: 44px; font-weight: 700; cursor: pointer; }
 .seg button.on { background: var(--text); color: var(--bg); }
@@ -1290,8 +1290,6 @@ a.lobby-suggestion { text-decoration: underline; }
 .tab.on .tab-icon { color: var(--accent); }
 /* Settings: one list of equal rows (buttons look like the links); deleting the account in red. */
 button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
-.link-row.danger-row { color: #FF8A8A; }
-.settings-gap { margin-top: 16px; }
 /* Profile: "Start over" stays one short line beside the count; the second tap is red. */
 .played-reset { flex-shrink: 0; white-space: nowrap; }
 .played-reset.sure { color: var(--danger, #e5484d); border-color: currentColor; }
@@ -1492,7 +1490,6 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .list { display: flex; flex-direction: column; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); overflow: hidden; }
 .list > .link-row, .list > .friend-row { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; }
 .list > :first-child { border-top: 0; }
-.list > .link-row:hover { background: var(--surface-hover); }
 
 /* About me: the answers in groups, as tags in the player's colour; a tap on a question changes it. */
 .about { display: flex; flex-direction: column; gap: 20px; }
@@ -1504,11 +1501,8 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .about-q { display: flex; flex-direction: column; gap: 6px; }
 .you-tag.empty { background: none; border: 1px dashed var(--border-dashed); color: var(--muted); }
 .label .you-count { margin-left: 4px; }
-.list > button.link-row { width: 100%; text-align: left; font-family: inherit; color: var(--text); cursor: pointer; }
-.list > button.link-row.danger-row { color: #FF8A8A; }
 /* The heading Blazor focuses after each page change is not a control, so it gets no focus ring. */
 h1[tabindex="-1"]:focus { outline: none; }
-.list > .link-row { padding-top: 12px; padding-bottom: 12px; font-size: 15px; font-weight: 600; min-height: 52px; }
 .qr-toggle { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: -4px; padding: 0 4px; font-weight: 700; }
 .you-friends > * { flex-shrink: 0; } .you-friends > .grow { flex-shrink: 1; }
 /* Settings: who you are, centred and short; only the name is a field, the locked username and email are plain lines. */
@@ -1544,3 +1538,28 @@ form.row.narrow { max-width: 280px; }
     background: #C2412F; color: #fff; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .face.sure .face-pic { opacity: 0.35; }
 .add-btn { flex: none; width: 52px; padding: 0; display: grid; place-items: center; }
+/* Settings actions: a short menu, rows split by hairlines, no boxes; delete stays apart, small and red. */
+.settings-menu { display: flex; flex-direction: column; margin-top: 12px; }
+.menu-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border: 0; border-top: 1px solid var(--border);
+    background: none; color: var(--text); text-decoration: none; text-align: left; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.menu-row:first-child { border-top: 0; }
+.menu-row:hover { color: var(--text); background: none; }
+.menu-row:hover .grow { text-decoration: underline; text-underline-offset: 3px; }
+.menu-row .ic { color: var(--muted); flex: none; }
+.delete-link { align-self: center; margin-top: 8px; font-size: 14px; color: #FF8A8A; }
+.settings-menu.narrow { max-width: 320px; }
+/* Two-option switches (write/talk, everyone/in turns, one phone/online, keypad/slider, setup's two-way choices):
+   two separate outlined buttons, no frame around them; the chosen one has an orange border, a faint orange fill
+   and orange text. Last in the file so it wins over the older switch rules above. */
+.seg, .segs, .mode-switch, .setup .chips:has(> .chip:nth-child(2):last-child) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0; border: 0; border-radius: 0; background: none; }
+.seg.grid2 { grid-template-columns: 1fr 1fr; }
+.seg > button, .segs > .seg, .mode-switch > button, .setup .chips:has(> .chip:nth-child(2):last-child) > .chip {
+    display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 48px; padding: 6px 10px;
+    border: 1px solid var(--border-strong); border-radius: 14px; background: transparent; color: var(--muted);
+    font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; cursor: pointer; }
+.seg > button.on, .segs > .seg.on, .mode-switch > button.on, .setup .chips:has(> .chip:nth-child(2):last-child) > .chip.on {
+    border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+.seg > button > .ic, .segs > .seg > .ic, .mode-switch > button > .ic { flex-shrink: 0; }
+/* Phones: the icon goes above the label, so a long word (պատասխաններ) gets the button's full width. */
+@media (max-width: 460px) { .seg > button, .mode-switch > button { flex-direction: column; gap: 4px; padding: 8px 6px; } }
