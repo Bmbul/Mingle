@@ -68,17 +68,12 @@ else
 
             case MafiaStage.Speeches or MafiaStage.TieSpeeches or MafiaStage.LastWords:
                 var mine = view.SpeakerId == me;
-                var next = view.Speakers.SkipWhile(id => id != view.SpeakerId).Skip(1).FirstOrDefault();
                 <section class="stack-tight center spy-asker @(mine ? "mine" : "")" role="status">
                     @if (!mine || view.Stage != MafiaStage.Speeches)
                     {
                         <span class="muted">@T[view.Stage switch { MafiaStage.LastWords => "Mafia_LastWords", MafiaStage.TieSpeeches => "Mafia_TieSpeech", _ => "Mafia_Speaks" }]</span>
                     }
                     <p class="@(mine ? "h1" : "blitz-name")">@(mine ? T["Mafia_YouSpeak"] : NameOf(view.SpeakerId!))</p>
-                    @if (next is not null)
-                    {
-                        <p class="muted">@T["Spy_ThenAsk", NameOf(next)]</p>
-                    }
                 </section>
                 @if (view.Stage != MafiaStage.LastWords && !view.Nominees.IsEmpty)
                 {

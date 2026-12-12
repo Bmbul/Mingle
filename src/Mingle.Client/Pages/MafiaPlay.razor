@@ -185,10 +185,6 @@ else
                 <section class="stack-tight center spy-asker" role="status">
                     <span class="muted">@T[view.Stage switch { MafiaStage.LastWords => "Mafia_LastWords", MafiaStage.TieSpeeches => "Mafia_TieSpeech", _ => "Mafia_Speaks" }]</span>
                     <p class="blitz-name">@Session.NameOf(speaker)</p>
-                    @if (view.Speakers.SkipWhile(id => id != speaker).Skip(1).FirstOrDefault() is { } next)
-                    {
-                        <p class="muted">@T["Spy_ThenAsk", Session.NameOf(next)]</p>
-                    }
                 </section>
                 @if (view.Stage != MafiaStage.LastWords && !view.Nominees.IsEmpty)
                 {

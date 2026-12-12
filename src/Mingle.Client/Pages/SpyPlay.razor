@@ -131,14 +131,12 @@ else
     }
     else if (game.Stage == SpyStage.Asking)
     {
-        var next = view.Order.SkipWhile(id => id != view.AskerId).Skip(1).FirstOrDefault();
         <main class="main center-screen">
             <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
             <SpyTwistCard View="view" NameOf="Session.NameOf" />
             <p class="muted">@T["Spy_Asks"]</p>
             <p class="blitz-name" role="status">@Session.NameOf(view.AskerId!)</p>
             <p class="center">@(view.TargetId is { } target && target != view.AskerId ? T["Spy_AskThem", Session.NameOf(target)] : T["Spy_AskHint"])</p>
-            <p class="muted center">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", Session.NameOf(next)])</p>
         </main>
         <footer class="foot">
             <button class="btn" @onclick="() => game.Asked(view.AskerId!, DateTimeOffset.UtcNow)">@T["Spy_Asked"]</button>

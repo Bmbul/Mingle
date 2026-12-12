@@ -1266,8 +1266,6 @@
   <data name="Spy_YouAsk" xml:space="preserve"><value>Your turn</value></data>
   <data name="Spy_AskHint" xml:space="preserve"><value>Pick someone and ask them one question about the place, out loud</value></data>
   <data name="Spy_Asked" xml:space="preserve"><value>Answered, next</value></data>
-  <data name="Spy_ThenAsk" xml:space="preserve"><value>Then: {0}</value></data>
-  <data name="Spy_ThenVote" xml:space="preserve"><value>Then you vote</value></data>
   <data name="Spy_ShowCard" xml:space="preserve"><value>My card and the places</value></data>
   <data name="Spy_HideCard" xml:space="preserve"><value>Hide</value></data>
   <data name="Spy_TapToGuess" xml:space="preserve"><value>If you know the place, tap it. Get it wrong and you are caught</value></data>
@@ -1415,15 +1413,15 @@
   <data name="Mafia_ToJudgeHint" xml:space="preserve"><value>From now on it shows who is who: nobody else should look</value></data>
   <data name="Mafia_IAmJudge" xml:space="preserve"><value>I'm the judge, start</value></data>
   <data name="Mafia_SayAloud" xml:space="preserve"><value>Say aloud</value></data>
-  <data name="Mafia_Say_Meet" xml:space="preserve"><value>It is night. Everyone, close your eyes. Mafia, wake up and meet</value></data>
+  <data name="Mafia_Say_Meet" xml:space="preserve"><value>It is night, everyone closes their eyes. The mafia wake up and meet each other</value></data>
   <data name="Mafia_MeetJudge" xml:space="preserve"><value>The don shows with their hands in what order to shoot. There are no shots tonight</value></data>
-  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>The mafia sleep. Sheriff, wake up so I can see you… The sheriff sleeps</value></data>
-  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>It is night, everyone close your eyes. The mafia shoot</value></data>
+  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>The mafia sleep. The sheriff opens their eyes and meets me</value></data>
+  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>It is night, everyone closes their eyes. The mafia raise their guns</value></data>
   <data name="Mafia_ShootJudge" xml:space="preserve"><value>Call the numbers one by one: the mafia, eyes closed, raise a hand at their pick. If they all picked the same player, tap that name</value></data>
   <data name="Mafia_Miss" xml:space="preserve"><value>They missed</value></data>
   <data name="Mafia_Hit" xml:space="preserve"><value>They shot {0}</value></data>
-  <data name="Mafia_Say_Don" xml:space="preserve"><value>The mafia sleep. Don, wake up and find the sheriff</value></data>
-  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>The don sleeps. Sheriff, wake up and check someone</value></data>
+  <data name="Mafia_Say_Don" xml:space="preserve"><value>The mafia sleep. The don wakes up and tries to find the sheriff</value></data>
+  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>The don sleeps. The sheriff wakes up and tries to find the mafia</value></data>
   <data name="Mafia_SayAnyway" xml:space="preserve"><value>They are out of the game. Say it anyway and wait a little, so nobody can tell</value></data>
   <data name="Mafia_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Mafia_Morning" xml:space="preserve"><value>Morning</value></data>

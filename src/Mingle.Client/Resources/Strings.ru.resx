@@ -1277,8 +1277,6 @@
   <data name="Spy_YouAsk" xml:space="preserve"><value>Твоя очередь</value></data>
   <data name="Spy_AskHint" xml:space="preserve"><value>Выбери кого-нибудь и задай вслух один вопрос о месте</value></data>
   <data name="Spy_Asked" xml:space="preserve"><value>Ответили, дальше</value></data>
-  <data name="Spy_ThenAsk" xml:space="preserve"><value>Потом: {0}</value></data>
-  <data name="Spy_ThenVote" xml:space="preserve"><value>Потом голосование</value></data>
   <data name="Spy_ShowCard" xml:space="preserve"><value>Моя карточка и места</value></data>
   <data name="Spy_HideCard" xml:space="preserve"><value>Скрыть</value></data>
   <data name="Spy_TapToGuess" xml:space="preserve"><value>Если знаешь место, нажми на него. Ошибёшься — попался</value></data>
@@ -1426,15 +1424,15 @@
   <data name="Mafia_ToJudgeHint" xml:space="preserve"><value>Дальше видно, кто есть кто: остальным не смотреть</value></data>
   <data name="Mafia_IAmJudge" xml:space="preserve"><value>Я судья, начать</value></data>
   <data name="Mafia_SayAloud" xml:space="preserve"><value>Скажи вслух</value></data>
-  <data name="Mafia_Say_Meet" xml:space="preserve"><value>Наступает ночь. Все закрывают глаза. Мафия, просыпайтесь и знакомьтесь</value></data>
+  <data name="Mafia_Say_Meet" xml:space="preserve"><value>Наступает ночь, все закрывают глаза. Просыпается мафия и знакомится</value></data>
   <data name="Mafia_MeetJudge" xml:space="preserve"><value>Дон жестами показывает порядок выстрелов. Этой ночью не стреляют</value></data>
-  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>Мафия засыпает. Шериф, проснись, чтобы я тебя увидел… Шериф засыпает</value></data>
-  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>Наступает ночь, все закрывают глаза. Мафия стреляет</value></data>
+  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>Мафия засыпает. Шериф открывает глаза и знакомится со мной</value></data>
+  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>Наступает ночь, все закрывают глаза. Мафия достаёт оружие</value></data>
   <data name="Mafia_ShootJudge" xml:space="preserve"><value>Называй номера по очереди: мафия с закрытыми глазами поднимает руку на своём выборе. Если все выбрали одного, нажми его имя</value></data>
   <data name="Mafia_Miss" xml:space="preserve"><value>Промах</value></data>
   <data name="Mafia_Hit" xml:space="preserve"><value>Убит: {0}</value></data>
-  <data name="Mafia_Say_Don" xml:space="preserve"><value>Мафия засыпает. Дон, проснись и найди шерифа</value></data>
-  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>Дон засыпает. Шериф, проснись и проверь кого-нибудь</value></data>
+  <data name="Mafia_Say_Don" xml:space="preserve"><value>Мафия засыпает. Просыпается дон и пытается найти шерифа</value></data>
+  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>Дон засыпает. Просыпается шериф и пытается найти мафию</value></data>
   <data name="Mafia_SayAnyway" xml:space="preserve"><value>Этого игрока уже нет. Всё равно скажи и немного подожди, чтобы никто не понял</value></data>
   <data name="Mafia_Next" xml:space="preserve"><value>Дальше</value></data>
   <data name="Mafia_Morning" xml:space="preserve"><value>Утро</value></data>

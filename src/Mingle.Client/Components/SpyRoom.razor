@@ -94,7 +94,6 @@ else
     {
         var asking = view.Stage == SpyStage.Asking;
         var mine = view.AskerId == Room.YouId;
-        var next = asking ? view.Order.SkipWhile(id => id != view.AskerId).Skip(1).FirstOrDefault() : null;
         <main class="main">
             <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
             @if (asking)
@@ -110,7 +109,6 @@ else
                     {
                         <p>@(view.TargetId is { } target && target != Room.YouId ? T["Spy_AskThem", NameOf(target)] : T["Spy_AskHint"])</p>
                     }
-                    <p class="muted">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", NameOf(next)])</p>
                 </section>
             }
             else
