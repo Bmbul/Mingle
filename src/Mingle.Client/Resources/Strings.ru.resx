@@ -117,7 +117,7 @@
   <data name="Join_Code" xml:space="preserve"><value>Код комнаты</value></data>
   <data name="Join_Button" xml:space="preserve"><value>Войти</value></data>
   <data name="Join_Started" xml:space="preserve"><value>Эта игра уже началась.</value></data>
-  <data name="Lobby_Share" xml:space="preserve"><value>Поделиться ссылкой</value></data>
+  <data name="Lobby_Share" xml:space="preserve"><value>Отправить ссылку</value></data>
   <data name="Lobby_Copied" xml:space="preserve"><value>Ссылка скопирована</value></data>
   <data name="Lobby_Host" xml:space="preserve"><value>Ведущий</value></data>
   <data name="Lobby_Offline" xml:space="preserve"><value>не в сети</value></data>
@@ -1349,4 +1349,6 @@
   <data name="Alias_Next" xml:space="preserve"><value>Дальше</value></data>
   <data name="Setup_NeedFour" xml:space="preserve"><value>Добавьте минимум 4 игроков.</value></data>
   <data name="Alias_Round" xml:space="preserve"><value>Раунд {0}</value></data>
+  <data name="Lobby_Scan" xml:space="preserve"><value>Отсканируйте и заходите</value></data>
+  <data name="Lobby_ShareOpen" xml:space="preserve"><value>Поделиться</value></data>
 </root>

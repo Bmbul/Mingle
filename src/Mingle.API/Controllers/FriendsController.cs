@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.RateLimiting;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
 using Mingle.DAL;
-using QRCoder;
 
 namespace Mingle.API.Controllers;
 
@@ -61,9 +60,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
         // The id's 16 raw bytes keep the link short, so the QR code has big squares any camera reads.
         var token = WebEncoders.Base64UrlEncode(Links.Protect(Me.ToByteArray(), LinkLifetime));
         var url = $"{Request.Scheme}://{Request.Host}/add/{token}";
-        using var qr = QRCodeGenerator.GenerateQrCode(url, QRCodeGenerator.ECCLevel.L);
-        var svg = new SvgQRCode(qr).GetGraphic(8, "#06212C", "#FFFFFF", drawQuietZones: true, sizingMode: SvgQRCode.SizingMode.ViewBoxAttribute);
-        return new FriendLink(url, svg);
+        return new FriendLink(url, QrCodes.Svg(url));
     }
 
     /// <summary>Whose link this is, for "add X as a friend?"; 404 when it is made up or has run out.</summary>

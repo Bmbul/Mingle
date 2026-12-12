@@ -12,6 +12,9 @@ public static class RoomCodes
 
     public static string Normalize(string? code) => (code ?? "").Trim().ToUpperInvariant();
 
+    /// <summary>Whether it could be a room's code; the room itself may not exist.</summary>
+    public static bool LooksRight(string code) => code.Length == Length && code.All(Alphabet.Contains);
+
     /// <summary>A secret that proves a player owns a seat when they reconnect.</summary>
     public static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 }

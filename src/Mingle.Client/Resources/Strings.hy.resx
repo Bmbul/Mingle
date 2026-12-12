@@ -113,7 +113,7 @@
   <data name="Join_Code" xml:space="preserve"><value>Սենյակի կոդը</value></data>
   <data name="Join_Button" xml:space="preserve"><value>Միանալ</value></data>
   <data name="Join_Started" xml:space="preserve"><value>Այս խաղն արդեն սկսվել է։</value></data>
-  <data name="Lobby_Share" xml:space="preserve"><value>Կիսվել հրավերի հղումով</value></data>
+  <data name="Lobby_Share" xml:space="preserve"><value>Ուղարկել հղումը</value></data>
   <data name="Lobby_Copied" xml:space="preserve"><value>Հղումը պատճենվեց</value></data>
   <data name="Lobby_Host" xml:space="preserve"><value>Սենյակի տեր</value></data>
   <data name="Lobby_Offline" xml:space="preserve"><value>անցանց</value></data>
@@ -1338,4 +1338,6 @@
   <data name="Alias_Next" xml:space="preserve"><value>Հաջորդը</value></data>
   <data name="Setup_NeedFour" xml:space="preserve"><value>Ավելացրեք առնվազն 4 խաղացող։</value></data>
   <data name="Alias_Round" xml:space="preserve"><value>Ռաունդ {0}</value></data>
+  <data name="Lobby_Scan" xml:space="preserve"><value>Սկանավորեք և միացեք</value></data>
+  <data name="Lobby_ShareOpen" xml:space="preserve"><value>Կիսվել</value></data>
 </root>

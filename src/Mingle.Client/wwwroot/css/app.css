@@ -1618,3 +1618,5 @@ button.spy-place { cursor: pointer; }
 .alias-word .ic { color: #3DDC97; flex: none; }
 .alias-word.skipped { color: var(--muted); }
 .alias-word.skipped .ic { color: #FF5A5F; }
+.room-qr { padding: 0; overflow: hidden; }
+.room-qr img { width: 100%; aspect-ratio: 1; display: block; }

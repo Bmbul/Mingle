@@ -53,6 +53,16 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public async Task A_room_has_a_QR_code_anyone_can_see()
+    {
+        var guest = app.CreateClient();
+        var picture = await guest.GetAsync("api/rooms/AB23/qr");
+        Assert.Equal("image/svg+xml", picture.Content.Headers.ContentType!.MediaType);
+        Assert.StartsWith("<svg", (await picture.Content.ReadAsStringAsync()).TrimStart());
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("api/rooms/toolong/qr")).StatusCode);
+    }
+
+    [Fact]
     public async Task Friends_and_invitations_need_an_account()
     {
         var guest = app.CreateClient();

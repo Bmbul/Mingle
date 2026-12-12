@@ -113,7 +113,7 @@
   <data name="Join_Code" xml:space="preserve"><value>Room code</value></data>
   <data name="Join_Button" xml:space="preserve"><value>Join</value></data>
   <data name="Join_Started" xml:space="preserve"><value>This game has already started.</value></data>
-  <data name="Lobby_Share" xml:space="preserve"><value>Share invite link</value></data>
+  <data name="Lobby_Share" xml:space="preserve"><value>Send the link</value></data>
   <data name="Lobby_Copied" xml:space="preserve"><value>Link copied</value></data>
   <data name="Lobby_Host" xml:space="preserve"><value>Host</value></data>
   <data name="Lobby_Offline" xml:space="preserve"><value>offline</value></data>
@@ -1338,4 +1338,6 @@
   <data name="Alias_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Setup_NeedFour" xml:space="preserve"><value>Add at least 4 players.</value></data>
   <data name="Alias_Round" xml:space="preserve"><value>Round {0}</value></data>
+  <data name="Lobby_Scan" xml:space="preserve"><value>Scan to join</value></data>
+  <data name="Lobby_ShareOpen" xml:space="preserve"><value>Share</value></data>
 </root>

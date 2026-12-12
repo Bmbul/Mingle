@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Anthropic;
+using Mingle.API;
 using Mingle.API.Admin;
 using Mingle.API.Controllers;
 using Mingle.API.Ai;
@@ -120,6 +121,11 @@ app.MapGet("/health", () => Results.Ok("ok"));
 
 // The admin's game settings the client needs (setup choices); nothing secret in them.
 app.MapGet("/api/config", (GameConfigStore config) => Results.Ok(config.Current));
+
+// The lobby's picture to scan: the same link "Share" sends. It says nothing about whether the room exists.
+app.MapGet("/api/rooms/{code}/qr", (string code, HttpRequest request) => RoomCodes.LooksRight(code)
+    ? Results.Text(QrCodes.Svg($"{request.Scheme}://{request.Host}/join/{code}"), "image/svg+xml")
+    : Results.NotFound());
 
 app.MapFallbackToFile("index.html");
 

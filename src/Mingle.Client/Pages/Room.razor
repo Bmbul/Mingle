@@ -38,7 +38,18 @@ else if (room.Stage == RoomStage.Lobby)
         <div class="room-code-card">
             <p class="room-code-label">@T["Join_Code"]</p>
             <p class="room-code" aria-label="@string.Join(" ", room.Code.ToCharArray())">@room.Code</p>
-            <button class="room-share" @onclick="Share"><Icon Name="share" Size="18" />@T["Lobby_Share"]</button>
+            <button class="room-share" aria-expanded="@(sharing ? "true" : "false")" @onclick="() => sharing = !sharing"><Icon Name="share" Size="18" />@T["Lobby_ShareOpen"]</button>
+            @if (sharing)
+            {
+                @* Friends in the same room scan it; the others get the link. *@
+                <div class="qr room-qr"><img src="api/rooms/@room.Code/qr" alt="@T["Lobby_Scan"]" /></div>
+                <p class="room-code-label">@T["Lobby_Scan"]</p>
+                <button class="room-share" @onclick="Share"><Icon Name="forward" Size="18" />@T["Lobby_Share"]</button>
+                @if (shareNote is not null)
+                {
+                    <p class="small center" role="status">@shareNote</p>
+                }
+            }
             @if (Accounts.Me is not null)
             {
                 @* The friends open right here, in a row you scroll sideways; one tap invites. *@
@@ -69,10 +80,6 @@ else if (room.Stage == RoomStage.Lobby)
                 {
                     <p class="small center" role="status">@inviteNote</p>
                 }
-            }
-            @if (shareNote is not null)
-            {
-                <p class="small center" role="status">@shareNote</p>
             }
         </div>
         <div class="lobby-game" style="--tile:@game.Color">
@@ -443,6 +450,7 @@ else if (room.Summary is { } summary)
     private bool confirmEnd;
     private ImmutableArray<Deck> decks = [];
     private string? shareNote;
+    private bool sharing;
     // Friends to invite from the lobby (null while the row is closed), and the ones invited this time.
     private List<FriendInfo>? friends;
     private readonly HashSet<string> invited = [];
