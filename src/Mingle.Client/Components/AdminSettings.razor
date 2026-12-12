@@ -160,6 +160,12 @@
                 c => c.Pieces.Seconds, (c, v) => c with { Pieces = c.Pieces with { Seconds = v } }),
             new Number("pieceAny", "Last seconds when anyone can answer", "Before that only the captain answers.",
                 c => c.Pieces.AnyoneSeconds, (c, v) => c with { Pieces = c.Pieces with { AnyoneSeconds = v } })]),
+        ("Alias", [
+            new Choice("alias", "Points to win", c => c.AliasTargets, (c, v) => c with { AliasTargets = v }),
+            new Number("aliasSec", "Seconds per turn", "To explain as many words as possible.",
+                c => c.Alias.Seconds, (c, v) => c with { Alias = c.Alias with { Seconds = v } }),
+            new Number("aliasSkip", "Points a skipped word costs", "0 makes skipping free.",
+                c => c.Alias.SkipCost, (c, v) => c with { Alias = c.Alias with { SkipCost = v } })]),
         ("Spy", [
             new Number("spyRounds", "Rounds with one spy", "In smaller groups.",
                 c => c.Spy.Rounds, (c, v) => c with { Spy = c.Spy with { Rounds = v } }),

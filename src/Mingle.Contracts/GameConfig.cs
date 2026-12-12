@@ -67,6 +67,8 @@ public sealed record GameConfig
     public CountChoice SabotageRounds { get; set; } = new([8, 10, 12], 10);
     public CountChoice TunnelRooms { get; set; } = new([6, 8, 10], 8);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
+    /// <summary>Alias: points to win.</summary>
+    public CountChoice AliasTargets { get; set; } = new([20, 30, 50], 30);
 
     // The rest of those games' numbers; their counts come from the setup screen, not from here.
     public MapSettings Map { get; set; } = new();
@@ -74,6 +76,7 @@ public sealed record GameConfig
     public TunnelSettings Tunnels { get; set; } = new();
     public PieceSettings Pieces { get; set; } = new();
     public SpySettings Spy { get; set; } = new(Twists: new());
+    public AliasSettings Alias { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -139,6 +142,9 @@ public sealed record GameConfig
             .. Range("Spy: seconds for the last guess", Spy.LastGuessSeconds, 10, 120),
             .. Range("Spy: places on the list", Spy.Places, 6, 40),
             .. Range("Spy: first round with a twist", Spy.TwistFrom, 1, 10),
+            .. Choice("Alias points to win", AliasTargets, 5, 200),
+            .. Range("Alias: seconds per turn", Alias.Seconds, 15, 300),
+            .. Range("Alias: points a skipped word costs", Alias.SkipCost, 0, 5),
             .. Range("Our pick: cards dealt", PickDeal, 4, 40),
             .. Range("Our pick: cards kept", PickKeep, 2, PickDeal - 1),
         ];

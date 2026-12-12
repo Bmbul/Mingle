@@ -1314,4 +1314,28 @@
   <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>First answer your own question, then ask it</value></data>
   <data name="Spy_AskThem" xml:space="preserve"><value>Ask one question about the place, out loud: {0}</value></data>
   <data name="Spy_IsItThem" xml:space="preserve"><value>Is this a spy…?</value></data>
+  <data name="Editor_Game_Alias" xml:space="preserve"><value>Alias</value></data>
+  <data name="Kind_alias" xml:space="preserve"><value>Word</value></data>
+  <data name="Editor_Hint_alias" xml:space="preserve"><value>Airport</value></data>
+  <data name="Alias_Game" xml:space="preserve"><value>Alias</value></data>
+  <data name="Tile_alias" xml:space="preserve"><value>Explain the word without saying it</value></data>
+  <data name="Alias_Line" xml:space="preserve"><value>For 4 or more, on one phone: split into teams. One explains words without saying them, their team guesses. {0} seconds a turn, and a skipped word costs points</value></data>
+  <data name="Alias_LineFree" xml:space="preserve"><value>For 4 or more, on one phone: split into teams. One explains words without saying them, their team guesses. {0} seconds a turn</value></data>
+  <data name="Alias_Target" xml:space="preserve"><value>Points to win</value></data>
+  <data name="Alias_NotStarted" xml:space="preserve"><value>The game has not started.</value></data>
+  <data name="Alias_MoveHint" xml:space="preserve"><value>Tap a name to change its team</value></data>
+  <data name="Alias_TeamSmall" xml:space="preserve"><value>Every team needs at least 2 players</value></data>
+  <data name="Alias_Explains" xml:space="preserve"><value>Explains</value></data>
+  <data name="Alias_Guess" xml:space="preserve"><value>Guessing: {0}</value></data>
+  <data name="Alias_Rule" xml:space="preserve"><value>Do not say the word, a part of it or its translation</value></data>
+  <data name="Alias_Count" xml:space="preserve"><value>Guessed: {0}</value></data>
+  <data name="Alias_Got" xml:space="preserve"><value>Got it</value></data>
+  <data name="Alias_TimeUp" xml:space="preserve"><value>Time is up</value></data>
+  <data name="Alias_LastHint" xml:space="preserve"><value>The last word is for everyone: which team got it first?</value></data>
+  <data name="Alias_Nobody" xml:space="preserve"><value>Nobody</value></data>
+  <data name="Alias_Review" xml:space="preserve"><value>Check the words</value></data>
+  <data name="Alias_ReviewHint" xml:space="preserve"><value>Swiped the wrong way? Tap the word</value></data>
+  <data name="Alias_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Setup_NeedFour" xml:space="preserve"><value>Add at least 4 players.</value></data>
+  <data name="Alias_Round" xml:space="preserve"><value>Round {0}</value></data>
 </root>

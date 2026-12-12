@@ -1,0 +1,15 @@
+@inject Text T
+
+@* Every team's points, the team whose turn it is outlined. *@
+<div class="map-scores">
+    @for (var i = 0; i < Game.Teams.Length; i++)
+    {
+        <span class="map-score @(i == Game.Team ? "turn" : "")" style="--team:@TeamColors.Of(i)">
+            <span class="map-dot"></span><span>@T[$"Map_Team{i}"]</span> <b>@Game.Scores[i]</b>
+        </span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AliasGame Game { get; set; } = default!;
+}

@@ -1314,4 +1314,28 @@
   <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>Նախ ինքդ պատասխանիր քո հարցին, հետո տուր այն մյուսին</value></data>
   <data name="Spy_AskThem" xml:space="preserve"><value>Բարձրաձայն մի հարց տուր նրան՝ {0}</value></data>
   <data name="Spy_IsItThem" xml:space="preserve"><value>Լրտե՞ս է…</value></data>
+  <data name="Editor_Game_Alias" xml:space="preserve"><value>Ալիաս</value></data>
+  <data name="Kind_alias" xml:space="preserve"><value>Բառ</value></data>
+  <data name="Editor_Hint_alias" xml:space="preserve"><value>Օդանավակայան</value></data>
+  <data name="Alias_Game" xml:space="preserve"><value>Ալիաս</value></data>
+  <data name="Tile_alias" xml:space="preserve"><value>Բացատրեք բառը՝ առանց այն ասելու</value></data>
+  <data name="Alias_Line" xml:space="preserve"><value>4 և ավելի հոգու համար, մեկ հեռախոսով․ բաժանվեք թիմերի։ Մեկը բառեր է բացատրում՝ առանց դրանք ասելու, իսկ իր թիմը գուշակում է։ {0} վայրկյան ամեն թիմին, բաց թողած բառը միավոր է պակասեցնում</value></data>
+  <data name="Alias_LineFree" xml:space="preserve"><value>4 և ավելի հոգու համար, մեկ հեռախոսով․ բաժանվեք թիմերի։ Մեկը բառեր է բացատրում՝ առանց դրանք ասելու, իսկ իր թիմը գուշակում է։ {0} վայրկյան ամեն թիմին</value></data>
+  <data name="Alias_Target" xml:space="preserve"><value>Մինչև քանի՞ միավոր</value></data>
+  <data name="Alias_NotStarted" xml:space="preserve"><value>Խաղը դեռ սկսված չէ։</value></data>
+  <data name="Alias_MoveHint" xml:space="preserve"><value>Թիմը փոխելու համար սեղմեք անվան վրա</value></data>
+  <data name="Alias_TeamSmall" xml:space="preserve"><value>Ամեն թիմում պետք է լինի առնվազն 2 հոգի</value></data>
+  <data name="Alias_Explains" xml:space="preserve"><value>Բացատրում է</value></data>
+  <data name="Alias_Guess" xml:space="preserve"><value>Գուշակում են՝ {0}</value></data>
+  <data name="Alias_Rule" xml:space="preserve"><value>Չի կարելի ասել բառը, դրա արմատն ու թարգմանությունը</value></data>
+  <data name="Alias_Count" xml:space="preserve"><value>Գուշակված՝ {0}</value></data>
+  <data name="Alias_Got" xml:space="preserve"><value>Գուշակեցին</value></data>
+  <data name="Alias_TimeUp" xml:space="preserve"><value>Ժամանակն ավարտվեց</value></data>
+  <data name="Alias_LastHint" xml:space="preserve"><value>Վերջին բառը բոլորի համար է․ ո՞ր թիմն առաջինը գուշակեց</value></data>
+  <data name="Alias_Nobody" xml:space="preserve"><value>Ոչ ոք</value></data>
+  <data name="Alias_Review" xml:space="preserve"><value>Ստուգեք բառերը</value></data>
+  <data name="Alias_ReviewHint" xml:space="preserve"><value>Սխա՞լ եք նշել․ սեղմեք բառի վրա</value></data>
+  <data name="Alias_Next" xml:space="preserve"><value>Հաջորդը</value></data>
+  <data name="Setup_NeedFour" xml:space="preserve"><value>Ավելացրեք առնվազն 4 խաղացող։</value></data>
+  <data name="Alias_Round" xml:space="preserve"><value>Ռաունդ {0}</value></data>
 </root>

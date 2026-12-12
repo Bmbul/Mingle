@@ -48,6 +48,7 @@ public static class GameCatalog
         new("tunnels", "Tunnels_Game", "door", Violet, "4+", Phone: false, Online: true),
         new("pieces", "Pieces_Game", "puzzle", Green, "2+", Phone: false, Online: true),
         new("spy", "Spy_Game", "spy", Sky, "3+", Phone: true, Online: true),
+        new("alias", "Alias_Game", "speaker", Yellow, "4+", Phone: true, Online: false),
     ];
 
     public static GameInfo? Find(string? id) => All.FirstOrDefault(g => g.Id == id);
@@ -73,6 +74,7 @@ public static class GameCatalog
         Mingle.Engine.DeckStyle.Pick => "pick",
         Mingle.Engine.DeckStyle.Code => "code",
         Mingle.Engine.DeckStyle.Quiz => "map",
+        Mingle.Engine.DeckStyle.Alias => "alias",
         _ => "questions",
     })!;
 
@@ -84,7 +86,7 @@ public static class GameCatalog
     private static readonly string[] CouplePhone = ["questions", "guess", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] CoupleOnline = ["code", "meyou", "pick", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
-        ["spy", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
+        ["alias", "spy", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
         ["spy", "tunnels", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 

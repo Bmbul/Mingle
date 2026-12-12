@@ -1,0 +1,257 @@
+@page "/alias"
+@implements IDisposable
+@inject Text T
+@inject AliasSession Session
+@inject IJSRuntime JS
+
+<PageTitle>@T["Alias_Game"] · Mingle</PageTitle>
+
+@if (!Session.Ready)
+{
+    <main class="main center-screen">
+        <p class="muted">@T["Alias_NotStarted"]</p>
+        <a class="btn" href="">@T["End_Home"]</a>
+    </main>
+}
+else if (Session.Game is not { } game)
+{
+    <header class="top">
+        <a class="icon" href="setup?game=alias&who=group" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+        <h1 class="h1">@T["Map_Teams"]</h1>
+    </header>
+    <main class="main">
+        <p class="muted small">@T["Alias_MoveHint"]</p>
+        @for (var i = 0; i < Session.Teams.Count; i++)
+        {
+            <section class="map-team" style="--team:@TeamColors.Of(i)">
+                <h2 class="map-team-name"><span class="map-dot"></span>@T[$"Map_Team{i}"]</h2>
+                <div class="chips">
+                    @foreach (var player in Session.Teams[i])
+                    {
+                        <button class="chip" @key="player.Id" @onclick="() => Session.Move(player)">@player.Name</button>
+                    }
+                </div>
+            </section>
+        }
+        @if (Session.MostTeams > 2)
+        {
+            <section class="stack">
+                <h2 class="label">@T["Map_TeamCount"]</h2>
+                <div class="chips">
+                    @for (var n = 2; n <= Session.MostTeams; n++)
+                    {
+                        var count = n;
+                        <button class="chip @(Session.Teams.Count == count ? "on" : "")" aria-pressed="@(Session.Teams.Count == count ? "true" : "false")" @onclick="() => Session.Shuffle(count)">@count</button>
+                    }
+                </div>
+            </section>
+        }
+    </main>
+    <footer class="foot">
+        @if (!Session.TeamsFit)
+        {
+            <p class="muted center" role="status">@T["Alias_TeamSmall"]</p>
+        }
+        <div class="row gap">
+            <button class="btn2 grow" @onclick="() => Session.Shuffle(Session.Teams.Count)">@T["Map_Shuffle"]</button>
+            <button class="btn grow" disabled="@(!Session.TeamsFit)" @onclick="Session.Begin">@T["Setup_Start"]</button>
+        </div>
+    </footer>
+}
+else if (game.Stage == AliasStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="alias" Title="@(game.Winners.Length == 1 ? T["Map_Wins", TeamName(game.Winners[0])] : T["Map_Draw"])" />
+        <section class="stack-tight scoreboard">
+            @foreach (var (points, team) in game.Scores.Select((s, t) => (s, t)).OrderByDescending(x => x.s))
+            {
+                <div class="score-line @(game.Winners.Contains(team) ? "lead" : "")" style="--team:@TeamColors.Of(team)">
+                    <span class="map-dot"></span>
+                    <span class="grow">@TeamName(team)<br /><span class="muted small">@Names(game.Teams[team])</span></span>
+                    <span class="score-points">@points</span>
+                </div>
+            }
+        </section>
+    </main>
+    <footer class="foot">
+        <button class="btn" @onclick="Session.Again">@T["Handoff_Again"]</button>
+        <a class="btn2" href="">@T["End_Home"]</a>
+    </footer>
+}
+else if (countdown > 0)
+{
+    <main class="main center-screen" aria-live="assertive">
+        <p class="blitz-countdown">@countdown</p>
+    </main>
+}
+else if (game.Stage == AliasStage.Ready)
+{
+    <header class="top spread">
+        <span class="muted">@T["Alias_Round", game.Round]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        <AliasScores Game="game" />
+        <section class="alias-turn" style="--team:@TeamColors.Of(game.Team)">
+            <span class="map-team-name"><span class="map-dot"></span>@TeamName(game.Team)</span>
+            <span class="muted">@T["Alias_Explains"]</span>
+            <p class="blitz-name">@game.Explainer.Name</p>
+            <p>@T["Alias_Guess", Names(game.Teams[game.Team].Where(p => p.Id != game.Explainer.Id))]</p>
+        </section>
+        <p class="muted center">@T["Alias_Rule"]</p>
+    </main>
+    <footer class="foot">
+        <button class="btn" @onclick="() => Begin(game)">@T["Blitz_Go"]</button>
+    </footer>
+}
+else if (game.Stage == AliasStage.Explaining)
+{
+    var left = game.SecondsLeft(DateTimeOffset.UtcNow);
+    <header class="top spread">
+        <span class="map-team-name" style="--team:@TeamColors.Of(game.Team)"><span class="map-dot"></span>@game.Explainer.Name</span>
+        <span class="map-timer @(left <= 5 ? "low" : "")" aria-live="off">@left</span>
+    </header>
+    @* Swipe right when the team got it, left to skip; the buttons do the same. *@
+    <main class="main alias-play">
+        <SwipeCard OnLeft="() => Answer(game, false)" OnRight="() => Answer(game, true)">
+            <div class="card-face blitz-face alias-card">@Word(game)</div>
+        </SwipeCard>
+        <p class="muted center">@T["Alias_Count", game.Words.Count(w => w.Team is not null)]</p>
+    </main>
+    <footer class="foot">
+        <div class="row gap">
+            <button class="btn2 grow" @onclick="() => Answer(game, false)">@T["Blitz_Skip"]</button>
+            <button class="btn grow" @onclick="() => Answer(game, true)">@T["Alias_Got"]</button>
+        </div>
+    </footer>
+}
+else if (game.Stage == AliasStage.LastWord)
+{
+    <main class="main">
+        <h1 class="h1 center">@T["Alias_TimeUp"]</h1>
+        <div class="card-face blitz-face alias-last">@Word(game)</div>
+        <p class="muted center">@T["Alias_LastHint"]</p>
+    </main>
+    <footer class="foot">
+        @for (var i = 0; i < game.Teams.Length; i++)
+        {
+            var team = i;
+            <button class="btn2" style="--team:@TeamColors.Of(team)" @onclick="() => game.LastWord(team)"><span class="map-dot"></span>@TeamName(team)</button>
+        }
+        <button class="btn2" @onclick="() => game.LastWord(null)">@T["Alias_Nobody"]</button>
+    </footer>
+}
+else
+{
+    <header class="top">
+        <h1 class="h1">@T["Alias_Review"]</h1>
+    </header>
+    <main class="main">
+        <div class="map-scores">
+            @for (var i = 0; i < game.Teams.Length; i++)
+            {
+                if (i != game.Team && game.TurnPoints(i) == 0) continue;
+                <span class="map-score" style="--team:@TeamColors.Of(i)"><span class="map-dot"></span><span>@TeamName(i)</span> <b>@Signed(game.TurnPoints(i))</b></span>
+            }
+        </div>
+        @if (game.Words.Count > 0)
+        {
+            <p class="muted small center">@T["Alias_ReviewHint"]</p>
+        }
+        <section class="stack-tight">
+            @for (var i = 0; i < game.Words.Count; i++)
+            {
+                var index = i;
+                var word = game.Words[i];
+                <button class="alias-word @(word.Team is null ? "skipped" : "")" aria-pressed="@(word.Team is null ? "false" : "true")" @onclick="() => game.Flip(index)">
+                    <span class="grow" lang="@game.Explainer.Lang.Code()">@word.Card.TextFor(game.Explainer.Lang).Text</span>
+                    @if (word.Team is { } by && by != game.Team)
+                    {
+                        <span class="map-dot" style="--team:@TeamColors.Of(by)"></span>
+                    }
+                    <Icon Name="@(word.Team is null ? "close" : "check")" Size="20" Stroke="3" />
+                </button>
+            }
+        </section>
+    </main>
+    <footer class="foot">
+        <button class="btn" @onclick="game.Accept">@T["Alias_Next"]</button>
+    </footer>
+}
+
+@code {
+    private int countdown;
+    private bool confirmEnd;
+    private bool gone;
+    private Timer? ticker;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(250));
+
+    private async Task Tick()
+    {
+        if (gone || Session.Game is not { Stage: AliasStage.Explaining } game) return;
+        game.TimeUp(DateTimeOffset.UtcNow);
+        StateHasChanged();
+        if (game.Stage == AliasStage.LastWord) await JS.InvokeVoidAsync("mingle.buzz");
+    }
+
+    private async Task Begin(AliasGame game)
+    {
+        confirmEnd = false;
+        for (countdown = 3; countdown > 0; countdown--)
+        {
+            StateHasChanged();
+            await Task.Delay(700);
+            if (gone) return;
+        }
+        game.Begin(DateTimeOffset.UtcNow);
+    }
+
+    // A swipe that lands just after the time is up does not count.
+    private static void Answer(AliasGame game, bool guessed)
+    {
+        if (game.Stage != AliasStage.Explaining) return;
+        if (guessed) game.Guessed();
+        else game.Skip();
+    }
+
+    private void EndNow()
+    {
+        confirmEnd = false;
+        Session.Game?.End();
+    }
+
+    private string TeamName(int team) => T[$"Map_Team{team}"];
+    private static string Names(IEnumerable<Player> players) => string.Join(", ", players.Select(p => p.Name));
+    private static string Signed(int points) => points > 0 ? $"+{points}" : points < 0 ? $"−{-points}" : "0";
+
+    // The longest word sets the size, so that «հետաքրքրասիրություն» stays on one line on a 360px phone.
+    private static RenderFragment Word(AliasGame game) => builder =>
+    {
+        var lang = game.Explainer.Lang;
+        var text = game.Word!.TextFor(lang).Text;
+        builder.OpenElement(0, "p");
+        builder.AddAttribute(1, "class", "blitz-card alias-text");
+        builder.AddAttribute(2, "lang", lang.Code());
+        builder.AddAttribute(3, "style", $"--longest:{text.Split(' ').Max(w => w.Length)}");
+        builder.AddContent(4, text);
+        builder.CloseElement();
+    };
+
+    public void Dispose()
+    {
+        gone = true;
+        ticker?.Dispose();
+    }
+}

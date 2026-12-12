@@ -37,7 +37,8 @@ public class StarterContentTests
         foreach (var card in deck.Cards)
         {
             // Blitz word beginnings ("Արևա…") only work in their own language: "blz-hy-…" has Armenian only, and so on.
-            var only = System.Text.RegularExpressions.Regex.Match(card.Id, "^blz-(hy|ru|en)-");
+            // Alias words are picked for each language too ("als-easy-hy-…").
+            var only = System.Text.RegularExpressions.Regex.Match(card.Id, "^(?:blz|als-[a-z]+)-(hy|ru|en)-");
             if (only.Success)
             {
                 Langs.TryParse(only.Groups[1].Value, out var lang);
@@ -101,6 +102,19 @@ public class StarterContentTests
         var questions = Decks.SelectMany(d => d.Cards).Where(c => c.KindId == "quiz").DistinctBy(c => c.Id)
             .Select(c => c.Texts[Lang.En].Text.Trim().ToLowerInvariant()).ToList();
         Assert.Empty(questions.GroupBy(q => q).Where(g => g.Count() > 1).Select(g => g.Key));
+    }
+
+    [Fact]
+    public void Alias_has_enough_words_in_every_language_and_none_twice()
+    {
+        var decks = Decks.Where(d => d.Style == DeckStyle.Alias).ToList();
+        Assert.Equal(3, decks.Count);
+        foreach (var lang in Langs.All)
+        {
+            Assert.All(decks, d => Assert.InRange(d.Cards.Count(c => c.Supports(lang)), 100, 200));
+            var words = decks.SelectMany(d => d.Cards).Where(c => c.Supports(lang)).Select(c => c.Texts[lang].Text.ToLowerInvariant()).ToList();
+            Assert.Empty(words.GroupBy(w => w).Where(g => g.Count() > 1).Select(g => g.Key));
+        }
     }
 
     [Fact]

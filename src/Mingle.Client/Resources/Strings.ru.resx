@@ -1325,4 +1325,28 @@
   <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>Сначала сам ответь на свой вопрос, потом задай его</value></data>
   <data name="Spy_AskThem" xml:space="preserve"><value>Задай вслух один вопрос о месте: {0}</value></data>
   <data name="Spy_IsItThem" xml:space="preserve"><value>Это шпион?…</value></data>
+  <data name="Editor_Game_Alias" xml:space="preserve"><value>Алиас</value></data>
+  <data name="Kind_alias" xml:space="preserve"><value>Слово</value></data>
+  <data name="Editor_Hint_alias" xml:space="preserve"><value>Аэропорт</value></data>
+  <data name="Alias_Game" xml:space="preserve"><value>Алиас</value></data>
+  <data name="Tile_alias" xml:space="preserve"><value>Объясните слово, не называя его</value></data>
+  <data name="Alias_Line" xml:space="preserve"><value>Для 4 и больше, на одном телефоне: разделитесь на команды. Один объясняет слова, не называя их, а его команда угадывает. {0} секунд на ход, за пропуск слова снимают очки</value></data>
+  <data name="Alias_LineFree" xml:space="preserve"><value>Для 4 и больше, на одном телефоне: разделитесь на команды. Один объясняет слова, не называя их, а его команда угадывает. {0} секунд на ход</value></data>
+  <data name="Alias_Target" xml:space="preserve"><value>До скольки очков</value></data>
+  <data name="Alias_NotStarted" xml:space="preserve"><value>Игра ещё не началась.</value></data>
+  <data name="Alias_MoveHint" xml:space="preserve"><value>Нажмите на имя, чтобы сменить команду</value></data>
+  <data name="Alias_TeamSmall" xml:space="preserve"><value>В каждой команде нужно минимум 2 человека</value></data>
+  <data name="Alias_Explains" xml:space="preserve"><value>Объясняет</value></data>
+  <data name="Alias_Guess" xml:space="preserve"><value>Угадывают: {0}</value></data>
+  <data name="Alias_Rule" xml:space="preserve"><value>Не называй само слово, однокоренные слова и перевод</value></data>
+  <data name="Alias_Count" xml:space="preserve"><value>Угадано: {0}</value></data>
+  <data name="Alias_Got" xml:space="preserve"><value>Угадали</value></data>
+  <data name="Alias_TimeUp" xml:space="preserve"><value>Время вышло</value></data>
+  <data name="Alias_LastHint" xml:space="preserve"><value>Последнее слово для всех: какая команда угадала первой?</value></data>
+  <data name="Alias_Nobody" xml:space="preserve"><value>Никто</value></data>
+  <data name="Alias_Review" xml:space="preserve"><value>Проверьте слова</value></data>
+  <data name="Alias_ReviewHint" xml:space="preserve"><value>Отметили не так? Нажмите на слово</value></data>
+  <data name="Alias_Next" xml:space="preserve"><value>Дальше</value></data>
+  <data name="Setup_NeedFour" xml:space="preserve"><value>Добавьте минимум 4 игроков.</value></data>
+  <data name="Alias_Round" xml:space="preserve"><value>Раунд {0}</value></data>
 </root>

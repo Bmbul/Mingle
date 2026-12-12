@@ -1604,3 +1604,17 @@ button.spy-place { cursor: pointer; }
 @keyframes spy-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes spy-hold { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .spy-in, .spy-hold { animation: none; } }
+
+/* «Ալիաս»: whose turn it is, the word sized by its longest part, and the turn's words. */
+.alias-turn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 16px; border-radius: 24px; background: var(--surface); border: 2px solid var(--team); text-align: center; }
+.alias-turn p { margin: 0; overflow-wrap: anywhere; }
+/* Armenian letters are up to 0.94em wide; the card leaves them 82vw. */
+.alias-text { font-size: clamp(16px, calc(86vw / var(--longest)), 44px); hyphens: none; }
+.swipe-deck .card-face.alias-card, .card-face.alias-last { padding-left: 10px; padding-right: 10px; }
+/* The card takes what the header, the count and the two buttons leave, so nothing scrolls. */
+.alias-play .swipe-stack { flex-basis: clamp(320px, calc(100vh - 258px), 600px); flex-basis: clamp(320px, calc(100dvh - 258px), 600px); }
+.card-face.alias-last { min-height: 180px; justify-content: center; }
+.alias-word { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.alias-word .ic { color: #3DDC97; flex: none; }
+.alias-word.skipped { color: var(--muted); }
+.alias-word.skipped .ic { color: #FF5A5F; }

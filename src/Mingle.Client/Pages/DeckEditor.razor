@@ -680,7 +680,7 @@
     private DeckStyle Style => cards.Count == 0 ? chosenStyle : CardKinds.Get(cards[0].KindId).Style;
 
     /// <summary>The AI cannot write for these games yet: it would add ordinary questions and turn the deck into another game's.</summary>
-    private bool AiWrites => Style is not (DeckStyle.Closest or DeckStyle.Higher or DeckStyle.MeYou or DeckStyle.Pick or DeckStyle.Code or DeckStyle.Quiz);
+    private bool AiWrites => Style is not (DeckStyle.Closest or DeckStyle.Higher or DeckStyle.MeYou or DeckStyle.Pick or DeckStyle.Code or DeckStyle.Quiz or DeckStyle.Alias);
 
     /// <summary>The kinds a card may have: those of the deck's game.</summary>
     private IEnumerable<CardKind> KindsFor(EditCard card) => CardKinds.OfStyle(Style);

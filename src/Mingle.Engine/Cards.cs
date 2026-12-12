@@ -60,7 +60,7 @@ public enum InputMode { Spoken, Text, Choice, PlayerVote, Scale }
 /// Which game a card belongs to. Question games play only question cards; blitz and "Give it to…" have their own
 /// cards and their own decks, and a deck never mixes styles.
 /// </summary>
-public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code, Quiz }
+public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code, Quiz, Alias }
 
 /// <param name="Style">The game the kind belongs to: normal games, mixes and fallbacks use only question kinds.</param>
 /// <param name="FixedOptions">Two answers the kind always offers ("Cringe" / "Fine"), so its cards hold only a text.</param>
@@ -142,10 +142,13 @@ public static class CardKinds
     /// for the team games.</summary>
     public static readonly CardKind Quiz = new("quiz", ResponseType.Free, Audience.Everyone, DeckStyle.Quiz, Extras: 4);
 
+    /// <summary>«Ալիաս»: a word or a short phrase to explain without saying it.</summary>
+    public static readonly CardKind AliasWord = new("alias", ResponseType.Free, Audience.Everyone, DeckStyle.Alias);
+
     public static ImmutableArray<CardKind> All { get; } =
         [OpenQuestion, FinishSentence, WouldYouRather, MostLikelyTo, GuessMyAnswer, RateIt, CringeOrFine,
          Association, NameThree, LetterCategory, Handoff, FactPrompt, RankIt, OddPair, MatchPrompt, NeverHaveI,
-         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank, Quiz];
+         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank, Quiz, AliasWord];
 
     /// <summary>The kinds normal games play.</summary>
     public static ImmutableArray<CardKind> Regular { get; } = [.. All.Where(k => k.IsQuestion)];

@@ -547,6 +547,13 @@ namespace Mingle.DAL.Migrations
                             Audience = "Everyone",
                             Code = "quiz",
                             ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)28,
+                            Audience = "Everyone",
+                            Code = "alias",
+                            ResponseType = "Free"
                         });
                 });
 
