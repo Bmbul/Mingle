@@ -14,7 +14,7 @@ public sealed class SharedDecksService(HttpClient http)
     public DeckStyle? Game { get; set; }
 
     /// <summary>Where the list was opened from, for its back arrow.</summary>
-    public string Back { get; set; } = "account";
+    public string Back { get; set; } = "";
 
     /// <summary>A page of the list, newest first; null when the server can't be reached.</summary>
     /// <param name="anyGame">Leaves out the game picked on the list.</param>
