@@ -333,7 +333,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task BeginSpy() => Change((room, me) => room.ActOnSpy(me, g => g.Begin(room.Now), hostOnly: true));
     public Task AskedSpy() => Change((room, me) => room.ActOnSpy(me, g => g.Asked(me, room.Now)));
     public Task VoteSpy(string targetId) => Change((room, me) => room.ActOnSpy(me, g => g.Vote(me, targetId ?? "", room.Now)));
-    public Task GuessSpy(string placeId) => Change((room, me) => room.ActOnSpy(me, g => g.Guess(me, placeId ?? "", room.Now)));
+    public Task ClaimSpy() => Change((room, me) => room.ActOnSpy(me, g => g.Claim(me, room.Now)));
+    public Task JudgeSpy(bool right) => Change((room, me) => room.ActOnSpy(me, g => g.Judge(me, right)));
     public Task TimeUpSpy() => Change((room, me) => room.ActOnSpy(me, g => g.TimeUp(room.Now)));
     public Task NextSpy() => Change((room, me) => room.ActOnSpy(me, g => { if (g.Stage == SpyStage.Result) g.Next(room.Now); }, hostOnly: true));
 

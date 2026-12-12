@@ -145,8 +145,8 @@ public static class CardKinds
     /// <summary>«Ալիաս»: a word or a short phrase to explain without saying it.</summary>
     public static readonly CardKind AliasWord = new("alias", ResponseType.Free, Audience.Everyone, DeckStyle.Alias);
 
-    /// <summary>«Լրտես»: the word everyone but the spy knows. The spy's list comes from the same deck, so a deck keeps to
-    /// one theme (places, food, animals).</summary>
+    /// <summary>«Լրտես»: the word everyone but the spy knows. A deck keeps to one theme (places, food,
+    /// animals).</summary>
     public static readonly CardKind SpyWord = new("spy", ResponseType.Free, Audience.Everyone, DeckStyle.Spy);
 
     /// <summary>«Կտորներ»: a torn message. The text is the question; the options are the right answer, three wrong ones,

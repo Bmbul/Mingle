@@ -900,9 +900,7 @@
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
         : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame || aliasGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
-        : spyGame ? SpyGame.Words(deck, TableLanguages) is { Length: >= SpyGame.MinWords } words ? words.Length : 0
-        : piecesGame ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Pieces))
-        : handoff ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(DeckStyle.Handoff))
+        : handoff || spyGame || piecesGame ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(ModeStyle))
         : deck.CountReadableBy(TableLanguages);
 
     private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame || aliasGame || spyGame || piecesGame

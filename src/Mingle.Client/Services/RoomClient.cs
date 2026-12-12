@@ -174,7 +174,8 @@ public sealed class RoomClient : IAsyncDisposable
     public Task BeginSpy() => Send(nameof(IGameHub.BeginSpy));
     public Task AskedSpy() => Send(nameof(IGameHub.AskedSpy));
     public Task VoteSpy(string targetId) => Send(nameof(IGameHub.VoteSpy), targetId);
-    public Task GuessSpy(string placeId) => Send(nameof(IGameHub.GuessSpy), placeId);
+    public Task ClaimSpy() => Send(nameof(IGameHub.ClaimSpy));
+    public Task JudgeSpy(bool right) => Send(nameof(IGameHub.JudgeSpy), right);
     public Task TimeUpSpy() => Send(nameof(IGameHub.TimeUpSpy));
     public Task NextSpy() => Send(nameof(IGameHub.NextSpy));
 

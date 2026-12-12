@@ -91,24 +91,19 @@ else
             <button class="btn" @onclick="() => game.Next(DateTimeOffset.UtcNow)">@T["Spy_NextRound"]</button>
         </footer>
     }
-    else if (game.Stage == SpyStage.LastGuess || guesser is not null)
+    else if (game.Stage == SpyStage.LastGuess)
     {
-        var caught = game.Stage == SpyStage.LastGuess;
-        <main class="main">
-            @if (caught)
-            {
-                <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
-                <h1 class="h1 center">@T["Spy_Caught", Session.NameOf(view.Accused!)]</h1>
-                <p class="muted center">@T["Spy_LastChance"]</p>
-            }
-            <SpyCard View="view" NameOf="Session.NameOf" ListOnly CanPick @bind-Picked="pick" />
+        <main class="main center-screen">
+            <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
+            <h1 class="h1 center">@T[view.Accused is null ? "Spy_ItIs" : "Spy_Caught", Session.NameOf(view.GuesserId!)]</h1>
+            <p class="muted center">@T[view.Accused is null ? "Spy_SaysIt" : "Spy_LastChance"]</p>
         </main>
         <footer class="foot">
-            <button class="btn" disabled="@(pick is null)" @onclick="() => Guess(game, caught ? view.Accused! : guesser!)">@(view.Places.FirstOrDefault(p => p.Id == pick) is { } place ? T["Spy_Sure", place.Name] : T["Spy_PickPlace"])</button>
-            @if (!caught)
-            {
-                <button class="btn2" @onclick="CloseGuess">@T["Play_KeepPlaying"]</button>
-            }
+            <p class="center">@T["Spy_WasItRight"]</p>
+            <div class="row gap">
+                <button class="btn2 grow" @onclick="() => game.Judge(null, false)">@T["Spy_Wrong"]</button>
+                <button class="btn grow" @onclick="() => game.Judge(null, true)">@T["Spy_Right"]</button>
+            </div>
         </footer>
     }
     else if (claiming)
@@ -127,7 +122,7 @@ else
             }
         </main>
         <footer class="foot">
-            <button class="btn2" @onclick="CloseGuess">@T["Play_KeepPlaying"]</button>
+            <button class="btn2" @onclick="StopClaiming">@T["Play_KeepPlaying"]</button>
         </footer>
     }
     else if (game.Stage == SpyStage.Asking)
@@ -176,15 +171,12 @@ else
     /// <summary>Somebody says they are a spy and picks their name.</summary>
     private bool claiming;
     private string? notSpy;
-    /// <summary>The spy naming the place.</summary>
-    private string? guesser;
-    private string? pick;
     private Timer? ticker;
 
     protected override void OnInitialized() =>
         ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
 
-    // The vote has no clock here: the group is talking it over. Nor do the questions while a spy names the place.
+    // The vote has no clock here: the group is talking it over. Nor do the questions while a spy picks their name.
     private void Tick()
     {
         if (Session.Game is not { Stage: SpyStage.Asking or SpyStage.LastGuess } game || claiming) return;
@@ -202,17 +194,16 @@ else
 
     private void Claim(SpyGame game, Player player)
     {
-        if (game.IsSpy(player.Id)) guesser = player.Id;
-        else notSpy = player.Name;
+        if (!game.IsSpy(player.Id))
+        {
+            notSpy = player.Name;
+            return;
+        }
+        game.Claim(player.Id, DateTimeOffset.UtcNow);
+        StopClaiming();
     }
 
-    private void CloseGuess() => (claiming, notSpy, guesser, pick) = (false, null, null, null);
-
-    private void Guess(SpyGame game, string spy)
-    {
-        if (pick is { } place) game.Guess(spy, place, DateTimeOffset.UtcNow);
-        CloseGuess();
-    }
+    private void StopClaiming() => (claiming, notSpy) = (false, null);
 
     private void Accuse(SpyGame game, string? id)
     {
@@ -223,7 +214,7 @@ else
 
     private void Restart()
     {
-        CloseGuess();
+        StopClaiming();
         Session.Restart();
     }
 

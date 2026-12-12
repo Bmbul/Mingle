@@ -62,11 +62,13 @@ public class RoomTests
         foreach (var id in all) room.ActOnSpy(id, g => g.Ready(id, room.Now));
 
         var spy = all.Single(id => room.ViewFor(id).Spy!.IsSpy);
-        Assert.Null(room.ViewFor(spy).Spy!.Place);
-        var place = room.ViewFor(all.First(id => id != spy)).Spy!.Place!;
-        Assert.Contains(room.ViewFor(spy).Spy!.Places, p => p.Id == place.Id);
+        var other = all.First(id => id != spy);
+        Assert.Null(room.ViewFor(spy).Spy!.Word);
+        Assert.NotNull(room.ViewFor(other).Spy!.Word);
 
-        room.ActOnSpy(spy, g => g.Guess(spy, place.Id, room.Now));
+        room.ActOnSpy(spy, g => g.Claim(spy, room.Now));
+        Assert.Throws<RoomException>(() => room.ActOnSpy(spy, g => g.Judge(spy, true)));
+        room.ActOnSpy(other, g => g.Judge(other, true));
         Assert.Equal(RoomStage.Ended, room.Stage);
         Assert.Equal(SpyOutcome.Named, room.ViewFor(ani.Id).Spy!.Outcome);
     }

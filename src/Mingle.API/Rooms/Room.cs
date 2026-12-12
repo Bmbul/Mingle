@@ -493,7 +493,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 try
                 {
                     spy = new SpyGame(members.Select(m => m.ToPlayer()),
-                        decks.Where(d => d.Style == DeckStyle.Spy && (ids.IsEmpty || ids.Contains(d.Id))), spySettings, seed, fresh);
+                        decks.Where(d => d.Style == DeckStyle.Spy && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        spySettings, seed, fresh);
                 }
                 catch (SpyRuleException ex)
                 {

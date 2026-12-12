@@ -10,10 +10,11 @@ public class SpyTests
     private static readonly SpySettings Defaults = new();
 
     private static readonly Deck[] Decks = [.. StarterContent.Current().Decks.Where(d => d.Style == DeckStyle.Spy)];
+    private static readonly Card[] Words = [.. Decks.SelectMany(d => d.Cards)];
 
     private static SpyGame Started(int players = 4, int seed = 1)
     {
-        var game = new SpyGame(People(players), Decks, Defaults, seed);
+        var game = new SpyGame(People(players), Words, Defaults, seed);
         game.Begin(T0);
         return game;
     }
@@ -37,34 +38,31 @@ public class SpyTests
     }
 
     [Fact]
-    public void Only_the_spy_does_not_know_the_place_and_everyone_gets_the_same_list()
+    public void Only_the_spy_does_not_know_the_word()
     {
         for (var seed = 0; seed < 30; seed++)
         {
             var game = Started(5, seed: seed);
             var views = People(5).Select(p => View(game, p.Id)).ToList();
             var spy = Assert.Single(views, v => v.IsSpy);
-            Assert.Null(spy.Place);
+            Assert.Null(spy.Word);
             Assert.All(views, v => Assert.Equal(v.IsSpy, !v.Spies.IsEmpty));
-            var place = Assert.Single(views.Where(v => !v.IsSpy).Select(v => v.Place).Distinct());
-            Assert.Contains(place, spy.Places);
-            Assert.Equal(Defaults.Places, spy.Places.Distinct().Count());
-            Assert.All(views, v => Assert.True(spy.Places.SequenceEqual(v.Places)));
-            Assert.Null(View(game, "stranger").Place);
+            Assert.NotNull(Assert.Single(views.Where(v => !v.IsSpy).Select(v => v.Word).Distinct()));
+            Assert.Null(View(game, "stranger").Word);
         }
     }
 
     [Fact]
     public void It_starts_when_everyone_is_ready()
     {
-        var game = new SpyGame(People(3), Decks, Defaults, 1);
+        var game = new SpyGame(People(3), Words, Defaults, 1);
         game.Ready("p0", T0);
         game.Ready("p0", T0);
         game.Ready("p1", T0);
         Assert.Equal(SpyStage.Roles, game.Stage);
         game.Ready("p2", T0);
         Assert.Equal(SpyStage.Asking, game.Stage);
-        Assert.Throws<SpyRuleException>(() => new SpyGame(People(2), Decks, Defaults, 1));
+        Assert.Throws<SpyRuleException>(() => new SpyGame(People(2), Words, Defaults, 1));
     }
 
     [Fact]
@@ -101,7 +99,7 @@ public class SpyTests
         EveryoneVotes(game, innocent, Spy(game));
         var view = View(game, Spy(game));
         Assert.Equal((SpyStage.Result, innocent), (view.Stage, view.Accused));
-        Assert.Null(view.Place);
+        Assert.Null(view.Word);
         Assert.Empty(View(game, innocent).Spies);
 
         game.Next(T0);
@@ -141,7 +139,7 @@ public class SpyTests
         game.Accuse(Innocents(game)[0], T0);
         var view = View(game);
         Assert.Equal((SpyStage.Ended, SpyOutcome.Survived, Spy(game)), (view.Stage, view.Outcome!.Value, view.Spies.Single()));
-        Assert.NotNull(View(game, Spy(game)).Place);
+        Assert.NotNull(View(game, Spy(game)).Word);
     }
 
     [Theory]
@@ -153,21 +151,24 @@ public class SpyTests
         AskAll(game);
         EveryoneVotes(game, Spy(game), Innocents(game)[0]);
         Assert.Equal((SpyStage.LastGuess, Spy(game)), (game.Stage, View(game).Accused));
-        var place = View(game, Innocents(game)[0]).Place!;
-        Assert.Throws<SpyRuleException>(() => game.Guess(Innocents(game)[0], place.Id, T0));
-        game.Guess(Spy(game), right ? place.Id : View(game).Places.First(p => p != place).Id, T0);
+        Assert.Throws<SpyRuleException>(() => game.Judge(Spy(game), true));
+        game.Judge(Innocents(game)[0], right);
         Assert.Equal((SpyStage.Ended, outcome), (game.Stage, View(game).Outcome!.Value));
     }
 
     [Theory]
     [InlineData(true, SpyOutcome.Named)]
     [InlineData(false, SpyOutcome.Found)]
-    public void The_spy_can_name_the_place_at_any_moment(bool right, SpyOutcome outcome)
+    public void The_spy_can_say_the_word_at_any_moment(bool right, SpyOutcome outcome)
     {
         var game = Started();
-        var place = View(game, Innocents(game)[0]).Place!;
-        Assert.Throws<SpyRuleException>(() => game.Guess(Spy(game), "nowhere", T0));
-        game.Guess(Spy(game), right ? place.Id : View(game).Places.First(p => p != place).Id, T0);
+        Assert.Throws<SpyRuleException>(() => game.Judge(Innocents(game)[0], right)); // nobody has said anything
+        Assert.Throws<SpyRuleException>(() => game.Claim(Innocents(game)[0], T0));
+        game.Claim(Spy(game), T0);
+        Assert.Equal((SpyStage.LastGuess, Spy(game), null), (game.Stage, View(game).GuesserId, View(game).Accused));
+        Assert.Null(View(game, Spy(game)).Word);
+        game.Judge(null, right);
+        Assert.Equal(!right, View(game).SaidWrong);
         Assert.Equal((SpyStage.Ended, outcome), (game.Stage, View(game).Outcome!.Value));
     }
 
@@ -183,7 +184,7 @@ public class SpyTests
 
         AskAll(game);
         game.Accuse(spies[0], T0);
-        Assert.Throws<SpyRuleException>(() => game.Guess(spies[1], View(game).Places[0].Id, T0)); // the caught one's turn
+        Assert.Throws<SpyRuleException>(() => game.Claim(spies[1], T0)); // the caught one's turn
         game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds + 10));
         var view = View(game, Innocents(game)[0]);
         Assert.Equal((SpyStage.Result, spies[0]), (view.Stage, view.JustFound));
@@ -200,16 +201,20 @@ public class SpyTests
         Assert.Equal(SpyOutcome.Found, View(game).Outcome);
     }
 
-    [Fact]
-    public void A_spy_cannot_burn_a_round_for_the_other_with_a_wrong_guess()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_spy_cannot_burn_a_round_for_the_other_with_a_wrong_word_or_none(bool said)
     {
         var game = Started(8);
-        var place = View(game, Innocents(game)[0]).Place!;
-        game.Guess(Spy(game), View(game).Places.First(p => p != place).Id, T0);
+        game.Claim(Spy(game), T0);
+        if (said) game.Judge(Innocents(game)[0], false);
+        else game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds));
+        Assert.Equal(said, View(game).SaidWrong);
         Assert.Equal((SpyStage.Result, Spy(game)), (game.Stage, View(game).JustFound));
         game.Next(T0);
         Assert.Equal((SpyStage.Asking, 1), (game.Stage, game.Round));
-        Assert.Null(View(game).Guessed);
+        Assert.False(View(game).SaidWrong);
     }
 
     [Fact]
@@ -238,7 +243,7 @@ public class SpyTests
     {
         SpyTwist? Second(SpySettings settings)
         {
-            var game = new SpyGame(People(4), Decks, settings, 3);
+            var game = new SpyGame(People(4), Words, settings, 3);
             game.Begin(T0);
             AskAll(game);
             game.Accuse(null, T0);
@@ -253,12 +258,12 @@ public class SpyTests
     }
 
     [Fact]
-    public void Naming_the_place_during_the_vote_leaves_no_half_made_vote_behind()
+    public void Saying_the_word_during_the_vote_leaves_no_half_made_vote_behind()
     {
         var game = Started();
         AskAll(game);
         game.Vote(Innocents(game)[0], Spy(game), T0);
-        game.Guess(Spy(game), View(game, Innocents(game)[0]).Place!.Id, T0);
+        game.Claim(Spy(game), T0);
         Assert.Empty(View(game).Votes);
     }
 
@@ -281,33 +286,19 @@ public class SpyTests
     [Fact]
     public void A_word_played_before_comes_back_only_when_all_have_been()
     {
-        var words = Decks.SelectMany(d => d.Cards).ToList();
-        var seen = words.Skip(1).ToDictionary(c => c.Id, _ => new CardSeen(1, T0));
-        var game = new SpyGame(People(3), Decks, Defaults, 5, new CardFreshness(seen));
-        Assert.Equal([words[0].Id], game.PlayedCardIds);
+        var seen = Words.Skip(1).ToDictionary(c => c.Id, _ => new CardSeen(1, T0));
+        var game = new SpyGame(People(3), Words, Defaults, 5, new CardFreshness(seen));
+        Assert.Equal([Words[0].Id], game.PlayedCardIds);
     }
 
     [Fact]
-    public void The_whole_list_is_from_the_words_own_deck()
+    public void Only_a_word_everyone_can_read_is_played()
     {
-        for (var seed = 0; seed < 30; seed++)
-        {
-            var game = new SpyGame(People(3), Decks, Defaults, seed);
-            var deck = Decks.Single(d => d.Cards.Any(c => c.Id == game.PlayedCardIds.Single()));
-            Assert.Subset(deck.Cards.Select(c => c.Id).ToHashSet(), View(game).Places.Select(p => p.Id).ToHashSet());
-        }
-    }
-
-    [Fact]
-    public void Only_words_everyone_can_read_are_played_and_a_few_are_not_enough()
-    {
-        Deck Words(int both) => TestData.Deck([
-            .. Enumerable.Range(0, 10).Select(i => TestData.Card($"hy{i}", CardKinds.SpyWord, 1, Lang.Hy)),
-            .. Enumerable.Range(0, both).Select(i => TestData.Card($"both{i}", CardKinds.SpyWord, 1, Lang.Hy, Lang.Ru))]);
+        Card[] cards = [.. Enumerable.Range(0, 10).Select(i => TestData.Card($"hy{i}", CardKinds.SpyWord, 1, Lang.Hy)),
+            TestData.Card("both", CardKinds.SpyWord, 1, Lang.Hy, Lang.Ru)];
         Player[] mixed = [.. People(2), new("ru", "Ru", Lang.Ru)];
-        Assert.Equal(6, new SpyGame(mixed, [Words(6)], Defaults, 1).ForPlayer("ru", Lang.Ru, T0).Places.Length);
-        Assert.Throws<SpyRuleException>(() => new SpyGame(mixed, [Words(5)], Defaults, 1));
-        Assert.Throws<SpyRuleException>(() => new SpyGame(mixed, [], Defaults, 1));
+        Assert.Equal(["both"], new SpyGame(mixed, cards, Defaults, 1).PlayedCardIds);
+        Assert.Throws<SpyRuleException>(() => new SpyGame(mixed, cards[..10], Defaults, 1));
     }
 
     [Fact]

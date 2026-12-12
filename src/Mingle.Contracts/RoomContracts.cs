@@ -333,8 +333,10 @@ public interface IGameHub
     Task AskedSpy();
     /// <summary>Who I think a spy is.</summary>
     Task VoteSpy(string targetId);
-    /// <summary>A spy: this is where we are.</summary>
-    Task GuessSpy(string placeId);
+    /// <summary>A spy: I know the word and say it out loud now.</summary>
+    Task ClaimSpy();
+    /// <summary>Not a spy: whether they said the right word.</summary>
+    Task JudgeSpy(bool right);
     /// <summary>My clock says time is up; the server checks its own.</summary>
     Task TimeUpSpy();
     /// <summary>Host: after the result, on to the next round.</summary>

@@ -10,7 +10,7 @@ namespace Mingle.Client.Services;
 public sealed class SpySession(PlayedCards played)
 {
     private SpySettings settings = new();
-    private ImmutableArray<Deck> decks = [];
+    private ImmutableArray<Card> cards = [];
 
     public ImmutableArray<Player> Players { get; private set; } = [];
     public SpyGame? Game { get; private set; }
@@ -19,7 +19,7 @@ public sealed class SpySession(PlayedCards played)
 
     public void Start(ImmutableArray<Player> players, IEnumerable<Deck> chosen, SpySettings choice)
     {
-        decks = [.. chosen];
+        cards = [.. chosen.SelectMany(d => d.Cards)];
         settings = choice;
         Players = players;
         Restart();
@@ -27,7 +27,7 @@ public sealed class SpySession(PlayedCards played)
 
     public void Restart()
     {
-        var game = Game = new SpyGame(Players, decks, settings, Random.Shared.Next(), played.Freshness);
+        var game = Game = new SpyGame(Players, cards, settings, Random.Shared.Next(), played.Freshness);
         played.Track(() => game.PlayedCardIds);
         Read = 0;
     }

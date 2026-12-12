@@ -1,12 +1,12 @@
 @inject Text T
 
-@* What the last vote or guess brought in «Լրտես»; at the end also the place and the spies. *@
+@* What the last vote or guess brought in «Լրտես»; at the end also the word and the spies. *@
 @if (View.Stage == SpyStage.Ended)
 {
     <EndHero Game="spy" Of="Of" Title="@Title" />
     <section class="card stack-tight">
         <span class="label">@T["Spy_PlaceWas"]</span>
-        <p class="h1">@View.Place?.Name</p>
+        <p class="h1">@View.Word</p>
         <span class="label">@T[View.SpyCount > 1 ? "Spy_SpiesWere" : "Spy_SpyWas"]</span>
         <p class="h1">@string.Join(", ", View.Spies.Select(NameOf))</p>
         @if (View.Outcome == SpyOutcome.Named)
@@ -17,7 +17,7 @@
         {
             <p>@T["Spy_Survived"]</p>
         }
-        else if (View.Guessed is not null)
+        else if (View.SaidWrong)
         {
             <p>@Guess</p>
         }
@@ -50,7 +50,7 @@ else
     /// <summary>On one phone: the game, for its XP.</summary>
     [Parameter] public object? Of { get; set; }
 
-    private string Guess => View.Guessed is { } place ? T["Spy_WrongPlace", place.Name] : T["Spy_NoPlace"];
+    private string Guess => T[View.SaidWrong ? "Spy_WrongPlace" : "Spy_NoPlace"];
 
     private string? Title => View.Outcome switch
     {
