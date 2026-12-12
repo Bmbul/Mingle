@@ -355,6 +355,10 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task TimeUpPieces() => Change((room, me) => room.ActOnPieces(me, g => g.TimeUp(room.Now)));
     public Task NextPieces() => Change((room, me) => room.ActOnPieces(me, g => { if (g.Stage == PieceStage.Result) g.Next(room.Now); }, hostOnly: true));
 
+    public Task ReadyDefuse() => Change((room, me) => room.ActOnDefuse(me, g => g.Ready(me, room.Now)));
+    public Task PressDefuse(int puzzle, int value) => Change((room, me) => room.ActOnDefuse(me, g => g.Press(me, puzzle, value, room.Now)));
+    public Task TimeUpDefuse() => Change((room, me) => room.ActOnDefuse(me, g => g.TimeUp(room.Now)));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

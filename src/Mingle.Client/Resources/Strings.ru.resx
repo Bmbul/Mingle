@@ -1452,4 +1452,80 @@
   <data name="Mafia_CountHands" xml:space="preserve"><value>Называй имена по очереди и записывай, сколько рук поднялось</value></data>
   <data name="Mafia_VoteDone" xml:space="preserve"><value>Закончить голосование</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Кто есть кто</value></data>
+  <data name="Defuse_Game" xml:space="preserve"><value>Режь провод</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>Один видит бомбу, другой — инструкцию</value></data>
+  <data name="Defuse_Line" xml:space="preserve"><value>Для двоих, в одной комнате или по звонку: один телефон — бомба, на другом инструкция. Говорите друг с другом и обезвредьте бомбу, пока есть время. После каждой ошибки часы идут быстрее, а после {0} ошибок бомба взрывается. К следующей бомбе вы меняетесь ролями</value></data>
+  <data name="Defuse_Bombs" xml:space="preserve"><value>Сколько бомб?</value></data>
+  <data name="Defuse_BombOf" xml:space="preserve"><value>Бомба {0}/{1}</value></data>
+  <data name="Defuse_BombNo" xml:space="preserve"><value>Бомба {0}</value></data>
+  <data name="Defuse_HasBomb" xml:space="preserve"><value>Бомба у тебя</value></data>
+  <data name="Defuse_HasManual" xml:space="preserve"><value>Инструкция у тебя</value></data>
+  <data name="Defuse_HasBombText" xml:space="preserve"><value>Рассказывай, что видишь, и делай, что скажут</value></data>
+  <data name="Defuse_HasManualText" xml:space="preserve"><value>Спроси, что на бомбе, найди инструкцию и скажи, что делать</value></data>
+  <data name="Defuse_Hide" xml:space="preserve"><value>Не показывайте друг другу экраны</value></data>
+  <data name="Defuse_ImReady" xml:space="preserve"><value>Готово, начинаем</value></data>
+  <data name="Defuse_WaitReady" xml:space="preserve"><value>Ждём, пока {0} подготовится</value></data>
+  <data name="Defuse_Safe" xml:space="preserve"><value>Бомба обезврежена</value></data>
+  <data name="Defuse_Boom" xml:space="preserve"><value>Бомба взорвалась</value></data>
+  <data name="Defuse_Final" xml:space="preserve"><value>Обезврежено бомб: {0}/{1}</value></data>
+  <data name="Defuse_TimeLeft" xml:space="preserve"><value>Оставалось {0}</value></data>
+  <data name="Defuse_Mistakes" xml:space="preserve"><value>Ошибки: {0}/{1}</value></data>
+  <data name="Defuse_Wrong" xml:space="preserve"><value>Ошибка: часы пошли быстрее</value></data>
+  <data name="Defuse_Wires" xml:space="preserve"><value>Провода</value></data>
+  <data name="Defuse_Faces" xml:space="preserve"><value>Рожицы</value></data>
+  <data name="Defuse_Lights" xml:space="preserve"><value>Огни</value></data>
+  <data name="Defuse_Button" xml:space="preserve"><value>Кнопка</value></data>
+  <data name="Defuse_AboutUs" xml:space="preserve"><value>Про нас</value></data>
+  <data name="Defuse_Maze" xml:space="preserve"><value>Лабиринт</value></data>
+  <data name="Defuse_Switches" xml:space="preserve"><value>Рычажки</value></data>
+  <data name="Defuse_Number" xml:space="preserve"><value>Число</value></data>
+  <data name="Defuse_Difference" xml:space="preserve"><value>Отличие</value></data>
+  <data name="Defuse_Signal" xml:space="preserve"><value>Сигнал</value></data>
+  <data name="Defuse_Words" xml:space="preserve"><value>Слова</value></data>
+  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Договоритесь и оба выберите одного и того же человека</value></data>
+  <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Назови цвета проводов сверху вниз и перережь один</value></data>
+  <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Читай сверху: нужна первая строка, которая подходит</value></data>
+  <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Опиши рожицы и нажми их в правильном порядке</value></data>
+  <data name="Defuse_Faces_Manual" xml:space="preserve"><value>Все четыре рожицы есть только в одном столбце. Нажимать в порядке этого столбца, сверху вниз</value></data>
+  <data name="Defuse_Lights_Bomb" xml:space="preserve"><value>Скажи, какие цвета загораются и в каком порядке, потом нажми то, что скажут</value></data>
+  <data name="Defuse_Lights_Manual" xml:space="preserve"><value>Какой цвет горит → какой нажать</value></data>
+  <data name="Defuse_Button_Bomb" xml:space="preserve"><value>Нажми и держи, скажи, какой цвет загорелся, и отпусти в нужный момент</value></data>
+  <data name="Defuse_Button_Manual" xml:space="preserve"><value>Отпустить, когда последняя цифра на часах:</value></data>
+  <data name="Defuse_Maze_Bomb" xml:space="preserve"><value>Доберись до флажка. Стены видно только на другом телефоне</value></data>
+  <data name="Defuse_Maze_Manual" xml:space="preserve"><value>Спроси, где сейчас игрок и где флажок, и подскажи дорогу</value></data>
+  <data name="Defuse_Switches_Bomb" xml:space="preserve"><value>Назови цвета ламп и у каких есть звезда, потом поставь рычажки</value></data>
+  <data name="Defuse_Switches_Manual" xml:space="preserve"><value>Найди каждую лампу и скажи: вверх или вниз</value></data>
+  <data name="Defuse_Number_Bomb" xml:space="preserve"><value>Назови число и набери ответ</value></data>
+  <data name="Defuse_Number_Manual" xml:space="preserve"><value>Посчитай и скажи ответ</value></data>
+  <data name="Defuse_Difference_Bomb" xml:space="preserve"><value>На другом телефоне та же картинка, но одна фигура другая. Найдите её вместе и нажми</value></data>
+  <data name="Defuse_Difference_Manual" xml:space="preserve"><value>На другом телефоне та же картинка, но одна фигура другая. Сравните и найдите</value></data>
+  <data name="Defuse_Signal_Bomb" xml:space="preserve"><value>Скажи, как мигает лампа по порядку: долго или коротко</value></data>
+  <data name="Defuse_Signal_Manual" xml:space="preserve"><value>Найди такой же сигнал и скажи, какую картинку нажать</value></data>
+  <data name="Defuse_Words_Bomb" xml:space="preserve"><value>Назови слово на экране и нажми то, что скажут</value></data>
+  <data name="Defuse_Words_Manual" xml:space="preserve"><value>Что на экране → что нажать</value></data>
+  <data name="Defuse_If_Count1" xml:space="preserve"><value>Если {0} провод ровно один</value></data>
+  <data name="Defuse_If_Count2" xml:space="preserve"><value>Если {0} цвет есть ровно у двух проводов</value></data>
+  <data name="Defuse_If_Count3" xml:space="preserve"><value>Если {0} цвет есть ровно у трёх проводов</value></data>
+  <data name="Defuse_If_None" xml:space="preserve"><value>Если {0} цвет не встречается</value></data>
+  <data name="Defuse_If_Last" xml:space="preserve"><value>Если последний провод {0}</value></data>
+  <data name="Defuse_If_Else" xml:space="preserve"><value>Если ничего не подошло</value></data>
+  <data name="Defuse_Cut" xml:space="preserve"><value>режь провод номер {0}</value></data>
+  <data name="Defuse_Cut_Last" xml:space="preserve"><value>режь самый последний провод</value></data>
+  <data name="Defuse_Cut_LastOf" xml:space="preserve"><value>режь последний провод этого цвета</value></data>
+  <data name="Defuse_Step1" xml:space="preserve"><value>Если число чётное, раздели на 2, если нечётное — прибавь {0}</value></data>
+  <data name="Defuse_Step2" xml:space="preserve"><value>Если получилось больше {0}, вычти {1}, если нет — прибавь {2}</value></data>
+  <data name="Defuse_Up" xml:space="preserve"><value>вверх</value></data>
+  <data name="Defuse_Down" xml:space="preserve"><value>вниз</value></data>
+  <data name="Defuse_Left" xml:space="preserve"><value>влево</value></data>
+  <data name="Defuse_Right" xml:space="preserve"><value>вправо</value></data>
+  <data name="Defuse_Check" xml:space="preserve"><value>Проверить</value></data>
+  <data name="Defuse_Erase" xml:space="preserve"><value>Стереть</value></data>
+  <data name="Defuse_Hold" xml:space="preserve"><value>Нажми и держи</value></data>
+  <data name="Defuse_Rows" xml:space="preserve"><value>АБВГД</value></data>
+  <data name="Defuse_Color0" xml:space="preserve"><value>красный</value></data>
+  <data name="Defuse_Color1" xml:space="preserve"><value>синий</value></data>
+  <data name="Defuse_Color2" xml:space="preserve"><value>жёлтый</value></data>
+  <data name="Defuse_Color3" xml:space="preserve"><value>зелёный</value></data>
+  <data name="Defuse_Color4" xml:space="preserve"><value>белый</value></data>
+  <data name="Defuse_WordList" xml:space="preserve"><value>Ага|Да|Не-а|Нет|Что?|А?|Подожди|Говори</value></data>
 </root>

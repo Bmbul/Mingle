@@ -115,6 +115,27 @@ public class RoomTests
     }
 
     [Fact]
+    public void Defuse_gives_one_phone_the_bomb_and_the_other_the_instructions_and_ends_with_the_last_bomb()
+    {
+        var (room, ani, arman) = Lobby();
+        room.UpdateSettings(ani.Id, Written with { DeckIds = [], Defuse = new DefuseSettings(1) });
+        Assert.Equal("defuse", room.Settings.GameId());
+        room.Start(ani.Id, [], 1);
+        room.ActOnDefuse(ani.Id, g => g.Ready(ani.Id, room.Now));
+        room.ActOnDefuse(arman.Id, g => g.Ready(arman.Id, room.Now));
+
+        var views = new[] { room.ViewFor(ani.Id), room.ViewFor(arman.Id) };
+        var bomb = views.Single(v => v.Defuse!.HolderId == v.YouId);
+        Assert.All(bomb.Defuse!.Puzzles, p => Assert.Empty(p.Manual));
+        Assert.All(views.Single(v => v != bomb).Defuse!.Puzzles, p => Assert.Empty(p.Shown));
+
+        var wrong = bomb.Defuse.Puzzles.ToList().FindIndex(p => p.Kind is not DefuseKind.Maze);
+        for (var i = 0; i < 3; i++) room.ActOnDefuse(bomb.YouId, g => g.Press(bomb.YouId, wrong, 9999, room.Now.AddSeconds(i)));
+        Assert.Equal(RoomStage.Ended, room.Stage);
+        Assert.False(Winners.Won(room.ViewFor(ani.Id)));
+    }
+
+    [Fact]
     public void Guests_get_new_quiz_questions_in_the_next_game_even_in_another_quiz_game()
     {
         var (room, ani, arman) = Lobby();

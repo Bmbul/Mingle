@@ -56,7 +56,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -79,6 +79,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Pieces is not null ? "pieces"
         : Spy is not null ? "spy"
         : Mafia is not null ? "mafia"
+        : Defuse is not null ? "defuse"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -127,7 +128,8 @@ public sealed record RoomView(
     PieceView? Pieces = null,
     SpyView? Spy = null,
     MafiaView? Mafia = null,
-    XpGain? Xp = null)
+    XpGain? Xp = null,
+    DefuseView? Defuse = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -313,6 +315,14 @@ public interface IGameHub
     Task TimeUpPieces();
     /// <summary>Host: after the result, on to the next round.</summary>
     Task NextPieces();
+
+    // «Կտրիր լարը» (Defuse).
+    /// <summary>I know whether I have the bomb or the instructions.</summary>
+    Task ReadyDefuse();
+    /// <summary>One press on a puzzle; <see cref="DefuseKind"/> says what the value is.</summary>
+    Task PressDefuse(int puzzle, int value);
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpDefuse();
 
     // «Լրտես» (Spy).
     /// <summary>I have read my card.</summary>

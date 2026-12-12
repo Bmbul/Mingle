@@ -273,7 +273,7 @@
         <p class="muted small">@HowToPlayLine</p>
     }
 
-    @if (!PicksInLobby && !stories && !tunnelsGame && !piecesGame && !spyGame && !mafiaGame)
+    @if (!PicksInLobby && !stories && !tunnelsGame && !piecesGame && !defuseGame && !spyGame && !mafiaGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_Decks"]</h2>
@@ -375,6 +375,19 @@
             {
                 var c = count;
                 <button class="chip @(aliasTarget == c ? "on" : "")" aria-pressed="@(aliasTarget == c ? "true" : "false")" @onclick="() => aliasTarget = c">@c</button>
+            }
+        </div>
+    </section>
+    }
+    @if (defuseGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Defuse_Bombs"]</h2>
+        <div class="chips">
+            @foreach (var count in cfg.DefuseBombs.Options)
+            {
+                var c = count;
+                <button class="chip @(defuseBombs == c ? "on" : "")" aria-pressed="@(defuseBombs == c ? "true" : "false")" @onclick="() => defuseBombs = c">@c</button>
             }
         </div>
     </section>
@@ -512,7 +525,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame && !piecesGame && !spyGame && !mafiaGame && !aliasGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame && !piecesGame && !defuseGame && !spyGame && !mafiaGame && !aliasGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -665,6 +678,8 @@
     private int tunnelRooms = 8;
     /// <summary>«Կտորներ»: teams put together a puzzle whose pieces are on different phones; no cards.</summary>
     private bool piecesGame => game == "pieces";
+    /// <summary>«Կտրիր լարը»: one phone is the bomb, the other the instructions; no decks to pick.</summary>
+    private bool defuseGame => game == "defuse";
     /// <summary>«Լրտես»: one or two do not know the place everyone talks about; no cards.</summary>
     private bool spyGame => game == "spy";
     private bool spyTwists = true;
@@ -675,6 +690,7 @@
     private bool aliasGame => game == "alias";
     private int aliasTarget = 30;
     private int pieceRounds = 6;
+    private int defuseBombs = 3;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -704,7 +720,7 @@
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
            ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
-           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("pieces", "puzzle", "Pieces_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("pieces", "puzzle", "Pieces_Game"), ("defuse", "timer", "Defuse_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -775,7 +791,7 @@
         if (Chosen is { } asked && !can.Game(asked.Id)) { Nav.NavigateTo(BackTo, replace: true); return; }
         (cardCount, oddRounds, matchRounds, higherTraits) = (cfg.QuestionsCards.Default, cfg.OddRounds.Default, cfg.MatchRounds.Default, cfg.HigherTraits.Default);
         (mirrorLaps, auctionLots, closestCards) = (cfg.MirrorLaps.Default, cfg.AuctionLots.Default, cfg.ClosestCards.Default);
-        (mapTurns, sabotageRounds, tunnelRooms, pieceRounds) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default);
+        (mapTurns, sabotageRounds, tunnelRooms, pieceRounds, defuseBombs) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default, cfg.DefuseBombs.Default);
         (aliasTarget, mafiaSpeech) = (cfg.AliasTargets.Default, cfg.MafiaSpeech.Default);
 
         if (Session.LastSetup is { } last)
@@ -852,6 +868,7 @@
             else if (sabotageGame) parts.Add(T["Sabotage_Line"]);
             else if (tunnelsGame) parts.Add(T["Tunnels_Line"]);
             else if (piecesGame) parts.Add(T["Pieces_Line"]);
+            else if (defuseGame) parts.Add(T["Defuse_Line", cfg.Defuse.Mistakes]);
             else if (spyGame) parts.Add(T["Spy_Line", cfg.Spy.Rounds, cfg.Spy.BigGroup, cfg.Spy.BigRounds]);
             else if (mafiaGame) parts.Add(T[Online ? "Mafia_OnlineLine" : "Mafia_Line"]);
             else if (aliasGame) parts.Add(T[cfg.Alias.SkipCost > 0 ? "Alias_Line" : "Alias_LineFree", cfg.Alias.Seconds]);
@@ -893,14 +910,14 @@
 
     private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame ? AliasGame.MinPlayers : Game.MinPlayers;
 
-    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || piecesGame || spyGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
+    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || piecesGame || defuseGame || spyGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
     private string Summary =>
         loading ? T["Setup_Loading"]
         : loadFailed ? T["Setup_LoadFailed"]
         : createError is not null ? createError
         : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : mafiaGame ? T["Setup_NeedSix"] : aliasGame ? T["Setup_NeedFour"] : handoff || whoseFact || oddGame || spyGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
-        : stories || tunnelsGame || piecesGame || spyGame || mafiaGame ? ""
+        : stories || tunnelsGame || piecesGame || defuseGame || spyGame || mafiaGame ? ""
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
         : MatchingCards == 0 ? T["Setup_NoCards"]
@@ -1018,7 +1035,7 @@
                 sabotageGame ? new SabotageSettings(sabotageRounds) : null,
                 tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple,
                 piecesGame ? new PieceSettings(pieceRounds) : null, spyGame ? new SpySettings(WithTwists: spyTwists) : null,
-                mafiaGame ? new MafiaSettings(mafiaSpeech) : null);
+                mafiaGame ? new MafiaSettings(mafiaSpeech) : null, defuseGame ? new DefuseSettings(defuseBombs) : null);
             if (ForRoom)
             {
                 await Rooms.RejoinSaved(RoomCode!); // the phone may have reloaded this page

@@ -1441,4 +1441,80 @@
   <data name="Mafia_CountHands" xml:space="preserve"><value>Call the names one by one and enter how many hands went up</value></data>
   <data name="Mafia_VoteDone" xml:space="preserve"><value>End the vote</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Who is who</value></data>
+  <data name="Defuse_Game" xml:space="preserve"><value>Cut the wire</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>One sees the bomb, the other the instructions</value></data>
+  <data name="Defuse_Line" xml:space="preserve"><value>For two, in the same room or on a call: one phone is the bomb, the other has the instructions. Talk to each other and defuse it in time. Every mistake speeds up the clock, and {0} mistakes blow the bomb up. You swap roles for the next bomb</value></data>
+  <data name="Defuse_Bombs" xml:space="preserve"><value>How many bombs?</value></data>
+  <data name="Defuse_BombOf" xml:space="preserve"><value>Bomb {0}/{1}</value></data>
+  <data name="Defuse_BombNo" xml:space="preserve"><value>Bomb {0}</value></data>
+  <data name="Defuse_HasBomb" xml:space="preserve"><value>You have the bomb</value></data>
+  <data name="Defuse_HasManual" xml:space="preserve"><value>You have the instructions</value></data>
+  <data name="Defuse_HasBombText" xml:space="preserve"><value>Say what you see, and do what you are told</value></data>
+  <data name="Defuse_HasManualText" xml:space="preserve"><value>Ask what is on the bomb, find the instructions and say what to do</value></data>
+  <data name="Defuse_Hide" xml:space="preserve"><value>Don't show each other your screens</value></data>
+  <data name="Defuse_ImReady" xml:space="preserve"><value>I'm ready</value></data>
+  <data name="Defuse_WaitReady" xml:space="preserve"><value>Waiting for {0} to be ready</value></data>
+  <data name="Defuse_Safe" xml:space="preserve"><value>The bomb is defused</value></data>
+  <data name="Defuse_Boom" xml:space="preserve"><value>The bomb exploded</value></data>
+  <data name="Defuse_Final" xml:space="preserve"><value>Bombs defused: {0}/{1}</value></data>
+  <data name="Defuse_TimeLeft" xml:space="preserve"><value>{0} left</value></data>
+  <data name="Defuse_Mistakes" xml:space="preserve"><value>Mistakes: {0}/{1}</value></data>
+  <data name="Defuse_Wrong" xml:space="preserve"><value>Wrong: the clock sped up</value></data>
+  <data name="Defuse_Wires" xml:space="preserve"><value>Wires</value></data>
+  <data name="Defuse_Faces" xml:space="preserve"><value>Faces</value></data>
+  <data name="Defuse_Lights" xml:space="preserve"><value>Lights</value></data>
+  <data name="Defuse_Button" xml:space="preserve"><value>The button</value></data>
+  <data name="Defuse_AboutUs" xml:space="preserve"><value>About us</value></data>
+  <data name="Defuse_Maze" xml:space="preserve"><value>Maze</value></data>
+  <data name="Defuse_Switches" xml:space="preserve"><value>Switches</value></data>
+  <data name="Defuse_Number" xml:space="preserve"><value>Number</value></data>
+  <data name="Defuse_Difference" xml:space="preserve"><value>Difference</value></data>
+  <data name="Defuse_Signal" xml:space="preserve"><value>Signal</value></data>
+  <data name="Defuse_Words" xml:space="preserve"><value>Words</value></data>
+  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Talk it over, then both pick the same person</value></data>
+  <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Say the wires' colours from top to bottom, then cut one</value></data>
+  <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Read from the top: use the first line that is true</value></data>
+  <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Describe the faces and tap them in the right order</value></data>
+  <data name="Defuse_Faces_Manual" xml:space="preserve"><value>Only one column has all four faces. Tap them in that column's order, top to bottom</value></data>
+  <data name="Defuse_Lights_Bomb" xml:space="preserve"><value>Say which colours flash and in what order, then press what you are told</value></data>
+  <data name="Defuse_Lights_Manual" xml:space="preserve"><value>Which colour flashes → which to press</value></data>
+  <data name="Defuse_Button_Bomb" xml:space="preserve"><value>Hold it, say which colour lights up, and let go at the right moment</value></data>
+  <data name="Defuse_Button_Manual" xml:space="preserve"><value>Let go when the last digit on the clock is:</value></data>
+  <data name="Defuse_Maze_Bomb" xml:space="preserve"><value>Get to the flag. You can't see the walls, only the other phone can</value></data>
+  <data name="Defuse_Maze_Manual" xml:space="preserve"><value>Ask where they are and where the flag is, then say the way</value></data>
+  <data name="Defuse_Switches_Bomb" xml:space="preserve"><value>Say the lamps' colours and which have a star, then set the switches</value></data>
+  <data name="Defuse_Switches_Manual" xml:space="preserve"><value>Find each lamp and say: up or down</value></data>
+  <data name="Defuse_Number_Bomb" xml:space="preserve"><value>Say the number and enter the answer</value></data>
+  <data name="Defuse_Number_Manual" xml:space="preserve"><value>Work it out and say the answer</value></data>
+  <data name="Defuse_Difference_Bomb" xml:space="preserve"><value>The other phone has the same picture with one shape changed. Find it together and tap it</value></data>
+  <data name="Defuse_Difference_Manual" xml:space="preserve"><value>The other phone has the same picture with one shape changed. Compare and find it</value></data>
+  <data name="Defuse_Signal_Bomb" xml:space="preserve"><value>Say how the lamp blinks, in order: long or short</value></data>
+  <data name="Defuse_Signal_Manual" xml:space="preserve"><value>Find the same signal and say which picture to press</value></data>
+  <data name="Defuse_Words_Bomb" xml:space="preserve"><value>Say the word on the screen and press the one you are told</value></data>
+  <data name="Defuse_Words_Manual" xml:space="preserve"><value>What the screen says → what to press</value></data>
+  <data name="Defuse_If_Count1" xml:space="preserve"><value>If there is exactly one {0} wire</value></data>
+  <data name="Defuse_If_Count2" xml:space="preserve"><value>If there are exactly two {0} wires</value></data>
+  <data name="Defuse_If_Count3" xml:space="preserve"><value>If there are exactly three {0} wires</value></data>
+  <data name="Defuse_If_None" xml:space="preserve"><value>If there is no {0} wire</value></data>
+  <data name="Defuse_If_Last" xml:space="preserve"><value>If the last wire is {0}</value></data>
+  <data name="Defuse_If_Else" xml:space="preserve"><value>If none of these fit</value></data>
+  <data name="Defuse_Cut" xml:space="preserve"><value>cut wire number {0}</value></data>
+  <data name="Defuse_Cut_Last" xml:space="preserve"><value>cut the very last wire</value></data>
+  <data name="Defuse_Cut_LastOf" xml:space="preserve"><value>cut the last {0} wire</value></data>
+  <data name="Defuse_Step1" xml:space="preserve"><value>If the number is even, halve it; if it is odd, add {0}</value></data>
+  <data name="Defuse_Step2" xml:space="preserve"><value>If you now have more than {0}, take away {1}; if not, add {2}</value></data>
+  <data name="Defuse_Up" xml:space="preserve"><value>up</value></data>
+  <data name="Defuse_Down" xml:space="preserve"><value>down</value></data>
+  <data name="Defuse_Left" xml:space="preserve"><value>left</value></data>
+  <data name="Defuse_Right" xml:space="preserve"><value>right</value></data>
+  <data name="Defuse_Check" xml:space="preserve"><value>Check</value></data>
+  <data name="Defuse_Erase" xml:space="preserve"><value>Clear</value></data>
+  <data name="Defuse_Hold" xml:space="preserve"><value>Press and hold</value></data>
+  <data name="Defuse_Rows" xml:space="preserve"><value>ABCDE</value></data>
+  <data name="Defuse_Color0" xml:space="preserve"><value>red</value></data>
+  <data name="Defuse_Color1" xml:space="preserve"><value>blue</value></data>
+  <data name="Defuse_Color2" xml:space="preserve"><value>yellow</value></data>
+  <data name="Defuse_Color3" xml:space="preserve"><value>green</value></data>
+  <data name="Defuse_Color4" xml:space="preserve"><value>white</value></data>
+  <data name="Defuse_WordList" xml:space="preserve"><value>Yeah|Yes|Nope|No|What?|Huh?|Wait|Say it</value></data>
 </root>

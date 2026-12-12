@@ -175,6 +175,14 @@
                 c => c.Pieces.Seconds, (c, v) => c with { Pieces = c.Pieces with { Seconds = v } }),
             new Number("pieceAny", "Last seconds when anyone can answer", "Before that only the captain answers.",
                 c => c.Pieces.AnyoneSeconds, (c, v) => c with { Pieces = c.Pieces with { AnyoneSeconds = v } })]),
+        ("Defuse the bomb", [
+            new Choice("defuse", "Number of bombs", c => c.DefuseBombs, (c, v) => c with { DefuseBombs = v }),
+            new Number("defuseSec", "Seconds for the first bomb", "It has 3 puzzles. The second bomb has 4, the next ones 5.",
+                c => c.Defuse.Seconds, (c, v) => c with { Defuse = c.Defuse with { Seconds = v } }),
+            new Number("defuseMore", "Extra seconds for every further puzzle", "On top of the first bomb's time.",
+                c => c.Defuse.MoreSeconds, (c, v) => c with { Defuse = c.Defuse with { MoreSeconds = v } }),
+            new Number("defuseMiss", "The mistake that blows it up", "3 means two mistakes are forgiven. Every mistake also makes the clock faster.",
+                c => c.Defuse.Mistakes, (c, v) => c with { Defuse = c.Defuse with { Mistakes = v } })]),
         ("Alias", [
             new Choice("alias", "Points to win", c => c.AliasTargets, (c, v) => c with { AliasTargets = v }),
             new Number("aliasSec", "Seconds per turn", "To explain as many words as possible.",

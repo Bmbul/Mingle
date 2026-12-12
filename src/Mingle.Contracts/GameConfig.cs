@@ -107,6 +107,7 @@ public sealed record GameConfig
     public CountChoice SabotageRounds { get; set; } = new([8, 10, 12], 10);
     public CountChoice TunnelRooms { get; set; } = new([6, 8, 10], 8);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
+    public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     /// <summary>Alias: points to win.</summary>
     public CountChoice AliasTargets { get; set; } = new([20, 30, 50], 30);
     /// <summary>Mafia: seconds for a speech.</summary>
@@ -117,6 +118,7 @@ public sealed record GameConfig
     public SabotageSettings Sabotage { get; set; } = new(Prices: new());
     public TunnelSettings Tunnels { get; set; } = new();
     public PieceSettings Pieces { get; set; } = new();
+    public DefuseSettings Defuse { get; set; } = new();
     public SpySettings Spy { get; set; } = new(Twists: new());
     public AliasSettings Alias { get; set; } = new();
     public MafiaSettings Mafia { get; set; } = new();
@@ -128,6 +130,7 @@ public sealed record GameConfig
         Sabotage = room.Sabotage is { } sabotage ? Sabotage with { Rounds = sabotage.Rounds } : null,
         Tunnels = room.Tunnels is { } tunnels ? Tunnels with { Rooms = tunnels.Rooms } : null,
         Pieces = room.Pieces is { } pieces ? Pieces with { Rounds = pieces.Rounds } : null,
+        Defuse = room.Defuse is { } defuse ? Defuse with { Bombs = defuse.Bombs } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
     };
@@ -187,6 +190,10 @@ public sealed record GameConfig
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),
+            .. Choice("Defuse bombs", DefuseBombs, 1, 10),
+            .. Range("Defuse: seconds for the first bomb", Defuse.Seconds, 30, 900),
+            .. Range("Defuse: seconds for every further puzzle", Defuse.MoreSeconds, 0, 300),
+            .. Range("Defuse: the mistake that blows it up", Defuse.Mistakes, 1, 5),
             .. Range("Spy: rounds", Spy.Rounds, 1, 10),
             .. Range("Spy: players for two spies", Spy.BigGroup, 5, 20),
             .. Range("Spy: rounds with two spies", Spy.BigRounds, 1, 10),

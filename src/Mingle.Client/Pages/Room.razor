@@ -222,7 +222,7 @@ else if (room.Stage == RoomStage.Lobby)
             var noTopics = room.Settings.Source == DeckSource.Topics && room.Players.All(p => !p.PickedTopics);
             var tooFew = room.Players.Length < MinPlayers(room);
             // The couple games are for exactly two.
-            var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null) && room.Players.Length > 2;
+            var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null || room.Settings.Defuse is not null) && room.Players.Length > 2;
             <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 4 ? T["Lobby_NeedSix"] : MinPlayers(room) > 3 ? T["Lobby_NeedFour"] : MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
             <button class="btn" disabled="@(tooFew || tooMany || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
         }
@@ -266,6 +266,10 @@ else if (room.Spy is { } spyView)
 else if (room.Mafia is { } mafiaView)
 {
     <MafiaRoom Room="room" Game="mafiaView" OnHome="LeaveRoom" />
+}
+else if (room.Defuse is { } defuseView)
+{
+    <DefuseRoom Room="room" Game="defuseView" OnHome="LeaveRoom" />
 }
 else if (room.Pieces is { } pieceView)
 {

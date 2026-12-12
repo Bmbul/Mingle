@@ -83,6 +83,13 @@
                     osc.start(); osc.stop(ctx.currentTime + 0.25);
                 } catch (e) { }
             },
+            // Keeps the screen on while someone reads without touching it; the phone drops it when the page is hidden.
+            awake: async function (on) {
+                try {
+                    if (!on) { if (this.lock) await this.lock.release(); this.lock = null; }
+                    else if (navigator.wakeLock && (!this.lock || this.lock.released)) this.lock = await navigator.wakeLock.request('screen');
+                } catch (e) { }
+            },
             // Opens the phone's share sheet, or copies the link where there is none.
             share: async function (url, title) {
                 try {

@@ -1,0 +1,26 @@
+@* One of the 27 odd faces: hair, eyes and a mouth, three of each, drawn so that two people can describe them. *@
+<svg class="defuse-face" viewBox="0 0 48 52" aria-hidden="true">
+    @switch (Id / 9)
+    {
+        case 0: <path d="M14 18L10 4l8 8 6-10 6 10 8-8-4 14z" fill="currentColor" /> break;
+        case 1: <path d="M18 16L13 6M30 16l5-10" /><circle cx="12" cy="5" r="3.5" fill="currentColor" /><circle cx="36" cy="5" r="3.5" fill="currentColor" /> break;
+        default: <path d="M24 14c-9-2-9-11-1-11 6 0 6 7 1 7" /> break;
+    }
+    <circle cx="24" cy="32" r="17" />
+    @switch (Id / 3 % 3)
+    {
+        case 0: <circle cx="24" cy="27" r="6" /><circle cx="24" cy="27" r="2" fill="currentColor" /> break;
+        case 1: <path d="M14 24l6 6M20 24l-6 6M28 24l6 6M34 24l-6 6" /> break;
+        default: <circle cx="15" cy="28" r="2.500" fill="currentColor" /><circle cx="24" cy="23" r="2.500" fill="currentColor" /><circle cx="33" cy="28" r="2.500" fill="currentColor" /> break;
+    }
+    @switch (Id % 3)
+    {
+        case 0: <path d="M15 37q9 9 18 0" /> break;
+        case 1: <path d="M15 38h18M24 38v4a3.500 3.500 0 0 0 7 0v-4" /> break;
+        default: <path d="M14 40l4-4 4 4 4-4 4 4 4-4" /> break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public int Id { get; set; }
+}

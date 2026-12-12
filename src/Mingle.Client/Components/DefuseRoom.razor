@@ -1,0 +1,509 @@
+@using System.Collections.Immutable
+@implements IAsyncDisposable
+@inject Text T
+@inject RoomClient Rooms
+@inject IJSRuntime JS
+
+@* «Կտրիր լարը» in an online room for two: this phone is either the bomb or its instructions. *@
+@{
+    var view = Game;
+    var holder = view.HolderId == Room.YouId;
+}
+
+@if (view.Stage == DefuseStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="defuse" Title="@(T["Defuse_Final", view.Played.Count(b => b.Defused), view.Bombs])" />
+        @for (var i = 0; i < view.Played.Length; i++)
+        {
+            var bomb = view.Played[i];
+            <div class="card defuse-played">
+                <span class="h2">@(bomb.Defused ? "✅" : "💥") @T["Defuse_BombNo", i + 1]</span>
+                <span class="muted">@(bomb.Defused ? T["Defuse_TimeLeft", Clock(bomb.SecondsLeft)] : T["Defuse_Boom"])</span>
+            </div>
+        }
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Defuse_BombOf", view.Bomb, view.Bombs]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @if (view.Stage == DefuseStage.Ready)
+    {
+        var waiting = view.ReadyIds.Contains(Room.YouId);
+        <main class="main defuse-ready">
+            @if (view.Played.LastOrDefault() is { } last)
+            {
+                <p class="defuse-last @(last.Defused ? "good" : "bad")" role="status">
+                    @(last.Defused ? "✅ " + T["Defuse_Safe"] : "💥 " + T["Defuse_Boom"])
+                    @if (last.Defused)
+                    {
+                        <span>@T["Defuse_TimeLeft", Clock(last.SecondsLeft)]</span>
+                    }
+                </p>
+            }
+            <span class="defuse-role" aria-hidden="true">@(holder ? "💣" : "📖")</span>
+            <h1 class="h1 center">@T[holder ? "Defuse_HasBomb" : "Defuse_HasManual"]</h1>
+            <p class="center">@T[holder ? "Defuse_HasBombText" : "Defuse_HasManualText"]</p>
+            <p class="muted center">@T["Defuse_Hide"]</p>
+        </main>
+        <footer class="foot">
+            @if (waiting)
+            {
+                <p class="muted center" role="status">@T["Defuse_WaitReady", NameOf(view.PlayerIds.First(id => id != Room.YouId))]</p>
+            }
+            else
+            {
+                <button class="btn" @onclick="Rooms.ReadyDefuse">@T["Defuse_ImReady"]</button>
+            }
+        </footer>
+    }
+    else if (view.Puzzles.Length > 0)
+    {
+        var p = view.Puzzles[at];
+        var both = p.Kind == DefuseKind.AboutUs;
+        <main class="main defuse @(wrong ? "wrong" : "")">
+            <div class="defuse-clock @(SecondsLeft <= 30 ? "low" : "")">
+                <span aria-live="off">@Clock(SecondsLeft)</span>
+                <span class="defuse-miss" role="img" aria-label="@T["Defuse_Mistakes", view.Mistakes, view.MaxMistakes]">
+                    @for (var i = 0; i < view.MaxMistakes; i++)
+                    {
+                        <i class="@(i < view.Mistakes ? "on" : "")">✕</i>
+                    }
+                </span>
+            </div>
+            <div class="defuse-tabs" role="tablist">
+                @for (var i = 0; i < view.Puzzles.Length; i++)
+                {
+                    var tab = i;
+                    var solved = view.Puzzles[i].Solved;
+                    <button type="button" role="tab" class="defuse-tab @(at == tab ? "on" : "") @(solved ? "done" : "")" aria-selected="@(at == tab ? "true" : "false")"
+                            aria-label="@T[$"Defuse_{view.Puzzles[i].Kind}"]" disabled="@solved" @onclick="() => Open(tab)">@(solved ? "✓" : Sign(view.Puzzles[i].Kind))</button>
+                }
+            </div>
+            <section class="defuse-case @(holder ? "" : "paper")">
+                <h1 class="h2">@T[$"Defuse_{p.Kind}"]</h1>
+                <p class="defuse-hint">@T[both ? "Defuse_AboutUs_Both" : $"Defuse_{p.Kind}_{(holder ? "Bomb" : "Manual")}"]</p>
+                @if (both) { @AboutUs(p) }
+                else if (holder) { @BombSide(p) }
+                else { @ManualSide(p) }
+            </section>
+            <p class="defuse-wrong" role="status">@(wrong ? T["Defuse_Wrong"] : "")</p>
+        </main>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public DefuseView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private const int TickMs = 250;
+    /// <summary>The pictures of the signal puzzle, in the order the server numbers them.</summary>
+    private static readonly string[] Pictures = ["☀️", "🌙", "🔥", "🍀", "❄️", "🎈"];
+    private static readonly string[] ShapeSigns = ["●", "○", "■", "□", "▲", "△", "★", "☆"];
+    /// <summary>Each colour has a sign too, for those who see colours differently.</summary>
+    private static readonly string[] ColorSigns = ["●", "■", "▲", "◆", "✚"];
+
+    private DefuseView? seen;
+    private bool confirmEnd, holding, wrong, sending;
+    private int at;
+    private int ticks;
+    private string typed = "";
+    private bool[] switches = new bool[5];
+    private DateTime since, wrongUntil, lastTimeUp;
+    private Timer? ticker;
+
+    private int SecondsLeft => (int)Math.Ceiling(Math.Max(0, Game.SecondsLeft - (DateTime.UtcNow - since).TotalSeconds * Game.Speed));
+
+    private static string Clock(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    private static string Sign(DefuseKind kind) => kind switch
+    {
+        DefuseKind.Wires => "✂️", DefuseKind.Faces => "👽", DefuseKind.Lights => "🚦", DefuseKind.Button => "🔴", DefuseKind.AboutUs => "💞",
+        DefuseKind.Maze => "🧭", DefuseKind.Switches => "🎚️", DefuseKind.Number => "🔢", DefuseKind.Difference => "🔍", DefuseKind.Signal => "📡", _ => "💬",
+    };
+
+    protected override void OnInitialized() => ticker = new Timer(_ => InvokeAsync(Tick), null, TickMs, TickMs);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The page renders again without a new view too; only a new one restarts the clock.
+        if (ReferenceEquals(seen, Game)) return;
+        var (before, now) = (seen, Game);
+        seen = now;
+        since = DateTime.UtcNow;
+        if (now.Stage != DefuseStage.Defusing || before?.Stage != now.Stage || before.Bomb != now.Bomb)
+        {
+            (at, wrong) = (0, false);
+            Clear();
+        }
+        // This one is done: both phones move on to the same next one.
+        if (now.Puzzles.Length > 0 && now.Puzzles[at].Solved) Open(Math.Max(0, now.Puzzles.ToList().FindIndex(p => !p.Solved)));
+        await KeepAwake(now.Stage != DefuseStage.Ended);
+        if (before is null) return;
+        var slipped = now.Stage == DefuseStage.Defusing && now.Mistakes > before.Mistakes && before.Stage == now.Stage;
+        if (slipped) (wrong, wrongUntil, typed) = (true, DateTime.UtcNow.AddSeconds(2), "");
+        if (slipped || now.Played.Length > before.Played.Length && !now.Played[^1].Defused) await JS.InvokeVoidAsync("mingle.buzz");
+    }
+
+    private void Open(int puzzle)
+    {
+        at = puzzle;
+        Clear();
+    }
+
+    private void Clear() => (typed, holding, switches, ticks) = ("", false, new bool[5], 0);
+
+    private async Task Tick()
+    {
+        if (Game.Stage != DefuseStage.Defusing) return;
+        ticks++;
+        if (wrong && DateTime.UtcNow > wrongUntil) wrong = false;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpDefuse();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        ticker?.Dispose();
+        await KeepAwake(false);
+    }
+
+    private async Task KeepAwake(bool on)
+    {
+        // Right after an update a phone can still have the old page, without this function; the game goes on without it.
+        try { await JS.InvokeVoidAsync("mingle.awake", on); }
+        catch (JSException) { }
+    }
+
+    private async Task Press(int value)
+    {
+        if (sending) return;
+        sending = true;
+        try { await Rooms.PressDefuse(at, value); }
+        finally { sending = false; }
+    }
+
+    private async Task LetGo()
+    {
+        if (!holding) return;
+        holding = false;
+        await Press(SecondsLeft);
+    }
+
+    private void Type(int digit)
+    {
+        if (typed.Length < 3) typed += digit;
+    }
+
+    /// <summary>The place in a list of blinks that is on now, or −1 in the dark: each is on for its ticks, then one off, and a pause at the end.</summary>
+    private int Blink(IReadOnlyList<int> onFor)
+    {
+        const int off = 2, pause = 5;
+        var now = ticks % (onFor.Sum() + onFor.Count * off + pause);
+        for (var i = 0; i < onFor.Count; i++)
+        {
+            if (now < onFor[i]) return i;
+            now -= onFor[i] + off;
+            if (now < 0) return -1;
+        }
+        return -1;
+    }
+
+    private string Color(int color) => T[$"Defuse_Color{color}"];
+    private string[] WordList => T["Defuse_WordList"].Split('|');
+
+    private RenderFragment Lamp(int color) => @<span class="defuse-lamp c@(color)" role="img" aria-label="@Color(color)">@ColorSigns[color]</span>;
+
+    private RenderFragment Progress(int done, int of) => __builder =>
+    {
+        <div class="defuse-progress" role="img" aria-label="@($"{done}/{of}")">
+            @for (var i = 0; i < of; i++)
+            {
+                <i class="@(i < done ? "on" : "")"></i>
+            }
+        </div>
+    };
+
+    private RenderFragment AboutUs(DefusePuzzle p) => __builder =>
+    {
+        <p class="defuse-question">@p.Question</p>
+        <div class="defuse-two">
+            @for (var i = 0; i < Game.PlayerIds.Length; i++)
+            {
+                var who = i;
+                <button type="button" class="btn2 @(picked == who && p.PickedIds.Contains(Room.YouId) ? "on" : "")" @onclick="() => PickWho(who)">@NameOf(Game.PlayerIds[who])</button>
+            }
+        </div>
+        <p class="defuse-hint center" role="status">
+            @(p.PickedIds.FirstOrDefault(id => id != Room.YouId) is { } other ? T["MeYou_PartnerPicked", NameOf(other)] : "")
+        </p>
+    };
+
+    private int picked;
+    private Task PickWho(int who)
+    {
+        picked = who;
+        return Press(who);
+    }
+
+    private RenderFragment BombSide(DefusePuzzle p) => __builder =>
+    {
+        switch (p.Kind)
+        {
+            case DefuseKind.Wires:
+                <div class="defuse-wires">
+                    @for (var i = 0; i < p.Shown.Length; i++)
+                    {
+                        var wire = i;
+                        <button type="button" class="defuse-wire c@(p.Shown[i])" aria-label="@($"{i + 1}, {Color(p.Shown[i])}")" @onclick="() => Press(wire)">
+                            <b>@(i + 1)</b><i></i>@Lamp(p.Shown[i])<i></i><span aria-hidden="true">✂️</span>
+                        </button>
+                    }
+                </div>
+                break;
+            case DefuseKind.Faces:
+                <div class="defuse-two">
+                    @for (var i = 0; i < p.Shown.Length; i++)
+                    {
+                        var face = i;
+                        <button type="button" class="defuse-key" aria-label="@(i + 1)" @onclick="() => Press(face)"><DefuseFace Id="p.Shown[i]" /></button>
+                    }
+                </div>
+                @Progress(p.Done, p.Shown.Length)
+                break;
+            case DefuseKind.Lights:
+                var lit = Blink([.. p.Shown.Select(_ => 2)]);
+                <div class="defuse-two">
+                    @for (var i = 0; i < DefuseGame.LampColors; i++)
+                    {
+                        var color = i;
+                        <button type="button" class="defuse-pad c@(i) @(lit >= 0 && p.Shown[lit] == i ? "lit" : "")" aria-label="@Color(i)" @onclick="() => Press(color)">@ColorSigns[i]</button>
+                    }
+                </div>
+                @Progress(p.Done, p.Shown.Length)
+                break;
+            case DefuseKind.Button:
+                <div class="defuse-hold">
+                    <button type="button" class="defuse-big @(holding ? "down" : "")" @onpointerdown="() => holding = true" @onpointerup="LetGo" @onpointercancel="() => holding = false"
+                            @onpointerleave="() => holding = false" @oncontextmenu:preventDefault="true" @oncontextmenu="() => { }"
+                            @onkeydown="@(e => { if (e.Key is " " or "Enter") holding = true; })" @onkeyup="LetGo">@T["Defuse_Hold"]</button>
+                    <span class="defuse-strip @(holding ? $"c{p.Shown[0]} lit" : "")" role="status" aria-label="@(holding ? Color(p.Shown[0]) : "")">@(holding ? ColorSigns[p.Shown[0]] : "")</span>
+                </div>
+                break;
+            case DefuseKind.Maze:
+                @MazeGrid(p.Place, p.Shown[0], null)
+                <div class="defuse-arrows">
+                    <button type="button" class="btn2 up" aria-label="@T["Defuse_Up"]" @onclick="() => Press(0)">▲</button>
+                    <button type="button" class="btn2 left" aria-label="@T["Defuse_Left"]" @onclick="() => Press(3)">◀&#xFE0E;</button>
+                    <button type="button" class="btn2 down" aria-label="@T["Defuse_Down"]" @onclick="() => Press(2)">▼</button>
+                    <button type="button" class="btn2 right" aria-label="@T["Defuse_Right"]" @onclick="() => Press(1)">▶&#xFE0E;</button>
+                </div>
+                break;
+            case DefuseKind.Switches:
+                <div class="defuse-switches">
+                    @for (var i = 0; i < p.Shown.Length; i++)
+                    {
+                        var s = i;
+                        <button type="button" role="switch" class="defuse-switch @(switches[i] ? "up" : "")" aria-checked="@(switches[i] ? "true" : "false")"
+                                aria-label="@($"{Color(p.Shown[i] / 2)}{(p.Shown[i] % 2 == 1 ? ", ★" : "")}")" @onclick="() => switches[s] = !switches[s]">
+                            @Lamp(p.Shown[i] / 2)<span class="defuse-star">@(p.Shown[i] % 2 == 1 ? "★" : "")</span><i></i>
+                        </button>
+                    }
+                </div>
+                <button type="button" class="btn" @onclick="() => Press(switches.Select((up, i) => up ? 1 << i : 0).Sum())">@T["Defuse_Check"]</button>
+                break;
+            case DefuseKind.Number:
+                <p class="defuse-number">@p.Shown[0]</p>
+                <output class="defuse-typed">@(typed.Length > 0 ? typed : "–")</output>
+                <div class="defuse-keypad">
+                    @foreach (var digit in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 })
+                    {
+                        <button type="button" class="btn2" @onclick="() => Type(digit)">@digit</button>
+                    }
+                    <button type="button" class="btn2" aria-label="@T["Defuse_Erase"]" @onclick="@(() => typed = "")">✕</button>
+                    <button type="button" class="btn2" @onclick="() => Type(0)">0</button>
+                    <button type="button" class="btn" aria-label="@T["Defuse_Check"]" disabled="@(typed.Length == 0)" @onclick="() => Press(int.Parse(typed))">✓</button>
+                </div>
+                break;
+            case DefuseKind.Difference:
+                @ShapeGrid(p.Shown, true)
+                break;
+            case DefuseKind.Signal:
+                <div class="defuse-bulb @(Blink([.. p.Shown.Select(b => b == 1 ? 4 : 1)]) >= 0 ? "lit" : "")" aria-hidden="true"></div>
+                <div class="defuse-three">
+                    @for (var i = 0; i < Pictures.Length; i++)
+                    {
+                        var picture = i;
+                        <button type="button" class="defuse-key emoji" @onclick="() => Press(picture)">@Pictures[i]</button>
+                    }
+                </div>
+                break;
+            case DefuseKind.Words:
+                <p class="defuse-number word">@WordList[p.Shown[0]]</p>
+                <div class="defuse-two">
+                    @for (var i = 1; i < p.Shown.Length; i++)
+                    {
+                        var button = i - 1;
+                        <button type="button" class="btn2" @onclick="() => Press(button)">@WordList[p.Shown[i]]</button>
+                    }
+                </div>
+                break;
+        }
+    };
+
+    private RenderFragment ManualSide(DefusePuzzle p) => __builder =>
+    {
+        switch (p.Kind)
+        {
+            case DefuseKind.Wires:
+                <ol class="defuse-rules">
+                    @foreach (var rule in p.Rules)
+                    {
+                        <li>
+                            <span>@if (rule.If != WireIf.Else) { @Lamp(rule.Color) } @T[rule.If == WireIf.Count ? $"Defuse_If_Count{rule.Count}" : $"Defuse_If_{rule.If}", Color(rule.Color)]</span>
+                            <b>@(rule.Cut switch { WireRule.LastWire => T["Defuse_Cut_Last"], WireRule.LastOfColor => T["Defuse_Cut_LastOf", Color(rule.Color)], _ => T["Defuse_Cut", rule.Cut + 1] })</b>
+                        </li>
+                    }
+                </ol>
+                break;
+            case DefuseKind.Faces:
+                <div class="defuse-columns">
+                    @foreach (var column in p.Manual.Chunk(DefuseGame.Column))
+                    {
+                        <div>
+                            @foreach (var face in column)
+                            {
+                                <DefuseFace Id="face" />
+                            }
+                        </div>
+                    }
+                </div>
+                break;
+            case DefuseKind.Lights:
+                @for (var i = 0; i < p.Manual.Length; i++)
+                {
+                    <p class="defuse-line"><span>@Lamp(i) @Color(i)</span><span aria-hidden="true">→</span><span>@Lamp(p.Manual[i]) @Color(p.Manual[i])</span></p>
+                }
+                break;
+            case DefuseKind.Button:
+                @for (var i = 0; i < p.Manual.Length; i++)
+                {
+                    <p class="defuse-line"><span>@Lamp(i) @Color(i)</span><span aria-hidden="true">→</span><b class="defuse-digit">@p.Manual[i]</b></p>
+                }
+                break;
+            case DefuseKind.Maze:
+                @MazeGrid(-1, -1, p.Manual)
+                break;
+            case DefuseKind.Switches:
+                <div class="defuse-two">
+                    @for (var i = 0; i < p.Manual.Length; i++)
+                    {
+                        <p class="defuse-line"><span>@Lamp(i / 2) @(i % 2 == 1 ? "★" : "")</span><b>@(p.Manual[i] == 1 ? "▲ " + T["Defuse_Up"] : "▼ " + T["Defuse_Down"])</b></p>
+                    }
+                </div>
+                break;
+            case DefuseKind.Number:
+                <ol class="defuse-rules">
+                    <li>@T["Defuse_Step1", p.Manual[0]]</li>
+                    <li>@T["Defuse_Step2", p.Manual[1], p.Manual[2], p.Manual[3]]</li>
+                </ol>
+                break;
+            case DefuseKind.Difference:
+                @ShapeGrid(p.Manual, false)
+                break;
+            case DefuseKind.Signal:
+                @for (var i = 0; i < DefuseGame.Signals; i++)
+                {
+                    <p class="defuse-line">
+                        <span class="defuse-code">
+                            @foreach (var blink in p.Manual.Skip(i * DefuseGame.SignalLength).Take(DefuseGame.SignalLength))
+                            {
+                                <i class="@(blink == 1 ? "long" : "")"></i>
+                            }
+                        </span>
+                        <span class="defuse-emoji">@Pictures[i]</span>
+                    </p>
+                }
+                break;
+            case DefuseKind.Words:
+                @for (var i = 0; i < p.Manual.Length; i++)
+                {
+                    <p class="defuse-line"><span>@WordList[i]</span><span aria-hidden="true">→</span><b>@WordList[p.Manual[i]]</b></p>
+                }
+                break;
+        }
+    };
+
+    private RenderFragment ShapeGrid(ImmutableArray<int> shapes, bool buttons) => __builder =>
+    {
+        <div class="defuse-shapes">
+            @for (var i = 0; i < shapes.Length; i++)
+            {
+                var shape = i;
+                if (buttons)
+                {
+                    <button type="button" aria-label="@($"{i / 4 + 1}, {i % 4 + 1}: {ShapeSigns[shapes[i]]}")" @onclick="() => Press(shape)">@ShapeSigns[shapes[i]]</button>
+                }
+                else
+                {
+                    <span>@ShapeSigns[shapes[i]]</span>
+                }
+            }
+        </div>
+    };
+
+    private static string Walls(int walls) =>
+        string.Join(' ', new[] { "wu", "wr", "wd", "wl" }.Where((_, i) => (walls & 1 << i) != 0));
+
+    /// <summary>The maze with letters down the side and numbers on top: for the bomb us and the flag, for the instructions the walls.</summary>
+    private RenderFragment MazeGrid(int place, int goal, ImmutableArray<int>? walls) => __builder =>
+    {
+        <div class="defuse-maze">
+            <span></span>
+            @for (var column = 1; column <= DefuseGame.MazeSize; column++)
+            {
+                <b>@column</b>
+            }
+            @for (var cell = 0; cell < DefuseGame.MazeSize * DefuseGame.MazeSize; cell++)
+            {
+                @if (cell % DefuseGame.MazeSize == 0)
+                {
+                    <b>@T["Defuse_Rows"][cell / DefuseGame.MazeSize]</b>
+                }
+                var w = walls?[cell] ?? 0;
+                <span class="cell @Walls(w)">@(cell == place ? "🙂" : cell == goal ? "🚩" : "")</span>
+            }
+        </div>
+    };
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

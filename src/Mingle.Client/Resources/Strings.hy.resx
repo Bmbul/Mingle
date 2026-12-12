@@ -1441,4 +1441,80 @@
   <data name="Mafia_CountHands" xml:space="preserve"><value>Հերթով ասա անունները և գրիր, թե քանի ձեռք բարձրացավ</value></data>
   <data name="Mafia_VoteDone" xml:space="preserve"><value>Ավարտել քվեարկությունը</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Ով ով է</value></data>
+  <data name="Defuse_Game" xml:space="preserve"><value>Կտրիր լարը</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>Մեկդ ռումբն է տեսնում, մյուսը՝ հրահանգը</value></data>
+  <data name="Defuse_Line" xml:space="preserve"><value>Երկուսի համար, նույն սենյակում կամ զանգով․ մեկի հեռախոսը ռումբն է, մյուսինը՝ հրահանգը։ Խոսեք իրար հետ ու անջատեք ռումբը, քանի ժամանակ կա։ Ամեն սխալից ժամացույցն արագանում է, իսկ {0} սխալից ռումբը պայթում է։ Հաջորդ ռումբի ժամանակ փոխվում եք դերերով</value></data>
+  <data name="Defuse_Bombs" xml:space="preserve"><value>Քանի՞ ռումբ</value></data>
+  <data name="Defuse_BombOf" xml:space="preserve"><value>Ռումբ {0}/{1}</value></data>
+  <data name="Defuse_BombNo" xml:space="preserve"><value>Ռումբ {0}</value></data>
+  <data name="Defuse_HasBomb" xml:space="preserve"><value>Ռումբը քեզ մոտ է</value></data>
+  <data name="Defuse_HasManual" xml:space="preserve"><value>Հրահանգը քեզ մոտ է</value></data>
+  <data name="Defuse_HasBombText" xml:space="preserve"><value>Պատմիր, թե ինչ ես տեսնում, ու արա այն, ինչ քեզ կասեն</value></data>
+  <data name="Defuse_HasManualText" xml:space="preserve"><value>Հարցրու, թե ռումբի վրա ինչ կա, գտիր հրահանգը ու ասա, թե ինչ անել</value></data>
+  <data name="Defuse_Hide" xml:space="preserve"><value>Էկրաններդ իրար ցույց մի՛ տվեք</value></data>
+  <data name="Defuse_ImReady" xml:space="preserve"><value>Պատրաստ եմ</value></data>
+  <data name="Defuse_WaitReady" xml:space="preserve"><value>Սպասում ենք, մինչև {0} պատրաստ լինի</value></data>
+  <data name="Defuse_Safe" xml:space="preserve"><value>Ռումբն անջատված է</value></data>
+  <data name="Defuse_Boom" xml:space="preserve"><value>Ռումբը պայթեց</value></data>
+  <data name="Defuse_Final" xml:space="preserve"><value>Անջատված ռումբեր՝ {0}/{1}</value></data>
+  <data name="Defuse_TimeLeft" xml:space="preserve"><value>Մնացել էր {0}</value></data>
+  <data name="Defuse_Mistakes" xml:space="preserve"><value>Սխալներ՝ {0}/{1}</value></data>
+  <data name="Defuse_Wrong" xml:space="preserve"><value>Սխալ էր․ ժամացույցն արագացավ</value></data>
+  <data name="Defuse_Wires" xml:space="preserve"><value>Լարեր</value></data>
+  <data name="Defuse_Faces" xml:space="preserve"><value>Դեմքեր</value></data>
+  <data name="Defuse_Lights" xml:space="preserve"><value>Լույսեր</value></data>
+  <data name="Defuse_Button" xml:space="preserve"><value>Կոճակ</value></data>
+  <data name="Defuse_AboutUs" xml:space="preserve"><value>Մեր մասին</value></data>
+  <data name="Defuse_Maze" xml:space="preserve"><value>Լաբիրինթոս</value></data>
+  <data name="Defuse_Switches" xml:space="preserve"><value>Անջատիչներ</value></data>
+  <data name="Defuse_Number" xml:space="preserve"><value>Թիվ</value></data>
+  <data name="Defuse_Difference" xml:space="preserve"><value>Տարբերություն</value></data>
+  <data name="Defuse_Signal" xml:space="preserve"><value>Ազդանշան</value></data>
+  <data name="Defuse_Words" xml:space="preserve"><value>Բառեր</value></data>
+  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Պայմանավորվեք ու երկուսդ էլ նույն մարդուն ընտրեք</value></data>
+  <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Ասա լարերի գույները վերևից ներքև ու կտրիր մեկը</value></data>
+  <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Կարդա վերևից ներքև․ պետք է առաջին տողը, որը ճիշտ է</value></data>
+  <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Նկարագրիր դեմքերը ու սեղմիր ճիշտ հերթով</value></data>
+  <data name="Defuse_Faces_Manual" xml:space="preserve"><value>Չորս դեմքն էլ միայն մի սյունակում կան։ Սեղմել այդ սյունակի հերթով՝ վերևից ներքև</value></data>
+  <data name="Defuse_Lights_Bomb" xml:space="preserve"><value>Ասա, թե ինչ գույներ են վառվում ու ինչ հերթով, հետո սեղմիր այն, ինչ կասեն</value></data>
+  <data name="Defuse_Lights_Manual" xml:space="preserve"><value>Ո՞ր գույնն է վառվում → ո՞րը սեղմել</value></data>
+  <data name="Defuse_Button_Bomb" xml:space="preserve"><value>Սեղմած պահիր, ասա, թե ինչ գույն վառվեց, ու բաց թող ճիշտ պահին</value></data>
+  <data name="Defuse_Button_Manual" xml:space="preserve"><value>Բաց թողնել, երբ ժամացույցի վերջին թվանշանը լինի՝</value></data>
+  <data name="Defuse_Maze_Bomb" xml:space="preserve"><value>Հասիր դրոշին։ Պատերը դու չես տեսնում, միայն մյուսը</value></data>
+  <data name="Defuse_Maze_Manual" xml:space="preserve"><value>Հարցրու, թե որտեղ է ու որտեղ է դրոշը, հետո ասա ճանապարհը</value></data>
+  <data name="Defuse_Switches_Bomb" xml:space="preserve"><value>Ասա լամպերի գույներն ու թե որոնք ունեն աստղ, հետո դիր անջատիչները</value></data>
+  <data name="Defuse_Switches_Manual" xml:space="preserve"><value>Գտիր ամեն լամպը ու ասա՝ վերև, թե ներքև</value></data>
+  <data name="Defuse_Number_Bomb" xml:space="preserve"><value>Ասա թիվը ու հավաքիր պատասխանը</value></data>
+  <data name="Defuse_Number_Manual" xml:space="preserve"><value>Հաշվիր ու ասա պատասխանը</value></data>
+  <data name="Defuse_Difference_Bomb" xml:space="preserve"><value>Մյուսի մոտ նույն նկարն է, բայց մի պատկեր ուրիշ է։ Գտեք ու սեղմիր դրա վրա</value></data>
+  <data name="Defuse_Difference_Manual" xml:space="preserve"><value>Մյուսի մոտ նույն նկարն է, բայց մի պատկեր ուրիշ է։ Համեմատեք ու գտեք</value></data>
+  <data name="Defuse_Signal_Bomb" xml:space="preserve"><value>Ասա, թե լամպը հերթով ոնց է վառվում՝ երկար, թե կարճ</value></data>
+  <data name="Defuse_Signal_Manual" xml:space="preserve"><value>Գտիր նույն ազդանշանը ու ասա, թե որ նկարը սեղմել</value></data>
+  <data name="Defuse_Words_Bomb" xml:space="preserve"><value>Ասա էկրանի բառը ու սեղմիր այն, ինչ քեզ կասեն</value></data>
+  <data name="Defuse_Words_Manual" xml:space="preserve"><value>Ի՞նչ է գրված էկրանին → ի՞նչ սեղմել</value></data>
+  <data name="Defuse_If_Count1" xml:space="preserve"><value>Եթե կա ճիշտ մեկ {0} լար</value></data>
+  <data name="Defuse_If_Count2" xml:space="preserve"><value>Եթե կա ճիշտ երկու {0} լար</value></data>
+  <data name="Defuse_If_Count3" xml:space="preserve"><value>Եթե կա ճիշտ երեք {0} լար</value></data>
+  <data name="Defuse_If_None" xml:space="preserve"><value>Եթե {0} լար չկա</value></data>
+  <data name="Defuse_If_Last" xml:space="preserve"><value>Եթե վերջին լարը {0} է</value></data>
+  <data name="Defuse_If_Else" xml:space="preserve"><value>Եթե ոչ մեկը չի համընկնում</value></data>
+  <data name="Defuse_Cut" xml:space="preserve"><value>կտրել {0} համարի լարը</value></data>
+  <data name="Defuse_Cut_Last" xml:space="preserve"><value>կտրել ամենավերջին լարը</value></data>
+  <data name="Defuse_Cut_LastOf" xml:space="preserve"><value>կտրել վերջին {0} լարը</value></data>
+  <data name="Defuse_Step1" xml:space="preserve"><value>Եթե թիվը զույգ է, բաժանիր 2-ի, եթե կենտ է՝ գումարիր {0}</value></data>
+  <data name="Defuse_Step2" xml:space="preserve"><value>Եթե ստացվածը մեծ է {0}-ից, հանիր {1}, եթե ոչ՝ գումարիր {2}</value></data>
+  <data name="Defuse_Up" xml:space="preserve"><value>վերև</value></data>
+  <data name="Defuse_Down" xml:space="preserve"><value>ներքև</value></data>
+  <data name="Defuse_Left" xml:space="preserve"><value>ձախ</value></data>
+  <data name="Defuse_Right" xml:space="preserve"><value>աջ</value></data>
+  <data name="Defuse_Check" xml:space="preserve"><value>Ստուգել</value></data>
+  <data name="Defuse_Erase" xml:space="preserve"><value>Ջնջել</value></data>
+  <data name="Defuse_Hold" xml:space="preserve"><value>Սեղմած պահիր</value></data>
+  <data name="Defuse_Rows" xml:space="preserve"><value>ԱԲԳԴԵ</value></data>
+  <data name="Defuse_Color0" xml:space="preserve"><value>կարմիր</value></data>
+  <data name="Defuse_Color1" xml:space="preserve"><value>կապույտ</value></data>
+  <data name="Defuse_Color2" xml:space="preserve"><value>դեղին</value></data>
+  <data name="Defuse_Color3" xml:space="preserve"><value>կանաչ</value></data>
+  <data name="Defuse_Color4" xml:space="preserve"><value>սպիտակ</value></data>
+  <data name="Defuse_WordList" xml:space="preserve"><value>Հա|Այո|Չէ|Ոչ|Ի՞նչ|Հը՞|Սպասի|Ասա</value></data>
 </root>
