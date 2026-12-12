@@ -14,6 +14,25 @@ public class CardPlayStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task An_unlock_belongs_to_one_account_and_stays()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var (ani, arman) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"));
+        var now = DateTimeOffset.UtcNow;
+        var plays = new CardPlayStore(db);
+        await plays.RecordAsync([ani], ["a", "b"], now);
+        Assert.Equal((2, 0), (await plays.CountAsync(ani), await plays.CountAsync(arman)));
+
+        var store = new UnlockStore(db);
+        await store.AddAsync(ani, "game:mafia", now);
+        await store.AddAsync(ani, "game:mafia", now); // a second tap changes nothing
+        await plays.ClearAsync(ani); // "start over" keeps unlocks
+        Assert.Equal(["game:mafia"], await store.GetAsync([ani]));
+        Assert.Empty(await store.GetAsync([arman]));
+        Assert.Single(await store.GetAsync([ani, arman]));
+    }
+
+    [Fact]
     public async Task Played_cards_count_the_players_who_saw_them_and_start_over_forgets_them()
     {
         await using var db = await postgres.NewDatabaseAsync();

@@ -34,14 +34,14 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(10) }));
     }
 
-    /// <summary>The starter decks.</summary>
+    /// <summary>The starter decks, without the hidden ones. Locked ones are sent, for the app to show with a lock.</summary>
     [HttpGet]
     public async Task<IActionResult> GetStarter(CancellationToken ct) =>
-        Content(DeckJson.WriteMany(await starterDecks.GetDecksAsync(ct)), Json);
+        Content(DeckJson.WriteMany((await starterDecks.GetDecksAsync(ct)).Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)), Json);
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct) =>
-        await userDecks.GetAsync(id, ct) is { } deck ? Content(DeckJson.Write(deck), Json) : NotFound();
+        config.Current.Deck(id.ToString()).State == Mingle.Contracts.Access.Open && await userDecks.GetAsync(id, ct) is { } deck ? Content(DeckJson.Write(deck), Json) : NotFound();
 
     /// <summary>Creates a deck for the signed-in account; the answer holds its id and the edit key (shown only this once).</summary>
     [HttpPost]

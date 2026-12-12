@@ -27,6 +27,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 services.Replace(ServiceDescriptor.Singleton<IDeckSource, TestDecks>());
                 services.Replace(ServiceDescriptor.Singleton<ITopicSource, TestTopics>());
                 services.Replace(ServiceDescriptor.Singleton<IStorySource, TestStories>());
+                services.Replace(ServiceDescriptor.Singleton<IUnlockStore, TestUnlocks>());
                 // Signing keys live in the database in the real app; here there is none, so they stay in memory.
                 services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(
                     new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(
@@ -37,6 +38,14 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                     o.DefaultScheme = o.DefaultAuthenticateScheme = o.DefaultChallengeScheme = TestSignIn.SchemeName);
             });
         }
+    }
+
+    /// <summary>The same unlocks for every account.</summary>
+    private sealed class TestUnlocks : IUnlockStore
+    {
+        public HashSet<string> Items { get; } = [];
+        public Task<HashSet<string>> GetAsync(IReadOnlyCollection<Guid> accounts, CancellationToken ct = default) => Task.FromResult(Items.ToHashSet());
+        public Task AddAsync(Guid account, string item, DateTimeOffset now, CancellationToken ct = default) => Task.FromResult(Items.Add(item));
     }
 
     /// <summary>Signing keys kept in memory, for the test app that has no database.</summary>
@@ -83,6 +92,38 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         }
 
         public ValueTask DisposeAsync() => Hub.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_locked_game_is_only_for_a_host_who_unlocked_it_and_a_hidden_deck_is_not_listed()
+    {
+        var store = app.Services.GetRequiredService<Mingle.API.Admin.GameConfigStore>();
+        var unlocks = (TestUnlocks)app.Services.GetRequiredService<IUnlockStore>();
+        await using var ani = new Player(app);
+        await ani.Hub.StartAsync();
+        await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings);
+        try
+        {
+            store.Use(new GameConfig
+            {
+                GameAccess = System.Collections.Immutable.ImmutableDictionary<string, ItemAccess>.Empty.Add("questions", new(Access.Locked)),
+                DeckAccess = System.Collections.Immutable.ImmutableDictionary<string, ItemAccess>.Empty.Add("test", new(Access.Hidden)).Add("numbers", new(Access.Locked)),
+            });
+            foreach (var attempt in new Func<Task>[]
+            {
+                () => ani.Hub.InvokeAsync(nameof(IGameHub.StartGame)), // locked while the room was waiting
+                () => ani.Hub.InvokeAsync(nameof(IGameHub.UpdateSettings), Settings),
+                () => ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings),
+            })
+                Assert.Contains(GameConfig.GameOff, (await Assert.ThrowsAsync<HubException>(attempt)).Message);
+
+            unlocks.Items.Add(UnlockKeys.Game("questions"));
+            await ani.Hub.InvokeAsync(nameof(IGameHub.UpdateSettings), Settings);
+
+            var listed = DeckJson.ParseMany(await app.CreateClient().GetStringAsync("/api/decks"));
+            Assert.Equal(["numbers"], listed.Select(d => d.Id)); // a locked deck is listed, to show its lock
+        }
+        finally { store.Use(new GameConfig()); unlocks.Items.Clear(); }
     }
 
     [Fact]

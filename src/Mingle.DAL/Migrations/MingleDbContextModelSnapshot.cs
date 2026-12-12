@@ -974,6 +974,27 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("topics", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.Unlock", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Item")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("item");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.HasKey("AccountId", "Item")
+                        .HasName("pk_unlocks");
+
+                    b.ToTable("unlocks", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("Mingle.DAL.Entities.Account", null)
@@ -1155,6 +1176,16 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_room_invites_accounts_to_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.Unlock", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_unlocks_accounts_account_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>

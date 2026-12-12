@@ -59,6 +59,28 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
+
+    /// <summary>The id of the game these settings start, as the setup page takes it ("closest"). A method, so it is not sent.</summary>
+    public string GameId() =>
+        Facts is { } f ? f.Kind switch { FactGameKind.WhoseFact => "whosefact", FactGameKind.TrueOrFalse => "trueorfalse", _ => "onetruth" }
+        : Guess is not null ? "guess"
+        : Odd is not null ? "odd"
+        : Never is not null ? "never"
+        : Closest is not null ? "closest"
+        : Mirror is not null ? "mirror"
+        : Higher is not null ? "higher"
+        : MeYou is not null ? "meyou"
+        : Pick is not null ? "pick"
+        : CodeGame is not null ? "code"
+        : Map is not null ? "map"
+        : Sabotage is not null ? "sabotage"
+        : Tunnels is not null ? "tunnels"
+        : Pieces is not null ? "pieces"
+        : Spy is not null ? "spy"
+        : Mafia is not null ? "mafia"
+        : Auction is not null ? "auction"
+        : Match is not null ? "match"
+        : "questions";
 }
 
 public sealed record LikedCard(string KindId, int Depth, string Text);

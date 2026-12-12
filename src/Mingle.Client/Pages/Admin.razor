@@ -19,10 +19,11 @@
     <main class="main">
         @if (Api.SignedIn)
         {
-            @* Three parts: the starter decks (import, checks, review, publish), decks players shared, and the game settings. *@
+            @* Four parts: the starter decks (import, checks, review, publish), decks players shared, which games and decks are open, locked or hidden, and the game settings. *@
             <nav class="admin-tabs" aria-label="Admin sections">
                 <button class="chip @(tab == "decks" ? "on" : "")" aria-pressed="@(tab == "decks" ? "true" : "false")" @onclick="@(() => tab = "decks")">Decks</button>
                 <button class="chip @(tab == "shared" ? "on" : "")" aria-pressed="@(tab == "shared" ? "true" : "false")" @onclick="@(() => tab = "shared")">Shared</button>
+                <button class="chip @(tab == "access" ? "on" : "")" aria-pressed="@(tab == "access" ? "true" : "false")" @onclick="@(() => tab = "access")">Access</button>
                 <button class="chip @(tab == "settings" ? "on" : "")" aria-pressed="@(tab == "settings" ? "true" : "false")" @onclick="@(() => tab = "settings")">Settings</button>
             </nav>
         }
@@ -46,6 +47,10 @@
         else if (tab == "shared")
         {
             <AdminShared />
+        }
+        else if (tab == "access")
+        {
+            <AdminAccess />
         }
         else if (tab == "settings")
         {

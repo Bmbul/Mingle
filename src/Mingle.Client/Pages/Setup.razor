@@ -14,7 +14,7 @@
 @inject AliasSession AliasGames
 @inject NeverSession NeverGames
 @inject ContentService Content
-@inject ConfigService Configs
+@inject UnlockService Unlocks
 @inject AccountService Accounts
 @inject NavigationManager Nav
 @inject RoomClient Rooms
@@ -67,7 +67,7 @@
     <section class="stack">
         <h2 class="label">@T["Setup_Game"]</h2>
         <div class="seg grid2" role="group" aria-label="@T["Setup_Game"]">
-            @foreach (var (id, icon, label) in GameChoices)
+            @foreach (var (id, icon, label) in GameChoices.Where(g => can.Game(g.Id)))
             {
                 var on = id == GameId;
                 <button class="@(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="@(() => PickMode(id))">
@@ -287,12 +287,13 @@
             @foreach (var (deck, i) in ShownDecks.Select((d, i) => (d, i)))
             {
                 var on = deckIds.Contains(deck.Id);
-                <button type="button" class="pick-tile @(on ? "on" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
-                        aria-pressed="@(on ? "true" : "false")" @onclick="() => Toggle(deckIds, deck.Id)">
+                var locked = !can.Deck(deck.Id);
+                <button type="button" class="pick-tile @(on ? "on" : locked ? "locked" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+                        aria-pressed="@(on ? "true" : "false")" @onclick="() => { if (locked) lockedDeck = deck; else Toggle(deckIds, deck.Id); }">
                     <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
                     <span class="pick-tile-bottom">
-                        <span class="pick-tile-count">@T.Plural("Cards", Readable(deck))</span>
-                        <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> }</span>
+                        <span class="pick-tile-count">@(locked ? T[can.Ready(UnlockKeys.Deck(deck.Id)) ? "Lock_Ready" : "Locked"] : T.Plural("Cards", Readable(deck)))</span>
+                        <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> } else if (locked) { <Icon Name="lock" Size="14" /> }</span>
                     </span>
                 </button>
             }
@@ -539,6 +540,12 @@
     }
 </footer>
 
+@if (lockedDeck is { } locking)
+{
+    <LockSheet Item="@UnlockKeys.Deck(locking.Id)" Name="@locking.NameFor(Text.UiLang)" Rule="can.Config.Deck(locking.Id)" Can="can"
+               OnClose="() => lockedDeck = null" OnUnlocked="Unlocked" />
+}
+
 @code {
     /// <summary>Alias and Mafia are the games for a big party.</summary>
     private int MaxPlayers => aliasGame || mafiaGame ? 12 : 8;
@@ -732,6 +739,12 @@
     private int cardCount = 20;
     /// <summary>The admin's game settings: the counts each game offers and starts with.</summary>
     private GameConfig cfg = new();
+    /// <summary>Which games and decks are open, locked or hidden for this player.</summary>
+    private Playable can = Playable.Everything;
+    /// <summary>The locked deck whose sheet is open.</summary>
+    private Deck? lockedDeck;
+
+    private async Task Unlocked() => (lockedDeck, can) = (null, await Unlocks.GetAsync());
 
     /// <summary>The "Number of cards" choice for the chosen game.</summary>
     private CountChoice CardChoice => guessGame ? cfg.GuessCards : neverGame ? cfg.NeverCards : meYouGame ? cfg.MeYouCards
@@ -745,7 +758,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var settings = Configs.GetAsync(); // asked together with the decks
+        var playable = Unlocks.GetAsync(); // asked together with the decks
         var account = Accounts.GetAsync();
         try
         {
@@ -758,7 +771,10 @@
         loading = false;
         Content.Updated += OnDecksUpdated;
         deckIds = []; // nothing is selected until you pick (a previous game's choice is restored below)
-        cfg = await settings;
+        can = await playable;
+        cfg = can.Config;
+        // A link or "play again" to a game that is locked or hidden: pick another.
+        if (Chosen is { } asked && !can.Game(asked.Id)) { Nav.NavigateTo(BackTo, replace: true); return; }
         (cardCount, oddRounds, matchRounds, higherTraits) = (cfg.QuestionsCards.Default, cfg.OddRounds.Default, cfg.MatchRounds.Default, cfg.HigherTraits.Default);
         (mirrorLaps, auctionLots, closestCards) = (cfg.MirrorLaps.Default, cfg.AuctionLots.Default, cfg.ClosestCards.Default);
         (mapTurns, sabotageRounds, tunnelRooms, pieceRounds) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default);
@@ -768,7 +784,7 @@
         {
             // A placeholder name from last time ("Player 2") stays a placeholder, not a typed name.
             players = last.Players.Select((p, i) => new PlayerRow { Name = p.Name == T["Setup_PlayerN", i + 1] ? "" : p.Name, Lang = p.Lang }).ToList();
-            deckIds = last.DeckIds.Where(id => decks.Any(d => d.Id == id)).ToHashSet();
+            deckIds = last.DeckIds.Where(id => can.Deck(id) && decks.Any(d => d.Id == id)).ToHashSet();
             mode = last.Settings.AnswerMode == AnswerMode.OutLoud ? AnswerMode.Written : last.Settings.AnswerMode;
             turnStyle = last.Settings.TurnStyle;
             passThePhone = last.PassThePhone;
@@ -797,6 +813,7 @@
 
         await account;
         if (Chosen is { } chosen) PickMode(chosen.Id);
+        else if (!can.Game(game) && GameChoices.FirstOrDefault(g => can.Game(g.Id)).Id is { } first) PickMode(first);
     }
 
     /// <summary>

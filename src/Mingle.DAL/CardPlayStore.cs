@@ -21,6 +21,9 @@ public sealed class CardPlayStore(MingleDbContext db)
             .ToListAsync(ct);
     }
 
+    /// <summary>How many different cards the account has played.</summary>
+    public Task<int> CountAsync(Guid account, CancellationToken ct = default) => db.CardPlays.CountAsync(p => p.AccountId == account, ct);
+
     /// <summary>Everyone in <paramref name="accounts"/> played these cards now.</summary>
     public async Task RecordAsync(IReadOnlyCollection<Guid> accounts, IReadOnlyCollection<string> cardIds, DateTimeOffset now, CancellationToken ct = default)
     {

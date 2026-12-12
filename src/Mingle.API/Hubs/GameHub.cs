@@ -13,15 +13,16 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, IUnlockStore unlocks, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
 
     public async Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings)
     {
-        await LeavePreviousRoom();
         RequireAccount();
+        await RequireAvailable(settings);
+        await LeavePreviousRoom(); // only once the new room can be made
         var room = rooms.Create();
         room.UseTopics(await topics.GetPickableTopicsAsync(Context.ConnectionAborted), Random.Shared.Next());
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
@@ -61,6 +62,16 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (Account is null) throw new HubException(SignInFirst);
     }
 
+    /// <summary>The host picks and starts only open games and ones they have unlocked; the others in the room need nothing.
+    /// A game already running plays on.</summary>
+    private async Task RequireAvailable(RoomSettings settings)
+    {
+        if (!config.Current.CanPlay(settings.GameId(), await UnlockedAsync(Account is { } me ? [me] : []))) throw new HubException(GameConfig.GameOff);
+    }
+
+    private async Task<IReadOnlySet<string>> UnlockedAsync(IReadOnlyCollection<Guid> accounts) =>
+        accounts.Count > 0 && config.Current.AnyLocked() ? await unlocks.GetAsync(accounts, Context.ConnectionAborted) : new HashSet<string>();
+
     public const string SignInFirst = "Sign in to play online.";
 
     private Guid? Account => Context.User is { } user ? Controllers.AccountController.AccountId(user) : null;
@@ -76,7 +87,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         return true;
     }
 
-    public Task UpdateSettings(RoomSettings settings) => Change((room, me) => room.UpdateSettings(me, settings));
+    public async Task UpdateSettings(RoomSettings settings)
+    {
+        await RequireAvailable(settings);
+        await Change((room, me) => room.UpdateSettings(me, settings));
+    }
 
     public Task BringDeck(string? deckId) => Change((room, me) => room.BringDeck(me, deckId));
 
@@ -89,6 +104,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public async Task StartGame()
     {
         var (room, me) = Seat();
+        await RequireAvailable(room.Settings); // it may have been locked while the room was waiting
         if (room.Source == DeckSource.Topics)
         {
             await StartTopicsGame(room, me);
@@ -102,6 +118,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             .Where(g => g != Guid.Empty)
             .ToList();
         if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.GetManyAsync(userDeckIds, Context.ConnectionAborted));
+        var unlocked = await UnlockedAsync(room.AccountIds()); // everyone may bring a deck, so anyone's unlock counts
+        available = [.. available.Where(d => config.Current.CanPlayDeck(d.Id, unlocked))];
         var fresh = await FreshnessAsync(room);
         Guard(() => room.Start(me, available, Random.Shared.Next(), fresh));
         await Broadcast(room);
@@ -179,7 +197,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             catch (CardWriterException ex)
             {
                 if (writer.IsAvailable) log.LogWarning("Using library cards: {Reason}", ex.Message);
-                cards = TopicDeal.FromLibrary(await decks.GetDecksAsync(CancellationToken.None), [.. picked.Select(t => t.Code)], languages, seed, config.Current.TopicCards, depths: depths);
+                cards = TopicDeal.FromLibrary((await decks.GetDecksAsync(CancellationToken.None)).Where(d => config.Current.Deck(d.Id).State == Access.Open), [.. picked.Select(t => t.Code)], languages, seed, config.Current.TopicCards, depths: depths);
                 fromLibrary = true;
             }
             Guard(() => room.FinishWriting(cards, fromLibrary, seed));

@@ -20,6 +20,9 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
 
     public AccountInfo? Me => me;
 
+    /// <summary>The server has said who is signed in; until then (offline) null means "don't know".</summary>
+    public bool Known => known;
+
     /// <summary>Who is signed in on this phone; null for a guest or when the server cannot be reached.</summary>
     public async Task<AccountInfo?> GetAsync()
     {

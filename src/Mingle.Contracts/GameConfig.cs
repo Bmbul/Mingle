@@ -12,6 +12,35 @@ public enum ScoreStyle
     Bars,
 }
 
+/// <summary>Whether players can play a game or a deck. Open comes first: anything the admin has not set is open.</summary>
+public enum Access
+{
+    Open,
+    /// <summary>Shown with a lock; an account plays it once it has unlocked it.</summary>
+    Locked,
+    /// <summary>Not shown at all.</summary>
+    Hidden,
+}
+
+/// <summary>The admin's choice for one game or deck.</summary>
+/// <param name="Cards">What unlocks it when locked: how many different cards the account has played. 0: it cannot be
+/// unlocked yet. Other ways (coins, levels, ads) go here as more fields; each ends in the same saved unlock.</param>
+public sealed record ItemAccess(Access State = Access.Open, int Cards = 0)
+{
+    public static readonly ItemAccess Open = new();
+}
+
+/// <summary>What an account has unlocked is saved by these keys.</summary>
+public static class UnlockKeys
+{
+    public static string Game(string id) => "game:" + id;
+    public static string Deck(string id) => "deck:" + id;
+}
+
+/// <param name="Items">What the account has unlocked, as <see cref="UnlockKeys"/>.</param>
+/// <param name="Cards">How many different cards it has played.</param>
+public sealed record UnlockState(List<string> Items, int Cards);
+
 /// <summary>A count the setup screen offers as chips ("10 · 20 · 30"), and the one picked at first.</summary>
 public sealed record CountChoice(ImmutableArray<int> Options, int Default)
 {
@@ -45,6 +74,34 @@ public sealed record GameConfig
     public ScoreStyle Scoreboard { get; set; } = ScoreStyle.Bars;
     /// <summary>At the end of a game, a chart of everyone's total round by round, in place of the score list.</summary>
     public bool RaceChart { get; set; } = true;
+
+    /// <summary>Who may play each game, by the id the setup page takes ("mafia"). A game not listed is open.</summary>
+    public ImmutableDictionary<string, ItemAccess> GameAccess { get; set; } = ImmutableDictionary<string, ItemAccess>.Empty;
+    /// <summary>The same for starter decks, by deck id.</summary>
+    public ImmutableDictionary<string, ItemAccess> DeckAccess { get; set; } = ImmutableDictionary<string, ItemAccess>.Empty;
+
+    /// <summary>What the server says when a room wants a game its host cannot play.</summary>
+    public const string GameOff = "This game is not available now.";
+
+    public ItemAccess Game(string id) => GameAccess.GetValueOrDefault(id) ?? ItemAccess.Open;
+    public ItemAccess Deck(string id) => DeckAccess.GetValueOrDefault(id) ?? ItemAccess.Open;
+
+    /// <summary>Whether anyone's unlocks matter at all.</summary>
+    public bool AnyLocked() => GameAccess.Values.Concat(DeckAccess.Values).Any(a => a.State == Access.Locked);
+
+    /// <param name="unlocked">What the account has unlocked (<see cref="UnlockKeys"/>).</param>
+    public bool CanPlay(string gameId, IReadOnlySet<string> unlocked) => Plays(Game(gameId), UnlockKeys.Game(gameId), unlocked);
+    public bool CanPlayDeck(string deckId, IReadOnlySet<string> unlocked) => Plays(Deck(deckId), UnlockKeys.Deck(deckId), unlocked);
+
+    private static bool Plays(ItemAccess item, string key, IReadOnlySet<string> unlocked) =>
+        item.State == Access.Open || (item.State == Access.Locked && unlocked.Contains(key));
+
+    /// <summary>Whether an account that has played this many different cards may unlock the item with this key.</summary>
+    public bool CanUnlock(string key, int cards)
+    {
+        var item = key.StartsWith("game:", StringComparison.Ordinal) ? Game(key[5..]) : key.StartsWith("deck:", StringComparison.Ordinal) ? Deck(key[5..]) : ItemAccess.Open;
+        return item is { State: Access.Locked, Cards: > 0 } && cards >= item.Cards;
+    }
 
     // Per game: the counts the setup screen offers.
     public CountChoice QuestionsCards { get; set; } = new([10, 20, 30], 20);
@@ -108,6 +165,8 @@ public sealed record GameConfig
         }
         return [
             .. (Enum.IsDefined(Scoreboard) ? [] : new[] { "Pick a score list style." }),
+            .. (GameAccess.Values.Concat(DeckAccess.Values).All(a => a is not null && Enum.IsDefined(a.State)) ? [] : new[] { "Pick open, locked or hidden." }),
+            .. GameAccess.Concat(DeckAccess).Where(a => a.Value is not null).SelectMany(a => Range($"Cards to unlock {a.Key}", a.Value.Cards, 0, 5000)),
             .. Range("Players per room", MaxPlayers, 2, 20),
             .. Range("Cards the AI writes", TopicCards, 5, 60),
             .. Range("Topics offered", TopicOffer, 3, 20),

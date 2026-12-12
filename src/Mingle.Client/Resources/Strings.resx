@@ -664,6 +664,13 @@
   <data name="Blitz_Hint_chain" xml:space="preserve"><value>Start from this word: each answer begins with the last letter of the one before</value></data>
   <data name="Setup_ChangeGame" xml:space="preserve"><value>Change game</value></data>
   <data name="Setup_UseGame" xml:space="preserve"><value>Play this game</value></data>
+  <data name="Locked" xml:space="preserve"><value>Locked for now</value></data>
+  <data name="Lock_Soon" xml:space="preserve"><value>Opens soon</value></data>
+  <data name="Lock_Cards" xml:space="preserve"><value>Play {0} different cards to unlock it</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Sign in so the cards you play count</value></data>
+  <data name="Lock_Open" xml:space="preserve"><value>Unlock</value></data>
+  <data name="Lock_Ready" xml:space="preserve"><value>Ready to unlock</value></data>
+  <data name="Game_Off" xml:space="preserve"><value>This game is not available now</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Suggest a game</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>suggests {0}</value></data>
   <data name="Lobby_Emojis" xml:space="preserve"><value>Emojis</value></data>

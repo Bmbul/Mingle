@@ -1,6 +1,7 @@
 ﻿@page "/"
 @inject Text T
 @inject GameSession Session
+@inject UnlockService Unlocks
 @inject RecentGames Recents
 @inject SharedDecksService Shared
 @inject NavigationManager Nav
@@ -95,10 +96,16 @@
 
     protected override async Task OnInitializedAsync()
     {
-        recent = await Recents.GetAsync();
+        var playable = Unlocks.GetAsync(); // asked now, so the games screen has the settings
+        await ShowRecent(await Unlocks.SavedAsync() ?? Playable.Everything);
         StateHasChanged(); // the page doesn't wait for the server
+        await ShowRecent(await playable);
+        StateHasChanged();
         decks = (await Shared.ListAsync(Text.UiLang, 0, anyGame: true))?.Decks.Take(10).ToList() ?? [];
     }
+
+    /// <summary>The recent games that can still be played.</summary>
+    private async Task ShowRecent(Playable can) => recent = [.. (await Recents.GetAsync()).Where(e => can.Game(e.Game))];
 
     /// <summary>Null until the server has answered.</summary>
     private List<Mingle.Contracts.SharedDeckInfo>? decks;

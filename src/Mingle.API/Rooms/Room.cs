@@ -67,6 +67,11 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public RoomStage Stage { get; private set; } = RoomStage.Lobby;
     public DateTimeOffset LastActivity { get; private set; } = clock.GetUtcNow();
 
+    public RoomSettings Settings
+    {
+        get { lock (gate) return settings; }
+    }
+
     public DeckSource Source
     {
         get { lock (gate) return settings.Source; }

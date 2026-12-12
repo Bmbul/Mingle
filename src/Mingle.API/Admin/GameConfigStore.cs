@@ -23,6 +23,9 @@ public sealed class GameConfigStore(IServiceScopeFactory scopes, TimeProvider cl
 
     public GameConfig Current => current;
 
+    /// <summary>Plays with these settings from now on, without saving them.</summary>
+    public void Use(GameConfig config) => current = config;
+
     public async Task LoadAsync(CancellationToken ct = default)
     {
         try
@@ -51,6 +54,6 @@ public sealed class GameConfigStore(IServiceScopeFactory scopes, TimeProvider cl
         row.Value = JsonSerializer.Serialize(config, Json);
         row.UpdatedAt = clock.GetUtcNow();
         await db.SaveChangesAsync(ct);
-        current = config;
+        Use(config);
     }
 }

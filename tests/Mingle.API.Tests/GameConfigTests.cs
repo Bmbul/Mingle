@@ -68,6 +68,26 @@ public class GameConfigTests
     }
 
     [Fact]
+    public void Everything_is_open_until_the_admin_locks_or_hides_it()
+    {
+        var config = System.Text.Json.JsonSerializer.Deserialize("""{"gameAccess":{"mafia":{"state":1,"cards":50},"pick":{"state":1}},"deckAccess":{"a":{"state":2}}}""", ContractsJsonContext.Default.GameConfig)!;
+        var (nobody, player) = (new HashSet<string>(), new HashSet<string> { UnlockKeys.Game("mafia"), UnlockKeys.Deck("a") });
+        Assert.Empty(config.Problems());
+        Assert.True(config.CanPlay("spy", nobody) && config.CanPlayDeck("b", nobody));
+        Assert.False(config.CanPlay("mafia", nobody));
+        Assert.True(config.CanPlay("mafia", player)); // unlocked by this account only
+        Assert.False(config.CanPlayDeck("a", player)); // hidden is hidden from everyone
+
+        Assert.False(config.CanUnlock("game:mafia", 49));
+        Assert.True(config.CanUnlock("game:mafia", 50));
+        Assert.False(config.CanUnlock("game:pick", 5000)); // no condition yet
+        Assert.False(config.CanUnlock("deck:a", 5000));
+        Assert.False(config.CanUnlock("nonsense", 5000));
+        Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new((Access)9)) }.Problems());
+        Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new(Access.Locked, -1)) }.Problems());
+    }
+
+    [Fact]
     public void A_room_takes_as_many_players_as_the_settings_allow()
     {
         var room = new Room("ABCD", new ManualClock(), new GameConfig { MaxPlayers = 2 });

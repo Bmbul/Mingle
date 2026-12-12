@@ -246,7 +246,8 @@
 
     private void Defaults()
     {
-        Fill(new GameConfig());
+        // What is open, locked or hidden is set on its own tab.
+        Fill(new GameConfig { GameAccess = (config ?? new()).GameAccess, DeckAccess = (config ?? new()).DeckAccess });
         (message, failed) = ("Defaults filled in; press Save to keep them.", false);
     }
 

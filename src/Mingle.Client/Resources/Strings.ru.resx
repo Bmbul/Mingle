@@ -673,6 +673,13 @@
   <data name="Blitz_Hint_chain" xml:space="preserve"><value>Начните с этого слова: каждый ответ начинается на последнюю букву предыдущего</value></data>
   <data name="Setup_ChangeGame" xml:space="preserve"><value>Сменить игру</value></data>
   <data name="Setup_UseGame" xml:space="preserve"><value>Выбрать эту игру</value></data>
+  <data name="Locked" xml:space="preserve"><value>Пока закрыто</value></data>
+  <data name="Lock_Soon" xml:space="preserve"><value>Скоро откроется</value></data>
+  <data name="Lock_Cards" xml:space="preserve"><value>Чтобы открыть, нужно сыграть разных карточек: {0}</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Войдите, чтобы сыгранные карточки считались</value></data>
+  <data name="Lock_Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Lock_Ready" xml:space="preserve"><value>Можно открыть</value></data>
+  <data name="Game_Off" xml:space="preserve"><value>Эта игра сейчас недоступна</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Предложить игру</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>предлагает: {0}</value></data>
   <data name="Lobby_Emojis" xml:space="preserve"><value>Эмодзи</value></data>

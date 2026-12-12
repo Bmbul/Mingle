@@ -908,6 +908,17 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
     background: var(--tile); color: #14110F; text-decoration: none;
 }
 .game-tile:hover { color: #14110F; filter: brightness(1.06); }
+/* A locked game keeps its colour, dimmed; tapping it says what opens it. */
+.game-tile.locked { border: 0; font: inherit; text-align: left; cursor: pointer; background: color-mix(in srgb, var(--tile) 18%, var(--surface)); color: var(--text); }
+.game-tile.locked .ic { color: var(--tile); }
+.game-tile.locked .game-tile-line { color: var(--muted); }
+.pick-tile.locked { opacity: 0.6; }
+.sheet .lock-title { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.lock-progress { display: flex; align-items: center; gap: 12px; font-weight: 700; }
+.lock-progress progress { flex: 1; min-width: 0; height: 12px; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: var(--border); }
+.lock-progress progress::-webkit-progress-bar { background: var(--border); }
+.lock-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 6px; }
+.lock-progress progress::-moz-progress-bar { background: var(--accent); }
 .game-tile-top { display: flex; align-items: center; justify-content: space-between; }
 .game-tile-top .ic { stroke-width: 2.2; }
 .game-tile-players { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: rgba(20, 17, 15, 0.14); }
@@ -1253,7 +1264,11 @@ a.lobby-suggestion { text-decoration: underline; }
 .race-round { font-size: 11px; fill: var(--muted); }
 
 /* Admin game settings: one row per number, a count list and its default side by side. */
-.admin-tabs { display: flex; gap: 8px; }
+.admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-setting .admin-access { width: 116px; }
+.admin-setting .admin-access-cards { width: 72px; }
+.admin-access-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.admin-access.set { border-color: var(--accent); color: var(--accent-text); }
 /* One box per group; each number sits right beside its label, with what it means underneath. */
 .admin-settings-group { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; max-width: 680px; }
 .admin-settings-group .h2 { margin: 0 0 4px; font-size: 17px; }

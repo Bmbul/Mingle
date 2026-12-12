@@ -664,6 +664,13 @@
   <data name="Blitz_Hint_chain" xml:space="preserve"><value>Սկսեք այս բառից. ամեն պատասխանը սկսվում է նախորդի վերջին տառով</value></data>
   <data name="Setup_ChangeGame" xml:space="preserve"><value>Փոխել խաղը</value></data>
   <data name="Setup_UseGame" xml:space="preserve"><value>Ընտրել այս խաղը</value></data>
+  <data name="Locked" xml:space="preserve"><value>Դեռ փակ է</value></data>
+  <data name="Lock_Soon" xml:space="preserve"><value>Շուտով կբացվի</value></data>
+  <data name="Lock_Cards" xml:space="preserve"><value>Բացելու համար պետք է խաղալ {0} տարբեր քարտ</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Մուտք գործիր, որ խաղացածդ քարտերը հաշվվեն</value></data>
+  <data name="Lock_Open" xml:space="preserve"><value>Բացել</value></data>
+  <data name="Lock_Ready" xml:space="preserve"><value>Կարող ես բացել</value></data>
+  <data name="Game_Off" xml:space="preserve"><value>Այս խաղը հիմա հասանելի չէ</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Առաջարկել խաղ</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>առաջարկում է՝ {0}</value></data>
   <data name="Lobby_Emojis" xml:space="preserve"><value>Էմոջիներ</value></data>

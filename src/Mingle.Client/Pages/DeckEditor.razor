@@ -2,6 +2,7 @@
 @page "/decks/{Id}/edit"
 @inject Text T
 @inject ContentService Content
+@inject UnlockService Unlocks
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
 @inject AccountService Accounts
@@ -562,7 +563,11 @@
     private async Task LoadSourceDecks()
     {
         if (!sourceDecks.IsEmpty) return;
-        try { sourceDecks = [.. (await Content.GetDecksAsync()).Where(d => d.Id != Id)]; }
+        try
+        {
+            var can = await Unlocks.GetAsync();
+            sourceDecks = [.. (await Content.GetDecksAsync()).Where(d => d.Id != Id && can.Deck(d.Id))]; // no copying out of a locked deck
+        }
         catch (ContentUnavailableException) { sourceDecks = []; }
         StateHasChanged();
     }
