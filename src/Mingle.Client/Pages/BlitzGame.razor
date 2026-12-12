@@ -18,7 +18,7 @@
 else if (Game.Finished && stage != Stage.Boom)
 {
     <main class="main">
-        <EndHero Game="blitz" Title="@T["Blitz_Results"]" />
+        <EndHero Game="blitz" Of="Game.Played" Title="@T["Blitz_Results"]" />
         <section class="stack-tight scoreboard">
             @if (Game.Bomb is { } done)
             {

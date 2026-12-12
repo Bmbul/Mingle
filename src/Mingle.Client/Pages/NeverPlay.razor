@@ -1,5 +1,6 @@
 @page "/never"
 @inject Text T
+@inject XpService Xp
 @inject NeverSession Session
 
 <PageTitle>@T["Never_Game"] · Mingle</PageTitle>
@@ -14,7 +15,7 @@
 else if (game.Stage == NeverStage.Ended)
 {
     <main class="main">
-        <EndHero Game="never" />
+        <EndHero Game="never" Of="game" />
         <NeverScores Scores="game.Scores" NameOf="id => Session.PlayerById(id).Name" Awards="true" ShowPoints="false" />
     </main>
     <footer class="foot">
@@ -34,7 +35,7 @@ else
                 <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
                 <div class="row gap">
                     <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
-                    <button class="btn grow" @onclick="() => { confirmEnd = false; game.End(); }">@T["Play_End"]</button>
+                    <button class="btn grow" @onclick="() => { confirmEnd = false; Xp.Stopped(game); game.End(); }">@T["Play_End"]</button>
                 </div>
             </div>
         }

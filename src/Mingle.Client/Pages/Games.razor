@@ -1,7 +1,7 @@
 @page "/games"
 @inject Text T
 @inject NavigationManager Nav
-@inject UnlockService Unlocks
+@inject XpService Xp
 
 @* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game. *@
 
@@ -37,7 +37,7 @@
                         <span class="game-tile-players"><Icon Name="lock" Size="16" /></span>
                     </span>
                     <span class="game-tile-name">@T[game.NameKey]</span>
-                    <span class="game-tile-line">@T[can.Ready(UnlockKeys.Game(game.Id)) ? "Lock_Ready" : "Locked"]</span>
+                    <span class="game-tile-line">@(can.Config.Game(game.Id).Level is > 0 and var level ? T["Level", level] : T["Locked"])</span>
                 </button>
                 continue;
             }
@@ -57,8 +57,8 @@
 
 @if (asked is { } locked && can is not null)
 {
-    <LockSheet Item="@UnlockKeys.Game(locked.Id)" Name="@T[locked.NameKey]" Rule="can.Config.Game(locked.Id)" Can="can"
-               OnClose="() => asked = null" OnUnlocked="Unlocked" />
+    <LockSheet Name="@T[locked.NameKey]" Rule="can.Config.Game(locked.Id)" Can="can"
+               OnClose="() => asked = null" />
 }
 
 @code {
@@ -69,12 +69,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        can = await Unlocks.SavedAsync();
+        can = await Xp.SavedAsync();
         StateHasChanged();
-        can = await Unlocks.GetAsync();
+        can = await Xp.GetAsync();
     }
-
-    private async Task Unlocked() => (asked, can) = (null, await Unlocks.GetAsync());
 
     [SupplyParameterFromQuery] public bool Online { get; set; }
 

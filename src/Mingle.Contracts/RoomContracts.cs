@@ -20,6 +20,7 @@ public enum RoomStage { Lobby, Playing, Ended, Writing }
 /// <param name="Emoji">The last emoji this player sent in the lobby; <paramref name="EmojiCount"/> goes up with each one,
 /// so a phone shows it for a moment each time it changes.</param>
 /// <param name="Suggestion">The game (games-screen id) this player suggests playing next.</param>
+/// <param name="Level">The level of the player's account; null when it is not known.</param>
 /// <summary>The emojis players can send in the lobby; nothing else is accepted.</summary>
 public static class LobbyEmojis
 {
@@ -27,7 +28,7 @@ public static class LobbyEmojis
 }
 
 public sealed record RoomPlayer(string Id, string Name, Lang Lang, bool IsHost, bool Connected, string? DeckId = null, bool PickedTopics = false,
-    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null);
+    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null, int? Level = null);
 
 /// <summary>Where a room's cards come from.</summary>
 public enum DeckSource
@@ -125,7 +126,8 @@ public sealed record RoomView(
     TunnelView? Tunnels = null,
     PieceView? Pieces = null,
     SpyView? Spy = null,
-    MafiaView? Mafia = null)
+    MafiaView? Mafia = null,
+    XpGain? Xp = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;

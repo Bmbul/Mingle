@@ -22,6 +22,9 @@ public sealed class HandoffSession
     public List<Handoff> Passes { get; } = [];
     public Player? Holder { get; private set; }
 
+    /// <summary>New for every game: what its XP is kept by.</summary>
+    public object Played { get; private set; } = new();
+
     public bool Ready => !Players.IsEmpty && !Pool.IsEmpty;
     public bool Finished => Ready && Passes.Count >= Rounds;
 
@@ -41,6 +44,7 @@ public sealed class HandoffSession
     public void Restart()
     {
         Passes.Clear();
+        Played = new();
         seen.Clear();
         Holder = Players.IsEmpty ? null : Players[0];
     }

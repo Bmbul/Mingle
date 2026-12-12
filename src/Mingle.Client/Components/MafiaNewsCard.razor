@@ -3,7 +3,7 @@
 @* What just happened in «Մաֆիա»; at the end who won and who was who. *@
 @if (View.Stage == MafiaStage.Ended)
 {
-    <EndHero Game="mafia" Title="@(View.TownWon is { } town ? T[town ? "Mafia_TownWon" : "Mafia_MafiaWon"] : null)" />
+    <EndHero Game="mafia" Of="Of" Title="@(View.TownWon is { } town ? T[town ? "Mafia_TownWon" : "Mafia_MafiaWon"] : null)" />
 }
 @if (Words(View, T, NameOf) is { } news)
 {
@@ -21,6 +21,8 @@
 @code {
     [Parameter, EditorRequired] public MafiaView View { get; set; } = default!;
     [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+    /// <summary>On one phone: the game, for its XP.</summary>
+    [Parameter] public object? Of { get; set; }
 
     /// <summary>The day or the night it is; the last words of somebody shot open the next day.</summary>
     public static string When(MafiaView view, Text t) => view.Stage switch

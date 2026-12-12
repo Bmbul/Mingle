@@ -1,0 +1,95 @@
+@implements IDisposable
+@inject Text T
+@inject XpService Xp
+@inject RoomClient Rooms
+@inject ConfigService Configs
+@inject ContentService Content
+
+@* On an end screen: the XP this game gave, the bar towards the next level, and what a new level opened. *@
+@if (gain is { Xp: > 0 } g && rules is { } r)
+{
+    var before = r.LevelAt(g.Total - g.Xp);
+    var level = r.LevelAt(g.Total);
+    var (start, next) = (r.LevelStart(level), r.LevelStart(level + 1));
+    // A new level starts its own bar from empty.
+    var from = level > before ? 0 : 100 * (g.Total - g.Xp - start) / (next - start);
+    <section class="xp-earned" role="status">
+        <p class="xp-gain">+@g.Xp XP</p>
+        @if (g.Won > 0 || g.FirstToday > 0)
+        {
+            <p class="xp-parts">
+                @if (g.Won > 0)
+                {
+                    <span>@T["Xp_Won", g.Won]</span>
+                }
+                @if (g.FirstToday > 0)
+                {
+                    <span>@T["Xp_FirstToday", g.FirstToday]</span>
+                }
+            </p>
+        }
+        <div class="xp-line">
+            <span>@T["Level", level]</span>
+            <span class="muted">@T["Xp_Left", next - g.Total]</span>
+        </div>
+        <span class="profile-bar xp-bar" aria-hidden="true"><span style="--from:@(from)%;width:@(100 * (g.Total - start) / (next - start))%"></span></span>
+        @if (level > before)
+        {
+            <p class="xp-level">🎉 @T["Xp_NewLevel", level]</p>
+            @if (opened.Count > 0)
+            {
+                <p>@T["Xp_Opened", string.Join(", ", opened)]</p>
+            }
+        }
+    </section>
+}
+else if (gain is not null)
+{
+    <p class="muted small center">@T["Xp_Enough"]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Game { get; set; } = "";
+    /// <summary>On one phone: what is this one game only (its engine object). Online it is left out: the room has the XP.</summary>
+    [Parameter] public object? Of { get; set; }
+
+    private XpGain? gain;
+    private XpSettings? rules;
+    private List<string> opened = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Of is { } game)
+        {
+            await Show(await Xp.FinishedAsync(game, Game));
+            return;
+        }
+        Rooms.Changed += RoomChanged;
+        await Show(Rooms.View?.Xp);
+    }
+
+    // The XP comes a moment after the end screen.
+    private void RoomChanged() => _ = InvokeAsync(async () =>
+    {
+        if (Rooms.View?.Xp == gain) return;
+        await Show(Rooms.View?.Xp);
+        StateHasChanged();
+    });
+
+    private async Task Show(XpGain? earned)
+    {
+        if (earned is { Xp: > 0 })
+        {
+            var config = await Configs.GetAsync();
+            rules = config.Xp;
+            var (before, level) = (rules.LevelAt(earned.Total - earned.Xp), rules.LevelAt(earned.Total));
+            bool Opened(ItemAccess a) => a.State == Access.Locked && a.OpenAt(level) && !a.OpenAt(before);
+            opened = [.. GameCatalog.All.Where(x => Opened(config.Game(x.Id))).Select(x => T[x.NameKey].ToString())];
+            if (config.DeckAccess.Values.Any(Opened))
+                opened.AddRange((await Content.GetStarterDecksAsync()).Where(d => Opened(config.Deck(d.Id))).Select(d => d.NameFor(Text.UiLang)));
+        }
+        gain = earned;
+    }
+
+    public void Dispose() => Rooms.Changed -= RoomChanged;
+}

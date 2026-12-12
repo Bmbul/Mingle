@@ -1,7 +1,7 @@
 ﻿@page "/"
 @inject Text T
 @inject GameSession Session
-@inject UnlockService Unlocks
+@inject XpService Xp
 @inject RecentGames Recents
 @inject SharedDecksService Shared
 @inject NavigationManager Nav
@@ -96,8 +96,8 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var playable = Unlocks.GetAsync(); // asked now, so the games screen has the settings
-        await ShowRecent(await Unlocks.SavedAsync() ?? Playable.Everything);
+        var playable = Xp.GetAsync(); // asked now, so the games screen has the settings
+        await ShowRecent(await Xp.SavedAsync() ?? Playable.Everything);
         StateHasChanged(); // the page doesn't wait for the server
         await ShowRecent(await playable);
         StateHasChanged();

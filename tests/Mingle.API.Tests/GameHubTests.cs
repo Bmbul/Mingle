@@ -27,7 +27,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 services.Replace(ServiceDescriptor.Singleton<IDeckSource, TestDecks>());
                 services.Replace(ServiceDescriptor.Singleton<ITopicSource, TestTopics>());
                 services.Replace(ServiceDescriptor.Singleton<IStorySource, TestStories>());
-                services.Replace(ServiceDescriptor.Singleton<IUnlockStore, TestUnlocks>());
+                services.Replace(ServiceDescriptor.Singleton<IXpStore, TestXp>());
                 // Signing keys live in the database in the real app; here there is none, so they stay in memory.
                 services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(
                     new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(
@@ -40,12 +40,18 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         }
     }
 
-    /// <summary>The same unlocks for every account.</summary>
-    private sealed class TestUnlocks : IUnlockStore
+    /// <summary>Finished games in memory.</summary>
+    private sealed class TestXp : IXpStore
     {
-        public HashSet<string> Items { get; } = [];
-        public Task<HashSet<string>> GetAsync(IReadOnlyCollection<Guid> accounts, CancellationToken ct = default) => Task.FromResult(Items.ToHashSet());
-        public Task AddAsync(Guid account, string item, DateTimeOffset now, CancellationToken ct = default) => Task.FromResult(Items.Add(item));
+        public ConcurrentBag<Mingle.DAL.Entities.GameFinish> Finishes { get; } = [];
+        public Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default) =>
+            Task.FromResult(Finishes.Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
+                .ToDictionary(g => g.Key, g => new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since), g.Count(f => f.At >= since && !f.Online))));
+        public Task AddAsync(IEnumerable<Mingle.DAL.Entities.GameFinish> finishes, CancellationToken ct = default)
+        {
+            foreach (var f in finishes) Finishes.Add(f);
+            return Task.CompletedTask;
+        }
     }
 
     /// <summary>Signing keys kept in memory, for the test app that has no database.</summary>
@@ -61,6 +67,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
     {
         private readonly ConcurrentQueue<RoomView> views = new();
         public HubConnection Hub { get; }
+        public Guid Account { get; } = Guid.NewGuid();
 
         /// <param name="guest">Not signed in; online rooms turn guests away.</param>
         public Player(App app, bool guest = false)
@@ -69,7 +76,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 .WithUrl(new Uri(app.Server.BaseAddress, HubRoutes.Game), o =>
                 {
                     o.HttpMessageHandlerFactory = _ => app.Server.CreateHandler();
-                    if (!guest) o.Headers[TestSignIn.Header] = Guid.NewGuid().ToString();
+                    if (!guest) o.Headers[TestSignIn.Header] = Account.ToString();
                     o.Transports = HttpTransportType.LongPolling;
                 })
                 .AddJsonProtocol(o => ContractsJsonContext.Register(o.PayloadSerializerOptions))
@@ -95,10 +102,71 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
     }
 
     [Fact]
-    public async Task A_locked_game_is_only_for_a_host_who_unlocked_it_and_a_hidden_deck_is_not_listed()
+    public async Task A_finished_game_gives_xp_and_a_stopped_one_does_not()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var seat = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings with { Game = Settings.Game with { CardCount = 1 } });
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), seat.RoomCode, "Arman", Lang.En);
+        Assert.Equal(1, (await ani.WaitFor(v => v.Players.Length == 2)).Players[1].Level);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await ani.WaitFor(v => v.Stage == RoomStage.Playing);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.EndGame));
+        await Task.Delay(200);
+        Assert.Null((await ani.WaitFor(v => v.Stage == RoomStage.Ended)).Xp);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.BackToLobby));
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await ani.WaitFor(v => v.Stage == RoomStage.Playing);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.Pass)); // the only card: the game is over
+        var gain = (await arman.WaitFor(v => v.Xp is not null)).Xp!;
+        Assert.True(gain.FirstToday > 0 && gain.Won == 0 && gain.Xp == gain.Total && gain.Xp > gain.FirstToday);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.BackToLobby));
+        Assert.Null((await ani.WaitFor(v => v.Stage == RoomStage.Lobby)).Xp);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await ani.Hub.InvokeAsync(nameof(IGameHub.Pass));
+        var second = (await ani.WaitFor(v => v.Xp is not null)).Xp!;
+        Assert.Equal(0, second.FirstToday);
+        Assert.True(second.Total > second.Xp);
+    }
+
+    [Fact]
+    public async Task One_phone_games_give_xp_only_a_few_times_a_day()
+    {
+        using var scope = app.Services.CreateScope();
+        var awards = scope.ServiceProvider.GetRequiredService<XpAwards>();
+        var me = Guid.NewGuid();
+        async Task<XpGain> Finish(bool online, bool won = false) => (await awards.GiveAsync("spy", online, new Dictionary<Guid, bool> { [me] = won }))[me];
+
+        for (var i = 0; i < new XpSettings().PhonePerDay; i++) Assert.True((await Finish(online: false)).Xp > 0);
+        var total = (await awards.TotalsAsync([me]))[me];
+        Assert.Equal(new XpGain(0, total), await Finish(online: false));
+        Assert.True((await Finish(online: true, won: true)) is { Won: > 0, FirstToday: 0 }); // online goes on giving
+    }
+
+    [Fact]
+    public void The_winner_is_who_beat_somebody()
+    {
+        RoomView View(string me, int a, int b)
+        {
+            var never = new NeverView(NeverStage.Ended, 1, 1, 1, null, null, [], 0, 0, [], [], [], null, [new("a", a, 0), new("b", b, 0)]);
+            return new RoomView("CODE", RoomStage.Ended, me, [], Settings, null, null, null, Never: never);
+        }
+        Assert.True(Mingle.API.Rooms.Winners.Won(View("a", 3, 1)));
+        Assert.False(Mingle.API.Rooms.Winners.Won(View("b", 3, 1)));
+        Assert.False(Mingle.API.Rooms.Winners.Won(View("a", 2, 2)));
+        Assert.False(Mingle.API.Rooms.Winners.Won(View("a", 0, 0)));
+    }
+
+    [Fact]
+    public async Task A_locked_game_is_only_for_a_host_with_the_level_and_a_hidden_deck_is_not_listed()
     {
         var store = app.Services.GetRequiredService<Mingle.API.Admin.GameConfigStore>();
-        var unlocks = (TestUnlocks)app.Services.GetRequiredService<IUnlockStore>();
+        var xp = (TestXp)app.Services.GetRequiredService<IXpStore>();
         await using var ani = new Player(app);
         await ani.Hub.StartAsync();
         await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings);
@@ -106,7 +174,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         {
             store.Use(new GameConfig
             {
-                GameAccess = System.Collections.Immutable.ImmutableDictionary<string, ItemAccess>.Empty.Add("questions", new(Access.Locked)),
+                GameAccess = System.Collections.Immutable.ImmutableDictionary<string, ItemAccess>.Empty.Add("questions", new(Access.Locked, 2)),
                 DeckAccess = System.Collections.Immutable.ImmutableDictionary<string, ItemAccess>.Empty.Add("test", new(Access.Hidden)).Add("numbers", new(Access.Locked)),
             });
             foreach (var attempt in new Func<Task>[]
@@ -117,13 +185,13 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
             })
                 Assert.Contains(GameConfig.GameOff, (await Assert.ThrowsAsync<HubException>(attempt)).Message);
 
-            unlocks.Items.Add(UnlockKeys.Game("questions"));
+            xp.Finishes.Add(new() { AccountId = ani.Account, Game = "spy", Xp = 100, At = DateTimeOffset.UtcNow });
             await ani.Hub.InvokeAsync(nameof(IGameHub.UpdateSettings), Settings);
 
             var listed = DeckJson.ParseMany(await app.CreateClient().GetStringAsync("/api/decks"));
             Assert.Equal(["numbers"], listed.Select(d => d.Id)); // a locked deck is listed, to show its lock
         }
-        finally { store.Use(new GameConfig()); unlocks.Items.Clear(); }
+        finally { store.Use(new GameConfig()); }
     }
 
     [Fact]

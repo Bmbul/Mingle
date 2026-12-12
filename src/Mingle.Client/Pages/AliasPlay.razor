@@ -1,6 +1,7 @@
 @page "/alias"
 @implements IDisposable
 @inject Text T
+@inject XpService Xp
 @inject AliasSession Session
 @inject IJSRuntime JS
 
@@ -61,7 +62,7 @@ else if (Session.Game is not { } game)
 else if (game.Stage == AliasStage.Ended)
 {
     <main class="main">
-        <EndHero Game="alias" Title="@(game.Winners.Length == 1 ? T["Map_Wins", TeamName(game.Winners[0])] : T["Map_Draw"])" />
+        <EndHero Game="alias" Of="game" Title="@(game.Winners.Length == 1 ? T["Map_Wins", TeamName(game.Winners[0])] : T["Map_Draw"])" />
         <section class="stack-tight scoreboard">
             @foreach (var (points, team) in game.Scores.Select((s, t) => (s, t)).OrderByDescending(x => x.s))
             {
@@ -229,6 +230,7 @@ else
     private void EndNow()
     {
         confirmEnd = false;
+        if (Session.Game is { } stopped) Xp.Stopped(stopped);
         Session.Game?.End();
     }
 

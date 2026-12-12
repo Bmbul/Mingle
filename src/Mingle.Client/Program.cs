@@ -18,7 +18,7 @@ builder.Services.AddScoped<ContentService>();
 builder.Services.AddScoped<ConfigService>();
 builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<PlayedCards>();
-builder.Services.AddScoped<UnlockService>();
+builder.Services.AddScoped<XpService>();
 builder.Services.AddScoped<FriendsService>();
 builder.Services.AddScoped<SharedDecksService>();
 builder.Services.AddScoped<GameSession>();

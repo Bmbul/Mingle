@@ -70,21 +70,29 @@ public class GameConfigTests
     [Fact]
     public void Everything_is_open_until_the_admin_locks_or_hides_it()
     {
-        var config = System.Text.Json.JsonSerializer.Deserialize("""{"gameAccess":{"mafia":{"state":1,"cards":50},"pick":{"state":1}},"deckAccess":{"a":{"state":2}}}""", ContractsJsonContext.Default.GameConfig)!;
-        var (nobody, player) = (new HashSet<string>(), new HashSet<string> { UnlockKeys.Game("mafia"), UnlockKeys.Deck("a") });
+        var config = System.Text.Json.JsonSerializer.Deserialize("""{"gameAccess":{"mafia":{"state":1,"level":4},"pick":{"state":1,"cards":7}},"deckAccess":{"a":{"state":2,"level":1}}}""", ContractsJsonContext.Default.GameConfig)!;
         Assert.Empty(config.Problems());
-        Assert.True(config.CanPlay("spy", nobody) && config.CanPlayDeck("b", nobody));
-        Assert.False(config.CanPlay("mafia", nobody));
-        Assert.True(config.CanPlay("mafia", player)); // unlocked by this account only
-        Assert.False(config.CanPlayDeck("a", player)); // hidden is hidden from everyone
-
-        Assert.False(config.CanUnlock("game:mafia", 49));
-        Assert.True(config.CanUnlock("game:mafia", 50));
-        Assert.False(config.CanUnlock("game:pick", 5000)); // no condition yet
-        Assert.False(config.CanUnlock("deck:a", 5000));
-        Assert.False(config.CanUnlock("nonsense", 5000));
+        Assert.True(config.CanPlay("spy", 1) && config.CanPlayDeck("b", 1));
+        Assert.False(config.CanPlay("mafia", 3));
+        Assert.True(config.CanPlay("mafia", 4));
+        Assert.False(config.CanPlay("pick", 99)); // locked without a level: not yet
+        Assert.False(config.CanPlayDeck("a", 99)); // hidden is hidden from everyone
         Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new((Access)9)) }.Problems());
         Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new(Access.Locked, -1)) }.Problems());
+    }
+
+    [Fact]
+    public void Each_level_takes_more_xp_than_the_one_before()
+    {
+        var xp = new XpSettings();
+        Assert.Equal([0, 100, 250, 450, 700], Enumerable.Range(1, 5).Select(xp.LevelStart));
+        Assert.Equal((1, 1, 2, 4, 5), (xp.LevelAt(0), xp.LevelAt(99), xp.LevelAt(100), xp.LevelAt(699), xp.LevelAt(700)));
+        Assert.Equal(1 + 10_000 / 10, new XpSettings(LevelTwo: 10, LevelStep: 0).LevelAt(10_000));
+
+        var rolls = Enumerable.Range(0, 500).Select(_ => xp.Roll(50, Random.Shared)).ToList();
+        Assert.All(rolls, r => Assert.InRange(r, 38, 62));
+        Assert.True(rolls.Distinct().Count() > 10);
+        Assert.Equal(50, (xp with { Vary = 0 }).Roll(50, Random.Shared));
     }
 
     [Fact]

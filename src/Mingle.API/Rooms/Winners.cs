@@ -1,0 +1,41 @@
+using Mingle.Contracts;
+using Mingle.Engine;
+
+namespace Mingle.API.Rooms;
+
+/// <summary>Who won a game that has ended. Games played together (Me or you, Our pick, the auction, questions) have no winner.</summary>
+public static class Winners
+{
+    /// <param name="view">The ended game as this player sees it.</param>
+    public static bool Won(RoomView view)
+    {
+        var me = view.YouId;
+        bool Top(IEnumerable<(string Id, int Points)> scores)
+        {
+            var all = scores.ToList();
+            // Everyone level: nobody beat anybody.
+            return all.Count > 0 && all.Max(s => s.Points) is > 0 and var best && all.Any(s => s.Points < best) && all.Any(s => s.Id == me && s.Points == best);
+        }
+        static bool Team(int? mine, int teams, IEnumerable<int> winners) => teams > 1 && mine is { } team && winners.Contains(team);
+
+        return view switch
+        {
+            { Facts: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Guess: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Odd: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Match: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Never: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Mirror: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Closest: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Higher: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { CodeGame: { } g } => g.WinnerIds.Contains(me),
+            { Map: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
+            { Sabotage: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
+            { Pieces: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
+            { Tunnels: { TraitorsWon: { } won } g } => won == g.Traitors.Contains(me),
+            { Spy: { Outcome: { } outcome } g } => (outcome != SpyOutcome.Found) == g.Spies.Contains(me),
+            { Mafia: { TownWon: { } won } g } => g.Seats.FirstOrDefault(s => s.Id == me)?.Role is { } role && won == (role is MafiaRole.Citizen or MafiaRole.Sheriff),
+            _ => false,
+        };
+    }
+}

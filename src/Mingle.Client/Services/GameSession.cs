@@ -26,6 +26,9 @@ public sealed class GameSession(PlayedCards played)
 
     public bool PassThePhone => LastSetup?.PassThePhone ?? false;
 
+    /// <summary>New for every game: what its XP is kept by.</summary>
+    public object Played { get; private set; } = new();
+
     public event Action? Changed;
 
     public void Start(SetupChoices setup, IEnumerable<Deck> decks)
@@ -36,6 +39,7 @@ public sealed class GameSession(PlayedCards played)
         State = Game.Start(setup.Players, setup.Settings, chosen, Random.Shared.Next(), selector);
         played.Track(() => State is { } s ? Game.PlayedCardIds(s) : []);
         LastSetup = setup;
+        Played = new();
         Changed?.Invoke();
     }
 

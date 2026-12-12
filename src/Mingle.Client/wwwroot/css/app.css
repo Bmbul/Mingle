@@ -913,12 +913,18 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .game-tile.locked .ic { color: var(--tile); }
 .game-tile.locked .game-tile-line { color: var(--muted); }
 .pick-tile.locked { opacity: 0.6; }
+/* XP: what a game gave, and the bar towards the next level. */
+.xp-earned { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); }
+.xp-earned p { margin: 0; text-align: center; }
+.xp-earned .xp-gain { font-size: 32px; font-weight: 800; line-height: 1.1; color: var(--accent); }
+.xp-earned .xp-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 14px; }
+.xp-earned .xp-level { font-size: 18px; font-weight: 800; }
+.xp-line { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+.xp-earned .xp-line { margin-bottom: 0; }
+.xp-earned .xp-bar > span { animation: xp-fill 0.9s ease-out; }
+@keyframes xp-fill { from { width: var(--from); } }
+@media (prefers-reduced-motion: reduce) { .xp-earned .xp-bar > span { animation: none; } }
 .sheet .lock-title { display: flex; flex-direction: row; align-items: center; gap: 8px; }
-.lock-progress { display: flex; align-items: center; gap: 12px; font-weight: 700; }
-.lock-progress progress { flex: 1; min-width: 0; height: 12px; appearance: none; border: 0; border-radius: 6px; overflow: hidden; background: var(--border); }
-.lock-progress progress::-webkit-progress-bar { background: var(--border); }
-.lock-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 6px; }
-.lock-progress progress::-moz-progress-bar { background: var(--accent); }
 .game-tile-top { display: flex; align-items: center; justify-content: space-between; }
 .game-tile-top .ic { stroke-width: 2.2; }
 .game-tile-players { font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: rgba(20, 17, 15, 0.14); }

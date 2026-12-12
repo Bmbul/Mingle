@@ -21,6 +21,7 @@ builder.Services.AddMingleDal(builder.Configuration.GetConnectionString("Mingle"
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddSingleton<GameConfigStore>();
+builder.Services.AddScoped<Mingle.API.XpAwards>();
 builder.Services.AddControllers();
 builder.Services.AddRateLimiter(o =>
 {

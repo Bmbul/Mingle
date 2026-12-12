@@ -666,10 +666,16 @@
   <data name="Setup_UseGame" xml:space="preserve"><value>Ընտրել այս խաղը</value></data>
   <data name="Locked" xml:space="preserve"><value>Դեռ փակ է</value></data>
   <data name="Lock_Soon" xml:space="preserve"><value>Շուտով կբացվի</value></data>
-  <data name="Lock_Cards" xml:space="preserve"><value>Բացելու համար պետք է խաղալ {0} տարբեր քարտ</value></data>
-  <data name="Lock_SignIn" xml:space="preserve"><value>Մուտք գործիր, որ խաղացածդ քարտերը հաշվվեն</value></data>
-  <data name="Lock_Open" xml:space="preserve"><value>Բացել</value></data>
-  <data name="Lock_Ready" xml:space="preserve"><value>Կարող ես բացել</value></data>
+  <data name="Lock_Level" xml:space="preserve"><value>Կբացվի Level {0}-ում</value></data>
+  <data name="Lock_How" xml:space="preserve"><value>Խաղերն ավարտելով XP ես հավաքում</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Մուտք գործիր, որ խաղերից XP հավաքես</value></data>
+  <data name="Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Xp_Left" xml:space="preserve"><value>Մնաց {0} XP</value></data>
+  <data name="Xp_Won" xml:space="preserve"><value>Հաղթանակ՝ +{0}</value></data>
+  <data name="Xp_FirstToday" xml:space="preserve"><value>Օրվա առաջին խաղ՝ +{0}</value></data>
+  <data name="Xp_NewLevel" xml:space="preserve"><value>Նոր Level՝ {0}</value></data>
+  <data name="Xp_Opened" xml:space="preserve"><value>Բացվեց՝ {0}</value></data>
+  <data name="Xp_Enough" xml:space="preserve"><value>Մեկ հեռախոսով խաղերի այսօրվա XP-ն արդեն հավաքել ես</value></data>
   <data name="Game_Off" xml:space="preserve"><value>Այս խաղը հիմա հասանելի չէ</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Առաջարկել խաղ</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>առաջարկում է՝ {0}</value></data>
@@ -764,7 +770,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>Մեկ հեռախոսով բոլոր խաղերը կարելի է խաղալ առանց հաշվի, և այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։ Առցանց խաղերի համար հաշիվ է պետք։</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած և ավելացրած հավաքածուները, ձեր խաղացած քարտերը և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած և ավելացրած հավաքածուները, ձեր խաղացած քարտերն ու խաղերը, հավաքած XP-ն և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>

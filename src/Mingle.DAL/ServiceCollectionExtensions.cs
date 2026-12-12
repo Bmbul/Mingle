@@ -17,7 +17,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<StarterDeckStore>();
         services.AddScoped<FriendStore>();
         services.AddScoped<CardPlayStore>();
-        services.AddScoped<IUnlockStore, UnlockStore>();
+        services.AddScoped<IXpStore, XpStore>();
         services.AddScoped<ProfileStore>();
         return services;
     }

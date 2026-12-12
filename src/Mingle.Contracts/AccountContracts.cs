@@ -76,5 +76,7 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(AccountError))]
 [JsonSerializable(typeof(List<PlayedCard>))]
-[JsonSerializable(typeof(UnlockState))]
+[JsonSerializable(typeof(XpState))]
+[JsonSerializable(typeof(XpGain))]
+[JsonSerializable(typeof(FinishedGame))]
 public sealed partial class AccountJsonContext : JsonSerializerContext;

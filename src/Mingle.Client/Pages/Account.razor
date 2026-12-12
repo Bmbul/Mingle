@@ -5,6 +5,8 @@
 @inject NavigationManager Nav
 @inject PlayedCards Played
 @inject FriendsService FriendApi
+@inject XpService Xp
+@inject ConfigService Configs
 
 @* The profile: who you are (the name others see, editable; the username, fixed), friends, your decks, and a quiet
    link to settings. A guest signs in or creates an account here. *@
@@ -37,6 +39,11 @@
                         <span class="muted small">@@@me.Username</span>
                     }
                 </span>
+            </div>
+
+            <div>
+                <div class="xp-line"><span>@T["Level", can.Level]</span><span class="muted">@T["Xp_Left", can.Config.Xp.LevelStart(can.Level + 1) - can.Xp]</span></div>
+                <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@LevelPercent%"></span></span>
             </div>
 
             <a class="you-about" href="account/about">
@@ -173,7 +180,13 @@
         percent = ProfileQuestions.Percent(answers);
         tags = [.. ProfileQuestions.All.SelectMany(q => (answers.GetValueOrDefault(q.Id) ?? []).Select(o => T[$"Profile_{q.Id}_{o}"].ToString()))];
         friends = await FriendApi.ListAsync();
+        can = new Playable(await Configs.GetAsync(), await Xp.TotalAsync());
     }
+
+    private Playable can = Playable.Everything;
+    /// <summary>How much of this level is done.</summary>
+    private int LevelPercent => can.Config.Xp is var xp && xp.LevelStart(can.Level) is var start
+        ? 100 * (can.Xp - start) / (xp.LevelStart(can.Level + 1) - start) : 0;
 
     // Cards this account (a guest: this phone) has played; new games deal the others first.
     private int played;

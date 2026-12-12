@@ -14,22 +14,18 @@ public class CardPlayStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task An_unlock_belongs_to_one_account_and_stays()
+    public async Task Xp_is_the_sum_of_an_accounts_finished_games()
     {
         await using var db = await postgres.NewDatabaseAsync();
         var (ani, arman) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"));
         var now = DateTimeOffset.UtcNow;
-        var plays = new CardPlayStore(db);
-        await plays.RecordAsync([ani], ["a", "b"], now);
-        Assert.Equal((2, 0), (await plays.CountAsync(ani), await plays.CountAsync(arman)));
-
-        var store = new UnlockStore(db);
-        await store.AddAsync(ani, "game:mafia", now);
-        await store.AddAsync(ani, "game:mafia", now); // a second tap changes nothing
-        await plays.ClearAsync(ani); // "start over" keeps unlocks
-        Assert.Equal(["game:mafia"], await store.GetAsync([ani]));
-        Assert.Empty(await store.GetAsync([arman]));
-        Assert.Single(await store.GetAsync([ani, arman]));
+        var store = new XpStore(db);
+        await store.AddAsync([
+            new() { AccountId = ani, Game = "spy", Online = true, Xp = 47, At = now.AddDays(-2) },
+            new() { AccountId = ani, Game = "mafia", Online = true, Xp = 61, At = now },
+            new() { AccountId = ani, Game = "alias", Xp = 52, At = now }]);
+        var rows = await store.GetAsync([ani, arman], now.AddHours(-1));
+        Assert.Equal(new XpRow(160, 2, 1), Assert.Single(rows).Value);
     }
 
     [Fact]

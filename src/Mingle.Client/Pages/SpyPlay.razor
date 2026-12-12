@@ -1,6 +1,7 @@
 @page "/spy"
 @implements IDisposable
 @inject Text T
+@inject XpService Xp
 @inject SpySession Session
 
 <PageTitle>@T["Spy_Game"] · Mingle</PageTitle>
@@ -25,7 +26,7 @@ else
     @if (game.Stage == SpyStage.Ended)
     {
         <main class="main">
-            <SpyNews View="view" NameOf="Session.NameOf" />
+            <SpyNews View="view" NameOf="Session.NameOf" Of="Session.Game" />
         </main>
         <footer class="foot">
             <button class="btn" @onclick="Restart">@T["Handoff_Again"]</button>
@@ -84,7 +85,7 @@ else
     else if (game.Stage == SpyStage.Result)
     {
         <main class="main">
-            <SpyNews View="view" NameOf="Session.NameOf" />
+            <SpyNews View="view" NameOf="Session.NameOf" Of="Session.Game" />
         </main>
         <footer class="foot">
             <button class="btn" @onclick="() => game.Next(DateTimeOffset.UtcNow)">@T["Spy_NextRound"]</button>
@@ -133,7 +134,7 @@ else
     {
         <main class="main center-screen">
             <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
-            <SpyTwistCard View="view" NameOf="Session.NameOf" />
+            <SpyTwistCard View="view" NameOf="Session.NameOf" Of="Session.Game" />
             <p class="muted">@T["Spy_Asks"]</p>
             <p class="blitz-name" role="status">@Session.NameOf(view.AskerId!)</p>
             <p class="center">@(view.TargetId is { } target && target != view.AskerId ? T["Spy_AskThem", Session.NameOf(target)] : T["Spy_AskHint"])</p>
@@ -229,6 +230,7 @@ else
     private void EndNow()
     {
         confirmEnd = false;
+        if (Session.Game is { } stopped) Xp.Stopped(stopped);
         Session.Game?.End();
     }
 }

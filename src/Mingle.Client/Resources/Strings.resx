@@ -666,10 +666,16 @@
   <data name="Setup_UseGame" xml:space="preserve"><value>Play this game</value></data>
   <data name="Locked" xml:space="preserve"><value>Locked for now</value></data>
   <data name="Lock_Soon" xml:space="preserve"><value>Opens soon</value></data>
-  <data name="Lock_Cards" xml:space="preserve"><value>Play {0} different cards to unlock it</value></data>
-  <data name="Lock_SignIn" xml:space="preserve"><value>Sign in so the cards you play count</value></data>
-  <data name="Lock_Open" xml:space="preserve"><value>Unlock</value></data>
-  <data name="Lock_Ready" xml:space="preserve"><value>Ready to unlock</value></data>
+  <data name="Lock_Level" xml:space="preserve"><value>Opens at level {0}</value></data>
+  <data name="Lock_How" xml:space="preserve"><value>You get XP for every game you finish</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Sign in to get XP for your games</value></data>
+  <data name="Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Xp_Left" xml:space="preserve"><value>{0} XP to go</value></data>
+  <data name="Xp_Won" xml:space="preserve"><value>Win: +{0}</value></data>
+  <data name="Xp_FirstToday" xml:space="preserve"><value>First game today: +{0}</value></data>
+  <data name="Xp_NewLevel" xml:space="preserve"><value>New level: {0}</value></data>
+  <data name="Xp_Opened" xml:space="preserve"><value>Now open: {0}</value></data>
+  <data name="Xp_Enough" xml:space="preserve"><value>You have today's XP for one-phone games already</value></data>
   <data name="Game_Off" xml:space="preserve"><value>This game is not available now</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Suggest a game</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>suggests {0}</value></data>
@@ -764,7 +770,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>On one phone you can play every game without an account, and then we keep nothing about you: names you type for a game stay in the game. Online games need an account.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make or add, the cards you have played, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account. If you share a deck with everyone, they also see your name.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make or add, the cards and games you have played, your XP, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account. If you share a deck with everyone, they also see your name.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>

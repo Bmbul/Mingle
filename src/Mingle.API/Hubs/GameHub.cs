@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, IUnlockStore unlocks, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, XpAwards xp, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -28,6 +28,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
         Guard(() => room.UpdateSettings(member.Id, settings));
         Bind(room, member.Id);
+        await ShowLevels(room);
         await Broadcast(room);
         return new JoinResult(room.Code, member.Id, member.Token);
     }
@@ -39,6 +40,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         await LeavePreviousRoom(room);
         var member = Guard(() => room.Join(name, lang, Context.ConnectionId, Account));
         Bind(room, member.Id);
+        await ShowLevels(room);
         await Broadcast(room);
         return new JoinResult(room.Code, member.Id, member.Token);
     }
@@ -62,15 +64,30 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (Account is null) throw new HubException(SignInFirst);
     }
 
-    /// <summary>The host picks and starts only open games and ones they have unlocked; the others in the room need nothing.
+    /// <summary>The host picks and starts only games open at their level; the others in the room need nothing.
     /// A game already running plays on.</summary>
     private async Task RequireAvailable(RoomSettings settings)
     {
-        if (!config.Current.CanPlay(settings.GameId(), await UnlockedAsync(Account is { } me ? [me] : []))) throw new HubException(GameConfig.GameOff);
+        if (!config.Current.CanPlay(settings.GameId(), await LevelAsync(Account is { } me ? [me] : []))) throw new HubException(GameConfig.GameOff);
     }
 
-    private async Task<IReadOnlySet<string>> UnlockedAsync(IReadOnlyCollection<Guid> accounts) =>
-        accounts.Count > 0 && config.Current.AnyLocked() ? await unlocks.GetAsync(accounts, Context.ConnectionAborted) : new HashSet<string>();
+    private async Task<int> LevelAsync(IReadOnlyCollection<Guid> accounts) =>
+        accounts.Count > 0 && config.Current.AnyLocked() ? await xp.LevelAsync(accounts, Context.ConnectionAborted) : 1;
+
+    /// <summary>The players' levels, next to their names; the room works without them.</summary>
+    private async Task ShowLevels(Room room)
+    {
+        try
+        {
+            var accounts = room.AccountIds();
+            var totals = await xp.TotalsAsync(accounts, CancellationToken.None);
+            room.SetXp(accounts.ToDictionary(a => a, a => totals.GetValueOrDefault(a)));
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Could not read the players' XP.");
+        }
+    }
 
     public const string SignInFirst = "Sign in to play online.";
 
@@ -118,8 +135,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             .Where(g => g != Guid.Empty)
             .ToList();
         if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.GetManyAsync(userDeckIds, Context.ConnectionAborted));
-        var unlocked = await UnlockedAsync(room.AccountIds()); // everyone may bring a deck, so anyone's unlock counts
-        available = [.. available.Where(d => config.Current.CanPlayDeck(d.Id, unlocked))];
+        var level = await LevelAsync(room.AccountIds()); // everyone may bring a deck, so the highest level counts
+        available = [.. available.Where(d => config.Current.CanPlayDeck(d.Id, level))];
         var fresh = await FreshnessAsync(room);
         Guard(() => room.Start(me, available, Random.Shared.Next(), fresh));
         await Broadcast(room);
@@ -154,10 +171,10 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         }
     }
 
-    /// <summary>A game that has just ended goes into its players' history.</summary>
-    private async Task RecordCards(Room room)
+    /// <summary>A game that has just ended goes into its players' history, and gives XP to those who finished it.</summary>
+    private async Task RecordGame(Room room)
     {
-        if (room.TakePlayedCards() is not { } played || played.Accounts.Count == 0) return;
+        if (room.TakePlayedGame() is not { } played || played.Accounts.Count == 0) return;
         try
         {
             await cardPlays.RecordAsync(played.Accounts, played.CardIds, clock.GetUtcNow(), CancellationToken.None);
@@ -166,6 +183,17 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         {
             log.LogWarning(ex, "Could not record the played cards.");
         }
+        if (played.Finished.Count == 0) return;
+        try
+        {
+            room.SetGains(await xp.GiveAsync(room.Settings.GameId(), online: true, played.Finished, CancellationToken.None));
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Could not give XP.");
+            return;
+        }
+        await SendViews(room);
     }
 
 
@@ -407,9 +435,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     private async Task Broadcast(Room room)
     {
-        await Task.WhenAll(room.ViewsForEveryone().Select(v => Clients.Client(v.ConnectionId).RoomUpdated(v.View)));
-        await RecordCards(room);
+        await SendViews(room);
+        await RecordGame(room);
     }
+
+    private Task SendViews(Room room) => Task.WhenAll(room.ViewsForEveryone().Select(v => Clients.Client(v.ConnectionId).RoomUpdated(v.View)));
 
     // Room rules become HubExceptions, whose message reaches the player; anything else stays hidden.
     private static T Guard<T>(Func<T> action)

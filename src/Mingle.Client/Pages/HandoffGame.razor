@@ -15,7 +15,7 @@
 else if (stage == Stage.Trail)
 {
     <main class="main">
-        <EndHero Game="handoff" Title="@T["Handoff_Trail"]" />
+        <EndHero Game="handoff" Of="Game.Played" Title="@T["Handoff_Trail"]" />
         <section class="stack">
             @foreach (var (player, received, right) in Game.Trail())
             {

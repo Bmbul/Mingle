@@ -14,7 +14,7 @@
 @inject AliasSession AliasGames
 @inject NeverSession NeverGames
 @inject ContentService Content
-@inject UnlockService Unlocks
+@inject XpService Xp
 @inject AccountService Accounts
 @inject NavigationManager Nav
 @inject RoomClient Rooms
@@ -292,7 +292,7 @@
                         aria-pressed="@(on ? "true" : "false")" @onclick="() => { if (locked) lockedDeck = deck; else Toggle(deckIds, deck.Id); }">
                     <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
                     <span class="pick-tile-bottom">
-                        <span class="pick-tile-count">@(locked ? T[can.Ready(UnlockKeys.Deck(deck.Id)) ? "Lock_Ready" : "Locked"] : T.Plural("Cards", Readable(deck)))</span>
+                        <span class="pick-tile-count">@(locked ? can.Config.Deck(deck.Id).Level is > 0 and var level ? T["Level", level] : T["Locked"] : T.Plural("Cards", Readable(deck)))</span>
                         <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> } else if (locked) { <Icon Name="lock" Size="14" /> }</span>
                     </span>
                 </button>
@@ -542,8 +542,8 @@
 
 @if (lockedDeck is { } locking)
 {
-    <LockSheet Item="@UnlockKeys.Deck(locking.Id)" Name="@locking.NameFor(Text.UiLang)" Rule="can.Config.Deck(locking.Id)" Can="can"
-               OnClose="() => lockedDeck = null" OnUnlocked="Unlocked" />
+    <LockSheet Name="@locking.NameFor(Text.UiLang)" Rule="can.Config.Deck(locking.Id)" Can="can"
+               OnClose="() => lockedDeck = null" />
 }
 
 @code {
@@ -744,8 +744,6 @@
     /// <summary>The locked deck whose sheet is open.</summary>
     private Deck? lockedDeck;
 
-    private async Task Unlocked() => (lockedDeck, can) = (null, await Unlocks.GetAsync());
-
     /// <summary>The "Number of cards" choice for the chosen game.</summary>
     private CountChoice CardChoice => guessGame ? cfg.GuessCards : neverGame ? cfg.NeverCards : meYouGame ? cfg.MeYouCards
         : handoff ? cfg.HandoffCards : cfg.QuestionsCards;
@@ -758,7 +756,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var playable = Unlocks.GetAsync(); // asked together with the decks
+        var playable = Xp.GetAsync(); // asked together with the decks
         var account = Accounts.GetAsync();
         try
         {

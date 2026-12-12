@@ -821,6 +821,46 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("friendships", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.GameFinish", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Game")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("game");
+
+                    b.Property<bool>("Online")
+                        .HasColumnType("boolean")
+                        .HasColumnName("online");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("integer")
+                        .HasColumnName("xp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_game_finishes");
+
+                    b.HasIndex("AccountId", "At")
+                        .HasDatabaseName("ix_game_finishes_account_id_at");
+
+                    b.ToTable("game_finishes", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.LibraryStory", b =>
                 {
                     b.Property<Guid>("Id")
@@ -972,27 +1012,6 @@ namespace Mingle.DAL.Migrations
                         .HasDatabaseName("ix_topics_code");
 
                     b.ToTable("topics", (string)null);
-                });
-
-            modelBuilder.Entity("Mingle.DAL.Entities.Unlock", b =>
-                {
-                    b.Property<Guid>("AccountId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("account_id");
-
-                    b.Property<string>("Item")
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)")
-                        .HasColumnName("item");
-
-                    b.Property<DateTimeOffset>("At")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("at");
-
-                    b.HasKey("AccountId", "Item")
-                        .HasName("pk_unlocks");
-
-                    b.ToTable("unlocks", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -1161,6 +1180,16 @@ namespace Mingle.DAL.Migrations
                         .HasConstraintName("fk_friendships_accounts_requester_id");
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.GameFinish", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_game_finishes_accounts_account_id");
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
                 {
                     b.HasOne("Mingle.DAL.Entities.Account", null)
@@ -1176,16 +1205,6 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_room_invites_accounts_to_id");
-                });
-
-            modelBuilder.Entity("Mingle.DAL.Entities.Unlock", b =>
-                {
-                    b.HasOne("Mingle.DAL.Entities.Account", null)
-                        .WithMany()
-                        .HasForeignKey("AccountId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_unlocks_accounts_account_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>

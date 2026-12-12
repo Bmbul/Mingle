@@ -675,10 +675,16 @@
   <data name="Setup_UseGame" xml:space="preserve"><value>Выбрать эту игру</value></data>
   <data name="Locked" xml:space="preserve"><value>Пока закрыто</value></data>
   <data name="Lock_Soon" xml:space="preserve"><value>Скоро откроется</value></data>
-  <data name="Lock_Cards" xml:space="preserve"><value>Чтобы открыть, нужно сыграть разных карточек: {0}</value></data>
-  <data name="Lock_SignIn" xml:space="preserve"><value>Войдите, чтобы сыгранные карточки считались</value></data>
-  <data name="Lock_Open" xml:space="preserve"><value>Открыть</value></data>
-  <data name="Lock_Ready" xml:space="preserve"><value>Можно открыть</value></data>
+  <data name="Lock_Level" xml:space="preserve"><value>Откроется на уровне {0}</value></data>
+  <data name="Lock_How" xml:space="preserve"><value>XP дают за каждую доигранную игру</value></data>
+  <data name="Lock_SignIn" xml:space="preserve"><value>Войдите, чтобы получать XP за игры</value></data>
+  <data name="Level" xml:space="preserve"><value>Уровень {0}</value></data>
+  <data name="Xp_Left" xml:space="preserve"><value>Осталось {0} XP</value></data>
+  <data name="Xp_Won" xml:space="preserve"><value>Победа: +{0}</value></data>
+  <data name="Xp_FirstToday" xml:space="preserve"><value>Первая игра за день: +{0}</value></data>
+  <data name="Xp_NewLevel" xml:space="preserve"><value>Новый уровень: {0}</value></data>
+  <data name="Xp_Opened" xml:space="preserve"><value>Открылось: {0}</value></data>
+  <data name="Xp_Enough" xml:space="preserve"><value>За игры на одном телефоне XP на сегодня уже набран</value></data>
   <data name="Game_Off" xml:space="preserve"><value>Эта игра сейчас недоступна</value></data>
   <data name="Lobby_Suggest" xml:space="preserve"><value>Предложить игру</value></data>
   <data name="Lobby_Suggests" xml:space="preserve"><value>предлагает: {0}</value></data>
@@ -773,7 +779,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные и добавленные вами колоды, сыгранные карточки и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные и добавленные вами колоды, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>

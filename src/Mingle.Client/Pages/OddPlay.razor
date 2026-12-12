@@ -1,5 +1,6 @@
 @page "/odd"
 @inject Text T
+@inject XpService Xp
 @inject OddSession Session
 
 <PageTitle>@T["Odd_Game"] · Mingle</PageTitle>
@@ -14,7 +15,7 @@
 else if (game.Stage == OddStage.Ended)
 {
     <main class="main center-screen">
-        <EndHero Game="odd" />
+        <EndHero Game="odd" Of="game" />
     </main>
     <footer class="foot">
         <button class="btn" @onclick="Session.Restart">@T["Handoff_Again"]</button>
@@ -32,7 +33,7 @@ else
                 <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
                 <div class="row gap">
                     <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
-                    <button class="btn grow" @onclick="() => { confirmEnd = false; game.End(); }">@T["Play_End"]</button>
+                    <button class="btn grow" @onclick="() => { confirmEnd = false; Xp.Stopped(game); game.End(); }">@T["Play_End"]</button>
                 </div>
             </div>
         }

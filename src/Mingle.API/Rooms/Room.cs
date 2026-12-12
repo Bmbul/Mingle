@@ -52,8 +52,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private AuctionGame? auction;
     /// <summary>"Closest wins", when the settings ask for it.</summary>
     private ClosestGame? closest;
-    /// <summary>The ended game's cards went into the players' history already.</summary>
-    private bool cardsTaken;
+    /// <summary>The ended game went into the players' history already.</summary>
+    private bool taken;
+    /// <summary>Somebody pressed End before the game was over: no XP for it.</summary>
+    private bool stopped;
     /// <summary>The cards of this room's ended games, and when: guests have no history of their own, so the room keeps one while it is open.</summary>
     private readonly Dictionary<string, DateTimeOffset> shown = [];
     /// <summary>Deals the questions game the way it started: cards the table has not played first.</summary>
@@ -120,20 +122,40 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
 
     /// <summary>
     /// Once a game has ended, the cards it showed and the accounts that were seated (left ones too: they saw them),
-    /// for the players' history; null before the end and after the first call.
+    /// for the players' history; null before the end and after the first call. Finished: the accounts still here at the
+    /// end of a game nobody stopped, and whether each won.
     /// </summary>
-    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds)? TakePlayedCards()
+    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds, IReadOnlyDictionary<Guid, bool> Finished)? TakePlayedGame()
     {
         lock (gate)
         {
-            if (Stage != RoomStage.Ended || cardsTaken) return null;
-            cardsTaken = true;
+            if (Stage != RoomStage.Ended || taken) return null;
+            taken = true;
             IPlaysCards? side = (IPlaysCards?)facts ?? (IPlaysCards?)guess ?? (IPlaysCards?)odd ?? (IPlaysCards?)match ?? (IPlaysCards?)never
                 ?? (IPlaysCards?)mirror ?? (IPlaysCards?)higher ?? (IPlaysCards?)meYou ?? (IPlaysCards?)pick ?? (IPlaysCards?)codeGame ?? (IPlaysCards?)map ?? (IPlaysCards?)sabotage ?? (IPlaysCards?)tunnels ?? (IPlaysCards?)pieces ?? (IPlaysCards?)spy ?? (IPlaysCards?)mafia ?? (IPlaysCards?)auction ?? closest;
             List<string> cards = [.. side?.PlayedCardIds ?? (game is null ? [] : Game.PlayedCardIds(game))];
             foreach (var id in cards) shown[id] = Now;
-            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards);
+            var finished = stopped ? [] : members.Where(m => !m.Left && m.AccountId is not null)
+                .DistinctBy(m => m.AccountId).ToDictionary(m => m.AccountId!.Value, m => Winners.Won(BuildView(m)));
+            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards, finished);
         }
+    }
+
+    /// <summary>The players' XP, for the level next to each name.</summary>
+    public void SetXp(IReadOnlyDictionary<Guid, int> totals)
+    {
+        lock (gate)
+            foreach (var m in members)
+                if (m.AccountId is { } id && totals.TryGetValue(id, out var total)) m.Xp = total;
+    }
+
+    /// <summary>What the game that has just ended gave each account.</summary>
+    public void SetGains(IReadOnlyDictionary<Guid, XpGain> gains)
+    {
+        lock (gate)
+            foreach (var m in members)
+                if (m.AccountId is { } id && gains.TryGetValue(id, out var gain))
+                    (m.Xp, m.Gain) = (gain.Total, Stage == RoomStage.Ended ? gain : null);
     }
 
     private RoomMember? TakeBackSeat(Guid? accountId, string connectionId)
@@ -843,6 +865,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             {
                 throw new RoomException(ex.Message);
             }
+            stopped = action is EndGame;
             if (game.Phase == GamePhase.Ended) Stage = RoomStage.Ended;
             Touch();
         }
@@ -882,7 +905,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             closest = null;
             libraryCards = false;
             writtenTopics = [];
-            cardsTaken = false;
+            (taken, stopped) = (false, false);
+            foreach (var m in members) m.Gain = null;
             selector = null;
             Stage = RoomStage.Lobby;
             Touch();
@@ -911,6 +935,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         mafia?.End();
         auction?.End();
         closest?.End();
+        stopped = true;
         Stage = RoomStage.Ended;
         Touch();
     }
@@ -933,7 +958,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     {
         var players = members
             .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty,
-                m.Emoji, m.EmojiCount, m.Suggestion))
+                m.Emoji, m.EmojiCount, m.Suggestion, m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null))
             .ToImmutableArray();
 
         GameView? gameView = Stage == RoomStage.Playing && game is not null ? GameViews.ForPlayer(game, viewer.Id) : null;
@@ -969,7 +994,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var spyView = Stage is RoomStage.Playing or RoomStage.Ended ? spy?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var mafiaView = Stage is RoomStage.Playing or RoomStage.Ended ? mafia?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

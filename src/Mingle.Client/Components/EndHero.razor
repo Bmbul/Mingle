@@ -9,6 +9,10 @@
         <span class="end-hero-game"><Icon Name="@game.Icon" Size="16" />@T[game.NameKey]</span>
     }
 </header>
+@if (Game is not null)
+{
+    <XpEarned Game="@Game" Of="Of" />
+}
 
 @code {
     /// <summary>The game id as the games screen knows it (<c>closest</c>, <c>never</c>…), for its colour and name.</summary>
@@ -16,6 +20,9 @@
 
     /// <summary>A title other than "Good game".</summary>
     [Parameter] public string? Title { get; set; }
+
+    /// <summary>On one phone: the game that ended, for its XP (see <see cref="XpEarned"/>).</summary>
+    [Parameter] public object? Of { get; set; }
 
     private GameInfo? Info => GameCatalog.Find(Game);
 }

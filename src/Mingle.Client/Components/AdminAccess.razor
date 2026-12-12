@@ -3,7 +3,7 @@
 @* Who can play each game and starter deck: open to all, shown with a lock, or hidden. Everything not set here is open. *@
 <section class="admin-deck admin-settings">
     <h2 class="h2">What players can play</h2>
-    <p class="muted small">Locked: players see it with a lock; each account unlocks it for good after playing the number of different cards you type. 0 means it cannot be unlocked yet. Online, only the host needs the unlock. Hidden: nobody sees it. Games already running play on.</p>
+    <p class="muted small">Locked: players see it with a lock; it opens by itself at the level you type. 0 means nothing opens it yet. Online, only the host needs the level. Hidden: nobody sees it. Games already running play on.</p>
     @if (decks is null)
     {
         <p class="@(failed ? "error-inline" : "muted")" role="status">@(message ?? "Loading…")</p>
@@ -22,8 +22,8 @@
                         <div class="admin-access-pick">
                             @if (now.State == Access.Locked)
                             {
-                                <input class="field admin-access-cards" inputmode="numeric" maxlength="4" aria-label="@($"Cards to unlock {row.Name}")" value="@now.Cards"
-                                       @onchange="e => Set(access, row.Id, now with { Cards = int.TryParse((string?)e.Value, out var n) ? n : 0 })" />
+                                <input class="field admin-access-cards" inputmode="numeric" maxlength="3" aria-label="@($"Level that opens {row.Name}")" value="@now.Level"
+                                       @onchange="e => Set(access, row.Id, now with { Level = int.TryParse((string?)e.Value, out var n) ? n : 0 })" />
                             }
                             <select id="@($"access-{row.Id}")" class="field admin-access @(now.State == Access.Open ? "" : "set")" value="@now.State"
                                     @onchange="e => Set(access, row.Id, now with { State = Enum.Parse<Access>((string)e.Value!) })">

@@ -1,5 +1,6 @@
 @page "/closest"
 @inject Text T
+@inject XpService Xp
 @inject ClosestSession Session
 
 @* "Closest wins" on one phone: everyone says a number out loud and it goes in here; on a live card, the player it is
@@ -18,7 +19,7 @@ else if (game.Stage == ClosestStage.Ended)
 {
     var end = game.ForPlayer("", Text.UiLang);
     <main class="main">
-        <EndHero Game="closest" />
+        <EndHero Game="closest" Of="game" />
         <ClosestScores Scores="end.Scores" NameOf="Session.NameOf" Awards="true" />
     </main>
     <footer class="foot">
@@ -39,7 +40,7 @@ else
                 <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
                 <div class="row gap">
                     <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
-                    <button class="btn grow" @onclick="() => { confirmEnd = false; game.End(); }">@T["Play_End"]</button>
+                    <button class="btn grow" @onclick="() => { confirmEnd = false; Xp.Stopped(game); game.End(); }">@T["Play_End"]</button>
                 </div>
             </div>
         }

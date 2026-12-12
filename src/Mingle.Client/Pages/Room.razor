@@ -1,6 +1,6 @@
 @page "/room/{Code}"
 @implements IDisposable
-@inject UnlockService Unlocks
+@inject XpService Xp
 @inject Text T
 @inject RoomClient Rooms
 @inject ContentService Content
@@ -473,7 +473,7 @@ else if (room.Summary is { } summary)
         try { decks = await Content.GetDecksAsync(); }
         catch (ContentUnavailableException) { decks = []; }
         Content.Updated += OnDecksUpdated;
-        can = await Unlocks.GetAsync();
+        can = await Xp.GetAsync();
     }
 
     /// <summary>Newer decks came from the server after the saved copy was shown.</summary>
@@ -508,6 +508,7 @@ else if (room.Summary is { } summary)
 
     private IEnumerable<string> PlayerNotes(RoomView room, RoomPlayer player)
     {
+        if (player.Level is { } level) yield return T["Level", level];
         if (player.IsHost) yield return T["Lobby_Host"];
         if (!player.Connected) yield return T["Lobby_Offline"];
         if (room.Settings.Source == DeckSource.Topics)

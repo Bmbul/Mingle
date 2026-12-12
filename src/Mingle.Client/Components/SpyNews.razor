@@ -3,7 +3,7 @@
 @* What the last vote or guess brought in «Լրտես»; at the end also the place and the spies. *@
 @if (View.Stage == SpyStage.Ended)
 {
-    <EndHero Game="spy" Title="@Title" />
+    <EndHero Game="spy" Of="Of" Title="@Title" />
     <section class="card stack-tight">
         <span class="label">@T["Spy_PlaceWas"]</span>
         <p class="h1">@View.Place?.Name</p>
@@ -47,6 +47,8 @@ else
 @code {
     [Parameter, EditorRequired] public SpyView View { get; set; } = default!;
     [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+    /// <summary>On one phone: the game, for its XP.</summary>
+    [Parameter] public object? Of { get; set; }
 
     private string Guess => View.Guessed is { } place ? T["Spy_WrongPlace", place.Name] : T["Spy_NoPlace"];
 

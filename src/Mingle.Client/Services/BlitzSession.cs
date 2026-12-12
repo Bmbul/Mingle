@@ -22,6 +22,9 @@ public sealed class BlitzSession
     public Dictionary<string, (int Answered, int Missed)> Scores { get; } = [];
     public int TurnIndex { get; private set; }
 
+    /// <summary>New for every game: what its XP is kept by.</summary>
+    public object Played { get; private set; } = new();
+
     public bool Ready => !Players.IsEmpty;
     public bool Finished => Ready && (Bomb is { } bomb ? bomb.Over : TurnIndex >= Players.Length);
     public Player? Current => Ready && !Finished ? Players[TurnIndex] : null;
@@ -41,6 +44,7 @@ public sealed class BlitzSession
         Scores.Clear();
         seen.Clear();
         TurnIndex = 0;
+        Played = new();
         Bomb = Style == BlitzStyle.Sprint ? null : new BombGame(Players, Style);
     }
 

@@ -18,6 +18,12 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
     /// <summary>The signed-in account in this seat (from the sign-in cookie, never from the client); null for a guest.</summary>
     public Guid? AccountId { get; init; }
 
+    /// <summary>The account's XP; null for a guest or when it could not be read.</summary>
+    public int? Xp { get; set; }
+
+    /// <summary>What the game that ended gave this player, while its end screen is up.</summary>
+    public Mingle.Contracts.XpGain? Gain { get; set; }
+
     /// <summary>The player pressed Leave (not just lost the connection); a new game in the room goes on without them.</summary>
     public bool Left { get; set; }
 

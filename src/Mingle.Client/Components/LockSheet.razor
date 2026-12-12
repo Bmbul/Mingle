@@ -1,23 +1,21 @@
 @inject Text T
-@inject UnlockService Unlocks
 @inject AccountService Accounts
 @inject NavigationManager Nav
 
-@* What opens a locked game or deck: the condition, how far this player is, and the button once it is met. *@
+@* What opens a locked game or deck: the level, and how far this player is from it. *@
 <div class="sheet-backdrop" @onclick="OnClose"></div>
 <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lock-title">
     <div class="row gap">
         <h2 id="lock-title" class="h2 grow lock-title"><Icon Name="lock" Size="20" />@Name</h2>
         <button class="icon" aria-label="@T["End_Close"]" @onclick="OnClose"><Icon Name="close" /></button>
     </div>
-    @if (Rule.Cards == 0)
+    @if (Rule.Level == 0)
     {
         <p class="muted">@T["Lock_Soon"]</p>
     }
     else
     {
-        var done = Math.Min(Can.Cards, Rule.Cards);
-        <p>@T["Lock_Cards", Rule.Cards]</p>
+        <p>@T["Lock_Level", Rule.Level]</p>
         @if (Accounts.Me is null)
         {
             <p class="muted">@T["Lock_SignIn"]</p>
@@ -25,39 +23,17 @@
         }
         else
         {
-            <div class="lock-progress">
-                <progress max="@Rule.Cards" value="@done" aria-labelledby="lock-count"></progress>
-                <span id="lock-count">@done / @Rule.Cards</span>
-            </div>
-            @if (Can.Ready(Item))
-            {
-                <button class="btn" disabled="@busy" @onclick="Open">@T["Lock_Open"]</button>
-            }
+            var needed = Can.Config.Xp.LevelStart(Rule.Level);
+            <div class="xp-line"><span>@T["Level", Can.Level]</span><span class="muted">@T["Xp_Left", needed - Can.Xp]</span></div>
+            <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@(Math.Min(100, 100L * Can.Xp / needed))%"></span></span>
+            <p class="muted small">@T["Lock_How"]</p>
         }
-    }
-    @if (failed)
-    {
-        <p class="error-inline" role="alert">@T["Editor_AiFailed"]</p>
     }
 </div>
 
 @code {
-    /// <summary>The item's <see cref="UnlockKeys"/> key.</summary>
-    [Parameter, EditorRequired] public string Item { get; set; } = "";
     [Parameter, EditorRequired] public string Name { get; set; } = "";
     [Parameter, EditorRequired] public ItemAccess Rule { get; set; } = ItemAccess.Open;
     [Parameter, EditorRequired] public Playable Can { get; set; } = Playable.Everything;
     [Parameter] public EventCallback OnClose { get; set; }
-    /// <summary>It is unlocked now: the page loads what can be played again.</summary>
-    [Parameter] public EventCallback OnUnlocked { get; set; }
-
-    private bool busy, failed;
-
-    private async Task Open()
-    {
-        busy = true;
-        failed = !await Unlocks.UnlockAsync(Item);
-        busy = false;
-        if (!failed) await OnUnlocked.InvokeAsync();
-    }
 }

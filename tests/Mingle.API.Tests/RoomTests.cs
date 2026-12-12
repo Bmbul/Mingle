@@ -136,12 +136,12 @@ public class RoomTests
                 }, hostOnly: true);
 
             // Taken once, when the game is over, and nothing the room has shown before.
-            Assert.Null(room.TakePlayedCards());
+            Assert.Null(room.TakePlayedGame());
             room.Act(ani.Id, new EndGame(ani.Id));
-            var played = room.TakePlayedCards()!.Value.CardIds;
+            var played = room.TakePlayedGame()!.Value.CardIds;
             Assert.NotEmpty(played);
             Assert.All(played, id => Assert.True(seen.Add(id), $"{id} came back in game {game}"));
-            Assert.Null(room.TakePlayedCards());
+            Assert.Null(room.TakePlayedGame());
 
             room.BackToLobby(ani.Id);
         }

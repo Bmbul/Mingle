@@ -1,6 +1,7 @@
 @page "/mafia"
 @implements IDisposable
 @inject Text T
+@inject XpService Xp
 @inject MafiaSession Session
 
 @* «Մաֆիա» with a judge: one friend holds the phone and does not play. The phone says what to say aloud, knows every
@@ -22,7 +23,7 @@ else
     @if (game.Stage == MafiaStage.Ended)
     {
         <main class="main mafia">
-            <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+            <MafiaNewsCard View="view" NameOf="Session.NameOf" Of="Session.Game" />
         </main>
         <footer class="foot">
             <button class="btn" @onclick="Restart">@T["Handoff_Again"]</button>
@@ -101,7 +102,7 @@ else
             <main class="main mafia">
                 @if (step == 0)
                 {
-                    <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+                    <MafiaNewsCard View="view" NameOf="Session.NameOf" Of="Session.Game" />
                 }
                 @Say(step switch { 0 => "Mafia_Say_Shoot", 1 => "Mafia_Say_Don", _ => "Mafia_Say_Sheriff" })
                 @if (step == 0)
@@ -180,7 +181,7 @@ else
         default:
             var speaker = view.SpeakerId!;
             <main class="main mafia">
-                <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+                <MafiaNewsCard View="view" NameOf="Session.NameOf" Of="Session.Game" />
                 @Clock(view)
                 <section class="stack-tight center spy-asker" role="status">
                     <span class="muted">@T[view.Stage switch { MafiaStage.LastWords => "Mafia_LastWords", MafiaStage.TieSpeeches => "Mafia_TieSpeech", _ => "Mafia_Speaks" }]</span>
@@ -296,6 +297,7 @@ else
     private void EndNow()
     {
         confirmEnd = false;
+        if (Session.Game is { } stopped) Xp.Stopped(stopped);
         Session.Game?.End();
     }
 
