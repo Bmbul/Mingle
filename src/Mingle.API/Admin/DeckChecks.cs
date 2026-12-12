@@ -27,7 +27,7 @@ public static class DeckChecks
     public const int LongCard = 160;
 
     /// <summary>Kinds whose text is a question, for the question-mark checks.</summary>
-    private static readonly HashSet<string> QuestionKinds = ["open", "likely", "rate", "guess", "odd", "rank", "live", "number"];
+    private static readonly HashSet<string> QuestionKinds = ["open", "likely", "rate", "guess", "odd", "rank", "live", "number", "torn", "case"];
 
     /// <summary>Replaces the deck's and its cards' issues with fresh ones.</summary>
     public static void Run(AdminDeck deck, CheckContext context)
@@ -125,6 +125,7 @@ public static class DeckChecks
             if (kind.OptionCount == 0 && options.Count > 0)
                 Error($"\"{kind.Id}\" cards have no options.", lang);
 
+            if (kind.Id == CardKinds.WhoClue.Id && !options.All(PlayerSlot.In)) Error("Both facts name the person with {@} (Armenian {@ը}).", lang);
             if (guess && !PlayerSlot.In(text)) Error("This kind names the player with {@} (Armenian {@ը}, {@ի}…).", lang);
             if (!guess && PlayerSlot.In(text)) Error("Only guess, rank and live cards name the player with {@}.", lang);
             if (PlayerSlot.Fill(text, language, "Անի").Contains('{')) Error("A {…} slot the game cannot fill.", lang);

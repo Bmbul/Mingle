@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 namespace Mingle.Engine;
 
 /// <summary>Roles: everyone reads their card. Asking: one player at a time asks somebody one question. Voting: who is
-/// a spy? Result: what the round brought, when the game goes on. LastGuess: a caught spy may still name the place.</summary>
+/// a spy? Result: what the round brought, when the game goes on. LastGuess: a caught spy may still name the word.</summary>
 public enum SpyStage { Roles, Asking, Voting, Result, LastGuess, Ended }
 
 /// <summary>Survived and Named: the spies won. Found: the group got them all.</summary>
@@ -30,7 +30,7 @@ public sealed record SpyTwists(bool OneWord = true, bool YesNo = true, bool Ques
 
 /// <summary>The number of players sets the spies and the rounds; setup asks only about the twists.</summary>
 /// <param name="BigGroup">From this many players there are two spies and <paramref name="BigRounds"/> rounds to find them.</param>
-/// <param name="Places">How many places the list shows: few enough to read on a phone.</param>
+/// <param name="Places">How many words the list shows: few enough to read on a phone.</param>
 /// <param name="WithTwists">The players want twists.</param>
 /// <param name="TwistFrom">The first round that can have one.</param>
 /// <param name="Twists">The ones they can get; null for all.</param>
@@ -41,15 +41,16 @@ public sealed record SpySettings(int Rounds = 3, int BigGroup = 8, int BigRounds
     public int RoundsFor(int players) => players >= BigGroup ? BigRounds : Rounds;
 }
 
+/// <summary>A word on the list; "place" from when every word was one.</summary>
 public sealed record SpyPlaceOption(string Id, string Name);
 
 public sealed record SpyVote(string VoterId, string ForId);
 
-/// <summary>Everything one player's screen needs; a spy's screen never gets the place before the end.</summary>
+/// <summary>Everything one player's screen needs; a spy's screen never gets the word before the end.</summary>
 /// <param name="Spies">All the spies: for the spies themselves, and for everyone at the end.</param>
 /// <param name="SpyCount">How many spies the game started with.</param>
-/// <param name="Place">Where we are: for everyone but the spies, and for all at the end.</param>
-/// <param name="Places">The places it could be, the same list for everyone.</param>
+/// <param name="Place">The secret word: for everyone but the spies, and for all at the end.</param>
+/// <param name="Places">The words it could be, the same list for everyone.</param>
 /// <param name="Order">This round's order of asking.</param>
 /// <param name="Twist">This round's extra rule, if any.</param>
 /// <param name="TargetId">Whom everyone asks, in <see cref="SpyTwist.SameTarget"/>.</param>
@@ -59,8 +60,8 @@ public sealed record SpyVote(string VoterId, string ForId);
 /// <param name="Found">Spies everyone knows about: they are out of the questions and the votes.</param>
 /// <param name="JustFound">The spy found last, in this round.</param>
 /// <param name="Outcome">At the end; null when the game was stopped early.</param>
-/// <param name="GuesserId">The spy who named a place this round.</param>
-/// <param name="Guessed">The place they named.</param>
+/// <param name="GuesserId">The spy who named a word this round.</param>
+/// <param name="Guessed">The word they named.</param>
 public sealed record SpyView(
     SpyStage Stage,
     int Round,
@@ -90,9 +91,9 @@ public sealed record SpyView(
 public sealed class SpyRuleException(string message) : Exception(message);
 
 /// <summary>
-/// «Լրտես» (Spy): everyone knows the place but the spy (two who know each other, in a big group). Each round everyone,
-/// in a new order, asks one question out loud; then the group votes. A picked spy gets one last guess at the place;
-/// picking somebody else only clears them, they play on. A spy can also name the place at any moment. The right place
+/// «Լրտես» (Spy): everyone knows the word but the spy (two who know each other, in a big group). Each round everyone,
+/// in a new order, asks one question out loud; then the group votes. A picked spy gets one last guess at the word;
+/// picking somebody else only clears them, they play on. A spy can also name the word at any moment. The right one
 /// wins for the spies, a wrong one gives that spy away. The group wins when every spy is found, the spies when one of
 /// them outlives the last vote. Online everyone votes on their own phone; on one phone the group agrees and calls
 /// <see cref="Accuse"/>. Not thread-safe.
@@ -109,8 +110,8 @@ public sealed class SpyGame : IPlaysCards
     private readonly SpySettings settings;
     private readonly int rounds;
     private readonly Random random;
-    private readonly SpyPlace place;
-    private readonly ImmutableArray<SpyPlace> places;
+    private readonly Card place;
+    private readonly ImmutableArray<Card> places;
     private readonly ImmutableArray<string> spies;
     private readonly HashSet<string> found = [];
     private readonly HashSet<string> ready = [];
@@ -130,18 +131,29 @@ public sealed class SpyGame : IPlaysCards
     public SpyStage Stage { get; private set; } = SpyStage.Roles;
     public int Round { get; private set; }
 
-    public SpyGame(IEnumerable<Player> players, SpySettings settings, int seed, CardFreshness? fresh = null)
+    /// <summary>A shorter list would hand the spy the word.</summary>
+    public const int MinWords = 6;
+
+    /// <param name="decks">The word comes from one of them, and so does the whole list: a list of one theme.</param>
+    public SpyGame(IEnumerable<Player> players, IEnumerable<Deck> decks, SpySettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new SpyRuleException($"At least {MinPlayers} players are needed.");
         this.settings = settings;
         rounds = settings.RoundsFor(this.players.Length);
         random = new Random(seed);
-        place = SpyPlaces.All.OrderBy(p => (fresh ?? CardFreshness.None).Rank(p.Id)).ThenBy(_ => random.Next()).First();
-        places = [.. SpyPlaces.All.Where(p => p != place).OrderBy(_ => random.Next()).Take(settings.Places - 1), place];
+        var langs = this.players.Select(p => p.Lang).Distinct().ToList();
+        var lists = decks.Select(d => Words(d, langs)).Where(l => l.Length >= MinWords).ToList();
+        if (lists.Count == 0) throw new SpyRuleException("These decks have too few words in everyone's language.");
+        place = lists.SelectMany(l => l).OrderBy(c => (fresh ?? CardFreshness.None).Rank(c.Id)).ThenBy(_ => random.Next()).First();
+        places = [.. lists.First(l => l.Contains(place)).Where(c => c != place).OrderBy(_ => random.Next()).Take(settings.Places - 1), place];
         spies = [.. this.players.Select(p => p.Id).OrderBy(_ => random.Next()).Take(settings.SpiesFor(this.players.Length))];
         twists = settings.WithTwists ? [.. Enum.GetValues<SpyTwist>().Where((settings.Twists ?? new()).Has).OrderBy(_ => random.Next())] : [];
     }
+
+    /// <summary>A deck's words that everyone at the table can read.</summary>
+    public static ImmutableArray<Card> Words(Deck deck, IReadOnlyCollection<Lang> langs) =>
+        [.. deck.Cards.Where(c => c.Kind == CardKinds.SpyWord && langs.All(c.Supports))];
 
     /// <summary>For the one phone everybody shares, which has no spy's own screen.</summary>
     public bool IsSpy(string playerId) => spies.Contains(playerId);
@@ -314,7 +326,7 @@ public sealed class SpyGame : IPlaysCards
     {
         var over = Stage == SpyStage.Ended;
         var isSpy = IsSpy(playerId);
-        SpyPlaceOption Option(SpyPlace p) => new(p.Id, p.NameFor(lang));
+        SpyPlaceOption Option(Card c) => new(c.Id, c.TextFor(lang).Text);
         return new(
             Stage,
             Round,

@@ -64,6 +64,8 @@ public sealed class PieceGame : IPlaysCards
     public const int MinPlayers = 2;
     public const int RoundSeconds = 60;
     public const int AnyoneSeconds = 15;
+    /// <summary>The parts a torn message is in.</summary>
+    public const int MessageParts = 4;
     public const int Reward = 100;
     /// <summary>On top of the reward for an instant answer, less the longer it takes.</summary>
     public const int SpeedBonus = 50;
@@ -84,7 +86,10 @@ public sealed class PieceGame : IPlaysCards
     private readonly ImmutableArray<Player> players;
     private readonly PieceSettings settings;
     private readonly Random random;
-    private readonly ImmutableArray<PiecePuzzle> messages;
+    private readonly ImmutableArray<Card> messages;
+    private readonly ImmutableArray<Card> clues;
+    private readonly ImmutableArray<Card> cases;
+    private readonly ImmutableArray<PieceKind> kinds;
     private readonly List<string> playedMessages = [];
     private List<List<string>> teams = [];
     private int[] points = [];
@@ -95,19 +100,32 @@ public sealed class PieceGame : IPlaysCards
     public PieceStage Stage { get; private set; } = PieceStage.Teams;
     public int Round { get; private set; }
 
-    public PieceGame(IEnumerable<Player> players, PieceSettings settings, int seed, CardFreshness? fresh = null)
+    public PieceGame(IEnumerable<Player> players, IEnumerable<Card> cards, PieceSettings settings, int seed, CardFreshness? fresh = null)
     {
         this.players = [.. players];
         if (this.players.Length < MinPlayers) throw new PieceRuleException($"At least {MinPlayers} players are needed.");
         if (settings.Rounds is < 1 or > 20) throw new PieceRuleException("1 to 20 rounds.");
         this.settings = settings;
         random = new Random(seed);
-        messages = [.. PieceMessages.All.OrderBy(m => (fresh ?? CardFreshness.None).Rank(m.Id)).ThenBy(_ => random.Next())];
+        var langs = this.players.Select(p => p.Lang).Distinct().ToList();
+        var readable = cards.DistinctBy(c => c.Id).Where(c => langs.All(c.Supports)).ToLookup(c => c.KindId);
+        messages = [.. readable[CardKinds.TornMessage.Id].OrderBy(c => (fresh ?? CardFreshness.None).Rank(c.Id)).ThenBy(_ => random.Next())];
+        clues = [.. readable[CardKinds.WhoClue.Id]];
+        cases = [.. readable[CardKinds.WhoCase.Id]];
+        kinds = [.. Kinds(messages.Length, clues.Length, cases.Length)];
+        if (kinds.IsEmpty) throw new PieceRuleException("These decks have no puzzles in everyone's language.");
         Shuffle(Math.Min(2, MaxTeams(this.players.Length)));
     }
 
     /// <summary>Nobody can play alone: every team needs two people to share the pieces.</summary>
     public static int MaxTeams(int players) => Math.Clamp(players / 2, 1, Engine.Teams.Max);
+
+    /// <summary>The puzzles these cards are enough for, in the order the rounds take them.</summary>
+    public static IEnumerable<PieceKind> Kinds(int messages, int clues, int cases)
+    {
+        if (clues >= WhoDidIt.MinClues && cases > 0) yield return PieceKind.WhoDidIt;
+        if (messages > 0) yield return PieceKind.Torn;
+    }
 
     /// <summary>The torn messages shown; the who-did-it puzzles are made up on the spot.</summary>
     public IEnumerable<string> PlayedCardIds => playedMessages;
@@ -164,12 +182,12 @@ public sealed class PieceGame : IPlaysCards
     {
         Round++;
         // Every team gets the same kind and as many pieces, so a round is equally hard for all of them.
-        var kind = Round % 2 == 1 ? PieceKind.WhoDidIt : PieceKind.Torn;
+        var kind = kinds[(Round - 1) % kinds.Length];
         var extras = Round * 2 > settings.Rounds;
         var big = teams.Max(t => t.Count) > 4;
         boards = [.. teams.Select((members, t) =>
         {
-            var puzzle = kind == PieceKind.WhoDidIt ? WhoDidIt.Make(random, big ? 3 : 2) : NextMessage();
+            var puzzle = kind == PieceKind.WhoDidIt ? WhoDidIt.Make(random, big ? 3 : 2, clues, cases) : NextMessage();
             if (!extras) puzzle = puzzle.WithoutExtras();
             return new Board(t, members[(Round - 1) % members.Count], puzzle, [.. new[] { 0, 1, 2, 3 }.OrderBy(_ => random.Next())],
                 Deal(members, puzzle.TextFor(Lang.En).Pieces.Length));
@@ -182,7 +200,8 @@ public sealed class PieceGame : IPlaysCards
     {
         var message = messages[playedMessages.Count % messages.Length];
         playedMessages.Add(message.Id);
-        return message;
+        return new(message.Id, PieceKind.Torn, MessageParts, message.Texts.ToImmutableDictionary(t => t.Key,
+            t => new PieceText(t.Value.Text, t.Value.Options[..4], t.Value.Options[4..])));
     }
 
     /// <summary>Every piece to someone, and something to everyone: a team bigger than the puzzle shares some pieces.</summary>

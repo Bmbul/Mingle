@@ -218,7 +218,7 @@
                 c => c.Spy.VoteSeconds, (c, v) => c with { Spy = c.Spy with { VoteSeconds = v } }),
             new Number("spyLast", "Seconds for the last guess", "For a spy who was voted out.",
                 c => c.Spy.LastGuessSeconds, (c, v) => c with { Spy = c.Spy with { LastGuessSeconds = v } }),
-            new Number("spyPlaces", "Places on the list", "The real one is always among them.",
+            new Number("spyPlaces", "Words on the list", "The secret one is always among them.",
                 c => c.Spy.Places, (c, v) => c with { Spy = c.Spy with { Places = v } }),
             new Number("spyTwistFrom", "First round with a twist", "Before it, rounds have no extra rule. Players can turn twists off in setup.",
                 c => c.Spy.TwistFrom, (c, v) => c with { Spy = c.Spy with { TwistFrom = v } }),

@@ -17,10 +17,11 @@ public class EditorTextTests
         var keys = XDocument.Load(Path.Combine(root.FullName, "src", "Mingle.Client", "Resources", file))
             .Descendants("data").Select(d => d.Attribute("name")!.Value).ToHashSet();
 
+        var editable = CardKinds.All.Where(k => k.Style != DeckStyle.Pieces).ToList(); // the editor does not offer Pieces
         var needed = Enum.GetValues<DeckStyle>().Select(s => $"Editor_Game_{s}")
             .Concat(CardKinds.All.Select(k => $"Kind_{k.Id}"))
-            .Concat(CardKinds.All.Where(k => !k.CardsHaveOptions).Select(k => $"Editor_Hint_{k.Id}"))
-            .Concat(CardKinds.All.Where(k => k.Extras > 0).Select(k => k == CardKinds.NumberFact ? "Editor_Extra_number_1" : $"Editor_Extra_{k.Id}"));
+            .Concat(editable.Where(k => !k.CardsHaveOptions).Select(k => $"Editor_Hint_{k.Id}"))
+            .Concat(editable.Where(k => k.Extras > 0).Select(k => k == CardKinds.NumberFact ? "Editor_Extra_number_1" : $"Editor_Extra_{k.Id}"));
         Assert.Empty(needed.Except(keys));
     }
 }

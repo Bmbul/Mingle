@@ -82,6 +82,8 @@ public static class GameCatalog
         Mingle.Engine.DeckStyle.Code => "code",
         Mingle.Engine.DeckStyle.Quiz => "map",
         Mingle.Engine.DeckStyle.Alias => "alias",
+        Mingle.Engine.DeckStyle.Spy => "spy",
+        Mingle.Engine.DeckStyle.Pieces => "pieces",
         _ => "questions",
     })!;
 

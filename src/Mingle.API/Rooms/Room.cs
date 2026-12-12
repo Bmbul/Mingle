@@ -472,9 +472,12 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             }
             if (settings.Pieces is { } pieceSettings)
             {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
                 try
                 {
-                    pieces = new PieceGame(members.Select(m => m.ToPlayer()), pieceSettings, seed, fresh);
+                    pieces = new PieceGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.Pieces && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
+                        pieceSettings, seed, fresh);
                 }
                 catch (PieceRuleException ex)
                 {
@@ -486,9 +489,11 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             }
             if (settings.Spy is { } spySettings)
             {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
                 try
                 {
-                    spy = new SpyGame(members.Select(m => m.ToPlayer()), spySettings, seed, fresh);
+                    spy = new SpyGame(members.Select(m => m.ToPlayer()),
+                        decks.Where(d => d.Style == DeckStyle.Spy && (ids.IsEmpty || ids.Contains(d.Id))), spySettings, seed, fresh);
                 }
                 catch (SpyRuleException ex)
                 {

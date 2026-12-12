@@ -200,7 +200,7 @@ public sealed record GameConfig
             .. Range("Spy: seconds per question", Spy.QuestionSeconds, 10, 300),
             .. Range("Spy: seconds to vote", Spy.VoteSeconds, 10, 300),
             .. Range("Spy: seconds for the last guess", Spy.LastGuessSeconds, 10, 120),
-            .. Range("Spy: places on the list", Spy.Places, 6, 40),
+            .. Range("Spy: words on the list", Spy.Places, 6, 40),
             .. Range("Spy: first round with a twist", Spy.TwistFrom, 1, 10),
             .. Choice("Alias points to win", AliasTargets, 5, 200),
             .. Range("Alias: seconds per turn", Alias.Seconds, 15, 300),

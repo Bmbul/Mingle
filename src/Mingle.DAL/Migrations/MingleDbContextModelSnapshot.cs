@@ -554,6 +554,34 @@ namespace Mingle.DAL.Migrations
                             Audience = "Everyone",
                             Code = "alias",
                             ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)29,
+                            Audience = "Everyone",
+                            Code = "spy",
+                            ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)30,
+                            Audience = "Everyone",
+                            Code = "torn",
+                            ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)31,
+                            Audience = "Everyone",
+                            Code = "clue",
+                            ResponseType = "Free"
+                        },
+                        new
+                        {
+                            Id = (short)32,
+                            Audience = "Everyone",
+                            Code = "case",
+                            ResponseType = "Free"
                         });
                 });
 

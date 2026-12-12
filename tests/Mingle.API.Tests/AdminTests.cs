@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Hosting;
 using Mingle.API.Admin;
 using Mingle.Contracts;
 using Mingle.DAL;
+using Mingle.DAL.Content;
 using Mingle.Engine;
 
 namespace Mingle.API.Tests;
@@ -342,5 +343,19 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, right.StatusCode);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, review.StatusCode); // the test app has no AI key
+    }
+
+    [Fact]
+    public void The_spy_and_pieces_decks_can_be_exported_and_imported_again()
+    {
+        var context = new CheckContext([], [], [], []);
+        foreach (var deck in StarterContent.Current().Decks.Where(d => d.Style is DeckStyle.Spy or DeckStyle.Pieces))
+        {
+            var admin = DeckChecks.FromGame(deck, new Dictionary<Guid, CardTag>());
+            admin.Id = null;
+            foreach (var card in admin.Cards) card.Id = null;
+            DeckChecks.Run(admin, context);
+            Assert.Empty(admin.Issues.Concat(admin.Cards.SelectMany(c => c.Issues)).Where(i => i.IsError).Select(i => i.Message));
+        }
     }
 }

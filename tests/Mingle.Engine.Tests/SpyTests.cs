@@ -1,3 +1,4 @@
+using Mingle.DAL.Content;
 using Mingle.Engine;
 
 namespace Mingle.Engine.Tests;
@@ -8,9 +9,11 @@ public class SpyTests
 
     private static readonly SpySettings Defaults = new();
 
+    private static readonly Deck[] Decks = [.. StarterContent.Current().Decks.Where(d => d.Style == DeckStyle.Spy)];
+
     private static SpyGame Started(int players = 4, int seed = 1)
     {
-        var game = new SpyGame(People(players), Defaults, seed);
+        var game = new SpyGame(People(players), Decks, Defaults, seed);
         game.Begin(T0);
         return game;
     }
@@ -54,14 +57,14 @@ public class SpyTests
     [Fact]
     public void It_starts_when_everyone_is_ready()
     {
-        var game = new SpyGame(People(3), Defaults, 1);
+        var game = new SpyGame(People(3), Decks, Defaults, 1);
         game.Ready("p0", T0);
         game.Ready("p0", T0);
         game.Ready("p1", T0);
         Assert.Equal(SpyStage.Roles, game.Stage);
         game.Ready("p2", T0);
         Assert.Equal(SpyStage.Asking, game.Stage);
-        Assert.Throws<SpyRuleException>(() => new SpyGame(People(2), Defaults, 1));
+        Assert.Throws<SpyRuleException>(() => new SpyGame(People(2), Decks, Defaults, 1));
     }
 
     [Fact]
@@ -235,7 +238,7 @@ public class SpyTests
     {
         SpyTwist? Second(SpySettings settings)
         {
-            var game = new SpyGame(People(4), settings, 3);
+            var game = new SpyGame(People(4), Decks, settings, 3);
             game.Begin(T0);
             AskAll(game);
             game.Accuse(null, T0);
@@ -276,21 +279,49 @@ public class SpyTests
     }
 
     [Fact]
-    public void A_place_played_before_comes_back_only_when_all_have_been()
+    public void A_word_played_before_comes_back_only_when_all_have_been()
     {
-        var seen = SpyPlaces.All.Skip(1).ToDictionary(p => p.Id, _ => new CardSeen(1, T0));
-        var game = new SpyGame(People(3), Defaults, 5, new CardFreshness(seen));
-        Assert.Equal([SpyPlaces.All[0].Id], game.PlayedCardIds);
+        var words = Decks.SelectMany(d => d.Cards).ToList();
+        var seen = words.Skip(1).ToDictionary(c => c.Id, _ => new CardSeen(1, T0));
+        var game = new SpyGame(People(3), Decks, Defaults, 5, new CardFreshness(seen));
+        Assert.Equal([words[0].Id], game.PlayedCardIds);
     }
 
     [Fact]
-    public void Every_place_is_named_once_in_every_language()
+    public void The_whole_list_is_from_the_words_own_deck()
     {
-        Assert.True(SpyPlaces.All.Length >= 60);
-        Assert.All(SpyPlaces.All, p => Assert.InRange(p.Id.Length, 5, 64)); // the history's column
-        foreach (var lang in new[] { Lang.Hy, Lang.En, Lang.Ru })
-            Assert.Equal(SpyPlaces.All.Length, SpyPlaces.All.Select(p => p.NameFor(lang)).Where(n => n.Length > 0).Distinct().Count());
-        Assert.All(SpyPlaces.All, p => Assert.DoesNotMatch("[A-Za-zА-Яа-я]", p.Hy));
-        Assert.All(SpyPlaces.All, p => Assert.DoesNotMatch("[A-Za-z]", p.Ru));
+        for (var seed = 0; seed < 30; seed++)
+        {
+            var game = new SpyGame(People(3), Decks, Defaults, seed);
+            var deck = Decks.Single(d => d.Cards.Any(c => c.Id == game.PlayedCardIds.Single()));
+            Assert.Subset(deck.Cards.Select(c => c.Id).ToHashSet(), View(game).Places.Select(p => p.Id).ToHashSet());
+        }
+    }
+
+    [Fact]
+    public void Only_words_everyone_can_read_are_played_and_a_few_are_not_enough()
+    {
+        Deck Words(int both) => TestData.Deck([
+            .. Enumerable.Range(0, 10).Select(i => TestData.Card($"hy{i}", CardKinds.SpyWord, 1, Lang.Hy)),
+            .. Enumerable.Range(0, both).Select(i => TestData.Card($"both{i}", CardKinds.SpyWord, 1, Lang.Hy, Lang.Ru))]);
+        Player[] mixed = [.. People(2), new("ru", "Ru", Lang.Ru)];
+        Assert.Equal(6, new SpyGame(mixed, [Words(6)], Defaults, 1).ForPlayer("ru", Lang.Ru, T0).Places.Length);
+        Assert.Throws<SpyRuleException>(() => new SpyGame(mixed, [Words(5)], Defaults, 1));
+        Assert.Throws<SpyRuleException>(() => new SpyGame(mixed, [], Defaults, 1));
+    }
+
+    [Fact]
+    public void Every_starter_word_is_named_once_in_its_deck_in_every_language()
+    {
+        Assert.Equal(6, Decks.Length);
+        foreach (var deck in Decks)
+        {
+            Assert.True(deck.Cards.Length >= 40, deck.Id);
+            foreach (var lang in Langs.All)
+                Assert.Equal(deck.Cards.Length, deck.Cards.Select(c => c.Texts[lang].Text.ToLowerInvariant()).Distinct().Count());
+            Assert.All(deck.Cards, c => Assert.DoesNotMatch("[A-Za-zА-Яа-я]", c.Texts[Lang.Hy].Text));
+            Assert.All(deck.Cards, c => Assert.DoesNotMatch("[A-Za-zԱ-ֆ]", c.Texts[Lang.Ru].Text));
+            Assert.All(deck.Cards, c => Assert.DoesNotMatch("[А-Яа-яԱ-ֆ]", c.Texts[Lang.En].Text));
+        }
     }
 }

@@ -60,7 +60,7 @@ public enum InputMode { Spoken, Text, Choice, PlayerVote, Scale }
 /// Which game a card belongs to. Question games play only question cards; blitz and "Give it to…" have their own
 /// cards and their own decks, and a deck never mixes styles.
 /// </summary>
-public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code, Quiz, Alias }
+public enum DeckStyle { Questions, Blitz, Handoff, Facts, Guess, Odd, Match, Never, Mirror, Auction, Closest, Higher, MeYou, Pick, Code, Quiz, Alias, Spy, Pieces }
 
 /// <param name="Style">The game the kind belongs to: normal games, mixes and fallbacks use only question kinds.</param>
 /// <param name="FixedOptions">Two answers the kind always offers ("Cringe" / "Fine"), so its cards hold only a text.</param>
@@ -145,10 +145,24 @@ public static class CardKinds
     /// <summary>«Ալիաս»: a word or a short phrase to explain without saying it.</summary>
     public static readonly CardKind AliasWord = new("alias", ResponseType.Free, Audience.Everyone, DeckStyle.Alias);
 
+    /// <summary>«Լրտես»: the word everyone but the spy knows. The spy's list comes from the same deck, so a deck keeps to
+    /// one theme (places, food, animals).</summary>
+    public static readonly CardKind SpyWord = new("spy", ResponseType.Free, Audience.Everyone, DeckStyle.Spy);
+
+    /// <summary>«Կտորներ»: a torn message. The text is the question; the options are the right answer, three wrong ones,
+    /// the message in four parts and a part of some other message.</summary>
+    public static readonly CardKind TornMessage = new("torn", ResponseType.Free, Audience.Everyone, DeckStyle.Pieces, Extras: 9);
+    /// <summary>«Կտորներ», who did it: a clue about whoever did it, then the fact that rules out one person ({@}) and
+    /// the same fact about two.</summary>
+    public static readonly CardKind WhoClue = new("clue", ResponseType.Free, Audience.Everyone, DeckStyle.Pieces, Extras: 2);
+    /// <summary>«Կտորներ», who did it: what happened ("Who broke the vase?").</summary>
+    public static readonly CardKind WhoCase = new("case", ResponseType.Free, Audience.Everyone, DeckStyle.Pieces);
+
     public static ImmutableArray<CardKind> All { get; } =
         [OpenQuestion, FinishSentence, WouldYouRather, MostLikelyTo, GuessMyAnswer, RateIt, CringeOrFine,
          Association, NameThree, LetterCategory, Handoff, FactPrompt, RankIt, OddPair, MatchPrompt, NeverHaveI,
-         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank, Quiz, AliasWord];
+         MirrorScale, AuctionLot, LiveNumber, NumberFact, WordChain, Trait, MeOrYou, PickIdea, CodePick, CodeRank, Quiz, AliasWord,
+         SpyWord, TornMessage, WhoClue, WhoCase];
 
     /// <summary>The kinds normal games play.</summary>
     public static ImmutableArray<CardKind> Regular { get; } = [.. All.Where(k => k.IsQuestion)];

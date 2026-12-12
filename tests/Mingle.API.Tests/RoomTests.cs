@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
+using Mingle.DAL.Content;
 using Mingle.Engine;
 
 namespace Mingle.API.Tests;
@@ -49,13 +50,13 @@ public class RoomTests
     }
 
     [Fact]
-    public void Spy_plays_in_a_room_without_decks_and_only_the_spy_does_not_get_the_place()
+    public void Spy_plays_its_decks_in_a_room_and_only_the_spy_does_not_get_the_word()
     {
         var (room, ani, arman) = Lobby();
         room.UpdateSettings(ani.Id, Written with { DeckIds = [], Spy = new SpySettings() });
         Assert.Throws<RoomException>(() => room.Start(ani.Id, [], 1)); // two are not enough
         var lia = room.Join("Lia", Lang.Ru, "c-lia");
-        room.Start(ani.Id, [], 1);
+        room.Start(ani.Id, StarterContent.Current().Decks, 1);
         string[] all = [ani.Id, arman.Id, lia.Id];
         Assert.Throws<RoomException>(() => room.ActOnSpy(arman.Id, g => g.Begin(room.Now), hostOnly: true));
         foreach (var id in all) room.ActOnSpy(id, g => g.Ready(id, room.Now));
@@ -93,11 +94,11 @@ public class RoomTests
     }
 
     [Fact]
-    public void Pieces_plays_in_a_room_without_decks_each_phone_with_its_own_pieces_and_language()
+    public void Pieces_plays_its_decks_in_a_room_each_phone_with_its_own_pieces_and_language()
     {
         var (room, ani, arman) = Lobby();
         room.UpdateSettings(ani.Id, Written with { DeckIds = [], Pieces = new PieceSettings(1) });
-        room.Start(ani.Id, [], 1);
+        room.Start(ani.Id, StarterContent.Current().Decks, 1);
         room.ActOnPieces(ani.Id, g => g.Begin(room.Now), hostOnly: true);
 
         var hers = room.ViewFor(ani.Id).Pieces!.Boards.Single();

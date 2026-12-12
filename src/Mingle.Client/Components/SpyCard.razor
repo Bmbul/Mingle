@@ -1,10 +1,10 @@
 @inject Text T
 
-@* A player's secret card in «Լրտես»: the place, or that they are a spy, over the list of places it could be. *@
+@* A player's secret card in «Լրտես»: the word, or that they are a spy, over the list of words it could be. *@
 @if (!ListOnly)
 {
     <section class="tun-role @(View.IsSpy ? "traitor" : "")">
-        <span class="tun-role-icon" aria-hidden="true">@(View.IsSpy ? "🕵️" : "📍")</span>
+        <span class="tun-role-icon" aria-hidden="true">@(View.IsSpy ? "🕵️" : "🤫")</span>
         @if (View.IsSpy)
         {
             <h1 class="h1">@T["Spy_YouSpy"]</h1>
@@ -48,7 +48,7 @@
     [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
     /// <summary>Whose card this is.</summary>
     [Parameter] public string? PlayerId { get; set; }
-    /// <summary>Only the places, for a spy naming one.</summary>
+    /// <summary>Only the list, for a spy naming the word.</summary>
     [Parameter] public bool ListOnly { get; set; }
     [Parameter] public bool CanPick { get; set; }
     [Parameter] public string? Picked { get; set; }

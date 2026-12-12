@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Mingle.DAL.Content;
 
 namespace Mingle.Engine.Tests;
 
@@ -6,11 +7,14 @@ public class PieceTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
+    private static readonly Card[] Cards = [.. StarterContent.Current().Decks.Where(d => d.Style == DeckStyle.Pieces).SelectMany(d => d.Cards)];
+    private static readonly Card[] Messages = [.. Cards.Where(c => c.Kind == CardKinds.TornMessage)];
+
     private static Player[] People(int n) => [.. Enumerable.Range(0, n).Select(i => new Player($"p{i}", $"P{i}", Lang.En))];
 
     private static PieceGame Started(int players = 4, int rounds = 4, int seed = 7, CardFreshness? fresh = null)
     {
-        var game = new PieceGame(People(players), new PieceSettings(rounds), seed, fresh);
+        var game = new PieceGame(People(players), Cards, new PieceSettings(rounds), seed, fresh);
         game.Begin(Now);
         return game;
     }
@@ -42,11 +46,11 @@ public class PieceTests
     [Fact]
     public void Nobody_can_be_left_to_play_alone()
     {
-        var game = new PieceGame(People(5), new PieceSettings(), seed: 1);
+        var game = new PieceGame(People(5), Cards, new PieceSettings(), seed: 1);
         Assert.Throws<PieceRuleException>(() => game.Shuffle(3));
         game.Shuffle(1);
         Assert.Equal(5, View(game).Teams.Single().PlayerIds.Length);
-        Assert.Throws<PieceRuleException>(() => new PieceGame(People(1), new PieceSettings(), seed: 1));
+        Assert.Throws<PieceRuleException>(() => new PieceGame(People(1), Cards, new PieceSettings(), seed: 1));
     }
 
     [Theory]
@@ -148,27 +152,28 @@ public class PieceTests
     [Fact]
     public void Messages_the_table_has_seen_come_last()
     {
-        var seen = PieceMessages.All.Skip(2).ToDictionary(m => m.Id, _ => new CardSeen(1, Now));
+        var seen = Messages.Skip(2).ToDictionary(m => m.Id, _ => new CardSeen(1, Now));
         var game = Started(rounds: 2, fresh: new CardFreshness(seen));
         game.TimeUp(Now.AddSeconds(PieceGame.RoundSeconds));
         game.Next(Now);
-        Assert.Equal(PieceMessages.All.Take(2).Select(m => m.Id), game.PlayedCardIds.Order());
+        Assert.Equal(Messages.Take(2).Select(m => m.Id), game.PlayedCardIds.Order());
     }
 
     [Fact]
     public void Every_message_is_whole_in_every_language()
     {
-        Assert.Equal(40, PieceMessages.All.Length);
-        Assert.All(PieceMessages.All, m => Assert.All(Langs.All, lang =>
+        Assert.Equal(40, Messages.Length);
+        Assert.All(Messages, m => Assert.All(Langs.All, lang =>
         {
             var text = m.Texts[lang];
-            Assert.False(string.IsNullOrEmpty(text.Question), m.Id);
-            Assert.Equal(4, text.Options.Distinct().Count());
-            Assert.Equal(PieceMessages.Needed + 1, text.Pieces.Distinct().Count());
-            Assert.All(text.Pieces.Concat(text.Options), s => Assert.NotEmpty(s));
-            Assert.All(text.Pieces.Concat(text.Options), s => Assert.DoesNotMatch(@"\d \d{3}\b", s)); // no number split over two lines
+            Assert.False(string.IsNullOrEmpty(text.Text), m.Id);
+            Assert.Equal(m.Kind.Extras, text.Options.Length);
+            Assert.Equal(4, text.Options[..4].Distinct().Count());
+            Assert.Equal(PieceGame.MessageParts + 1, text.Options[4..].Distinct().Count());
+            Assert.All(text.Options, s => Assert.NotEmpty(s));
+            Assert.All(text.Options, s => Assert.DoesNotMatch(@"\d \d{3}\b", s)); // no number split over two lines
             // The language lines are in the right order.
-            var script = text.Question.First(char.IsLetter);
+            var script = text.Text.First(char.IsLetter);
             Assert.Equal(lang, script is >= 'Ա' and <= 'և' ? Lang.Hy : script is >= 'А' and <= 'я' or 'Ё' ? Lang.Ru : Lang.En);
         }));
     }
@@ -180,7 +185,7 @@ public class PieceTests
     {
         for (var seed = 0; seed < 300; seed++)
         {
-            var puzzle = WhoDidIt.Make(new Random(seed), traits);
+            var puzzle = WhoDidIt.Make(new Random(seed), traits, [.. Cards.Where(c => c.Kind == CardKinds.WhoClue)], [.. Cards.Where(c => c.Kind == CardKinds.WhoCase)]);
             Assert.Equal(traits * 2, puzzle.Needed);
             var text = puzzle.TextFor(Lang.En);
             var needed = text.Pieces[..puzzle.Needed];
@@ -193,5 +198,23 @@ public class PieceTests
             Assert.All(puzzle.Texts.Values, t => Assert.All(t.Pieces, p => Assert.DoesNotContain("{", p)));
             Assert.All(puzzle.Texts.Values, t => Assert.Equal(puzzle.Needed + 2, t.Pieces.Length));
         }
+    }
+
+    [Fact]
+    public void One_kind_of_deck_is_enough_and_no_puzzles_is_an_error()
+    {
+        PieceKind[] Rounds(IEnumerable<Card> cards)
+        {
+            var game = new PieceGame(People(2), cards, new PieceSettings(2), seed: 1);
+            game.Begin(Now);
+            var first = Board(game, "p0").Kind;
+            game.TimeUp(Now.AddSeconds(PieceGame.RoundSeconds));
+            game.Next(Now);
+            return [first, Board(game, "p0").Kind];
+        }
+        Assert.Equal([PieceKind.WhoDidIt, PieceKind.Torn], Rounds(Cards));
+        Assert.Equal([PieceKind.Torn, PieceKind.Torn], Rounds(Messages));
+        Assert.Equal([PieceKind.WhoDidIt, PieceKind.WhoDidIt], Rounds(Cards.Except(Messages)));
+        Assert.Throws<PieceRuleException>(() => Rounds(Cards.Where(c => c.Kind == CardKinds.WhoClue)));
     }
 }

@@ -31,13 +31,14 @@
                    @bind="name" @bind:event="oninput" />
         </section>
 
-        @* Which game the deck is for; fixed once it has cards, since a deck holds one game's cards only. *@
+        @* Which game the deck is for; fixed once it has cards, since a deck holds one game's cards only.
+           Pieces is not offered: its puzzles have up to ten parts a language, so they come from the admin panel. *@
         <section class="stack">
             <h2 class="label">@T["Editor_Game"]</h2>
             @if (cards.Count == 0)
             {
                 <div class="chips" role="group" aria-label="@T["Editor_Game"]">
-                    @foreach (var option in Enum.GetValues<DeckStyle>())
+                    @foreach (var option in Enum.GetValues<DeckStyle>().Where(s => s != DeckStyle.Pieces))
                     {
                         var o = option;
                         <button class="chip @(chosenStyle == o ? "on" : "")" aria-pressed="@(chosenStyle == o ? "true" : "false")"
@@ -685,7 +686,7 @@
     private DeckStyle Style => cards.Count == 0 ? chosenStyle : CardKinds.Get(cards[0].KindId).Style;
 
     /// <summary>The AI cannot write for these games yet: it would add ordinary questions and turn the deck into another game's.</summary>
-    private bool AiWrites => Style is not (DeckStyle.Closest or DeckStyle.Higher or DeckStyle.MeYou or DeckStyle.Pick or DeckStyle.Code or DeckStyle.Quiz or DeckStyle.Alias);
+    private bool AiWrites => Style is not (DeckStyle.Closest or DeckStyle.Higher or DeckStyle.MeYou or DeckStyle.Pick or DeckStyle.Code or DeckStyle.Quiz or DeckStyle.Alias or DeckStyle.Spy or DeckStyle.Pieces);
 
     /// <summary>The kinds a card may have: those of the deck's game.</summary>
     private IEnumerable<CardKind> KindsFor(EditCard card) => CardKinds.OfStyle(Style);

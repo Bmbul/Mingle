@@ -42,6 +42,10 @@ public sealed class CardKind
         ["coderank"] = 26,
         ["quiz"] = 27,
         ["alias"] = 28,
+        ["spy"] = 29,
+        ["torn"] = 30,
+        ["clue"] = 31,
+        ["case"] = 32,
     };
 
     public static IEnumerable<CardKind> All() =>

@@ -1,5 +1,6 @@
 using Mingle.API.Rooms;
 using Mingle.Contracts;
+using Mingle.DAL.Content;
 using Mingle.Engine;
 
 namespace Mingle.API.Tests;
@@ -47,7 +48,7 @@ public class GameConfigTests
         var ani = room.Join("Ani", Lang.Hy, "c-ani");
         room.Join("Arman", Lang.En, "c-arman");
         room.UpdateSettings(ani.Id, new RoomSettings(new GameSettings(), [], Pieces: new PieceSettings(4, Seconds: 9999)));
-        room.Start(ani.Id, [], 1);
+        room.Start(ani.Id, StarterContent.Current().Decks, 1);
         room.ActOnPieces(ani.Id, g => g.Begin(room.Now), hostOnly: true);
         var view = room.ViewFor(ani.Id);
         Assert.Equal((4, 75, 10), (view.Pieces!.Rounds, view.Pieces.SecondsLeft!.Value, view.Settings.Pieces!.AnyoneSeconds));
