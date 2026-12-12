@@ -26,7 +26,7 @@
 
         @if (lists.Incoming.Count > 0)
         {
-            <section class="stack-tight narrow-list">
+            <section class="stack-tight friend-list">
                 <h2 class="label">@T["Friends_Requests"]</h2>
                 <div class="list">
                 @foreach (var f in lists.Incoming)
@@ -46,7 +46,7 @@
         @if (lists.Friends.Count + lists.Outgoing.Count > 0)
         {
         @* Friends as a grid of faces. "Edit" puts a remove button on each; the first tap on it asks, the second removes. *@
-        <section class="stack-tight narrow-list">
+        <section class="stack-tight friend-list">
             <div class="faces-head">
                 <h2 class="label">@T["Friends_Yours"] <span class="you-count">@lists.Friends.Count</span></h2>
                 <button class="text-btn" aria-pressed="@(editing ? "true" : "false")" @onclick="() => (editing, confirmRemove) = (!editing, null)">@T[editing ? "Profile_Done" : "Decks_Edit"]</button>
@@ -95,7 +95,7 @@
 @code {
     /// <summary>Adding someone, kept small at the top so a long list never pushes it away: a username, or my QR code in person.</summary>
     private RenderFragment AddSection() => @<section class="stack">
-        <form class="row gap narrow" @onsubmit="() => Add(newName)" @onsubmit:preventDefault>
+        <form class="row gap" @onsubmit="() => Add(newName)" @onsubmit:preventDefault>
             <input class="field grow" autocomplete="off" maxlength="24" placeholder="@T["Account_Username"]" aria-label="@T["Friends_AddByName"]" @bind="newName" @bind:event="oninput" />
             <button class="btn2 add-btn" type="submit" aria-label="@T["Friends_Add"]" title="@T["Friends_Add"]" disabled="@(busy || string.IsNullOrWhiteSpace(newName))"><Icon Name="plus" Size="22" /></button>
         </form>

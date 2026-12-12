@@ -1221,4 +1221,22 @@
   <data name="Pieces_Answered" xml:space="preserve"><value>Ответ вашей команды: {0}</value></data>
   <data name="Pieces_Extra" xml:space="preserve"><value>Было лишним</value></data>
   <data name="Pieces_Solved" xml:space="preserve"><value>Разгадано: {0} из {1}</value></data>
+  <data name="Editor_Game_Code" xml:space="preserve"><value>Код</value></data>
+  <data name="Editor_Game_Quiz" xml:space="preserve"><value>Квиз-игры</value></data>
+  <data name="Kind_codepick" xml:space="preserve"><value>Четыре ответа</value></data>
+  <data name="Kind_coderank" xml:space="preserve"><value>По порядку</value></data>
+  <data name="Kind_quiz" xml:space="preserve"><value>Вопрос квиза</value></data>
+  <data name="Editor_Hint_codepick" xml:space="preserve"><value>Что {@} закажет в кафе первым делом?</value></data>
+  <data name="Editor_Hint_coderank" xml:space="preserve"><value>Что {@} делает утром в первую очередь?</value></data>
+  <data name="Editor_Hint_quiz" xml:space="preserve"><value>Какая планета самая большая?</value></data>
+  <data name="Editor_Hint_chain" xml:space="preserve"><value>Страны и города</value></data>
+  <data name="Editor_Hint_trait" xml:space="preserve"><value>Пунктуальность</value></data>
+  <data name="Editor_Hint_meyou" xml:space="preserve"><value>Кто из нас больше сидит в телефоне?</value></data>
+  <data name="Editor_Hint_idea" xml:space="preserve"><value>Пикник на рассвете</value></data>
+  <data name="Editor_Hint_fact" xml:space="preserve"><value>Что-то о твоей семье</value></data>
+  <data name="Editor_Extra_codepick" xml:space="preserve"><value>Ответ {0}</value></data>
+  <data name="Editor_Extra_coderank" xml:space="preserve"><value>Вариант {0}</value></data>
+  <data name="Editor_Extra_quiz_right" xml:space="preserve"><value>Правильный ответ</value></data>
+  <data name="Editor_Extra_quiz" xml:space="preserve"><value>Неправильный ответ</value></data>
+  <data name="Editor_Extra_chain" xml:space="preserve"><value>Первое слово (Париж)</value></data>
 </root>

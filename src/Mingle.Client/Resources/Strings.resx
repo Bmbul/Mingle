@@ -1210,4 +1210,22 @@
   <data name="Pieces_Answered" xml:space="preserve"><value>Your team's answer: {0}</value></data>
   <data name="Pieces_Extra" xml:space="preserve"><value>Didn't matter</value></data>
   <data name="Pieces_Solved" xml:space="preserve"><value>Solved: {0} of {1}</value></data>
+  <data name="Editor_Game_Code" xml:space="preserve"><value>The code</value></data>
+  <data name="Editor_Game_Quiz" xml:space="preserve"><value>Quiz games</value></data>
+  <data name="Kind_codepick" xml:space="preserve"><value>Four answers</value></data>
+  <data name="Kind_coderank" xml:space="preserve"><value>Put in order</value></data>
+  <data name="Kind_quiz" xml:space="preserve"><value>Quiz question</value></data>
+  <data name="Editor_Hint_codepick" xml:space="preserve"><value>What would {@} order first at a café?</value></data>
+  <data name="Editor_Hint_coderank" xml:space="preserve"><value>What does {@} do first in the morning?</value></data>
+  <data name="Editor_Hint_quiz" xml:space="preserve"><value>Which planet is the largest?</value></data>
+  <data name="Editor_Hint_chain" xml:space="preserve"><value>Countries and cities</value></data>
+  <data name="Editor_Hint_trait" xml:space="preserve"><value>Punctuality</value></data>
+  <data name="Editor_Hint_meyou" xml:space="preserve"><value>Who spends more time on the phone?</value></data>
+  <data name="Editor_Hint_idea" xml:space="preserve"><value>A picnic at sunrise</value></data>
+  <data name="Editor_Hint_fact" xml:space="preserve"><value>Something about your family</value></data>
+  <data name="Editor_Extra_codepick" xml:space="preserve"><value>Answer {0}</value></data>
+  <data name="Editor_Extra_coderank" xml:space="preserve"><value>Option {0}</value></data>
+  <data name="Editor_Extra_quiz_right" xml:space="preserve"><value>The right answer</value></data>
+  <data name="Editor_Extra_quiz" xml:space="preserve"><value>A wrong answer</value></data>
+  <data name="Editor_Extra_chain" xml:space="preserve"><value>The first word (Paris)</value></data>
 </root>

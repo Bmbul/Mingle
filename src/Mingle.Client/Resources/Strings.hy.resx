@@ -1210,4 +1210,22 @@
   <data name="Pieces_Answered" xml:space="preserve"><value>Ձեր թիմի պատասխանը՝ {0}</value></data>
   <data name="Pieces_Extra" xml:space="preserve"><value>Ավելորդ էր</value></data>
   <data name="Pieces_Solved" xml:space="preserve"><value>Գտաք {0}-ը {1}-ից</value></data>
+  <data name="Editor_Game_Code" xml:space="preserve"><value>Կոդը</value></data>
+  <data name="Editor_Game_Quiz" xml:space="preserve"><value>Քուիզ խաղեր</value></data>
+  <data name="Kind_codepick" xml:space="preserve"><value>Չորս պատասխան</value></data>
+  <data name="Kind_coderank" xml:space="preserve"><value>Դասավորիր</value></data>
+  <data name="Kind_quiz" xml:space="preserve"><value>Քուիզի հարց</value></data>
+  <data name="Editor_Hint_codepick" xml:space="preserve"><value>Ի՞նչ կպատվիրեր {@ը} սրճարանում առաջինը։</value></data>
+  <data name="Editor_Hint_coderank" xml:space="preserve"><value>Ի՞նչ է անում {@ը} առավոտյան առաջինը։</value></data>
+  <data name="Editor_Hint_quiz" xml:space="preserve"><value>Ո՞րն է ամենամեծ մոլորակը։</value></data>
+  <data name="Editor_Hint_chain" xml:space="preserve"><value>Երկրներ և քաղաքներ</value></data>
+  <data name="Editor_Hint_trait" xml:space="preserve"><value>Ճշտապահություն</value></data>
+  <data name="Editor_Hint_meyou" xml:space="preserve"><value>Ո՞վ է ավելի շատ ժամանակ անցկացնում հեռախոսով։</value></data>
+  <data name="Editor_Hint_idea" xml:space="preserve"><value>Պիկնիկ լուսաբացին</value></data>
+  <data name="Editor_Hint_fact" xml:space="preserve"><value>Ինչ-որ բան քո ընտանիքի մասին</value></data>
+  <data name="Editor_Extra_codepick" xml:space="preserve"><value>Պատասխան {0}</value></data>
+  <data name="Editor_Extra_coderank" xml:space="preserve"><value>Տարբերակ {0}</value></data>
+  <data name="Editor_Extra_quiz_right" xml:space="preserve"><value>Ճիշտ պատասխանը</value></data>
+  <data name="Editor_Extra_quiz" xml:space="preserve"><value>Սխալ պատասխան</value></data>
+  <data name="Editor_Extra_chain" xml:space="preserve"><value>Առաջին բառը (Փարիզ)</value></data>
 </root>

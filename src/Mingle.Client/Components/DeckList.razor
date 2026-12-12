@@ -56,7 +56,8 @@
                         <span class="grow">
                             <span class="deck-tile-name">@name</span>
                             <span class="deck-tile-meta">
-                                @(deck is null ? "" : $"{T[$"Editor_Game_{deck.Style}"]} · {T.Plural("Cards", deck.Cards.Length)}")@(e.CanEdit ? "" : $" · {T["Decks_ViewOnly"]}")
+                                @* The game comes last: its name may be long, and a narrow phone cuts the end. *@
+                                @string.Join(" · ", new[] { deck is null ? null : T.Plural("Cards", deck.Cards.Length), e.CanEdit ? null : T["Decks_ViewOnly"], deck is null ? null : T[$"Editor_Game_{deck.Style}"] }.Where(s => s is not null))
                             </span>
                         </span>
                         <Icon Name="forward" Size="20" />

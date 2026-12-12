@@ -95,14 +95,14 @@
                                     @for (var x = 0; x < c.Extras; x++)
                                     {
                                         var i = x;
-                                        <input class="field" lang="@l.Code()" maxlength="120" placeholder="@T[c.KindId == CardKinds.NumberFact.Id ? $"Editor_Extra_number_{i + 1}" : $"Editor_Extra_{c.KindId}", i + 1]"
+                                        <input class="field" lang="@l.Code()" maxlength="120" placeholder="@T[c.KindId == CardKinds.NumberFact.Id ? $"Editor_Extra_number_{i + 1}" : c.KindId == CardKinds.Quiz.Id && i == 0 ? "Editor_Extra_quiz_right" : $"Editor_Extra_{c.KindId}", i + 1]"
                                                value="@c.Option(l, i)" @oninput="e => c.SetOption(l, i, e.Value as string)" />
                                     }
                                 }
                             </div>
                         }
                         <p class="muted small">@T["Editor_LangHint"]</p>
-                        @if (c.KindId == CardKinds.GuessMyAnswer.Id)
+                        @if (c.KindId == CardKinds.GuessMyAnswer.Id || Style == DeckStyle.Code)
                         {
                             <p class="muted small">@T["Editor_GuessHint"]</p>
                         }
@@ -145,7 +145,10 @@
 
         <section class="add-row" aria-label="@T["Editor_AddCards"]">
             <button class="btn2" @onclick="AddCard"><Icon Name="plus" Size="18" />@T["Editor_WriteCard"]</button>
-            <button class="btn2" @onclick="@(() => OpenSheet("generate"))"><Icon Name="refresh" Size="18" />@T["Editor_Generate"]</button>
+            @if (AiWrites)
+            {
+                <button class="btn2" @onclick="@(() => OpenSheet("generate"))"><Icon Name="refresh" Size="18" />@T["Editor_Generate"]</button>
+            }
             <button class="btn2" @onclick="@(() => OpenSheet("decks"))"><Icon Name="layers" Size="18" />@T["Editor_FromDecks"]</button>
         </section>
         @if (addedNote is not null)
@@ -676,6 +679,9 @@
     /// <summary>The game this deck is for: its cards' game, or the one picked while it is still empty.</summary>
     private DeckStyle Style => cards.Count == 0 ? chosenStyle : CardKinds.Get(cards[0].KindId).Style;
 
+    /// <summary>The AI cannot write for these games yet: it would add ordinary questions and turn the deck into another game's.</summary>
+    private bool AiWrites => Style is not (DeckStyle.Closest or DeckStyle.Higher or DeckStyle.MeYou or DeckStyle.Pick or DeckStyle.Code or DeckStyle.Quiz);
+
     /// <summary>The kinds a card may have: those of the deck's game.</summary>
     private IEnumerable<CardKind> KindsFor(EditCard card) => CardKinds.OfStyle(Style);
 
@@ -683,20 +689,8 @@
     {
         var card = new EditCard
         {
-            KindId = Style switch
-            {
-                DeckStyle.Blitz => CardKinds.Association.Id,
-                DeckStyle.Handoff => CardKinds.Handoff.Id,
-                DeckStyle.Facts => CardKinds.FactPrompt.Id,
-                DeckStyle.Guess => CardKinds.GuessMyAnswer.Id,
-                DeckStyle.Odd => CardKinds.OddPair.Id,
-                DeckStyle.Match => CardKinds.MatchPrompt.Id,
-                DeckStyle.Never => CardKinds.NeverHaveI.Id,
-                DeckStyle.Mirror => CardKinds.MirrorScale.Id,
-                DeckStyle.Auction => CardKinds.AuctionLot.Id,
-                DeckStyle.Closest => CardKinds.NumberFact.Id,
-                _ => CardKinds.OpenQuestion.Id,
-            },
+            // The game's usual kind comes first; for "Closest wins" that is the fun fact, which needs no player.
+            KindId = (Style == DeckStyle.Closest ? CardKinds.NumberFact : CardKinds.OfStyle(Style)[0]).Id,
         };
         cards.Add(card);
         open = card;

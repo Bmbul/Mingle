@@ -42,13 +42,7 @@
                        autocomplete="off" @bind="row.Name" @bind:event="oninput" />
                 @if (!Online)
                 {
-                    <label class="visually-hidden" for="lang-@row.Id">@T["Setup_PlayerLang"]</label>
-                    <select id="lang-@row.Id" class="field lang-select" @bind="row.Lang">
-                        @foreach (var lang in Langs.All)
-                        {
-                            <option value="@lang" lang="@lang.Code()">@lang.Code().ToUpperInvariant()</option>
-                        }
-                    </select>
+                    <LangMenu @bind-Value="row.Lang" Label="@T["Setup_PlayerLang"]" Short="true" />
                 }
                 @if (!Online && players.Count > Game.MinPlayers)
                 {

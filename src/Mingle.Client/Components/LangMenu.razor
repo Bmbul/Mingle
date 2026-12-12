@@ -1,0 +1,57 @@
+@inject Text T
+
+@* Picks one of the three languages: a button, and our own small menu under it instead of the phone's. *@
+<div class="lang-menu" @onkeydown="OnKey">
+    <button type="button" class="lang-pick" @ref="button" aria-expanded="@(open ? "true" : "false")"
+            aria-label="@($"{Label}: {Text.LangName(Value)}")" @onclick="() => open = !open">
+        <span>@(Short ? Value.Code().ToUpperInvariant() : Text.LangName(Value))</span><Icon Name="forward" Size="14" />
+    </button>
+    @if (open)
+    {
+        @* A tap anywhere else closes it. *@
+        <div class="lang-away" @onclick="() => open = false"></div>
+        <div class="lang-list" role="group" aria-label="@Label">
+            @foreach (var lang in Langs.All)
+            {
+                var l = lang;
+                var on = l == Value;
+                <button type="button" class="lang-row @l.Code() @(on ? "on" : "")" lang="@l.Code()" aria-pressed="@(on ? "true" : "false")" @onclick="() => Pick(l)">
+                    <span class="lang-letter" aria-hidden="true">@Text.LangName(l)[..1]</span>
+                    <span class="grow">@Text.LangName(l)</span>
+                    @if (on)
+                    {
+                        <Icon Name="check" Size="18" />
+                    }
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Lang Value { get; set; }
+    [Parameter] public EventCallback<Lang> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    /// <summary>Show "HY" on the button, where there is little room; the menu always has the full names.</summary>
+    [Parameter] public bool Short { get; set; }
+
+    private bool open;
+    private ElementReference button;
+
+    private async Task Pick(Lang lang)
+    {
+        await Close();
+        if (lang != Value) await ValueChanged.InvokeAsync(lang);
+    }
+
+    private async Task OnKey(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && open) await Close();
+    }
+
+    private async Task Close()
+    {
+        open = false;
+        await button.FocusAsync();
+    }
+}

@@ -55,7 +55,7 @@
             dragging = true;
             row.classList.add('swiping');
         }
-        // The card stops where the buttons end, so no gap ever opens between them.
+        // The card stops where the buttons end, so the gap between them stays the same.
         dx = Math.max(-actionsWidth(row), Math.min(0, startOffset + mx));
         content.style.transform = `translateX(${dx}px)`;
         return true;
