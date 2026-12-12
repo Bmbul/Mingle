@@ -25,6 +25,18 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public async Task Sharing_getting_and_reporting_a_deck_need_an_account_and_hiding_one_needs_the_admin()
+    {
+        var guest = app.CreateClient();
+        var id = Guid.NewGuid();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PutAsync($"api/shared/{id}", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PostAsync($"api/shared/{id}/get", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PostAsync($"api/shared/{id}/report", null)).StatusCode);
+        Assert.False((await TestSignIn.SignedIn(app.CreateClient()).PutAsync($"api/admin/shared/{id}/hidden?value=true", null)).IsSuccessStatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await guest.GetAsync("api/shared?lang=hy&game=Nothing")).StatusCode);
+    }
+
+    [Fact]
     public async Task A_friend_link_comes_with_its_QR_code_and_a_made_up_link_does_nothing()
     {
         var guest = app.CreateClient();

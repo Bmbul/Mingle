@@ -2,6 +2,8 @@
 @inject Text T
 @inject GameSession Session
 @inject RecentGames Recents
+@inject SharedDecksService Shared
+@inject NavigationManager Nav
 
 <PageTitle>Mingle</PageTitle>
 
@@ -59,6 +61,29 @@
         </section>
     }
 
+    @* The newest decks players share; nothing here while there are none or the server can't be reached. *@
+    @if (decks.Count > 0)
+    {
+        <section class="stack">
+            <div class="decks-head">
+                <h2 class="h2">@T["Shared_Title"]</h2>
+                <button type="button" class="text-btn" @onclick="AllDecks">@T["Shared_All"]</button>
+            </div>
+            <div class="recent-row">
+                @foreach (var deck in decks)
+                {
+                    var game = GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Style));
+                    <a class="recent-tile" @key="deck.Id" style="--tile:@game.Color" href="d/@deck.Id?from=home">
+                        <Icon Name="@game.Icon" Size="22" />
+                        <span class="recent-tile-text">
+                            <span class="recent-tile-name deck">@SharedDecksService.NameOf(deck)</span>
+                            <span class="recent-tile-mode">@deck.Owner</span>
+                        </span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
 </main>
 
 @code {
@@ -67,5 +92,15 @@
     protected override async Task OnInitializedAsync()
     {
         recent = await Recents.GetAsync();
+        StateHasChanged(); // the page doesn't wait for the server
+        decks = (await Shared.ListAsync(Text.UiLang, 0, anyGame: true))?.Decks.Where(d => !d.Mine).Take(10).ToList() ?? [];
+    }
+
+    private List<Mingle.Contracts.SharedDeckInfo> decks = [];
+
+    private void AllDecks()
+    {
+        (Shared.Back, Shared.Game) = ("", null);
+        Nav.NavigateTo("shared");
     }
 }

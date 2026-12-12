@@ -757,7 +757,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>Մեկ հեռախոսով բոլոր խաղերը կարելի է խաղալ առանց հաշվի, և այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։ Առցանց խաղերի համար հաշիվ է պետք։</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած հավաքածուները, ձեր խաղացած քարտերը և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած և ավելացրած հավաքածուները, ձեր խաղացած քարտերը և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
@@ -1228,4 +1228,25 @@
   <data name="Editor_Extra_quiz_right" xml:space="preserve"><value>Ճիշտ պատասխանը</value></data>
   <data name="Editor_Extra_quiz" xml:space="preserve"><value>Սխալ պատասխան</value></data>
   <data name="Editor_Extra_chain" xml:space="preserve"><value>Առաջին բառը (Փարիզ)</value></data>
+  <data name="Shared_Title" xml:space="preserve"><value>Խաղացողների հավաքածուներ</value></data>
+  <data name="Shared_Game" xml:space="preserve"><value>Խաղը</value></data>
+  <data name="Shared_All" xml:space="preserve"><value>Բոլորը</value></data>
+  <data name="Shared_Retry" xml:space="preserve"><value>Փորձել նորից</value></data>
+  <data name="Shared_Empty" xml:space="preserve"><value>Այստեղ դեռ հավաքածու չկա։ Բացիր քոնը և կիսվիր բոլորի հետ. առաջինը կլինես։</value></data>
+  <data name="Shared_Yours" xml:space="preserve"><value>Քո հավաքածուն</value></data>
+  <data name="Shared_Gets" xml:space="preserve"><value>վերցրել են՝ {0}</value></data>
+  <data name="Shared_More" xml:space="preserve"><value>Ցույց տալ ավելին</value></data>
+  <data name="Shared_OffTitle" xml:space="preserve"><value>Կիսվե՞լ բոլորի հետ</value></data>
+  <data name="Shared_OffText" xml:space="preserve"><value>Բոլորը կկարողանան գտնել այս հավաքածուն և խաղալ դրանով։ Կտեսնեն նաև քո անունը։</value></data>
+  <data name="Shared_OnTitle" xml:space="preserve"><value>Բոլորը տեսնում են այս հավաքածուն</value></data>
+  <data name="Shared_OnText" xml:space="preserve"><value>Քո անունը նույնպես երևում է։ Եթե դադարեցնես, վերցրածների մոտ հավաքածուն կմնա։</value></data>
+  <data name="Shared_Start" xml:space="preserve"><value>Կիսվել բոլորի հետ</value></data>
+  <data name="Shared_Stop" xml:space="preserve"><value>Դադարեցնել</value></data>
+  <data name="Shared_HiddenTitle" xml:space="preserve"><value>Հավաքածուն հանվել է ընդհանուր ցանկից</value></data>
+  <data name="Shared_HiddenText" xml:space="preserve"><value>Մենք ստուգեցինք այն և թաքցրինք։ Դու դեռ կարող ես խաղալ դրանով։</value></data>
+  <data name="Shared_TooFew" xml:space="preserve"><value>Կիսվելու համար պետք է առնվազն 5 քարտ։</value></data>
+  <data name="Shared_Added" xml:space="preserve"><value>Ավելացվեց քո հավաքածուներին։</value></data>
+  <data name="Shared_Report" xml:space="preserve"><value>Բողոքել այս հավաքածուից</value></data>
+  <data name="Shared_ReportSure" xml:space="preserve"><value>Հպիր ևս մեկ անգամ՝ բողոքելու համար</value></data>
+  <data name="Shared_Reported" xml:space="preserve"><value>Շնորհակալություն, կստուգենք։</value></data>
 </root>

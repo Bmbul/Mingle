@@ -1,6 +1,7 @@
 @inject Text T
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
+@inject SharedDecksService Shared
 @inject NavigationManager Nav
 
 @* The signed-in player's decks, on their profile: make a new one, open, edit or delete their own, and remove ones
@@ -10,6 +11,7 @@
         <h2 class="label">@T["Decks_Title"]</h2>
         <a class="btn2 small-btn decks-new" href="decks/new"><Icon Name="plus" Size="18" />@T["Decks_New"]</a>
     </div>
+    <SharedDecksLink Back="account" />
 
     @if (loading)
     {
@@ -65,13 +67,13 @@
                 </div>
             }
         </section>
-        @if (removed is not null)
-        {
-            <div class="undo-bar" role="status">
-                <span class="grow">@T["Decks_Removed"]</span>
-                <button class="text-btn" @onclick="UndoRemove">@T["Editor_Undo"]</button>
-            </div>
-        }
+    }
+    @if (removed is not null)
+    {
+        <div class="undo-bar" role="status">
+            <span class="grow">@T["Decks_Removed"]</span>
+            <button class="text-btn" @onclick="UndoRemove">@T["Editor_Undo"]</button>
+        </div>
     }
 </section>
 
@@ -150,13 +152,15 @@
         removed = (entry, rows[index].Deck, index);
         rows.RemoveAt(index);
         await DeviceDecks.RemoveAsync(entry.Id);
+        if (entry.Got) await Shared.DropAsync(entry.Id);
     }
 
     private async Task UndoRemove()
     {
         if (removed is not { } last) return;
         rows.Insert(Math.Min(last.Index, rows.Count), (last.Entry, last.Deck));
-        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey, last.Entry.Owned);
+        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey, last.Entry.Owned, last.Entry.Got);
+        if (last.Entry.Got) await Shared.GetDeckAsync(last.Entry.Id);
         removed = null;
     }
 }

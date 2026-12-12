@@ -878,7 +878,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .recent-row::-webkit-scrollbar { display: none; }
 .recent-tile {
-    flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 134px; height: 220px; padding: 14px 10px 12px;
+    flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 134px; height: 136px; padding: 14px 10px 12px;
     border-radius: 20px; background: var(--tile); color: #14110F; text-decoration: none; scroll-snap-align: start;
 }
 .recent-tile:hover { color: #14110F; filter: brightness(1.06); }
@@ -1580,3 +1580,14 @@ form.row.narrow { max-width: 280px; }
 .piece.extra { opacity: 0.55; }
 .piece-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .piece-options .map-option { justify-content: center; min-height: 52px; overflow-wrap: anywhere; }
+
+/* Shared decks: the games in one row that scrolls sideways, and how many players got a deck */
+.chips-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; }
+.chips-row::-webkit-scrollbar { display: none; }
+.chips-row .chip { flex: none; white-space: nowrap; }
+.deck-tile-gets { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; }
+button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
+.share-card .btn2 { margin-top: 8px; }
+/* The main page's shared decks: tiles like the recent games, with room for a longer name. */
+.recent-tile-name.deck { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.recent-tile-name.deck + .recent-tile-mode { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

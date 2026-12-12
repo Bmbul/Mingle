@@ -9,7 +9,7 @@ namespace Mingle.Client.Services;
 /// asks the server who is signed in once per visit. Signing in brings the account's decks to this phone and moves the
 /// decks this phone made into the account.
 /// </summary>
-public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
+public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks, SharedDecksService shared)
 {
     private static readonly AccountJsonContext Json = AccountJsonContext.Default;
     private AccountInfo? me;
@@ -113,6 +113,7 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks)
             using var response = await http.PostAsync("api/account/decks/claim", JsonContent.Create(claims, Json.ListDeckClaim));
             if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync(Json.ListString) is { } owned)
                 await deviceDecks.SetOwnedAsync(owned);
+            if (await shared.GotAsync() is { } got) await deviceDecks.SetGotAsync(got);
         }
         catch (HttpRequestException)
         {

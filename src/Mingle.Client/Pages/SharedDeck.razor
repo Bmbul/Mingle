@@ -4,11 +4,13 @@
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
 @inject IJSRuntime JS
+@inject SharedDecksService Shared
+@inject AccountService Accounts
 
 <PageTitle>@(deck?.NameFor(Text.UiLang) ?? "Mingle") · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="decks" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", _ => "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     @if (deck is not null)
     {
         <DeckBadge Style="deck.Style" />
@@ -27,7 +29,23 @@
     }
     else
     {
-        <p class="muted">@T.Plural("Cards", deck.Cards.Length)</p>
+        <p class="muted">@T.Plural("Cards", deck.Cards.Length)@(state is { Shared: true, Mine: false, Owner: { } owner } ? $" · {owner}" : "")@(state is { Shared: true, Gets: > 0 } ? $" · {T["Shared_Gets", state.Gets]}" : "")</p>
+        @if (state is { Mine: true } mine)
+        {
+            @* The owner's switch: everyone can find the deck, or only people with its link. *@
+            <section class="card stack-tight share-card">
+                <span class="row-title">@T[mine.Hidden ? "Shared_HiddenTitle" : mine.Shared ? "Shared_OnTitle" : "Shared_OffTitle"]</span>
+                <span class="muted small">@T[mine.Hidden ? "Shared_HiddenText" : mine.Shared ? "Shared_OnText" : "Shared_OffText"]</span>
+                @if (shareError is not null)
+                {
+                    <span class="error-inline small" role="alert">@shareError</span>
+                }
+                @if (!mine.Hidden)
+                {
+                    <button class="btn2" disabled="@busy" @onclick="() => SetShared(!mine.Shared)">@T[mine.Shared ? "Shared_Stop" : "Shared_Start"]</button>
+                }
+            </section>
+        }
         <section class="stack">
             @foreach (var card in deck.Cards)
             {
@@ -38,6 +56,10 @@
                 </div>
             }
         </section>
+        @if (state is { Shared: true, Mine: false } && Accounts.Me is not null)
+        {
+            <button class="text-btn muted" disabled="@(busy || state.Reported)" @onclick="Report">@T[state.Reported ? "Shared_Reported" : sure ? "Shared_ReportSure" : "Shared_Report"]</button>
+        }
     }
 </main>
 
@@ -55,7 +77,7 @@
         }
         else
         {
-            <button class="btn" @onclick="Add">@T["Decks_Add"]</button>
+            <button class="btn" disabled="@busy" @onclick="Add">@T["Decks_Add"]</button>
         }
     </footer>
 }
@@ -63,7 +85,13 @@
 @code {
     [Parameter] public string Id { get; set; } = "";
 
+    /// <summary>"shared" or "home" when opened from the shared list or the main page, so Back returns there.</summary>
+    [SupplyParameterFromQuery] public string? From { get; set; }
+
     private Deck? deck;
+    private SharedDeckState? state;
+    private bool busy, sure;
+    private string? shareError;
     private bool loading = true;
     private bool saved;
     private string? shareNote;
@@ -74,12 +102,49 @@
         deck = await Content.GetDeckAsync(Id);
         saved = await DeviceDecks.FindAsync(Id) is not null;
         loading = false;
+        StateHasChanged(); // the cards don't wait for who shared them
+        await Accounts.GetAsync();
+        state = deck is null ? null : await Shared.StateAsync(Id);
+        saved |= state is { Mine: true }; // made on another phone
     }
 
     private async Task Add()
     {
-        await DeviceDecks.AddAsync(Id, null);
-        Nav.NavigateTo("decks");
+        if (busy) return;
+        busy = true;
+        // A shared deck goes on the account's list, so it is there on every phone; a guest keeps it on this one.
+        var got = state is { Shared: true } && Accounts.Me is not null;
+        if (got && !await Shared.GetDeckAsync(Id)) shareNote = T["Online_ConnectFailed"];
+        else
+        {
+            await DeviceDecks.AddAsync(Id, null, got: got);
+            (saved, shareNote) = (true, T["Shared_Added"]);
+        }
+        busy = false;
+    }
+
+    private async Task SetShared(bool share)
+    {
+        busy = true;
+        var answer = await Shared.ShareAsync(Id, share);
+        shareError = answer switch
+        {
+            System.Net.HttpStatusCode.NoContent => null,
+            System.Net.HttpStatusCode.BadRequest => T["Shared_TooFew"],
+            _ => T["Online_ConnectFailed"],
+        };
+        if (shareError is null) state = await Shared.StateAsync(Id) ?? state;
+        busy = false;
+    }
+
+    /// <summary>Two taps, so a stray one reports nothing.</summary>
+    private async Task Report()
+    {
+        if (!sure) { sure = true; return; }
+        busy = true;
+        if (await Shared.ReportAsync(Id)) state = state! with { Reported = true };
+        else shareNote = T["Online_ConnectFailed"];
+        (busy, sure) = (false, false);
     }
 
     private async Task Share()

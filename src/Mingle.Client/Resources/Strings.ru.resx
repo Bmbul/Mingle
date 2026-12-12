@@ -766,7 +766,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные вами колоды, сыгранные карточки и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные и добавленные вами колоды, сыгранные карточки и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
@@ -1239,4 +1239,25 @@
   <data name="Editor_Extra_quiz_right" xml:space="preserve"><value>Правильный ответ</value></data>
   <data name="Editor_Extra_quiz" xml:space="preserve"><value>Неправильный ответ</value></data>
   <data name="Editor_Extra_chain" xml:space="preserve"><value>Первое слово (Париж)</value></data>
+  <data name="Shared_Title" xml:space="preserve"><value>Колоды игроков</value></data>
+  <data name="Shared_Game" xml:space="preserve"><value>Игра</value></data>
+  <data name="Shared_All" xml:space="preserve"><value>Все</value></data>
+  <data name="Shared_Retry" xml:space="preserve"><value>Ещё раз</value></data>
+  <data name="Shared_Empty" xml:space="preserve"><value>Здесь пока пусто. Открой свою колоду и поделись ею со всеми.</value></data>
+  <data name="Shared_Yours" xml:space="preserve"><value>Твоя колода</value></data>
+  <data name="Shared_Gets" xml:space="preserve"><value>взяли: {0}</value></data>
+  <data name="Shared_More" xml:space="preserve"><value>Показать ещё</value></data>
+  <data name="Shared_OffTitle" xml:space="preserve"><value>Поделиться со всеми?</value></data>
+  <data name="Shared_OffText" xml:space="preserve"><value>Все смогут найти эту колоду и играть с ней. Твоё имя тоже будет видно.</value></data>
+  <data name="Shared_OnTitle" xml:space="preserve"><value>Эту колоду видят все</value></data>
+  <data name="Shared_OnText" xml:space="preserve"><value>Твоё имя тоже видно. Если закроешь доступ, у тех, кто её взял, колода останется.</value></data>
+  <data name="Shared_Start" xml:space="preserve"><value>Поделиться со всеми</value></data>
+  <data name="Shared_Stop" xml:space="preserve"><value>Закрыть доступ</value></data>
+  <data name="Shared_HiddenTitle" xml:space="preserve"><value>Колода убрана из общего списка</value></data>
+  <data name="Shared_HiddenText" xml:space="preserve"><value>Мы проверили её и скрыли. Играть с ней ты по-прежнему можешь.</value></data>
+  <data name="Shared_TooFew" xml:space="preserve"><value>Чтобы поделиться, нужно хотя бы 5 карточек.</value></data>
+  <data name="Shared_Added" xml:space="preserve"><value>Добавлено в твои колоды.</value></data>
+  <data name="Shared_Report" xml:space="preserve"><value>Пожаловаться на колоду</value></data>
+  <data name="Shared_ReportSure" xml:space="preserve"><value>Нажми ещё раз, чтобы пожаловаться</value></data>
+  <data name="Shared_Reported" xml:space="preserve"><value>Спасибо, мы проверим.</value></data>
 </root>

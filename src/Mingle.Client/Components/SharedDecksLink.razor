@@ -1,0 +1,22 @@
+@inject Text T
+@inject SharedDecksService Shared
+@inject NavigationManager Nav
+
+@* The way to the decks players share, from the profile and from a game's deck list. *@
+<button type="button" class="link-row" @onclick="Open">
+    <span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" />
+</button>
+
+@code {
+    /// <summary>The page to come back to.</summary>
+    [Parameter, EditorRequired] public string Back { get; set; } = "";
+
+    /// <summary>Show this game's decks first.</summary>
+    [Parameter] public DeckStyle? Game { get; set; }
+
+    private void Open()
+    {
+        (Shared.Back, Shared.Game) = (Back, Game);
+        Nav.NavigateTo("shared");
+    }
+}

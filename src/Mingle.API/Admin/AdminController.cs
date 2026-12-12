@@ -99,6 +99,17 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
         return NoContent();
     }
 
+    /// <summary>The decks players shared, reported ones first.</summary>
+    [HttpGet("shared")]
+    public async Task<List<AdminSharedDeck>> Shared([FromServices] SharedDeckStore shared, CancellationToken ct) =>
+        [.. (await shared.AdminListAsync(ct)).Select(d => new AdminSharedDeck(d.Id.ToString(), Controllers.SharedDecksController.Names(d.Name),
+            Controllers.SharedDecksController.StyleOf(d.KindId), d.Cards, d.Owner, d.Gets, d.Reports, d.Hidden))];
+
+    /// <summary>Hides a shared deck from everyone, or says it is fine; its reports are cleared either way.</summary>
+    [HttpPut("shared/{id:guid}/hidden")]
+    public async Task<IActionResult> Hide(Guid id, [FromQuery] bool value, [FromServices] SharedDeckStore shared, CancellationToken ct) =>
+        await shared.SetHiddenAsync(id, value, ct) ? NoContent() : NotFound();
+
     [HttpGet("template")]
     public async Task<IActionResult> Template(CancellationToken ct) =>
         File(DeckExcel.Template(await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, "mingle-deck-template.xlsx");

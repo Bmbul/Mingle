@@ -19,9 +19,10 @@
     <main class="main">
         @if (Api.SignedIn)
         {
-            @* Two parts: the starter decks (import, checks, review, publish) and the game settings. *@
+            @* Three parts: the starter decks (import, checks, review, publish), decks players shared, and the game settings. *@
             <nav class="admin-tabs" aria-label="Admin sections">
                 <button class="chip @(tab == "decks" ? "on" : "")" aria-pressed="@(tab == "decks" ? "true" : "false")" @onclick="@(() => tab = "decks")">Decks</button>
+                <button class="chip @(tab == "shared" ? "on" : "")" aria-pressed="@(tab == "shared" ? "true" : "false")" @onclick="@(() => tab = "shared")">Shared</button>
                 <button class="chip @(tab == "settings" ? "on" : "")" aria-pressed="@(tab == "settings" ? "true" : "false")" @onclick="@(() => tab = "settings")">Settings</button>
             </nav>
         }
@@ -41,6 +42,10 @@
                 <input id="admin-password" class="field" type="password" autocomplete="current-password" @bind="password" />
                 <button class="btn" type="submit" disabled="@busy">Sign in</button>
             </form>
+        }
+        else if (tab == "shared")
+        {
+            <AdminShared />
         }
         else if (tab == "settings")
         {
@@ -412,7 +417,7 @@
 </div>
 
 @code {
-    // Which part of the admin panel is shown: "decks" or "settings".
+    // Which part of the admin panel is shown: "decks", "shared" or "settings".
     private string tab = "decks";
 
     private const string Reviewing = "The AI is reading every card. A deck takes a minute or two…";

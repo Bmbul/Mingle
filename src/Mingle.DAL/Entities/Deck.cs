@@ -19,5 +19,11 @@ public sealed class Deck
     /// <summary>The account the deck belongs to, if any: its owner can edit it from any phone, without the edit key.</summary>
     public Guid? OwnerId { get; set; }
 
+    /// <summary>When the owner shared it with everyone; null while it is only theirs (and whoever has the link).</summary>
+    public DateTimeOffset? SharedAt { get; set; }
+
+    /// <summary>The admin took it off the shared list. It stays so even if the owner shares it again.</summary>
+    public bool Hidden { get; set; }
+
     public List<DeckCard> Cards { get; set; } = [];
 }

@@ -1,0 +1,64 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* Decks players shared with everyone: reported ones first. Hide one, or say it is fine; English only, like the panel. *@
+
+@if (error is not null)
+{
+    <p class="error-inline" role="alert">@error</p>
+}
+@if (decks is null)
+{
+    <p class="muted">Loading…</p>
+}
+else if (decks.Count == 0)
+{
+    <p class="muted">Nobody has shared a deck yet.</p>
+}
+else
+{
+    <div class="stack">
+        @foreach (var deck in decks)
+        {
+            var d = deck;
+            <div class="admin-row" @key="d.Id">
+                <span class="grow">
+                    <span class="row-title">@(d.Names.GetValueOrDefault("en") ?? d.Names.Values.FirstOrDefault())</span>
+                    <span class="muted small">
+                        @d.Game · @d.Cards cards · by @d.Owner · added by @d.Gets
+                        @if (d.Reports > 0) { <text> · </text><span class="admin-err">@d.Reports reported it</span> }
+                        @if (d.Hidden) { <text> · </text><span class="admin-err">hidden</span> }
+                    </span>
+                </span>
+                <a class="text-btn" href="d/@d.Id" target="_blank">Open</a>
+                @if (d.Reports > 0 && !d.Hidden)
+                {
+                    <button class="text-btn" disabled="@busy" @onclick="() => Set(d, false)">It's fine</button>
+                }
+                <button class="text-btn" disabled="@busy" @onclick="() => Set(d, !d.Hidden)">@(d.Hidden ? "Show again" : "Hide")</button>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<AdminSharedDeck>? decks;
+    private string? error;
+    private bool busy;
+
+    protected override Task OnInitializedAsync() => Run(() => Task.CompletedTask);
+
+    private Task Set(AdminSharedDeck deck, bool hidden) => Run(() => Api.SetHiddenAsync(deck.Id, hidden));
+
+    private async Task Run(Func<Task> work)
+    {
+        (busy, error) = (true, null);
+        try
+        {
+            await work();
+            decks = await Api.SharedAsync();
+        }
+        catch (AdminApiException ex) { error = ex.Message; }
+        finally { busy = false; }
+    }
+}

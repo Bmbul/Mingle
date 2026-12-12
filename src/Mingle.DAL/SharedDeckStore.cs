@@ -1,0 +1,133 @@
+using Microsoft.EntityFrameworkCore;
+using Mingle.DAL.Entities;
+using Mingle.Engine;
+using Deck = Mingle.DAL.Entities.Deck;
+
+namespace Mingle.DAL;
+
+/// <param name="Cards">How many of its cards have a text in the asked language.</param>
+/// <param name="Gets">How many accounts got the deck.</param>
+public sealed record SharedDeckRow(Guid Id, LocalizedText Name, short KindId, int Cards, string Owner, int Gets, bool Mine, bool Got);
+
+/// <summary>One deck as its page shows it. <paramref name="Owner"/> is null when the deck has no account.</summary>
+public sealed record SharedDeckStateRow(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets);
+
+/// <summary>A shared deck for the admin, with its open reports.</summary>
+public sealed record SharedDeckAdminRow(Guid Id, LocalizedText Name, short KindId, int Cards, string Owner, int Gets, int Reports, bool Hidden);
+
+public enum ShareResult { Done, NotFound, TooFewCards }
+
+/// <summary>
+/// Decks their owners share with everyone: sharing, the public list, who got which deck, and reports. Getting a deck
+/// is a link to the owner's deck, not a copy: it stays view-only and follows the owner's changes.
+/// </summary>
+public sealed class SharedDeckStore(MingleDbContext db)
+{
+    public const int PageSize = 20;
+    public const int MinCards = 5;
+
+    /// <summary>What everyone may see: shared, not hidden by the admin, and owned by an account.</summary>
+    private IQueryable<Deck> Visible() => db.Decks.AsNoTracking().Where(d => d.SharedAt != null && !d.Hidden && d.OwnerId != null);
+
+    /// <summary>The newest shared decks readable in <paramref name="lang"/>, a page at a time; and whether there are more.</summary>
+    public async Task<(List<SharedDeckRow> Decks, bool More)> ListAsync(Guid? me, Lang lang, DeckStyle? style, int skip, CancellationToken ct = default)
+    {
+        var decks = Visible();
+        if (style is { } s)
+        {
+            var kinds = CardKinds.OfStyle(s).Select(k => Entities.CardKind.Ids[k.Id]).ToList();
+            decks = decks.Where(d => d.Cards.Any(c => kinds.Contains(c.Card.KindId)));
+        }
+        var rows = await decks
+            .Select(d => new
+            {
+                d.Id, d.Name, d.SharedAt, d.OwnerId,
+                Kind = d.Cards.OrderBy(c => c.Position).Select(c => c.Card.KindId).FirstOrDefault(),
+                Cards = d.Cards.Count(c => lang == Lang.Hy ? c.Card.Text.Hy != null : lang == Lang.Ru ? c.Card.Text.Ru != null : c.Card.Text.En != null),
+                Owner = db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).First(),
+                Gets = db.DeckGets.Count(g => g.DeckId == d.Id),
+                Got = db.DeckGets.Any(g => g.DeckId == d.Id && g.AccountId == me && g.Kept),
+            })
+            .Where(d => d.Cards > 0)
+            .OrderByDescending(d => d.SharedAt).ThenBy(d => d.Id)
+            .Skip(Math.Max(0, skip)).Take(PageSize + 1)
+            .ToListAsync(ct);
+        return ([.. rows.Take(PageSize).Select(d => new SharedDeckRow(d.Id, d.Name, d.Kind, d.Cards, d.Owner, d.Gets, d.OwnerId == me, d.Got))],
+            rows.Count > PageSize);
+    }
+
+    public async Task<SharedDeckStateRow?> StateAsync(Guid id, Guid? me, CancellationToken ct = default) =>
+        await db.Decks.AsNoTracking().Where(d => d.Id == id)
+            .Select(d => new SharedDeckStateRow(
+                d.SharedAt != null && !d.Hidden, d.Hidden, me != null && d.OwnerId == me,
+                db.DeckGets.Any(g => g.DeckId == id && g.AccountId == me && g.Kept),
+                db.DeckReports.Any(r => r.DeckId == id && r.AccountId == me),
+                db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).FirstOrDefault(),
+                db.DeckGets.Count(g => g.DeckId == id)))
+            .FirstOrDefaultAsync(ct);
+
+    /// <summary>The owner shares the deck with everyone, or stops: whoever got it keeps it either way.</summary>
+    public async Task<ShareResult> ShareAsync(Guid id, Guid owner, bool share, DateTimeOffset now, CancellationToken ct = default)
+    {
+        var deck = await db.Decks.FirstOrDefaultAsync(d => d.Id == id && d.OwnerId == owner, ct);
+        if (deck is null) return ShareResult.NotFound;
+        if (share && await db.DeckCards.CountAsync(c => c.DeckId == id, ct) < MinCards) return ShareResult.TooFewCards;
+        deck.SharedAt = share ? deck.SharedAt ?? now : null;
+        await db.SaveChangesAsync(ct);
+        return ShareResult.Done;
+    }
+
+    /// <summary>Puts a shared deck on the account's list; false when it isn't shared or is their own.</summary>
+    public async Task<bool> GetAsync(Guid id, Guid me, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (!await Visible().AnyAsync(d => d.Id == id && d.OwnerId != me, ct)) return false;
+        // One statement, so a double tap can't fail; getting it again after removing it doesn't count twice.
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO deck_gets (deck_id, account_id, at, kept) VALUES ({id}, {me}, {now}, true)
+            ON CONFLICT (deck_id, account_id) DO UPDATE SET kept = true
+            """, ct);
+        return true;
+    }
+
+    /// <summary>Takes a deck off the account's list.</summary>
+    public Task DropAsync(Guid id, Guid me, CancellationToken ct = default) =>
+        db.DeckGets.Where(g => g.DeckId == id && g.AccountId == me).ExecuteUpdateAsync(s => s.SetProperty(g => g.Kept, false), ct);
+
+    /// <summary>The decks on the account's list that others made, newest first.</summary>
+    public Task<List<Guid>> GotAsync(Guid me, CancellationToken ct = default) =>
+        db.DeckGets.Where(g => g.AccountId == me && g.Kept).OrderByDescending(g => g.At).Select(g => g.DeckId).ToListAsync(ct);
+
+    /// <summary>Reports a shared deck, once per account; false when it isn't shared or is their own.</summary>
+    public async Task<bool> ReportAsync(Guid id, Guid me, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (!await Visible().AnyAsync(d => d.Id == id && d.OwnerId != me, ct)) return false;
+        await db.Database.ExecuteSqlAsync($"INSERT INTO deck_reports (deck_id, account_id, at) VALUES ({id}, {me}, {now}) ON CONFLICT DO NOTHING", ct);
+        return true;
+    }
+
+    /// <summary>For the admin: reported decks first, then the newest; hidden ones too, so they can be brought back.</summary>
+    public async Task<List<SharedDeckAdminRow>> AdminListAsync(CancellationToken ct = default)
+    {
+        // shortcut: the 200 that matter most, no pages; add pages when more decks than that are shared
+        var rows = await db.Decks.AsNoTracking().Where(d => d.SharedAt != null || d.Hidden)
+            .Select(d => new
+            {
+                d.Id, d.Name, d.SharedAt, d.Hidden,
+                Kind = d.Cards.OrderBy(c => c.Position).Select(c => c.Card.KindId).FirstOrDefault(),
+                Cards = d.Cards.Count,
+                Owner = db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).FirstOrDefault(),
+                Gets = db.DeckGets.Count(g => g.DeckId == d.Id),
+                Reports = db.DeckReports.Count(r => r.DeckId == d.Id),
+            })
+            .OrderByDescending(d => d.Reports).ThenByDescending(d => d.SharedAt).Take(200).ToListAsync(ct);
+        return [.. rows.Select(d => new SharedDeckAdminRow(d.Id, d.Name, d.Kind, d.Cards, d.Owner ?? "", d.Gets, d.Reports, d.Hidden))];
+    }
+
+    /// <summary>The admin's answer to a deck: hidden from everyone's list, or fine. Either way its reports are dealt with.</summary>
+    public async Task<bool> SetHiddenAsync(Guid id, bool hidden, CancellationToken ct = default)
+    {
+        if (await db.Decks.Where(d => d.Id == id).ExecuteUpdateAsync(s => s.SetProperty(d => d.Hidden, hidden), ct) == 0) return false;
+        await db.DeckReports.Where(r => r.DeckId == id).ExecuteDeleteAsync(ct);
+        return true;
+    }
+}

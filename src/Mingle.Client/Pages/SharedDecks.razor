@@ -1,0 +1,100 @@
+@page "/shared"
+@inject Text T
+@inject SharedDecksService Shared
+
+@* Decks other players share with everyone, newest first, for every game or one. Tapping one opens it to look through and get. *@
+
+<PageTitle>@T["Shared_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="@Shared.Back" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Shared_Title"]</h1>
+</header>
+
+<main class="main">
+    <div class="chips chips-row" role="group" aria-label="@T["Shared_Game"]">
+        <button class="chip @(Shared.Game is null ? "on" : "")" aria-pressed="@(Shared.Game is null ? "true" : "false")" @onclick="() => Pick(null)">@T["Shared_All"]</button>
+        @foreach (var style in Styles)
+        {
+            var s = style;
+            <button class="chip @(Shared.Game == s ? "on" : "")" aria-pressed="@(Shared.Game == s ? "true" : "false")" @onclick="() => Pick(s)">@T[$"Editor_Game_{s}"]</button>
+        }
+    </div>
+
+    @if (failed)
+    {
+        <p class="error-inline" role="alert">@T["Online_ConnectFailed"]</p>
+        <button class="btn2" @onclick="() => Pick(Shared.Game)">@T["Shared_Retry"]</button>
+    }
+    else if (decks is null)
+    {
+        <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else if (decks.Count == 0)
+    {
+        <div class="empty-card">
+            <Icon Name="layers" Size="32" />
+            <p>@T["Shared_Empty"]</p>
+        </div>
+    }
+    else
+    {
+        <section class="stack">
+            @foreach (var deck in decks)
+            {
+                var game = GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Style));
+                <a class="deck-tile" @key="deck.Id" href="d/@deck.Id?from=shared" style="--tile:@game.Color">
+                    <span class="visually-hidden">@T[$"Editor_Game_{deck.Style}"]</span>
+                    <span class="deck-tile-icon"><Icon Name="@game.Icon" Size="24" /></span>
+                    <span class="grow">
+                        <span class="deck-tile-name">@SharedDecksService.NameOf(deck)</span>
+                        @* The game is the tile's colour and icon; the name needs the room more. *@
+                        <span class="deck-tile-meta">@T.Plural("Cards", deck.Cards) · @(deck.Mine ? T["Shared_Yours"] : deck.Owner)</span>
+                    </span>
+                    @if (deck.Gets > 0 || deck.Got)
+                    {
+                        <span class="deck-tile-gets" aria-label="@T["Shared_Gets", deck.Gets]">
+                            <Icon Name="@(deck.Got ? "check" : "people")" Size="18" />@deck.Gets
+                        </span>
+                    }
+                </a>
+            }
+        </section>
+        @if (more)
+        {
+            <button class="btn2" disabled="@loading" @onclick="More">@T["Shared_More"]</button>
+        }
+    }
+</main>
+
+@code {
+    private static readonly DeckStyle[] Styles = Enum.GetValues<DeckStyle>();
+
+    private List<SharedDeckInfo>? decks;
+    private bool more, failed, loading;
+
+    protected override Task OnInitializedAsync() => Load();
+
+    private Task Pick(DeckStyle? game)
+    {
+        Shared.Game = game;
+        (decks, failed) = (null, false);
+        return Load();
+    }
+
+    private Task More() => Load();
+
+    private async Task Load()
+    {
+        loading = true;
+        var game = Shared.Game;
+        var page = await Shared.ListAsync(Text.UiLang, decks?.Count ?? 0);
+        if (game != Shared.Game) return; // another game was picked meanwhile; its own answer fills the list
+        loading = false;
+        failed = page is null;
+        if (page is null) return;
+        // A deck shared since the last page shifts the next one by a row, so the overlap is skipped.
+        decks = [.. (decks ?? []).Concat(page.Decks).DistinctBy(d => d.Id)];
+        more = page.More;
+    }
+}

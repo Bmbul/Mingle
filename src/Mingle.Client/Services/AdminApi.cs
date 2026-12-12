@@ -99,6 +99,13 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     public async Task SetTagAsync(string cardId, AdminCardTag tag) =>
         await SendAsync(new(HttpMethod.Put, $"api/admin/cards/{cardId}/tag") { Content = JsonContent.Create(tag, Json.AdminCardTag) });
 
+    public async Task<List<AdminSharedDeck>> SharedAsync() =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/shared")), Json.ListAdminSharedDeck);
+
+    /// <summary>Hides a shared deck from everyone, or says it is fine; its reports are cleared either way.</summary>
+    public async Task SetHiddenAsync(string id, bool hidden) =>
+        await SendAsync(new(HttpMethod.Put, $"api/admin/shared/{id}/hidden?value={(hidden ? "true" : "false")}"));
+
     public async Task<GameConfig> GetConfigAsync() =>
         await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/config")), Json.GameConfig);
 

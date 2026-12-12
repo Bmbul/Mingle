@@ -16,6 +16,7 @@ internal sealed class DeckConfiguration : IEntityTypeConfiguration<Deck>
         // An account's decks; deleting the account deletes them first, so this only guards against strays.
         deck.HasOne<Account>().WithMany().HasForeignKey(d => d.OwnerId).OnDelete(DeleteBehavior.SetNull);
         deck.HasIndex(d => d.OwnerId);
+        deck.HasIndex(d => d.SharedAt).HasFilter("shared_at IS NOT NULL");
         deck.HasMany(d => d.Cards).WithOne().HasForeignKey(c => c.DeckId).OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -13,9 +13,12 @@ Ideas to work on after the admin import:
   device that made it (its edit key lives in the browser); with accounts a deck belongs to a player,
   and their decks follow them to any phone. Decks made before accounts can be claimed by the device
   that holds their edit key.
-- **Sharing decks.** Players publish their decks for everyone, not only through a share link.
-- **Browsing others' decks.** A public list of decks to look through, play, and copy into your own
-  decks to change.
+- **Sharing decks: there.** An owner shares a deck with everyone from the deck's page; `/shared` lists them by game,
+  and getting one adds it, view-only, to your decks. Players report bad decks; the admin hides them (Shared tab).
+- **Coins.** Players earn coins, points or a level and spend them on shared decks; a deck's owner earns coins when
+  others get it, and coins also buy profile icons and colours. Until then every deck is free. Who got which deck and
+  when is kept from the start (`deck_gets`), so owners can be paid for decks taken before coins exist. To decide
+  then: what happens to a bought deck its owner deletes (today it goes for everyone).
 - **Likes and ratings.** Players like decks they enjoyed; the best decks rise to the top, so new
   players start with the best questions.
 - **Community.** Players share good game nights and favourite decks with each other.

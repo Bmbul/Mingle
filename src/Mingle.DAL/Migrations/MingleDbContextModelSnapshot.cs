@@ -18,7 +18,7 @@ namespace Mingle.DAL.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -656,9 +656,17 @@ namespace Mingle.DAL.Migrations
                         .HasColumnName("edit_key_hash")
                         .IsFixedLength();
 
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hidden");
+
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
+
+                    b.Property<DateTimeOffset?>("SharedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("shared_at");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -690,6 +698,10 @@ namespace Mingle.DAL.Migrations
                     b.HasIndex("OwnerId")
                         .HasDatabaseName("ix_decks_owner_id");
 
+                    b.HasIndex("SharedAt")
+                        .HasDatabaseName("ix_decks_shared_at")
+                        .HasFilter("shared_at IS NOT NULL");
+
                     b.ToTable("decks", (string)null);
                 });
 
@@ -714,6 +726,56 @@ namespace Mingle.DAL.Migrations
                         .HasDatabaseName("ix_deck_cards_card_id");
 
                     b.ToTable("deck_cards", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckGet", b =>
+                {
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deck_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<bool>("Kept")
+                        .HasColumnType("boolean")
+                        .HasColumnName("kept");
+
+                    b.HasKey("DeckId", "AccountId")
+                        .HasName("pk_deck_gets");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_deck_gets_account_id");
+
+                    b.ToTable("deck_gets", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckReport", b =>
+                {
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deck_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.HasKey("DeckId", "AccountId")
+                        .HasName("pk_deck_reports");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_deck_reports_account_id");
+
+                    b.ToTable("deck_reports", (string)null);
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Friendship", b =>
@@ -1018,6 +1080,40 @@ namespace Mingle.DAL.Migrations
                         .HasConstraintName("fk_deck_cards_decks_deck_id");
 
                     b.Navigation("Card");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckGet", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_gets_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_gets_decks_deck_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckReport", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_reports_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_reports_decks_deck_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Friendship", b =>
