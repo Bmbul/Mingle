@@ -1591,3 +1591,10 @@ button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-ali
 /* The main page's shared decks: tiles like the recent games, with room for a longer name. */
 .recent-tile-name.deck { overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .recent-tile-name.deck + .recent-tile-mode { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spy-places { display: flex; flex-wrap: wrap; gap: 6px; }
+.spy-place { display: flex; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; line-height: 1.2; text-align: left; }
+button.spy-place { cursor: pointer; }
+.spy-place.on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+.spy-asker p { margin: 0; }
+.spy-asker { padding: 20px 16px; border-radius: 22px; border: 2px solid var(--border-strong); background: var(--surface); }
+.spy-asker.mine { border-color: var(--accent); background: var(--accent-tint); }

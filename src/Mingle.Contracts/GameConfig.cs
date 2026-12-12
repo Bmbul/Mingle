@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using Mingle.Engine;
 
 namespace Mingle.Contracts;
 
@@ -19,47 +20,70 @@ public sealed record CountChoice(ImmutableArray<int> Options, int Default)
 
 /// <summary>
 /// Numbers the admin can change in the admin panel without a release: how big games are and how much the AI writes.
-/// Every value has a default here, so a value missing from the stored JSON (a setting added later) keeps it.
+/// Every value has a default here, so a value missing from the JSON (a setting added later) keeps it. That needs "set":
+/// the source-generated reader overwrites "init" properties with null when they are missing.
 /// </summary>
 public sealed record GameConfig
 {
     // Everyone, every game.
     /// <summary>Players one online room takes.</summary>
-    public int MaxPlayers { get; init; } = 12;
+    public int MaxPlayers { get; set; } = 12;
     /// <summary>"Our topics": cards the AI writes for a game.</summary>
-    public int TopicCards { get; init; } = 20;
+    public int TopicCards { get; set; } = 20;
     /// <summary>"Our topics": topics offered to each player.</summary>
-    public int TopicOffer { get; init; } = 10;
+    public int TopicOffer { get; set; } = 10;
     /// <summary>"Our topics": topics each player may pick.</summary>
-    public int TopicPicks { get; init; } = 3;
+    public int TopicPicks { get; set; } = 3;
     /// <summary>"Everyone's decks": cards taken from each player's deck.</summary>
-    public int CardsFromEachDeck { get; init; } = 10;
+    public int CardsFromEachDeck { get; set; } = 10;
     /// <summary>AI writing (cards, decks, stories) for the whole site per day.</summary>
-    public int AiPerDay { get; init; } = 100;
+    public int AiPerDay { get; set; } = 100;
     /// <summary>AI writing per visitor per day, so one person cannot use up the day.</summary>
-    public int AiPerVisitor { get; init; } = 10;
+    public int AiPerVisitor { get; set; } = 10;
 
     /// <summary>How score lists look in every scored game.</summary>
-    public ScoreStyle Scoreboard { get; init; } = ScoreStyle.Bars;
+    public ScoreStyle Scoreboard { get; set; } = ScoreStyle.Bars;
     /// <summary>At the end of a game, a chart of everyone's total round by round, in place of the score list.</summary>
-    public bool RaceChart { get; init; } = true;
+    public bool RaceChart { get; set; } = true;
 
     // Per game: the counts the setup screen offers.
-    public CountChoice QuestionsCards { get; init; } = new([10, 20, 30], 20);
-    public CountChoice GuessCards { get; init; } = new([10, 20, 30], 20);
-    public CountChoice NeverCards { get; init; } = new([10, 20, 30], 20);
-    public CountChoice HandoffCards { get; init; } = new([10, 20, 30], 20);
-    public CountChoice MeYouCards { get; init; } = new([10, 20, 30], 20);
-    public CountChoice OddRounds { get; init; } = new([3, 5, 8], 5);
-    public CountChoice MatchRounds { get; init; } = new([5, 8, 12], 8);
-    public CountChoice HigherTraits { get; init; } = new([3, 5, 7], 5);
+    public CountChoice QuestionsCards { get; set; } = new([10, 20, 30], 20);
+    public CountChoice GuessCards { get; set; } = new([10, 20, 30], 20);
+    public CountChoice NeverCards { get; set; } = new([10, 20, 30], 20);
+    public CountChoice HandoffCards { get; set; } = new([10, 20, 30], 20);
+    public CountChoice MeYouCards { get; set; } = new([10, 20, 30], 20);
+    public CountChoice OddRounds { get; set; } = new([3, 5, 8], 5);
+    public CountChoice MatchRounds { get; set; } = new([5, 8, 12], 8);
+    public CountChoice HigherTraits { get; set; } = new([3, 5, 7], 5);
     /// <summary>"How you see me": how many times each player is the one on the scale.</summary>
-    public CountChoice MirrorLaps { get; init; } = new([5, 10, 15], 5);
-    public CountChoice AuctionLots { get; init; } = new([6, 10, 15], 10);
-    public CountChoice ClosestCards { get; init; } = new([20, 25, 30], 20);
+    public CountChoice MirrorLaps { get; set; } = new([5, 10, 15], 5);
+    public CountChoice AuctionLots { get; set; } = new([6, 10, 15], 10);
+    public CountChoice ClosestCards { get; set; } = new([20, 25, 30], 20);
     /// <summary>"Our pick": cards dealt, and how many of them each partner keeps.</summary>
-    public int PickDeal { get; init; } = 20;
-    public int PickKeep { get; init; } = 10;
+    public int PickDeal { get; set; } = 20;
+    public int PickKeep { get; set; } = 10;
+
+    public CountChoice MapTurns { get; set; } = new([4, 6, 8], 6);
+    public CountChoice SabotageRounds { get; set; } = new([8, 10, 12], 10);
+    public CountChoice TunnelRooms { get; set; } = new([6, 8, 10], 8);
+    public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
+
+    // The rest of those games' numbers; their counts come from the setup screen, not from here.
+    public MapSettings Map { get; set; } = new();
+    public SabotageSettings Sabotage { get; set; } = new(Prices: new());
+    public TunnelSettings Tunnels { get; set; } = new();
+    public PieceSettings Pieces { get; set; } = new();
+    public SpySettings Spy { get; set; } = new();
+
+    /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
+    public RoomSettings Apply(RoomSettings room) => room with
+    {
+        Map = room.Map is { } map ? map with { Seconds = Map.Seconds } : null,
+        Sabotage = room.Sabotage is { } sabotage ? Sabotage with { Rounds = sabotage.Rounds } : null,
+        Tunnels = room.Tunnels is { } tunnels ? Tunnels with { Rooms = tunnels.Rooms } : null,
+        Pieces = room.Pieces is { } pieces ? Pieces with { Rounds = pieces.Rounds } : null,
+        Spy = room.Spy is null ? null : Spy,
+    };
 
     /// <summary>What is wrong with these settings, in plain words; empty when they can be saved.</summary>
     public IEnumerable<string> Problems()
@@ -95,6 +119,25 @@ public sealed record GameConfig
             .. Choice("How you see me turns", MirrorLaps, 1, 15),
             .. Choice("Life auction lots", AuctionLots, 1, 30),
             .. Choice("Closest wins cards", ClosestCards, 1, 40),
+            .. Choice("Capture the map turns", MapTurns, 1, 20),
+            .. Range("Capture the map: seconds to answer", Map.Seconds, 5, 120),
+            .. Choice("Sabotage rounds", SabotageRounds, 1, 30),
+            .. Range("Sabotage: seconds to answer", Sabotage.Seconds, 10, 120),
+            .. Range("Sabotage: fog", Sabotage.FogMs, 500, 5000),
+            .. Range("Sabotage: fog with half the time", Sabotage.FogHalfMs, 500, 5000),
+            .. Enum.GetValues<Sabotage>().SelectMany(k => Range($"Sabotage: price of {k}", Sabotage.PriceOf(k), 0, 500)),
+            .. Choice("Tunnels rooms", TunnelRooms, 3, 15),
+            .. Range("Tunnels: seconds in a collapsing room", Tunnels.CollapseSeconds, 10, 120),
+            .. Choice("Pieces rounds", PieceRounds, 1, 20),
+            .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
+            .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),
+            .. Range("Spy: rounds", Spy.Rounds, 1, 10),
+            .. Range("Spy: players for two spies", Spy.BigGroup, 5, 20),
+            .. Range("Spy: rounds with two spies", Spy.BigRounds, 1, 10),
+            .. Range("Spy: seconds per question", Spy.QuestionSeconds, 10, 300),
+            .. Range("Spy: seconds to vote", Spy.VoteSeconds, 10, 300),
+            .. Range("Spy: seconds for the last guess", Spy.LastGuessSeconds, 10, 120),
+            .. Range("Spy: places on the list", Spy.Places, 6, 40),
             .. Range("Our pick: cards dealt", PickDeal, 4, 40),
             .. Range("Our pick: cards kept", PickKeep, 2, PickDeal - 1),
         ];

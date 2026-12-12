@@ -1,0 +1,227 @@
+@page "/spy"
+@implements IDisposable
+@inject Text T
+@inject SpySession Session
+
+<PageTitle>@T["Spy_Game"] · Mingle</PageTitle>
+
+@if (Session.Game is not { } game)
+{
+    <main class="main center-screen">
+        <p class="muted">@T["Handoff_NotStarted"]</p>
+        <a class="btn" href="">@T["End_Home"]</a>
+    </main>
+}
+else
+{
+    @* Nobody's own screen, so what the table sees never says who the spy is. *@
+    var view = game.ForPlayer("", Text.UiLang, DateTimeOffset.UtcNow);
+    @if (game.Stage == SpyStage.Ended)
+    {
+        <main class="main">
+            <SpyNews View="view" NameOf="Session.NameOf" />
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="Restart">@T["Handoff_Again"]</button>
+            <a class="btn2" href="">@T["End_Home"]</a>
+        </footer>
+        return;
+    }
+    <header class="top spread">
+        <span class="muted">@(view.Round == 0 ? T["Spy_Game"] : T["Sabotage_RoundOf", view.Round, view.Rounds])</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @if (game.Stage == SpyStage.Roles && Session.Read < Session.Players.Length)
+    {
+        var reader = Session.Players[Session.Read];
+        @if (!showing)
+        {
+            <main class="main center-screen">
+                <p class="muted">@T["Facts_PassTo"]</p>
+                <p class="blitz-name">@reader.Name</p>
+                <p class="muted center"><Icon Name="secret" Size="18" /> @T["Spy_ReadSecretly"]</p>
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => showing = true">@T["Odd_ShowMine", reader.Name]</button>
+            </footer>
+        }
+        else
+        {
+            <main class="main">
+                <SpyCard View="game.ForPlayer(reader.Id, reader.Lang, DateTimeOffset.UtcNow)" NameOf="Session.NameOf" PlayerId="@reader.Id" />
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="Hide">@T["Odd_HideIt"]</button>
+            </footer>
+        }
+    }
+    else if (game.Stage == SpyStage.Roles)
+    {
+        <main class="main center-screen">
+            <h1 class="h1 center">@T["Spy_AllRead"]</h1>
+            <p class="muted center">@T["Spy_TableHint"]</p>
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="() => game.Begin(DateTimeOffset.UtcNow)">@T["Spy_Start"]</button>
+        </footer>
+    }
+    else if (game.Stage == SpyStage.Result)
+    {
+        <main class="main">
+            <SpyNews View="view" NameOf="Session.NameOf" />
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="() => game.Next(DateTimeOffset.UtcNow)">@T["Spy_NextRound"]</button>
+        </footer>
+    }
+    else if (game.Stage == SpyStage.LastGuess || guesser is not null)
+    {
+        var caught = game.Stage == SpyStage.LastGuess;
+        <main class="main">
+            @if (caught)
+            {
+                <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
+                <h1 class="h1 center">@T["Spy_Caught", Session.NameOf(view.Accused!)]</h1>
+                <p class="muted center">@T["Spy_LastChance"]</p>
+            }
+            <SpyCard View="view" NameOf="Session.NameOf" ListOnly CanPick @bind-Picked="pick" />
+        </main>
+        <footer class="foot">
+            <button class="btn" disabled="@(pick is null)" @onclick="() => Guess(game, caught ? view.Accused! : guesser!)">@(view.Places.FirstOrDefault(p => p.Id == pick) is { } place ? T["Spy_Sure", place.Name] : T["Spy_PickPlace"])</button>
+            @if (!caught)
+            {
+                <button class="btn2" @onclick="CloseGuess">@T["Play_KeepPlaying"]</button>
+            }
+        </footer>
+    }
+    else if (claiming)
+    {
+        <main class="main">
+            <h1 class="h1 center">@T["Spy_WhoAreYou"]</h1>
+            <div class="handoff-players">
+                @foreach (var player in Session.Players.Where(p => !view.Found.Contains(p.Id)))
+                {
+                    <button class="btn2" @onclick="() => Claim(game, player)">@player.Name</button>
+                }
+            </div>
+            @if (notSpy is not null)
+            {
+                <p class="center" role="status">@T["Spy_NotYou", notSpy]</p>
+            }
+        </main>
+        <footer class="foot">
+            <button class="btn2" @onclick="CloseGuess">@T["Play_KeepPlaying"]</button>
+        </footer>
+    }
+    else if (game.Stage == SpyStage.Asking)
+    {
+        var next = view.Order.SkipWhile(id => id != view.AskerId).Skip(1).FirstOrDefault();
+        <main class="main center-screen">
+            <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
+            <p class="muted">@T["Spy_Asks"]</p>
+            <p class="blitz-name" role="status">@Session.NameOf(view.AskerId!)</p>
+            <p class="center">@T["Spy_AskHint"]</p>
+            <p class="muted center">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", Session.NameOf(next)])</p>
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="() => game.Asked(view.AskerId!, DateTimeOffset.UtcNow)">@T["Spy_Asked"]</button>
+            <button class="btn2" @onclick="() => claiming = true">@T["Spy_IAmSpy"]</button>
+        </footer>
+    }
+    else
+    {
+        <main class="main">
+            <h1 class="h1 center">@T[view.SpyCount - view.Found.Length > 1 ? "Spy_VoteTwo" : "Spy_VoteOne"]</h1>
+            <div class="handoff-players">
+                @foreach (var player in Session.Players.Where(p => !view.Cleared.Contains(p.Id) && !view.Found.Contains(p.Id)))
+                {
+                    var id = player.Id;
+                    <button class="btn2 @(accused == id ? "on" : "")" aria-pressed="@(accused == id ? "true" : "false")" @onclick="() => accused = id">@player.Name</button>
+                }
+            </div>
+            @if (!view.Cleared.IsEmpty)
+            {
+                <p class="muted center small">@T["Spy_Cleared", string.Join(", ", view.Cleared.Select(Session.NameOf))]</p>
+            }
+            <button class="text-btn" @onclick="() => claiming = true">@T["Spy_IAmSpy"]</button>
+        </main>
+        <footer class="foot">
+            <button class="btn" disabled="@(accused is null)" @onclick="() => Accuse(game, accused)">@T["Spy_Accuse"]</button>
+            <button class="btn2" @onclick="() => Accuse(game, null)">@T["Spy_Nobody"]</button>
+        </footer>
+    }
+}
+
+@code {
+    private bool confirmEnd;
+    private bool showing;
+    private string? accused;
+    /// <summary>Somebody says they are a spy and picks their name.</summary>
+    private bool claiming;
+    private string? notSpy;
+    /// <summary>The spy naming the place.</summary>
+    private string? guesser;
+    private string? pick;
+    private Timer? ticker;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    // The vote has no clock here: the group is talking it over. Nor do the questions while a spy names the place.
+    private void Tick()
+    {
+        if (Session.Game is not { Stage: SpyStage.Asking or SpyStage.LastGuess } game || claiming) return;
+        game.TimeUp(DateTimeOffset.UtcNow);
+        StateHasChanged();
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private void Hide()
+    {
+        showing = false;
+        Session.Read++;
+    }
+
+    private void Claim(SpyGame game, Player player)
+    {
+        if (game.IsSpy(player.Id)) guesser = player.Id;
+        else notSpy = player.Name;
+    }
+
+    private void CloseGuess() => (claiming, notSpy, guesser, pick) = (false, null, null, null);
+
+    private void Guess(SpyGame game, string spy)
+    {
+        if (pick is { } place) game.Guess(spy, place, DateTimeOffset.UtcNow);
+        CloseGuess();
+    }
+
+    private void Accuse(SpyGame game, string? id)
+    {
+        game.Accuse(id, DateTimeOffset.UtcNow);
+        accused = null;
+    }
+
+    private void Restart()
+    {
+        CloseGuess();
+        Session.Restart();
+    }
+
+    private void EndNow()
+    {
+        confirmEnd = false;
+        Session.Game?.End();
+    }
+}

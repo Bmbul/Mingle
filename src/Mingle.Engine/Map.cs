@@ -20,8 +20,9 @@ public sealed record MapEvent(MapEventKind Kind, int Team, string? District);
 
 /// <param name="TurnsPerTeam">How many turns each team gets before the game ends.</param>
 /// <param name="Board">Which map: see <see cref="MapBoards"/>.</param>
+/// <param name="Seconds">Time to answer a question.</param>
 /// <param name="Advanced">Capitals, sieges, capital duels and cut-off land; off, the classic game. Regions count in both.</param>
-public sealed record MapSettings(int TurnsPerTeam = 6, string Board = "yerevan", bool Advanced = false);
+public sealed record MapSettings(int TurnsPerTeam = 6, string Board = "yerevan", bool Advanced = false, int Seconds = MapGame.AnswerSeconds);
 
 /// <summary>A district: <paramref name="Owner"/> is a team index, null while nobody holds it.</summary>
 public sealed record MapDistrict(string Id, int Value, int? Owner);
@@ -258,7 +259,7 @@ public sealed class MapGame : IPlaysCards
         if (Defender is { } d && Move != MapMove.Siege) asks.Add(Draw(d, level));
         Outcome = null;
         Stage = MapStage.Answering;
-        deadline = now.AddSeconds(AnswerSeconds);
+        deadline = now.AddSeconds(settings.Seconds);
     }
 
     /// <summary>The freshest card not yet asked at <paramref name="level"/>, or at the nearest level that has one.</summary>

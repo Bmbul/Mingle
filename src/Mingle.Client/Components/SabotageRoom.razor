@@ -132,12 +132,12 @@ else
                 @foreach (var kind in Enum.GetValues<Sabotage>())
                 {
                     var k = kind;
-                    var cost = SabotageGame.Costs[k];
+                    var cost = Room.Settings.Sabotage!.PriceOf(k);
                     var on = picking == k || (picking is null && view.MyBuy?.Kind == k);
                     <button type="button" class="sab-item @(on ? "on" : "")" disabled="@(coins < cost)" aria-pressed="@(on ? "true" : "false")" @onclick="() => Pick(k)">
                         <span class="sab-icon" aria-hidden="true">@Icon(k)</span>
                         <span class="sab-name">@T[$"Sabotage_{k}"]</span>
-                        <span class="sab-desc">@T[$"Sabotage_{k}_Desc"]</span>
+                        <span class="sab-desc">@T[$"Sabotage_{k}_Desc", Room.Settings.Sabotage!.Seconds / 2, Room.Settings.Sabotage.Seconds]</span>
                         <span class="sab-cost">@cost 🪙</span>
                     </button>
                 }
@@ -222,7 +222,7 @@ else
         picking = null;
         order = [0, 1, 2, 3];
         elapsed = 0;
-        tickEvery = QuickFog(Game) ? 250 : 1000;
+        tickEvery = Has(Game, Sabotage.Fog) ? 250 : 1000;
         ticker?.Change(tickEvery, tickEvery); // so the first answer in the fog gets its full time
         if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
     }
@@ -231,8 +231,9 @@ else
     {
         if (Game.Stage != SabotageStage.Answering) return;
         elapsed += tickEvery;
-        // Shuffle sabotage: the answers swap places every two seconds, in a quick fog only as the clear answer changes.
-        if (Has(Game, Sabotage.Shuffle) && elapsed % (QuickFog(Game) ? 2500 : 2000) == 0) order = [.. order.OrderBy(_ => shuffle.Next())];
+        // Shuffle sabotage: the answers swap places every two seconds, in the fog only as the clear answer changes.
+        var swapEvery = !Has(Game, Sabotage.Fog) ? 2000 : Has(Game, Sabotage.HalfTime) ? 2 * FogMs(Game) : FogMs(Game);
+        if (Has(Game, Sabotage.Shuffle) && elapsed / swapEvery != (elapsed - tickEvery) / swapEvery) order = [.. order.OrderBy(_ => shuffle.Next())];
         StateHasChanged();
         // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
         if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
@@ -250,12 +251,12 @@ else
     private ImmutableArray<int> Order(SabotageView view) => Has(view, Sabotage.Shuffle) ? order : [0, 1, 2, 3];
 
     /// <summary>
-    /// Fog: one answer is clear at a time, two seconds each (1.25 with half the time, so twice each), in turn. It goes by the answer,
+    /// Fog: one answer is clear at a time, in turn, for as long as the settings say (less with half the time). It goes by the answer,
     /// not its place, so with the shuffle on top every answer still comes round.
     /// </summary>
-    private bool FogHides(SabotageView view, int option) => elapsed / (QuickFog(view) ? 1250 : 2000) % 4 != option;
+    private bool FogHides(SabotageView view, int option) => elapsed / FogMs(view) % 4 != option;
 
-    private static bool QuickFog(SabotageView view) => Has(view, Sabotage.Fog) && Has(view, Sabotage.HalfTime);
+    private int FogMs(SabotageView view) => Has(view, Sabotage.HalfTime) ? Room.Settings.Sabotage!.FogHalfMs : Room.Settings.Sabotage!.FogMs;
 
     private RenderFragment Scores(SabotageView view) => __builder =>
     {

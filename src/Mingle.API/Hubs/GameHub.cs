@@ -283,6 +283,14 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task VoteTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Vote(me, targetId ?? "")));
     public Task CloseTunnelVote() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Vote) g.CloseVote(); }, hostOnly: true));
 
+    public Task ReadySpy() => Change((room, me) => room.ActOnSpy(me, g => g.Ready(me, room.Now)));
+    public Task BeginSpy() => Change((room, me) => room.ActOnSpy(me, g => g.Begin(room.Now), hostOnly: true));
+    public Task AskedSpy() => Change((room, me) => room.ActOnSpy(me, g => g.Asked(me, room.Now)));
+    public Task VoteSpy(string targetId) => Change((room, me) => room.ActOnSpy(me, g => g.Vote(me, targetId ?? "", room.Now)));
+    public Task GuessSpy(string placeId) => Change((room, me) => room.ActOnSpy(me, g => g.Guess(me, placeId ?? "", room.Now)));
+    public Task TimeUpSpy() => Change((room, me) => room.ActOnSpy(me, g => g.TimeUp(room.Now)));
+    public Task NextSpy() => Change((room, me) => room.ActOnSpy(me, g => { if (g.Stage == SpyStage.Result) g.Next(room.Now); }, hostOnly: true));
+
     public Task ShufflePieces(int teams) => Change((room, me) => room.ActOnPieces(me, g => g.Shuffle(teams), hostOnly: true));
     public Task BeginPieces() => Change((room, me) => room.ActOnPieces(me, g => g.Begin(room.Now), hostOnly: true));
     public Task AnswerPieces(int option) => Change((room, me) => room.ActOnPieces(me, g => g.Answer(me, option, room.Now)));

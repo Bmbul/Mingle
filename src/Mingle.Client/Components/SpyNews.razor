@@ -1,0 +1,59 @@
+@inject Text T
+
+@* What the last vote or guess brought in «Լրտես»; at the end also the place and the spies. *@
+@if (View.Stage == SpyStage.Ended)
+{
+    <EndHero Game="spy" Title="@Title" />
+    <section class="card stack-tight">
+        <span class="label">@T["Spy_PlaceWas"]</span>
+        <p class="h1">@View.Place?.Name</p>
+        <span class="label">@T[View.SpyCount > 1 ? "Spy_SpiesWere" : "Spy_SpyWas"]</span>
+        <p class="h1">@string.Join(", ", View.Spies.Select(NameOf))</p>
+        @if (View.Outcome == SpyOutcome.Named)
+        {
+            <p>@T["Spy_NamedIt", NameOf(View.GuesserId!)]</p>
+        }
+        else if (View.Outcome == SpyOutcome.Survived)
+        {
+            <p>@T["Spy_Survived"]</p>
+        }
+        else if (View.Guessed is not null)
+        {
+            <p>@Guess</p>
+        }
+    </section>
+}
+else
+{
+    <section class="card stack-tight center" role="status">
+        <p class="h1">@(View.JustFound is { } spy ? T["Spy_WasSpy", NameOf(spy)] : View.Accused is { } a ? T["Spy_NotSpy", NameOf(a)] : T["Spy_NoOne"])</p>
+        @if (View.JustFound is not null)
+        {
+            <p>@Guess</p>
+        }
+        <p class="muted">@T[View.SpyCount == 1 ? "Spy_PlayOn" : View.Found.Length == 1 ? "Spy_OneLeft" : "Spy_PlayOnTwo"]</p>
+    </section>
+}
+@if (!View.Votes.IsEmpty)
+{
+    <section class="stack-tight">
+        @foreach (var vote in View.Votes)
+        {
+            <p class="tun-vote-line">@NameOf(vote.VoterId) → @NameOf(vote.ForId)</p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public SpyView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+
+    private string Guess => View.Guessed is { } place ? T["Spy_WrongPlace", place.Name] : T["Spy_NoPlace"];
+
+    private string? Title => View.Outcome switch
+    {
+        null => null,
+        SpyOutcome.Found => T[View.SpyCount > 1 ? "Spy_GroupWonTwo" : "Spy_GroupWon"],
+        _ => T[View.SpyCount > 1 ? "Spy_SpiesWon" : "Spy_SpyWon"],
+    };
+}

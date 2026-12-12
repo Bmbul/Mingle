@@ -165,7 +165,7 @@ else
     private DateTime lastTimeUp;
     private Timer? ticker;
 
-    private bool LastSeconds => SecondsLeft <= PieceGame.AnyoneSeconds;
+    private bool LastSeconds => SecondsLeft <= Room.Settings.Pieces!.AnyoneSeconds;
     private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
 
     protected override void OnInitialized() =>

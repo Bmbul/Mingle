@@ -11,7 +11,28 @@ public enum SabotageStage { Teams, Answering, Result, Shop, Ended }
 public enum Sabotage { HalfTime, Flip, Shuffle, Fog, Steal, Shield }
 
 /// <param name="Rounds">How many questions each team answers.</param>
-public sealed record SabotageSettings(int Rounds = 10);
+/// <param name="Seconds">Time to answer; half of it under <see cref="Sabotage.HalfTime"/>.</param>
+/// <param name="FogMs">In the fog, how long each answer is clear, in milliseconds.</param>
+/// <param name="FogHalfMs">The same with half the time, so every answer still comes round twice.</param>
+/// <param name="Prices">What each sabotage costs; null for the usual prices.</param>
+public sealed record SabotageSettings(int Rounds = 10, int Seconds = SabotageGame.AnswerSeconds, int FogMs = 2000, int FogHalfMs = 1250, SabotagePrices? Prices = null)
+{
+    public int PriceOf(Sabotage kind) => (Prices ?? new()).Of(kind);
+}
+
+/// <summary>Prices in coins; a right answer earns <see cref="SabotageGame.Reward"/>.</summary>
+public sealed record SabotagePrices(int HalfTime = 40, int Flip = 40, int Shuffle = 60, int Fog = 60, int Steal = 80, int Shield = 50)
+{
+    public int Of(Sabotage kind) => kind switch
+    {
+        Sabotage.HalfTime => HalfTime,
+        Sabotage.Flip => Flip,
+        Sabotage.Shuffle => Shuffle,
+        Sabotage.Fog => Fog,
+        Sabotage.Steal => Steal,
+        _ => Shield,
+    };
+}
 
 /// <summary>One sabotage this round: <paramref name="Target"/> is null for a shield; <paramref name="Blocked"/> when
 /// the target's shield stopped it.</summary>
@@ -55,16 +76,6 @@ public sealed class SabotageGame : IPlaysCards
     public const int MinPlayers = 2;
     public const int Reward = 100;
     public const int AnswerSeconds = 20;
-
-    public static readonly ImmutableDictionary<Sabotage, int> Costs = new Dictionary<Sabotage, int>
-    {
-        [Sabotage.HalfTime] = 40,
-        [Sabotage.Flip] = 40,
-        [Sabotage.Shuffle] = 60,
-        [Sabotage.Fog] = 60,
-        [Sabotage.Steal] = 80,
-        [Sabotage.Shield] = 50,
-    }.ToImmutableDictionary();
 
     private sealed class Ask(int team, Card card, int[] order, DateTimeOffset deadline)
     {
@@ -164,8 +175,8 @@ public sealed class SabotageGame : IPlaysCards
         var team = TeamOf(playerId) ?? throw new SabotageRuleException("Not a player in this game.");
         if (kind is { } k)
         {
-            if (!Costs.ContainsKey(k)) throw new SabotageRuleException("No such sabotage.");
-            if (coins[team] < Costs[k]) throw new SabotageRuleException("Not enough coins.");
+            if (!Enum.IsDefined(k)) throw new SabotageRuleException("No such sabotage.");
+            if (coins[team] < settings.PriceOf(k)) throw new SabotageRuleException("Not enough coins.");
             if (k == Sabotage.Shield) target = null;
             else if (target is not { } t || t < 0 || t >= teams.Count || t == team) throw new SabotageRuleException("Pick a rival team.");
         }
@@ -190,14 +201,14 @@ public sealed class SabotageGame : IPlaysCards
         var shielded = buys.Values.Where(b => b.Kind == Sabotage.Shield).Select(b => b.Team).ToHashSet();
         hits = [.. buys.Values.Where(b => b.Kind is not null).OrderBy(b => b.Team)
             .Select(b => new SabotageHit(b.Team, b.Kind!.Value, b.Target, b.Target is { } t && shielded.Contains(t)))];
-        foreach (var b in buys.Values.Where(b => b.Kind is not null)) coins[b.Team] -= Costs[b.Kind!.Value];
+        foreach (var b in buys.Values.Where(b => b.Kind is not null)) coins[b.Team] -= settings.PriceOf(b.Kind!.Value);
         buys.Clear();
         gains = new int[teams.Count];
         asks = [.. Enumerable.Range(0, teams.Count).Select(t =>
         {
             var half = Active(t).Contains(Sabotage.HalfTime);
             var card = cards[dealt++ % cards.Length];
-            return new Ask(t, card, [.. new[] { 0, 1, 2, 3 }.OrderBy(_ => random.Next())], now.AddSeconds(half ? AnswerSeconds / 2 : AnswerSeconds));
+            return new Ask(t, card, [.. new[] { 0, 1, 2, 3 }.OrderBy(_ => random.Next())], now.AddSeconds(half ? settings.Seconds / 2 : settings.Seconds));
         })];
         Stage = SabotageStage.Answering;
     }

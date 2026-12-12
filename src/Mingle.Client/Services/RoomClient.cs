@@ -156,6 +156,13 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task NextTunnel() => Send(nameof(IGameHub.NextTunnel));
     public Task VoteTunnel(string targetId) => Send(nameof(IGameHub.VoteTunnel), targetId);
     public Task CloseTunnelVote() => Send(nameof(IGameHub.CloseTunnelVote));
+    public Task ReadySpy() => Send(nameof(IGameHub.ReadySpy));
+    public Task BeginSpy() => Send(nameof(IGameHub.BeginSpy));
+    public Task AskedSpy() => Send(nameof(IGameHub.AskedSpy));
+    public Task VoteSpy(string targetId) => Send(nameof(IGameHub.VoteSpy), targetId);
+    public Task GuessSpy(string placeId) => Send(nameof(IGameHub.GuessSpy), placeId);
+    public Task TimeUpSpy() => Send(nameof(IGameHub.TimeUpSpy));
+    public Task NextSpy() => Send(nameof(IGameHub.NextSpy));
     public Task ShufflePieces(int teams) => Send(nameof(IGameHub.ShufflePieces), teams);
     public Task BeginPieces() => Send(nameof(IGameHub.BeginPieces));
     public Task AnswerPieces(int option) => Send(nameof(IGameHub.AnswerPieces), option);

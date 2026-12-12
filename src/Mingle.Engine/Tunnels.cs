@@ -40,7 +40,8 @@ public enum MirrorSeen { Real, False, None }
 public enum TraitorPower { Cut, Poison }
 
 /// <param name="Rooms">How many rooms to the exit.</param>
-public sealed record TunnelSettings(int Rooms = 8);
+/// <param name="CollapseSeconds">Time to choose a door in a collapsing room.</param>
+public sealed record TunnelSettings(int Rooms = 8, int CollapseSeconds = TunnelGame.CollapseSeconds);
 
 /// <summary>The traitors' move on the next room and its target.</summary>
 public sealed record TunnelPower(TraitorPower Kind, string Target);
@@ -326,7 +327,7 @@ public sealed class TunnelGame : IPlaysCards
             ? [.. new[] { DoorKind.Trap, DoorKind.Trap, DoorKind.Trap, DoorKind.Safe }.OrderBy(_ => random.Next())]
             : [.. new[] { DoorKind.Trap, DoorKind.Trap, DoorKind.Gold, DoorKind.Safe }.OrderBy(_ => random.Next())];
         Deal();
-        deadline = now.AddSeconds(CollapseSeconds);
+        deadline = now.AddSeconds(settings.CollapseSeconds);
         Stage = TunnelStage.Talk;
     }
 

@@ -997,7 +997,7 @@
   <data name="Sabotage_Line" xml:space="preserve"><value>For teams: every round each team answers its own question, and a right answer earns 100 coins. Between rounds spend coins on sabotages against the others, or a shield. The most coins wins</value></data>
   <data name="Sabotage_RoundOf" xml:space="preserve"><value>Round {0} of {1}</value></data>
   <data name="Sabotage_HalfTime" xml:space="preserve"><value>Half time</value></data>
-  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>10 seconds instead of 20</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>{0} seconds instead of {1}</value></data>
   <data name="Sabotage_Flip" xml:space="preserve"><value>Upside down</value></data>
   <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Their screen turns over</value></data>
   <data name="Sabotage_Shuffle" xml:space="preserve"><value>Shuffle</value></data>
@@ -1037,7 +1037,7 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Leader: {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>You lead this room: listen, then pick a door</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Dark room: no clues, trust your gut</value></data>
-  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ The tunnel is collapsing: 30 seconds to choose</value></data>
+  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ The tunnel is collapsing: {0} seconds to choose</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Mirror room: the leader secretly checks one player's clue</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Your clue</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>No clue for you this room: listen and judge</value></data>
@@ -1249,4 +1249,58 @@
   <data name="Shared_Report" xml:space="preserve"><value>Report this deck</value></data>
   <data name="Shared_ReportSure" xml:space="preserve"><value>Tap again to report it</value></data>
   <data name="Shared_Reported" xml:space="preserve"><value>Thanks, we will look at it.</value></data>
+  <data name="Spy_Game" xml:space="preserve"><value>Spy</value></data>
+  <data name="Tile_spy" xml:space="preserve"><value>Everyone knows the place but the spy: find them</value></data>
+  <data name="Spy_Line" xml:space="preserve"><value>For 3 or more, in one room or on a call: everyone knows where you are, except the spy. Take turns asking each other one question, then vote. The spy can name the place at any moment and win. Rounds: {0}; from {1} players, 2 spies and {2} rounds</value></data>
+  <data name="Spy_YouSpy" xml:space="preserve"><value>You are the spy</value></data>
+  <data name="Spy_YouSpyGoal" xml:space="preserve"><value>Everyone is in the same place, but you don't know where. Listen, play along and work it out</value></data>
+  <data name="Spy_Partner" xml:space="preserve"><value>The other spy: {0}</value></data>
+  <data name="Spy_YouAreAt" xml:space="preserve"><value>You are all here</value></data>
+  <data name="Spy_PlaceGoal" xml:space="preserve"><value>Use questions to find who doesn't know the place, but don't give it away</value></data>
+  <data name="Spy_PlaceList" xml:space="preserve"><value>Possible places</value></data>
+  <data name="Spy_ReadSecretly" xml:space="preserve"><value>Look at your card so that nobody sees</value></data>
+  <data name="Spy_AllRead" xml:space="preserve"><value>Everyone has looked</value></data>
+  <data name="Spy_TableHint" xml:space="preserve"><value>Put the phone in the middle and start</value></data>
+  <data name="Spy_Start" xml:space="preserve"><value>Start the questions</value></data>
+  <data name="Spy_Asks" xml:space="preserve"><value>Asking now</value></data>
+  <data name="Spy_YouAsk" xml:space="preserve"><value>Your turn</value></data>
+  <data name="Spy_AskHint" xml:space="preserve"><value>Pick someone and ask them one question about the place, out loud</value></data>
+  <data name="Spy_Asked" xml:space="preserve"><value>Answered, next</value></data>
+  <data name="Spy_ThenAsk" xml:space="preserve"><value>Then: {0}</value></data>
+  <data name="Spy_ThenVote" xml:space="preserve"><value>Then you vote</value></data>
+  <data name="Spy_ShowCard" xml:space="preserve"><value>My card and the places</value></data>
+  <data name="Spy_HideCard" xml:space="preserve"><value>Hide</value></data>
+  <data name="Spy_TapToGuess" xml:space="preserve"><value>If you know the place, tap it. Get it wrong and you are caught</value></data>
+  <data name="Spy_Sure" xml:space="preserve"><value>It's here: {0}</value></data>
+  <data name="Spy_PickPlace" xml:space="preserve"><value>Pick the place</value></data>
+  <data name="Spy_VoteOne" xml:space="preserve"><value>Who is the spy?</value></data>
+  <data name="Spy_VoteTwo" xml:space="preserve"><value>Who is a spy?</value></data>
+  <data name="Spy_Cleared" xml:space="preserve"><value>Not spies: {0}</value></data>
+  <data name="Spy_Nobody" xml:space="preserve"><value>We can't agree</value></data>
+  <data name="Spy_Accuse" xml:space="preserve"><value>Accuse</value></data>
+  <data name="Spy_YouFound" xml:space="preserve"><value>You've been found: just listen now</value></data>
+  <data name="Spy_CaughtYou" xml:space="preserve"><value>You are caught</value></data>
+  <data name="Spy_Caught" xml:space="preserve"><value>{0} is caught</value></data>
+  <data name="Spy_LastChance" xml:space="preserve"><value>One last chance: name the place</value></data>
+  <data name="Spy_IAmSpy" xml:space="preserve"><value>I'm a spy, I know the place</value></data>
+  <data name="Spy_WhoAreYou" xml:space="preserve"><value>Who are you?</value></data>
+  <data name="Spy_NotYou" xml:space="preserve"><value>You are not a spy, {0}</value></data>
+  <data name="Spy_NotSpy" xml:space="preserve"><value>{0} is not a spy</value></data>
+  <data name="Spy_NoOne" xml:space="preserve"><value>Nobody was picked this time</value></data>
+  <data name="Spy_WasSpy" xml:space="preserve"><value>{0} was a spy</value></data>
+  <data name="Spy_WrongPlace" xml:space="preserve"><value>Named the wrong place: {0}</value></data>
+  <data name="Spy_NoPlace" xml:space="preserve"><value>Didn't name the place</value></data>
+  <data name="Spy_OneLeft" xml:space="preserve"><value>One more spy is left</value></data>
+  <data name="Spy_PlayOn" xml:space="preserve"><value>The spy is still among you</value></data>
+  <data name="Spy_NextRound" xml:space="preserve"><value>Next round</value></data>
+  <data name="Spy_SpyWon" xml:space="preserve"><value>The spy won</value></data>
+  <data name="Spy_SpiesWon" xml:space="preserve"><value>The spies won</value></data>
+  <data name="Spy_GroupWon" xml:space="preserve"><value>The spy is found</value></data>
+  <data name="Spy_GroupWonTwo" xml:space="preserve"><value>The spies are found</value></data>
+  <data name="Spy_PlaceWas" xml:space="preserve"><value>The place</value></data>
+  <data name="Spy_SpyWas" xml:space="preserve"><value>The spy</value></data>
+  <data name="Spy_SpiesWere" xml:space="preserve"><value>The spies</value></data>
+  <data name="Spy_NamedIt" xml:space="preserve"><value>{0} worked out the place</value></data>
+  <data name="Spy_Survived" xml:space="preserve"><value>Never got caught</value></data>
+  <data name="Spy_PlayOnTwo" xml:space="preserve"><value>The spies are still among you</value></data>
 </root>

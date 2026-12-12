@@ -35,6 +35,38 @@ public class GameConfigTests
     }
 
     [Fact]
+    public void A_room_plays_with_the_admins_numbers_not_with_what_a_phone_sends()
+    {
+        var config = new GameConfig
+        {
+            Pieces = new PieceSettings(Seconds: 75, AnyoneSeconds: 10),
+            Sabotage = new SabotageSettings(Seconds: 30, Prices: new(Fog: 90)),
+            Spy = new SpySettings(QuestionSeconds: 40),
+        };
+        var room = new Room("ABCD", new ManualClock(), config);
+        var ani = room.Join("Ani", Lang.Hy, "c-ani");
+        room.Join("Arman", Lang.En, "c-arman");
+        room.UpdateSettings(ani.Id, new RoomSettings(new GameSettings(), [], Pieces: new PieceSettings(4, Seconds: 9999)));
+        room.Start(ani.Id, [], 1);
+        room.ActOnPieces(ani.Id, g => g.Begin(room.Now), hostOnly: true);
+        var view = room.ViewFor(ani.Id);
+        Assert.Equal((4, 75, 10), (view.Pieces!.Rounds, view.Pieces.SecondsLeft!.Value, view.Settings.Pieces!.AnyoneSeconds));
+
+        var applied = config.Apply(new RoomSettings(new GameSettings(), [], Sabotage: new SabotageSettings(12), Spy: new SpySettings()));
+        Assert.Equal((12, 30, 90, 40), (applied.Sabotage!.Rounds, applied.Sabotage.Seconds, applied.Sabotage.PriceOf(Sabotage.Fog), applied.Spy!.QuestionSeconds));
+        Assert.Null(applied.Pieces);
+        Assert.Null(applied.Map);
+    }
+
+    [Fact]
+    public void Settings_saved_before_a_number_existed_keep_its_default()
+    {
+        var old = System.Text.Json.JsonSerializer.Deserialize("""{"maxPlayers":9,"spy":{"rounds":4}}""", ContractsJsonContext.Default.GameConfig)!;
+        Assert.Empty(old.Problems());
+        Assert.Equal((9, 4, 60, 60, 40), (old.MaxPlayers, old.Spy.Rounds, old.Spy.QuestionSeconds, old.Pieces.Seconds, old.Sabotage.PriceOf(Sabotage.Flip)));
+    }
+
+    [Fact]
     public void A_room_takes_as_many_players_as_the_settings_allow()
     {
         var room = new Room("ABCD", new ManualClock(), new GameConfig { MaxPlayers = 2 });

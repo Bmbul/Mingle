@@ -251,6 +251,10 @@ else if (room.Tunnels is { } tunnelView)
 {
     <TunnelRoom Room="room" Game="tunnelView" OnHome="LeaveRoom" />
 }
+else if (room.Spy is { } spyView)
+{
+    <SpyRoom Room="room" Game="spyView" OnHome="LeaveRoom" />
+}
 else if (room.Pieces is { } pieceView)
 {
     <PieceRoom Room="room" Game="pieceView" OnHome="LeaveRoom" />
@@ -429,6 +433,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? "sabotage"
         : room.Settings.Tunnels is not null ? "tunnels"
         : room.Settings.Pieces is not null ? "pieces"
+        : room.Settings.Spy is not null ? "spy"
         : room.Settings.Auction is not null ? "auction"
         : room.Settings.Match is not null ? "match"
         : "questions")!;
@@ -495,6 +500,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
+        : room.Settings.Spy is not null ? SpyGame.MinPlayers
         : Game.MinPlayers;
 
     private static Lang[] RoomLanguages(RoomView room) => [.. room.Players.Select(p => p.Lang).Distinct()];

@@ -1,0 +1,216 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Լրտես» in an online room: the talking happens out loud; the phone holds your secret card, says whose turn it is to
+   ask, and takes the vote. The card stays hidden until you open it, as people sit next to each other. *@
+@{
+    var view = Game;
+    var found = view.Found.Contains(Room.YouId);
+}
+
+@if (view.Stage == SpyStage.Ended)
+{
+    <main class="main">
+        <SpyNews View="view" NameOf="NameOf" />
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@(view.Round == 0 ? T["Spy_Game"] : T["Sabotage_RoundOf", view.Round, view.Rounds])</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @if (view.Stage == SpyStage.Roles)
+    {
+        <main class="main">
+            <SpyCard View="view" NameOf="NameOf" PlayerId="@Room.YouId" />
+        </main>
+        <footer class="foot">
+            <p class="muted center" role="status">@T["Tunnels_ReadyCount", view.ReadyIds.Length, Room.Players.Length]</p>
+            <div class="row gap">
+                @if (Room.YouAreHost)
+                {
+                    <button class="btn2 grow" @onclick="Rooms.BeginSpy">@T["Tunnels_StartNow"]</button>
+                }
+                <button class="btn grow" disabled="@view.ReadyIds.Contains(Room.YouId)" @onclick="Rooms.ReadySpy">@T["Tunnels_Ready"]</button>
+            </div>
+        </footer>
+    }
+    else if (view.Stage == SpyStage.Result)
+    {
+        <main class="main">
+            <SpyNews View="view" NameOf="NameOf" />
+        </main>
+        <footer class="foot">
+            @if (Room.YouAreHost)
+            {
+                <button class="btn" @onclick="Rooms.NextSpy">@T["Spy_NextRound"]</button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+    else if (view.Stage == SpyStage.LastGuess)
+    {
+        var me = view.Accused == Room.YouId;
+        <main class="main">
+            <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
+            <h1 class="h1 center">@(me ? T["Spy_CaughtYou"] : T["Spy_Caught", NameOf(view.Accused!)])</h1>
+            <p class="muted center">@T["Spy_LastChance"]</p>
+            @if (me)
+            {
+                <SpyCard View="view" NameOf="NameOf" ListOnly CanPick @bind-Picked="pick" />
+            }
+        </main>
+        @if (me)
+        {
+            <footer class="foot">@GuessButton(view)</footer>
+        }
+    }
+    else
+    {
+        var asking = view.Stage == SpyStage.Asking;
+        var mine = view.AskerId == Room.YouId;
+        var next = asking ? view.Order.SkipWhile(id => id != view.AskerId).Skip(1).FirstOrDefault() : null;
+        <main class="main">
+            <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
+            @if (asking)
+            {
+                <section class="stack-tight center spy-asker @(mine ? "mine" : "")" role="status">
+                    @if (!mine)
+                    {
+                        <span class="muted">@T["Spy_Asks"]</span>
+                    }
+                    <p class="blitz-name">@(mine ? T["Spy_YouAsk"] : NameOf(view.AskerId!))</p>
+                    @if (mine)
+                    {
+                        <p>@T["Spy_AskHint"]</p>
+                    }
+                    <p class="muted">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", NameOf(next)])</p>
+                </section>
+            }
+            else
+            {
+                <h1 class="h1 center">@T[view.SpyCount - view.Found.Length > 1 ? "Spy_VoteTwo" : "Spy_VoteOne"]</h1>
+                @if (!found)
+                {
+                    <div class="handoff-players">
+                        @foreach (var p in Room.Players.Where(p => p.Id != Room.YouId && !view.Cleared.Contains(p.Id) && !view.Found.Contains(p.Id)))
+                        {
+                            var id = p.Id;
+                            <button class="btn2 @(view.MyVote == id ? "on" : "")" aria-pressed="@(view.MyVote == id ? "true" : "false")" @onclick="() => Rooms.VoteSpy(id)">@p.Name</button>
+                        }
+                    </div>
+                }
+                <p class="muted center" role="status">@T["Tunnels_Voted", view.VotedIds.Length, Room.Players.Length - view.Found.Length]</p>
+            }
+            @if (!view.Cleared.IsEmpty)
+            {
+                <p class="muted center small">@T["Spy_Cleared", string.Join(", ", view.Cleared.Select(NameOf))]</p>
+            }
+            @if (found)
+            {
+                <p class="center">@T["Spy_YouFound"]</p>
+            }
+            else
+            {
+                <button class="btn2" aria-expanded="@(open ? "true" : "false")" @onclick="() => { open = !open; pick = null; }"><Icon Name="@(open ? "secret" : "eye")" Size="18" /> @T[open ? "Spy_HideCard" : "Spy_ShowCard"]</button>
+                @if (open)
+                {
+                    <SpyCard View="view" NameOf="NameOf" PlayerId="@Room.YouId" CanPick="view.IsSpy" @bind-Picked="pick" />
+                }
+            }
+        </main>
+        @if (pick is not null)
+        {
+            <footer class="foot">@GuessButton(view)</footer>
+        }
+        else if (mine)
+        {
+            <footer class="foot"><button class="btn" @onclick="Rooms.AskedSpy">@T["Spy_Asked"]</button></footer>
+        }
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public SpyView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    /// <summary>My card is open.</summary>
+    private bool open;
+    /// <summary>The place a spy tapped, not named yet.</summary>
+    private string? pick;
+    private string? step;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // The next asker or stage: restart the clock from what the server says is left. The open card stays open.
+        var now = $"{Game.Round}/{Game.Stage}/{Game.AskerId}";
+        if (now == step) return;
+        step = now;
+        if (Game.Stage is not (SpyStage.Asking or SpyStage.Voting)) (open, pick) = (false, null);
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.SecondsLeft is null) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpSpy();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private RenderFragment GuessButton(SpyView view) => __builder =>
+    {
+        <button class="btn" disabled="@(pick is null)" @onclick="Guess">@(view.Places.FirstOrDefault(p => p.Id == pick) is { } place ? T["Spy_Sure", place.Name] : T["Spy_PickPlace"])</button>
+    };
+
+    private async Task Guess()
+    {
+        if (pick is not { } place) return;
+        pick = null;
+        await Rooms.GuessSpy(place);
+    }
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

@@ -8,7 +8,9 @@ public enum PieceStage { Teams, Talking, Result, Ended }
 public enum PieceKind { WhoDidIt, Torn }
 
 /// <param name="Rounds">How many puzzles each team solves.</param>
-public sealed record PieceSettings(int Rounds = 6);
+/// <param name="Seconds">How long a round is.</param>
+/// <param name="AnyoneSeconds">At the end of a round, when anyone on the team may answer.</param>
+public sealed record PieceSettings(int Rounds = 6, int Seconds = PieceGame.RoundSeconds, int AnyoneSeconds = PieceGame.AnyoneSeconds);
 
 /// <summary>A puzzle in one language.</summary>
 /// <param name="Options">Four answers, the right one first.</param>
@@ -53,7 +55,7 @@ public sealed class PieceRuleException(string message) : Exception(message);
 /// <summary>
 /// «Կտորներ» (Pieces): every team gets its own puzzle and each phone shows only some of its pieces, so the team has to
 /// talk to put them together. A captain, another one each round, gives the team's one answer; in the last
-/// <see cref="AnyoneSeconds"/> seconds anyone on the team can, so a lost phone does not cost the round. From the middle
+/// seconds (<see cref="PieceSettings.AnyoneSeconds"/>) anyone on the team can, so a lost phone does not cost the round. From the middle
 /// of the game there are also pieces that do not matter. Two or three players are one team against the clock.
 /// Not thread-safe: a room calls it under its lock.
 /// </summary>
@@ -134,11 +136,11 @@ public sealed class PieceGame : IPlaysCards
         var board = boards.FirstOrDefault(b => b.Team == TeamOf(playerId)) ?? throw new PieceRuleException("Not a player in this game.");
         if (now >= deadline) throw new PieceRuleException("Time's up.");
         // A second of slack: the phone's clock opens the answers a moment before ours.
-        if (playerId != board.Captain && now < deadline.AddSeconds(-AnyoneSeconds - 1)) throw new PieceRuleException("The captain answers.");
+        if (playerId != board.Captain && now < deadline.AddSeconds(-settings.AnyoneSeconds - 1)) throw new PieceRuleException("The captain answers.");
         if (board.Picked is not null) throw new PieceRuleException("Your team has answered.");
         board.Picked = option;
         if (option == board.Correct)
-            board.Gain = Reward + (int)(SpeedBonus * (deadline - now).TotalSeconds / RoundSeconds);
+            board.Gain = Reward + (int)(SpeedBonus * (deadline - now).TotalSeconds / settings.Seconds);
         if (boards.All(b => b.Picked is not null)) Reveal();
     }
 
@@ -172,7 +174,7 @@ public sealed class PieceGame : IPlaysCards
             return new Board(t, members[(Round - 1) % members.Count], puzzle, [.. new[] { 0, 1, 2, 3 }.OrderBy(_ => random.Next())],
                 Deal(members, puzzle.TextFor(Lang.En).Pieces.Length));
         })];
-        deadline = now.AddSeconds(RoundSeconds);
+        deadline = now.AddSeconds(settings.Seconds);
         Stage = PieceStage.Talking;
     }
 

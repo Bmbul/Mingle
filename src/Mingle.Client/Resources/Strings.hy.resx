@@ -997,7 +997,7 @@
   <data name="Sabotage_Line" xml:space="preserve"><value>Թիմերի համար․ ամեն ռաունդ յուրաքանչյուր թիմ պատասխանում է իր հարցին, ճիշտ պատասխանը բերում է 100 մետաղադրամ։ Ռաունդների միջև ծախսեք դրանք մյուսներին խանգարելու կամ վահանի վրա։ Հաղթում է ամենաշատ մետաղադրամ ունեցողը</value></data>
   <data name="Sabotage_RoundOf" xml:space="preserve"><value>Ռաունդ {0}/{1}</value></data>
   <data name="Sabotage_HalfTime" xml:space="preserve"><value>Կես ժամանակ</value></data>
-  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>20-ի փոխարեն 10 վայրկյան</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>{1}-ի փոխարեն {0} վայրկյան</value></data>
   <data name="Sabotage_Flip" xml:space="preserve"><value>Գլխիվայր</value></data>
   <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Նրանց էկրանը շուռ է գալիս</value></data>
   <data name="Sabotage_Shuffle" xml:space="preserve"><value>Խառնաշփոթ</value></data>
@@ -1037,7 +1037,7 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Առաջնորդը՝ {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>Այս սենյակում դու ես առաջնորդը․ լսիր ու ընտրիր դուռը</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Մութ սենյակ․ հուշումներ չկան, վստահիր ներքին ձայնիդ</value></data>
-  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Թունելը փլվում է․ 30 վայրկյան ունեք</value></data>
+  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Թունելը փլվում է․ {0} վայրկյան ունեք</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Հայելու սենյակ․ առաջնորդը գաղտնի ստուգում է մեկի հուշումը</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Քո հուշումը</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>Այս սենյակում հուշում չունես․ լսիր ու դատիր</value></data>
@@ -1249,4 +1249,58 @@
   <data name="Shared_Report" xml:space="preserve"><value>Բողոքել այս հավաքածուից</value></data>
   <data name="Shared_ReportSure" xml:space="preserve"><value>Հպիր ևս մեկ անգամ՝ բողոքելու համար</value></data>
   <data name="Shared_Reported" xml:space="preserve"><value>Շնորհակալություն, կստուգենք։</value></data>
+  <data name="Spy_Game" xml:space="preserve"><value>Լրտես</value></data>
+  <data name="Tile_spy" xml:space="preserve"><value>Բոլորը գիտեն տեղը, բացի լրտեսից․ գտեք նրան</value></data>
+  <data name="Spy_Line" xml:space="preserve"><value>3 և ավելի հոգու համար, նույն սենյակում կամ զանգով․ բոլորը գիտեն, թե որտեղ եք, բացի լրտեսից։ Հերթով մի հարց տվեք իրար, հետո քվեարկեք։ Լրտեսը ցանկացած պահի կարող է ասել տեղը և հաղթել։ {0} ռաունդ, իսկ {1} հոգուց սկսած՝ 2 լրտես և {2} ռաունդ</value></data>
+  <data name="Spy_YouSpy" xml:space="preserve"><value>Դու լրտես ես</value></data>
+  <data name="Spy_YouSpyGoal" xml:space="preserve"><value>Բոլորը նույն տեղում են, բայց դու չգիտես՝ որտեղ։ Լսիր, ձևացրու, թե գիտես, և գուշակիր տեղը</value></data>
+  <data name="Spy_Partner" xml:space="preserve"><value>Մյուս լրտեսը՝ {0}</value></data>
+  <data name="Spy_YouAreAt" xml:space="preserve"><value>Դուք այստեղ եք</value></data>
+  <data name="Spy_PlaceGoal" xml:space="preserve"><value>Հարցերով գտիր, թե ով չգիտի տեղը, բայց ինքդ շատ մի՛ հուշիր</value></data>
+  <data name="Spy_PlaceList" xml:space="preserve"><value>Հնարավոր տեղերը</value></data>
+  <data name="Spy_ReadSecretly" xml:space="preserve"><value>Նայիր քարտդ այնպես, որ ոչ ոք չտեսնի</value></data>
+  <data name="Spy_AllRead" xml:space="preserve"><value>Բոլորը նայեցին</value></data>
+  <data name="Spy_TableHint" xml:space="preserve"><value>Հեռախոսը դրեք մեջտեղում և սկսեք</value></data>
+  <data name="Spy_Start" xml:space="preserve"><value>Սկսել հարցերը</value></data>
+  <data name="Spy_Asks" xml:space="preserve"><value>Հարցնում է</value></data>
+  <data name="Spy_YouAsk" xml:space="preserve"><value>Քո հերթն է</value></data>
+  <data name="Spy_AskHint" xml:space="preserve"><value>Ընտրիր մեկին և բարձրաձայն մի հարց տուր տեղի մասին</value></data>
+  <data name="Spy_Asked" xml:space="preserve"><value>Պատասխանեց, հաջորդը</value></data>
+  <data name="Spy_ThenAsk" xml:space="preserve"><value>Հետո՝ {0}</value></data>
+  <data name="Spy_ThenVote" xml:space="preserve"><value>Հետո քվեարկում եք</value></data>
+  <data name="Spy_ShowCard" xml:space="preserve"><value>Իմ քարտը և տեղերը</value></data>
+  <data name="Spy_HideCard" xml:space="preserve"><value>Թաքցնել</value></data>
+  <data name="Spy_TapToGuess" xml:space="preserve"><value>Եթե գիտես տեղը, ընտրիր այն։ Սխալվեցիր՝ բռնվեցիր</value></data>
+  <data name="Spy_Sure" xml:space="preserve"><value>Սա է՝ {0}</value></data>
+  <data name="Spy_PickPlace" xml:space="preserve"><value>Ընտրիր տեղը</value></data>
+  <data name="Spy_VoteOne" xml:space="preserve"><value>Ո՞վ է լրտեսը</value></data>
+  <data name="Spy_VoteTwo" xml:space="preserve"><value>Ո՞վ է լրտես</value></data>
+  <data name="Spy_Cleared" xml:space="preserve"><value>Լրտես չեն՝ {0}</value></data>
+  <data name="Spy_Nobody" xml:space="preserve"><value>Չհամաձայնեցինք</value></data>
+  <data name="Spy_Accuse" xml:space="preserve"><value>Մեղադրել</value></data>
+  <data name="Spy_YouFound" xml:space="preserve"><value>Քեզ գտան․ հիմա միայն լսիր</value></data>
+  <data name="Spy_CaughtYou" xml:space="preserve"><value>Քեզ բռնեցին</value></data>
+  <data name="Spy_Caught" xml:space="preserve"><value>Բռնվեց՝ {0}</value></data>
+  <data name="Spy_LastChance" xml:space="preserve"><value>Վերջին հնարավորությունը՝ ասել տեղը</value></data>
+  <data name="Spy_IAmSpy" xml:space="preserve"><value>Ես լրտես եմ, գիտեմ տեղը</value></data>
+  <data name="Spy_WhoAreYou" xml:space="preserve"><value>Ո՞վ ես դու</value></data>
+  <data name="Spy_NotYou" xml:space="preserve"><value>Դու լրտես չես, {0}</value></data>
+  <data name="Spy_NotSpy" xml:space="preserve"><value>Լրտես չէ՝ {0}</value></data>
+  <data name="Spy_NoOne" xml:space="preserve"><value>Այս անգամ ոչ ոք չընտրվեց</value></data>
+  <data name="Spy_WasSpy" xml:space="preserve"><value>Լրտես էր՝ {0}</value></data>
+  <data name="Spy_WrongPlace" xml:space="preserve"><value>Սխալ տեղ ասաց՝ {0}</value></data>
+  <data name="Spy_NoPlace" xml:space="preserve"><value>Տեղը չասաց</value></data>
+  <data name="Spy_OneLeft" xml:space="preserve"><value>Մնաց ևս մեկ լրտես</value></data>
+  <data name="Spy_PlayOn" xml:space="preserve"><value>Լրտեսը դեռ ձեր մեջ է</value></data>
+  <data name="Spy_NextRound" xml:space="preserve"><value>Հաջորդ ռաունդը</value></data>
+  <data name="Spy_SpyWon" xml:space="preserve"><value>Լրտեսը հաղթեց</value></data>
+  <data name="Spy_SpiesWon" xml:space="preserve"><value>Լրտեսները հաղթեցին</value></data>
+  <data name="Spy_GroupWon" xml:space="preserve"><value>Լրտեսը գտնված է</value></data>
+  <data name="Spy_GroupWonTwo" xml:space="preserve"><value>Լրտեսները գտնված են</value></data>
+  <data name="Spy_PlaceWas" xml:space="preserve"><value>Տեղը</value></data>
+  <data name="Spy_SpyWas" xml:space="preserve"><value>Լրտեսը</value></data>
+  <data name="Spy_SpiesWere" xml:space="preserve"><value>Լրտեսները</value></data>
+  <data name="Spy_NamedIt" xml:space="preserve"><value>Տեղը գուշակեց՝ {0}</value></data>
+  <data name="Spy_Survived" xml:space="preserve"><value>Այդպես էլ չբռնվեց</value></data>
+  <data name="Spy_PlayOnTwo" xml:space="preserve"><value>Լրտեսները դեռ ձեր մեջ են</value></data>
 </root>

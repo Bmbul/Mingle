@@ -1008,7 +1008,7 @@
   <data name="Sabotage_Line" xml:space="preserve"><value>Для команд: в каждом раунде каждая команда отвечает на свой вопрос, верный ответ приносит 100 монет. Между раундами тратьте монеты на саботаж против других или на щит. Побеждает тот, у кого больше монет</value></data>
   <data name="Sabotage_RoundOf" xml:space="preserve"><value>Раунд {0} из {1}</value></data>
   <data name="Sabotage_HalfTime" xml:space="preserve"><value>Полвремени</value></data>
-  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>10 секунд вместо 20</value></data>
+  <data name="Sabotage_HalfTime_Desc" xml:space="preserve"><value>Секунд: {0} вместо {1}</value></data>
   <data name="Sabotage_Flip" xml:space="preserve"><value>Вверх ногами</value></data>
   <data name="Sabotage_Flip_Desc" xml:space="preserve"><value>Их экран переворачивается</value></data>
   <data name="Sabotage_Shuffle" xml:space="preserve"><value>Перемешка</value></data>
@@ -1048,7 +1048,7 @@
   <data name="Tunnels_Leader" xml:space="preserve"><value>Ведущий: {0}</value></data>
   <data name="Tunnels_YouLead" xml:space="preserve"><value>В этой комнате ведёшь ты: выслушай всех и выбери дверь</value></data>
   <data name="Tunnels_Kind_Dark" xml:space="preserve"><value>🌑 Тёмная комната: подсказок нет, доверься чутью</value></data>
-  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Тоннель рушится: 30 секунд на выбор</value></data>
+  <data name="Tunnels_Kind_Collapse" xml:space="preserve"><value>⏳ Тоннель рушится: секунд на выбор — {0}</value></data>
   <data name="Tunnels_Kind_Mirror" xml:space="preserve"><value>🪞 Зеркальная комната: ведущий тайно проверяет подсказку одного игрока</value></data>
   <data name="Tunnels_YourClue" xml:space="preserve"><value>Твоя подсказка</value></data>
   <data name="Tunnels_NoClue" xml:space="preserve"><value>В этой комнате у тебя нет подсказки: слушай и суди</value></data>
@@ -1260,4 +1260,58 @@
   <data name="Shared_Report" xml:space="preserve"><value>Пожаловаться на колоду</value></data>
   <data name="Shared_ReportSure" xml:space="preserve"><value>Нажми ещё раз, чтобы пожаловаться</value></data>
   <data name="Shared_Reported" xml:space="preserve"><value>Спасибо, мы проверим.</value></data>
+  <data name="Spy_Game" xml:space="preserve"><value>Шпион</value></data>
+  <data name="Tile_spy" xml:space="preserve"><value>Все знают место, кроме шпиона: найдите его</value></data>
+  <data name="Spy_Line" xml:space="preserve"><value>Для 3 и более, в одной комнате или на созвоне: все знают, где вы, кроме шпиона. По очереди задайте друг другу по вопросу, потом голосуйте. Шпион может в любой момент назвать место и победить. Раундов: {0}, а от {1} игроков — 2 шпиона и раундов: {2}</value></data>
+  <data name="Spy_YouSpy" xml:space="preserve"><value>Ты шпион</value></data>
+  <data name="Spy_YouSpyGoal" xml:space="preserve"><value>Все в одном месте, но ты не знаешь в каком. Слушай, делай вид, что знаешь, и вычисли место</value></data>
+  <data name="Spy_Partner" xml:space="preserve"><value>Второй шпион: {0}</value></data>
+  <data name="Spy_YouAreAt" xml:space="preserve"><value>Вы все здесь</value></data>
+  <data name="Spy_PlaceGoal" xml:space="preserve"><value>Вопросами найди того, кто не знает место, но сам не подсказывай</value></data>
+  <data name="Spy_PlaceList" xml:space="preserve"><value>Возможные места</value></data>
+  <data name="Spy_ReadSecretly" xml:space="preserve"><value>Посмотри свою карточку так, чтобы никто не видел</value></data>
+  <data name="Spy_AllRead" xml:space="preserve"><value>Все посмотрели</value></data>
+  <data name="Spy_TableHint" xml:space="preserve"><value>Положите телефон в середину и начинайте</value></data>
+  <data name="Spy_Start" xml:space="preserve"><value>Начать вопросы</value></data>
+  <data name="Spy_Asks" xml:space="preserve"><value>Спрашивает</value></data>
+  <data name="Spy_YouAsk" xml:space="preserve"><value>Твоя очередь</value></data>
+  <data name="Spy_AskHint" xml:space="preserve"><value>Выбери кого-нибудь и задай вслух один вопрос о месте</value></data>
+  <data name="Spy_Asked" xml:space="preserve"><value>Ответили, дальше</value></data>
+  <data name="Spy_ThenAsk" xml:space="preserve"><value>Потом: {0}</value></data>
+  <data name="Spy_ThenVote" xml:space="preserve"><value>Потом голосование</value></data>
+  <data name="Spy_ShowCard" xml:space="preserve"><value>Моя карточка и места</value></data>
+  <data name="Spy_HideCard" xml:space="preserve"><value>Скрыть</value></data>
+  <data name="Spy_TapToGuess" xml:space="preserve"><value>Если знаешь место, нажми на него. Ошибёшься — попался</value></data>
+  <data name="Spy_Sure" xml:space="preserve"><value>Это здесь: {0}</value></data>
+  <data name="Spy_PickPlace" xml:space="preserve"><value>Выбери место</value></data>
+  <data name="Spy_VoteOne" xml:space="preserve"><value>Кто шпион?</value></data>
+  <data name="Spy_VoteTwo" xml:space="preserve"><value>Кто из них шпион?</value></data>
+  <data name="Spy_Cleared" xml:space="preserve"><value>Не шпионы: {0}</value></data>
+  <data name="Spy_Nobody" xml:space="preserve"><value>Мы не договорились</value></data>
+  <data name="Spy_Accuse" xml:space="preserve"><value>Обвинить</value></data>
+  <data name="Spy_YouFound" xml:space="preserve"><value>Тебя нашли: теперь только слушай</value></data>
+  <data name="Spy_CaughtYou" xml:space="preserve"><value>Тебя поймали</value></data>
+  <data name="Spy_Caught" xml:space="preserve"><value>Попался шпион: {0}</value></data>
+  <data name="Spy_LastChance" xml:space="preserve"><value>Последний шанс: назвать место</value></data>
+  <data name="Spy_IAmSpy" xml:space="preserve"><value>Я шпион и знаю место</value></data>
+  <data name="Spy_WhoAreYou" xml:space="preserve"><value>Кто ты?</value></data>
+  <data name="Spy_NotYou" xml:space="preserve"><value>Ты не шпион, {0}</value></data>
+  <data name="Spy_NotSpy" xml:space="preserve"><value>{0} — не шпион</value></data>
+  <data name="Spy_NoOne" xml:space="preserve"><value>В этот раз никого не выбрали</value></data>
+  <data name="Spy_WasSpy" xml:space="preserve"><value>{0} — шпион</value></data>
+  <data name="Spy_WrongPlace" xml:space="preserve"><value>Неверное место: {0}</value></data>
+  <data name="Spy_NoPlace" xml:space="preserve"><value>Место не названо</value></data>
+  <data name="Spy_OneLeft" xml:space="preserve"><value>Остался ещё один шпион</value></data>
+  <data name="Spy_PlayOn" xml:space="preserve"><value>Шпион всё ещё среди вас</value></data>
+  <data name="Spy_NextRound" xml:space="preserve"><value>Следующий раунд</value></data>
+  <data name="Spy_SpyWon" xml:space="preserve"><value>Шпион победил</value></data>
+  <data name="Spy_SpiesWon" xml:space="preserve"><value>Шпионы победили</value></data>
+  <data name="Spy_GroupWon" xml:space="preserve"><value>Шпион найден</value></data>
+  <data name="Spy_GroupWonTwo" xml:space="preserve"><value>Шпионы найдены</value></data>
+  <data name="Spy_PlaceWas" xml:space="preserve"><value>Место</value></data>
+  <data name="Spy_SpyWas" xml:space="preserve"><value>Шпион</value></data>
+  <data name="Spy_SpiesWere" xml:space="preserve"><value>Шпионы</value></data>
+  <data name="Spy_NamedIt" xml:space="preserve"><value>Место назвал шпион: {0}</value></data>
+  <data name="Spy_Survived" xml:space="preserve"><value>Так и не попался</value></data>
+  <data name="Spy_PlayOnTwo" xml:space="preserve"><value>Шпионы всё ещё среди вас</value></data>
 </root>

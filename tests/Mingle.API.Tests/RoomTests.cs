@@ -49,6 +49,28 @@ public class RoomTests
     }
 
     [Fact]
+    public void Spy_plays_in_a_room_without_decks_and_only_the_spy_does_not_get_the_place()
+    {
+        var (room, ani, arman) = Lobby();
+        room.UpdateSettings(ani.Id, Written with { DeckIds = [], Spy = new SpySettings() });
+        Assert.Throws<RoomException>(() => room.Start(ani.Id, [], 1)); // two are not enough
+        var lia = room.Join("Lia", Lang.Ru, "c-lia");
+        room.Start(ani.Id, [], 1);
+        string[] all = [ani.Id, arman.Id, lia.Id];
+        Assert.Throws<RoomException>(() => room.ActOnSpy(arman.Id, g => g.Begin(room.Now), hostOnly: true));
+        foreach (var id in all) room.ActOnSpy(id, g => g.Ready(id, room.Now));
+
+        var spy = all.Single(id => room.ViewFor(id).Spy!.IsSpy);
+        Assert.Null(room.ViewFor(spy).Spy!.Place);
+        var place = room.ViewFor(all.First(id => id != spy)).Spy!.Place!;
+        Assert.Contains(room.ViewFor(spy).Spy!.Places, p => p.Id == place.Id);
+
+        room.ActOnSpy(spy, g => g.Guess(spy, place.Id, room.Now));
+        Assert.Equal(RoomStage.Ended, room.Stage);
+        Assert.Equal(SpyOutcome.Named, room.ViewFor(ani.Id).Spy!.Outcome);
+    }
+
+    [Fact]
     public void Pieces_plays_in_a_room_without_decks_each_phone_with_its_own_pieces_and_language()
     {
         var (room, ani, arman) = Lobby();

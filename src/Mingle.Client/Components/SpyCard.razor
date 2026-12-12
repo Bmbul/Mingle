@@ -1,0 +1,56 @@
+@inject Text T
+
+@* A player's secret card in «Լրտես»: the place, or that they are a spy, over the list of places it could be. *@
+@if (!ListOnly)
+{
+    <section class="tun-role @(View.IsSpy ? "traitor" : "")">
+        <span class="tun-role-icon" aria-hidden="true">@(View.IsSpy ? "🕵️" : "📍")</span>
+        @if (View.IsSpy)
+        {
+            <h1 class="h1">@T["Spy_YouSpy"]</h1>
+            @foreach (var other in View.Spies.Where(id => id != PlayerId))
+            {
+                <p class="h2">@T["Spy_Partner", NameOf(other)]</p>
+            }
+            <p>@T["Spy_YouSpyGoal"]</p>
+        }
+        else
+        {
+            <p class="muted">@T["Spy_YouAreAt"]</p>
+            <h1 class="h1">@View.Place?.Name</h1>
+            <p>@T["Spy_PlaceGoal"]</p>
+        }
+    </section>
+}
+<section class="stack-tight">
+    <h2 class="label">@T["Spy_PlaceList"]</h2>
+    @if (CanPick && !ListOnly)
+    {
+        <p class="muted small">@T["Spy_TapToGuess"]</p>
+    }
+    <div class="spy-places">
+        @foreach (var place in View.Places)
+        {
+            @if (CanPick)
+            {
+                <button type="button" class="spy-place @(Picked == place.Id ? "on" : "")" aria-pressed="@(Picked == place.Id ? "true" : "false")" @onclick="() => PickedChanged.InvokeAsync(place.Id)">@place.Name</button>
+            }
+            else
+            {
+                <div class="spy-place">@place.Name</div>
+            }
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public SpyView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+    /// <summary>Whose card this is.</summary>
+    [Parameter] public string? PlayerId { get; set; }
+    /// <summary>Only the places, for a spy naming one.</summary>
+    [Parameter] public bool ListOnly { get; set; }
+    [Parameter] public bool CanPick { get; set; }
+    [Parameter] public string? Picked { get; set; }
+    [Parameter] public EventCallback<string?> PickedChanged { get; set; }
+}

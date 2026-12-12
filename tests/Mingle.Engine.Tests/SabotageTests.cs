@@ -70,7 +70,7 @@ public class SabotageTests
         Assert.Equal(SabotageStage.Shop, game.Stage);
         game.Buy(Member(game, 2), null, null, Now);
         Assert.Equal(SabotageStage.Answering, game.Stage);
-        Assert.Equal(SabotageGame.Reward - SabotageGame.Costs[Sabotage.HalfTime], game.Coins(0));
+        Assert.Equal(SabotageGame.Reward - new SabotagePrices().HalfTime, game.Coins(0));
         var hit = Assert.Single(View(game).Hits);
         Assert.Equal(new SabotageHit(0, Sabotage.HalfTime, 2, false), hit);
         Assert.Equal(SabotageGame.AnswerSeconds / 2, View(game, Member(game, 2)).SecondsLeft);

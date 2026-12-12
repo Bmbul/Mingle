@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -101,7 +101,8 @@ public sealed record RoomView(
     MapView? Map = null,
     SabotageView? Sabotage = null,
     TunnelView? Tunnels = null,
-    PieceView? Pieces = null)
+    PieceView? Pieces = null,
+    SpyView? Spy = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -287,6 +288,22 @@ public interface IGameHub
     Task TimeUpPieces();
     /// <summary>Host: after the result, on to the next round.</summary>
     Task NextPieces();
+
+    // «Լրտես» (Spy).
+    /// <summary>I have read my card.</summary>
+    Task ReadySpy();
+    /// <summary>Host: start without waiting for everyone.</summary>
+    Task BeginSpy();
+    /// <summary>I have asked my question; the next one asks.</summary>
+    Task AskedSpy();
+    /// <summary>Who I think a spy is.</summary>
+    Task VoteSpy(string targetId);
+    /// <summary>A spy: this is where we are.</summary>
+    Task GuessSpy(string placeId);
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpSpy();
+    /// <summary>Host: after the result, on to the next round.</summary>
+    Task NextSpy();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>

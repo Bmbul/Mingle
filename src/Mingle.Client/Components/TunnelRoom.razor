@@ -100,7 +100,7 @@ else
             }
             @if (view.Kind != RoomKind.Normal)
             {
-                <p class="tun-kind">@T[$"Tunnels_Kind_{view.Kind}"]</p>
+                <p class="tun-kind">@T[$"Tunnels_Kind_{view.Kind}", Room.Settings.Tunnels!.CollapseSeconds]</p>
             }
             @if (view.Stage == TunnelStage.Talk)
             {
