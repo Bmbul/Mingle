@@ -181,7 +181,7 @@ public class SpyTests
         AskAll(game);
         game.Accuse(spies[0], T0);
         Assert.Throws<SpyRuleException>(() => game.Guess(spies[1], View(game).Places[0].Id, T0)); // the caught one's turn
-        game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds));
+        game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds + 10));
         var view = View(game, Innocents(game)[0]);
         Assert.Equal((SpyStage.Result, spies[0]), (view.Stage, view.JustFound));
         Assert.Equal(spies[0], Assert.Single(view.Found));
@@ -193,7 +193,7 @@ public class SpyTests
         Assert.Throws<SpyRuleException>(() => game.Vote(spies[0], Innocents(game)[0], T0));
         EveryoneVotes(game, spies[1], Innocents(game)[0]); // seven votes are all of them now
         Assert.Equal(SpyStage.LastGuess, game.Stage);
-        game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds));
+        game.TimeUp(T0.AddSeconds(Defaults.LastGuessSeconds + 10));
         Assert.Equal(SpyOutcome.Found, View(game).Outcome);
     }
 
@@ -210,6 +210,56 @@ public class SpyTests
     }
 
     [Fact]
+    public void After_the_first_round_every_round_has_its_own_twist()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var game = Started(8, seed);
+            var seen = new List<SpyTwist>();
+            for (var round = 1; round <= 5; round++)
+            {
+                var view = View(game);
+                if (round == 1) Assert.Null(view.Twist);
+                else seen.Add(view.Twist!.Value);
+                Assert.Equal(view.Twist == SpyTwist.SameTarget, view.TargetId is not null);
+                AskAll(game);
+                game.Accuse(null, T0);
+                if (round < 5) game.Next(T0);
+            }
+            Assert.Equal(4, seen.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void Only_the_allowed_twists_come_and_none_when_the_players_do_not_want_them()
+    {
+        SpyTwist? Second(SpySettings settings)
+        {
+            var game = new SpyGame(People(4), settings, 3);
+            game.Begin(T0);
+            AskAll(game);
+            game.Accuse(null, T0);
+            game.Next(T0);
+            return View(game).Twist;
+        }
+        var onlyYesNo = new SpyTwists(false, true, false, false, false, false);
+        Assert.Equal(SpyTwist.YesNo, Second(new SpySettings(Twists: onlyYesNo)));
+        Assert.Null(Second(new SpySettings(Twists: onlyYesNo with { YesNo = false })));
+        Assert.Null(Second(new SpySettings(WithTwists: false)));
+        Assert.Null(Second(new SpySettings(TwistFrom: 3)));
+    }
+
+    [Fact]
+    public void Naming_the_place_during_the_vote_leaves_no_half_made_vote_behind()
+    {
+        var game = Started();
+        AskAll(game);
+        game.Vote(Innocents(game)[0], Spy(game), T0);
+        game.Guess(Spy(game), View(game, Innocents(game)[0]).Place!.Id, T0);
+        Assert.Empty(View(game).Votes);
+    }
+
+    [Fact]
     public void The_clock_moves_every_step_on_so_a_player_who_left_does_not_stop_the_game()
     {
         var game = Started();
@@ -221,7 +271,7 @@ public class SpyTests
         game.Vote(Innocents(game)[0], Spy(game), now);
         game.TimeUp(now = now.AddSeconds(Defaults.VoteSeconds)); // the one vote decides
         Assert.Equal(SpyStage.LastGuess, game.Stage);
-        game.TimeUp(now.AddSeconds(Defaults.LastGuessSeconds));
+        game.TimeUp(now.AddSeconds(Defaults.LastGuessSeconds + 10));
         Assert.Equal(SpyOutcome.Found, View(game).Outcome);
     }
 

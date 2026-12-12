@@ -52,8 +52,9 @@ public class GameConfigTests
         var view = room.ViewFor(ani.Id);
         Assert.Equal((4, 75, 10), (view.Pieces!.Rounds, view.Pieces.SecondsLeft!.Value, view.Settings.Pieces!.AnyoneSeconds));
 
-        var applied = config.Apply(new RoomSettings(new GameSettings(), [], Sabotage: new SabotageSettings(12), Spy: new SpySettings()));
+        var applied = config.Apply(new RoomSettings(new GameSettings(), [], Sabotage: new SabotageSettings(12), Spy: new SpySettings(WithTwists: false)));
         Assert.Equal((12, 30, 90, 40), (applied.Sabotage!.Rounds, applied.Sabotage.Seconds, applied.Sabotage.PriceOf(Sabotage.Fog), applied.Spy!.QuestionSeconds));
+        Assert.False(applied.Spy.WithTwists); // the players' choice
         Assert.Null(applied.Pieces);
         Assert.Null(applied.Map);
     }

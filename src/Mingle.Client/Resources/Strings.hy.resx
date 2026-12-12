@@ -1303,4 +1303,15 @@
   <data name="Spy_NamedIt" xml:space="preserve"><value>Տեղը գուշակեց՝ {0}</value></data>
   <data name="Spy_Survived" xml:space="preserve"><value>Այդպես էլ չբռնվեց</value></data>
   <data name="Spy_PlayOnTwo" xml:space="preserve"><value>Լրտեսները դեռ ձեր մեջ են</value></data>
+  <data name="Spy_Twists" xml:space="preserve"><value>Անակնկալ կանոններ</value></data>
+  <data name="Spy_TwistsOn" xml:space="preserve"><value>Ամեն ռաունդ նորը</value></data>
+  <data name="Spy_TwistsOff" xml:space="preserve"><value>Առանց դրանց</value></data>
+  <data name="Spy_Twist_OneWord" xml:space="preserve"><value>Պատասխանեք միայն մեկ բառով</value></data>
+  <data name="Spy_Twist_YesNo" xml:space="preserve"><value>Պատասխանեք միայն «այո» կամ «ոչ»</value></data>
+  <data name="Spy_Twist_QuestionBack" xml:space="preserve"><value>Հարցին պատասխանեք հարցով</value></data>
+  <data name="Spy_Twist_Quick" xml:space="preserve"><value>Պատասխանելու համար կա 5 վայրկյան․ հաշվեք բարձրաձայն</value></data>
+  <data name="Spy_Twist_SameTarget" xml:space="preserve"><value>Այս ռաունդում բոլորը հարցնում են մեկին՝ {0}</value></data>
+  <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>Նախ ինքդ պատասխանիր քո հարցին, հետո տուր այն մյուսին</value></data>
+  <data name="Spy_AskThem" xml:space="preserve"><value>Բարձրաձայն մի հարց տուր նրան՝ {0}</value></data>
+  <data name="Spy_IsItThem" xml:space="preserve"><value>Լրտե՞ս է…</value></data>
 </root>

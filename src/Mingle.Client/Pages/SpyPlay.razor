@@ -16,6 +16,11 @@ else
 {
     @* Nobody's own screen, so what the table sees never says who the spy is. *@
     var view = game.ForPlayer("", Text.UiLang, DateTimeOffset.UtcNow);
+    @if (revealing)
+    {
+        <SpyReveal View="view" NameOf="Session.NameOf" OnDone="() => revealing = false" />
+        return;
+    }
     @if (game.Stage == SpyStage.Ended)
     {
         <main class="main">
@@ -128,9 +133,10 @@ else
         var next = view.Order.SkipWhile(id => id != view.AskerId).Skip(1).FirstOrDefault();
         <main class="main center-screen">
             <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
+            <SpyTwistCard View="view" NameOf="Session.NameOf" />
             <p class="muted">@T["Spy_Asks"]</p>
             <p class="blitz-name" role="status">@Session.NameOf(view.AskerId!)</p>
-            <p class="center">@T["Spy_AskHint"]</p>
+            <p class="center">@(view.TargetId is { } target && target != view.AskerId ? T["Spy_AskThem", Session.NameOf(target)] : T["Spy_AskHint"])</p>
             <p class="muted center">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", Session.NameOf(next)])</p>
         </main>
         <footer class="foot">
@@ -166,6 +172,7 @@ else
     private bool confirmEnd;
     private bool showing;
     private string? accused;
+    private bool revealing;
     /// <summary>Somebody says they are a spy and picks their name.</summary>
     private bool claiming;
     private string? notSpy;
@@ -210,6 +217,7 @@ else
     private void Accuse(SpyGame game, string? id)
     {
         game.Accuse(id, DateTimeOffset.UtcNow);
+        revealing = id is not null;
         accused = null;
     }
 

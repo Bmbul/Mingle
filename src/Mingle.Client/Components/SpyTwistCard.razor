@@ -1,0 +1,12 @@
+@inject Text T
+
+@* This round's extra rule in «Լրտես»; nothing in a round without one. *@
+@if (View.Twist is { } twist)
+{
+    <p class="spy-twist">🌀 @T[$"Spy_Twist_{twist}", View.TargetId is { } id ? NameOf(id) : ""]</p>
+}
+
+@code {
+    [Parameter, EditorRequired] public SpyView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+}

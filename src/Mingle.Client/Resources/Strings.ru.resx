@@ -1314,4 +1314,15 @@
   <data name="Spy_NamedIt" xml:space="preserve"><value>Место назвал шпион: {0}</value></data>
   <data name="Spy_Survived" xml:space="preserve"><value>Так и не попался</value></data>
   <data name="Spy_PlayOnTwo" xml:space="preserve"><value>Шпионы всё ещё среди вас</value></data>
+  <data name="Spy_Twists" xml:space="preserve"><value>Сюрпризы</value></data>
+  <data name="Spy_TwistsOn" xml:space="preserve"><value>Новый в каждом раунде</value></data>
+  <data name="Spy_TwistsOff" xml:space="preserve"><value>Без них</value></data>
+  <data name="Spy_Twist_OneWord" xml:space="preserve"><value>Отвечайте одним словом</value></data>
+  <data name="Spy_Twist_YesNo" xml:space="preserve"><value>Отвечайте только «да» или «нет»</value></data>
+  <data name="Spy_Twist_QuestionBack" xml:space="preserve"><value>Отвечайте вопросом на вопрос</value></data>
+  <data name="Spy_Twist_Quick" xml:space="preserve"><value>На ответ 5 секунд: считайте вслух</value></data>
+  <data name="Spy_Twist_SameTarget" xml:space="preserve"><value>В этом раунде все спрашивают одного: {0}</value></data>
+  <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>Сначала сам ответь на свой вопрос, потом задай его</value></data>
+  <data name="Spy_AskThem" xml:space="preserve"><value>Задай вслух один вопрос о месте: {0}</value></data>
+  <data name="Spy_IsItThem" xml:space="preserve"><value>Это шпион?…</value></data>
 </root>

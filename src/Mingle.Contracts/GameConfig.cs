@@ -73,7 +73,7 @@ public sealed record GameConfig
     public SabotageSettings Sabotage { get; set; } = new(Prices: new());
     public TunnelSettings Tunnels { get; set; } = new();
     public PieceSettings Pieces { get; set; } = new();
-    public SpySettings Spy { get; set; } = new();
+    public SpySettings Spy { get; set; } = new(Twists: new());
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -82,7 +82,7 @@ public sealed record GameConfig
         Sabotage = room.Sabotage is { } sabotage ? Sabotage with { Rounds = sabotage.Rounds } : null,
         Tunnels = room.Tunnels is { } tunnels ? Tunnels with { Rooms = tunnels.Rooms } : null,
         Pieces = room.Pieces is { } pieces ? Pieces with { Rounds = pieces.Rounds } : null,
-        Spy = room.Spy is null ? null : Spy,
+        Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
     };
 
     /// <summary>What is wrong with these settings, in plain words; empty when they can be saved.</summary>
@@ -138,6 +138,7 @@ public sealed record GameConfig
             .. Range("Spy: seconds to vote", Spy.VoteSeconds, 10, 300),
             .. Range("Spy: seconds for the last guess", Spy.LastGuessSeconds, 10, 120),
             .. Range("Spy: places on the list", Spy.Places, 6, 40),
+            .. Range("Spy: first round with a twist", Spy.TwistFrom, 1, 10),
             .. Range("Our pick: cards dealt", PickDeal, 4, 40),
             .. Range("Our pick: cards kept", PickKeep, 2, PickDeal - 1),
         ];

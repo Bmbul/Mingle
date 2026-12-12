@@ -1303,4 +1303,15 @@
   <data name="Spy_NamedIt" xml:space="preserve"><value>{0} worked out the place</value></data>
   <data name="Spy_Survived" xml:space="preserve"><value>Never got caught</value></data>
   <data name="Spy_PlayOnTwo" xml:space="preserve"><value>The spies are still among you</value></data>
+  <data name="Spy_Twists" xml:space="preserve"><value>Twists</value></data>
+  <data name="Spy_TwistsOn" xml:space="preserve"><value>A new one each round</value></data>
+  <data name="Spy_TwistsOff" xml:space="preserve"><value>None</value></data>
+  <data name="Spy_Twist_OneWord" xml:space="preserve"><value>Answer in one word</value></data>
+  <data name="Spy_Twist_YesNo" xml:space="preserve"><value>Answer only yes or no</value></data>
+  <data name="Spy_Twist_QuestionBack" xml:space="preserve"><value>Answer the question with a question</value></data>
+  <data name="Spy_Twist_Quick" xml:space="preserve"><value>5 seconds to answer: count out loud</value></data>
+  <data name="Spy_Twist_SameTarget" xml:space="preserve"><value>This round everyone asks one player: {0}</value></data>
+  <data name="Spy_Twist_AnswerFirst" xml:space="preserve"><value>First answer your own question, then ask it</value></data>
+  <data name="Spy_AskThem" xml:space="preserve"><value>Ask one question about the place, out loud: {0}</value></data>
+  <data name="Spy_IsItThem" xml:space="preserve"><value>Is this a spy…?</value></data>
 </root>

@@ -1598,3 +1598,9 @@ button.spy-place { cursor: pointer; }
 .spy-asker p { margin: 0; }
 .spy-asker { padding: 20px 16px; border-radius: 22px; border: 2px solid var(--border-strong); background: var(--surface); }
 .spy-asker.mine { border-color: var(--accent); background: var(--accent-tint); }
+.spy-twist { margin: 0; padding: 12px 16px; border-radius: 16px; background: #FFD23F; color: #1b1600; font-weight: 800; line-height: 1.3; text-align: center; }
+.spy-in { animation: spy-in .3s ease-out; }
+.spy-hold { animation: spy-hold 1s ease-in-out infinite; }
+@keyframes spy-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes spy-hold { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .spy-in, .spy-hold { animation: none; } }

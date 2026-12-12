@@ -10,7 +10,11 @@
     var found = view.Found.Contains(Room.YouId);
 }
 
-@if (view.Stage == SpyStage.Ended)
+@if (revealing)
+{
+    <SpyReveal View="view" NameOf="NameOf" OnDone="() => revealing = false" />
+}
+else if (view.Stage == SpyStage.Ended)
 {
     <main class="main">
         <SpyNews View="view" NameOf="NameOf" />
@@ -94,6 +98,7 @@ else
             <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
             @if (asking)
             {
+                <SpyTwistCard View="view" NameOf="NameOf" />
                 <section class="stack-tight center spy-asker @(mine ? "mine" : "")" role="status">
                     @if (!mine)
                     {
@@ -102,7 +107,7 @@ else
                     <p class="blitz-name">@(mine ? T["Spy_YouAsk"] : NameOf(view.AskerId!))</p>
                     @if (mine)
                     {
-                        <p>@T["Spy_AskHint"]</p>
+                        <p>@(view.TargetId is { } target && target != Room.YouId ? T["Spy_AskThem", NameOf(target)] : T["Spy_AskHint"])</p>
                     }
                     <p class="muted">@(next is null ? T["Spy_ThenVote"] : T["Spy_ThenAsk", NameOf(next)])</p>
                 </section>
@@ -161,6 +166,9 @@ else
     /// <summary>The place a spy tapped, not named yet.</summary>
     private string? pick;
     private string? step;
+    private SpyStage? last;
+    /// <summary>A vote has just closed and its result is being played out.</summary>
+    private bool revealing;
     private DateTime endsAt;
     private DateTime lastTimeUp;
     private Timer? ticker;
@@ -176,6 +184,9 @@ else
         var now = $"{Game.Round}/{Game.Stage}/{Game.AskerId}";
         if (now == step) return;
         step = now;
+        // Votes stay in the view for a while, so it is the step from the vote that starts this, not having them.
+        revealing = last == SpyStage.Voting && !Game.Votes.IsEmpty;
+        last = Game.Stage;
         if (Game.Stage is not (SpyStage.Asking or SpyStage.Voting)) (open, pick) = (false, null);
         if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
     }

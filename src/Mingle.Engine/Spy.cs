@@ -9,11 +9,33 @@ public enum SpyStage { Roles, Asking, Voting, Result, LastGuess, Ended }
 /// <summary>Survived and Named: the spies won. Found: the group got them all.</summary>
 public enum SpyOutcome { Survived, Named, Found }
 
-/// <summary>Nothing to choose in setup: the number of players sets the spies and the rounds.</summary>
+/// <summary>A round's extra rule. SameTarget: everyone asks the same player. AnswerFirst: the asker answers their own question first.</summary>
+public enum SpyTwist { OneWord, YesNo, QuestionBack, Quick, SameTarget, AnswerFirst }
+
+/// <summary>Which twists are in the mix.</summary>
+public sealed record SpyTwists(bool OneWord = true, bool YesNo = true, bool QuestionBack = true, bool Quick = true, bool SameTarget = true, bool AnswerFirst = true)
+{
+    public bool Has(SpyTwist twist) => twist switch
+    {
+        SpyTwist.OneWord => OneWord,
+        SpyTwist.YesNo => YesNo,
+        SpyTwist.QuestionBack => QuestionBack,
+        SpyTwist.Quick => Quick,
+        SpyTwist.SameTarget => SameTarget,
+        _ => AnswerFirst,
+    };
+
+    public bool Any() => Enum.GetValues<SpyTwist>().Any(Has);
+}
+
+/// <summary>The number of players sets the spies and the rounds; setup asks only about the twists.</summary>
 /// <param name="BigGroup">From this many players there are two spies and <paramref name="BigRounds"/> rounds to find them.</param>
 /// <param name="Places">How many places the list shows: few enough to read on a phone.</param>
+/// <param name="WithTwists">The players want twists.</param>
+/// <param name="TwistFrom">The first round that can have one.</param>
+/// <param name="Twists">The ones they can get; null for all.</param>
 public sealed record SpySettings(int Rounds = 3, int BigGroup = 8, int BigRounds = 5, int QuestionSeconds = 60, int VoteSeconds = 45,
-    int LastGuessSeconds = 30, int Places = 20)
+    int LastGuessSeconds = 30, int Places = 20, bool WithTwists = true, int TwistFrom = 2, SpyTwists? Twists = null)
 {
     public int SpiesFor(int players) => players >= BigGroup ? 2 : 1;
     public int RoundsFor(int players) => players >= BigGroup ? BigRounds : Rounds;
@@ -29,6 +51,8 @@ public sealed record SpyVote(string VoterId, string ForId);
 /// <param name="Place">Where we are: for everyone but the spies, and for all at the end.</param>
 /// <param name="Places">The places it could be, the same list for everyone.</param>
 /// <param name="Order">This round's order of asking.</param>
+/// <param name="Twist">This round's extra rule, if any.</param>
+/// <param name="TargetId">Whom everyone asks, in <see cref="SpyTwist.SameTarget"/>.</param>
 /// <param name="Cleared">Voted for, and not the spy.</param>
 /// <param name="Votes">The last vote, once it is closed.</param>
 /// <param name="Accused">Whom the last vote picked; null for a tie.</param>
@@ -49,6 +73,8 @@ public sealed record SpyView(
     ImmutableArray<string> ReadyIds,
     ImmutableArray<string> Order,
     string? AskerId,
+    SpyTwist? Twist,
+    string? TargetId,
     ImmutableArray<string> Cleared,
     ImmutableArray<string> VotedIds,
     string? MyVote,
@@ -75,6 +101,10 @@ public sealed class SpyGame : IPlaysCards
 {
     public const int MinPlayers = 3;
 
+    /// <summary>The screens show the votes one by one, then hold their breath; the caught spy's clock waits for that.</summary>
+    public const int RevealVoteMs = 600;
+    public const int RevealPauseMs = 2500;
+
     private readonly ImmutableArray<Player> players;
     private readonly SpySettings settings;
     private readonly int rounds;
@@ -88,6 +118,8 @@ public sealed class SpyGame : IPlaysCards
     private readonly Dictionary<string, string> votes = [];
     private ImmutableArray<string> order = [];
     private int turn;
+    private readonly ImmutableArray<SpyTwist> twists;
+    private string? target;
     private string? accused;
     private string? justFound;
     private string? guesser;
@@ -108,10 +140,14 @@ public sealed class SpyGame : IPlaysCards
         place = SpyPlaces.All.OrderBy(p => (fresh ?? CardFreshness.None).Rank(p.Id)).ThenBy(_ => random.Next()).First();
         places = [.. SpyPlaces.All.Where(p => p != place).OrderBy(_ => random.Next()).Take(settings.Places - 1), place];
         spies = [.. this.players.Select(p => p.Id).OrderBy(_ => random.Next()).Take(settings.SpiesFor(this.players.Length))];
+        twists = settings.WithTwists ? [.. Enum.GetValues<SpyTwist>().Where((settings.Twists ?? new()).Has).OrderBy(_ => random.Next())] : [];
     }
 
     /// <summary>For the one phone everybody shares, which has no spy's own screen.</summary>
     public bool IsSpy(string playerId) => spies.Contains(playerId);
+
+    /// <summary>By the round's number, so a round played again keeps its twist.</summary>
+    private SpyTwist? Twist => twists.IsEmpty || Round < settings.TwistFrom ? null : twists[(Round - settings.TwistFrom) % twists.Length];
 
     private bool InPlay(string playerId) => !found.Contains(playerId);
 
@@ -169,17 +205,15 @@ public sealed class SpyGame : IPlaysCards
         if (Stage == SpyStage.LastGuess && playerId != accused) throw new SpyRuleException("The caught spy guesses now.");
         if (places.All(p => p.Id != placeId)) throw new SpyRuleException("Pick a place from the list.");
         (guesser, guessed) = (playerId, placeId);
+        var cutShort = Stage is SpyStage.Asking or SpyStage.Voting;
+        if (cutShort) votes.Clear();
         if (placeId == place.Id)
         {
             Finish(SpyOutcome.Named);
             return;
         }
         // Their own wrong guess cuts the round short, so the group plays it again: it must not cost them a vote.
-        if (Stage is SpyStage.Asking or SpyStage.Voting)
-        {
-            Round--;
-            votes.Clear();
-        }
+        if (cutShort) Round--;
         if (Stage != SpyStage.LastGuess) accused = null;
         GiveAway(playerId);
     }
@@ -207,6 +241,7 @@ public sealed class SpyGame : IPlaysCards
         Round++;
         order = [.. players.Select(p => p.Id).Where(InPlay).OrderBy(_ => random.Next())];
         turn = 0;
+        target = Twist == SpyTwist.SameTarget ? order[random.Next(order.Length)] : null;
         votes.Clear();
         accused = justFound = guesser = guessed = null;
         Stage = SpyStage.Asking;
@@ -231,16 +266,16 @@ public sealed class SpyGame : IPlaysCards
         Decide(top.Count == 0 || (top.Count == 2 && top[0].Count() == top[1].Count()) ? null : top[0].Key, now);
     }
 
-    private void Decide(string? target, DateTimeOffset now)
+    private void Decide(string? picked, DateTimeOffset now)
     {
-        accused = target;
-        if (target is not null && IsSpy(target))
+        accused = picked;
+        if (picked is not null && IsSpy(picked))
         {
             Stage = SpyStage.LastGuess;
-            deadline = now.AddSeconds(settings.LastGuessSeconds);
+            deadline = now.AddMilliseconds(votes.Count * RevealVoteMs + RevealPauseMs).AddSeconds(settings.LastGuessSeconds);
             return;
         }
-        if (target is not null) cleared.Add(target);
+        if (picked is not null) cleared.Add(picked);
         EndRound();
     }
 
@@ -292,6 +327,8 @@ public sealed class SpyGame : IPlaysCards
             [.. ready],
             order,
             Stage == SpyStage.Asking ? order[turn] : null,
+            Stage == SpyStage.Asking ? Twist : null,
+            Stage == SpyStage.Asking ? target : null,
             [.. cleared],
             [.. votes.Keys],
             votes.GetValueOrDefault(playerId),

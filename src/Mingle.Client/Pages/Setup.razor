@@ -340,6 +340,16 @@
         </div>
     </section>
     }
+    @if (spyGame && (cfg.Spy.Twists ?? new()).Any())
+    {
+    <section class="stack">
+        <h2 class="label">@T["Spy_Twists"]</h2>
+        <div class="chips">
+            <button class="chip @(spyTwists ? "on" : "")" aria-pressed="@(spyTwists ? "true" : "false")" @onclick="() => spyTwists = true">@T["Spy_TwistsOn"]</button>
+            <button class="chip @(!spyTwists ? "on" : "")" aria-pressed="@(!spyTwists ? "true" : "false")" @onclick="() => spyTwists = false">@T["Spy_TwistsOff"]</button>
+        </div>
+    </section>
+    }
     @if (piecesGame)
     {
     <section class="stack">
@@ -621,6 +631,7 @@
     private bool piecesGame => game == "pieces";
     /// <summary>«Լրտես»: one or two do not know the place everyone talks about; no cards.</summary>
     private bool spyGame => game == "spy";
+    private bool spyTwists = true;
     private int pieceRounds = 6;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
@@ -892,7 +903,7 @@
             }
             if (spyGame)
             {
-                SpyGames.Start(NamedPlayers, cfg.Spy);
+                SpyGames.Start(NamedPlayers, cfg.Spy with { WithTwists = spyTwists });
                 Nav.NavigateTo("spy");
                 return;
             }
@@ -939,7 +950,7 @@
                 codeGame ? new CodeSettings() : null, mapGame ? new MapSettings(mapTurns, mapBoard, mapAdvanced) : null,
                 sabotageGame ? new SabotageSettings(sabotageRounds) : null,
                 tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple,
-                piecesGame ? new PieceSettings(pieceRounds) : null, spyGame ? new SpySettings() : null);
+                piecesGame ? new PieceSettings(pieceRounds) : null, spyGame ? new SpySettings(WithTwists: spyTwists) : null);
             if (ForRoom)
             {
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.
