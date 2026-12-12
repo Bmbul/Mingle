@@ -77,7 +77,6 @@ else
     else if (view.Puzzles.Length > 0)
     {
         var p = view.Puzzles[at];
-        var both = p.Kind == DefuseKind.AboutUs;
         <main class="main defuse @(wrong ? "wrong" : "")">
             <div class="defuse-clock @(SecondsLeft <= 30 ? "low" : "")">
                 <span aria-live="off">@Clock(SecondsLeft)</span>
@@ -99,11 +98,14 @@ else
             </div>
             <section class="defuse-case @(holder ? "" : "paper")">
                 <h1 class="h2">@T[$"Defuse_{p.Kind}"]</h1>
-                <p class="defuse-hint">@T[both ? "Defuse_AboutUs_Both" : $"Defuse_{p.Kind}_{(holder ? "Bomb" : "Manual")}"]</p>
-                @if (both) { @AboutUs(p) }
-                else if (holder) { @BombSide(p) }
+                <p class="defuse-hint">@T[$"Defuse_{p.Kind}_{(holder ? "Bomb" : "Manual")}"]</p>
+                @if (holder) { @BombSide(p) }
                 else { @ManualSide(p) }
             </section>
+            @if (!holder)
+            {
+                <p class="muted center">@T["Defuse_OtherTaps"]</p>
+            }
             <p class="defuse-wrong" role="status">@(wrong ? T["Defuse_Wrong"] : "")</p>
         </main>
     }
@@ -117,6 +119,8 @@ else
     private const int TickMs = 250;
     /// <summary>The pictures of the signal puzzle, in the order the server numbers them.</summary>
     private static readonly string[] Pictures = ["☀️", "🌙", "🔥", "🍀", "❄️", "🎈"];
+    private static readonly string[] LockPictures = ["🐱", "🚗", "🍎", "⚽", "🌲", "👑", "🐟", "🔑"];
+    private static readonly string[] Fruits = ["🍎", "🍌", "🍇", "🍉", "🍋", "🍒", "🍓", "🍍"];
     private static readonly string[] ShapeSigns = ["●", "○", "■", "□", "▲", "△", "★", "☆"];
     /// <summary>Each colour has a sign too, for those who see colours differently.</summary>
     private static readonly string[] ColorSigns = ["●", "■", "▲", "◆", "✚"];
@@ -127,6 +131,8 @@ else
     private int ticks;
     private string typed = "";
     private bool[] switches = new bool[5];
+    private int[] combo = NoCode;
+    private static int[] NoCode => [.. Enumerable.Repeat(-1, DefuseGame.LockColumns)];
     private DateTime since, wrongUntil, lastTimeUp;
     private Timer? ticker;
 
@@ -136,8 +142,9 @@ else
 
     private static string Sign(DefuseKind kind) => kind switch
     {
-        DefuseKind.Wires => "✂️", DefuseKind.Faces => "👽", DefuseKind.Lights => "🚦", DefuseKind.Button => "🔴", DefuseKind.AboutUs => "💞",
-        DefuseKind.Maze => "🧭", DefuseKind.Switches => "🎚️", DefuseKind.Number => "🔢", DefuseKind.Difference => "🔍", DefuseKind.Signal => "📡", _ => "💬",
+        DefuseKind.Wires => "✂️", DefuseKind.Faces => "👽", DefuseKind.Lights => "🚦", DefuseKind.Button => "🔴",
+        DefuseKind.Maze => "🧭", DefuseKind.Switches => "🎚️", DefuseKind.Number => "🔢", DefuseKind.Difference => "🔍", DefuseKind.Signal => "📡", DefuseKind.Words => "💬",
+        DefuseKind.Memory => "🧠", DefuseKind.Lock => "🔐", DefuseKind.Scales => "⚖️", _ => "🕵️",
     };
 
     protected override void OnInitialized() => ticker = new Timer(_ => InvokeAsync(Tick), null, TickMs, TickMs);
@@ -169,7 +176,7 @@ else
         Clear();
     }
 
-    private void Clear() => (typed, holding, switches, ticks) = ("", false, new bool[5], 0);
+    private void Clear() => (typed, holding, switches, combo, ticks) = ("", false, new bool[5], NoCode, 0);
 
     private async Task Tick()
     {
@@ -233,6 +240,8 @@ else
     }
 
     private string Color(int color) => T[$"Defuse_Color{color}"];
+    private string Nth(int i) => T["Defuse_Nth"].Split('|')[i];
+    private string Feature(int i) => T["Defuse_Features"].Split('|')[i];
     private string[] WordList => T["Defuse_WordList"].Split('|');
 
     private RenderFragment Lamp(int color) => @<span class="defuse-lamp c@(color)" role="img" aria-label="@Color(color)">@ColorSigns[color]</span>;
@@ -246,28 +255,6 @@ else
             }
         </div>
     };
-
-    private RenderFragment AboutUs(DefusePuzzle p) => __builder =>
-    {
-        <p class="defuse-question">@p.Question</p>
-        <div class="defuse-two">
-            @for (var i = 0; i < Game.PlayerIds.Length; i++)
-            {
-                var who = i;
-                <button type="button" class="btn2 @(picked == who && p.PickedIds.Contains(Room.YouId) ? "on" : "")" @onclick="() => PickWho(who)">@NameOf(Game.PlayerIds[who])</button>
-            }
-        </div>
-        <p class="defuse-hint center" role="status">
-            @(p.PickedIds.FirstOrDefault(id => id != Room.YouId) is { } other ? T["MeYou_PartnerPicked", NameOf(other)] : "")
-        </p>
-    };
-
-    private int picked;
-    private Task PickWho(int who)
-    {
-        picked = who;
-        return Press(who);
-    }
 
     private RenderFragment BombSide(DefusePuzzle p) => __builder =>
     {
@@ -371,8 +358,59 @@ else
                     }
                 </div>
                 break;
+            case DefuseKind.Memory when p.Shown.Length > 0:
+                @Round(p)
+                <p class="defuse-number">@(p.Shown[0] + 1)</p>
+                <div class="defuse-four">
+                    @for (var i = 1; i < p.Shown.Length; i++)
+                    {
+                        var place = i - 1;
+                        <button type="button" class="defuse-key digit" @onclick="() => Press(place)">@(p.Shown[i] + 1)</button>
+                    }
+                </div>
+                break;
+            case DefuseKind.Lock:
+                <div class="defuse-four">
+                    @for (var row = 0; row < DefuseGame.LockColumns; row++)
+                    {
+                        @for (var column = 0; column < DefuseGame.LockColumns; column++)
+                        {
+                            var (r, c) = (row, column);
+                            var on = combo[c] == r;
+                            <button type="button" class="defuse-key emoji @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => combo[c] = r">@LockPictures[p.Shown[c * DefuseGame.LockColumns + r]]</button>
+                        }
+                    }
+                </div>
+                <button type="button" class="btn" disabled="@combo.Contains(-1)" @onclick="() => Press(combo.Select((place, i) => place << 2 * i).Sum())">@T["Defuse_Check"]</button>
+                break;
+            case DefuseKind.Scales:
+                <div class="defuse-pans">
+                    <span>@foreach (var fruit in p.Shown.Take(DefuseGame.FruitsLeft)) { <i>@Fruits[fruit]</i> }</span>
+                    <b aria-hidden="true">=</b>
+                    <span>@foreach (var fruit in p.Shown.Skip(DefuseGame.FruitsLeft).Where((_, i) => switches[i])) { <i>@Fruits[fruit]</i> }</span>
+                </div>
+                <div class="defuse-five">
+                    @for (var i = DefuseGame.FruitsLeft; i < p.Shown.Length; i++)
+                    {
+                        var s = i - DefuseGame.FruitsLeft;
+                        <button type="button" class="defuse-key emoji @(switches[s] ? "on" : "")" aria-pressed="@(switches[s] ? "true" : "false")" @onclick="() => switches[s] = !switches[s]">@Fruits[p.Shown[i]]</button>
+                    }
+                </div>
+                <button type="button" class="btn" disabled="@(!switches.Contains(true))" @onclick="() => Press(switches.Select((on, i) => on ? 1 << i : 0).Sum())">@T["Defuse_Check"]</button>
+                break;
+            case DefuseKind.Suspect:
+                <div class="defuse-three">
+                    @for (var i = 0; i < p.Shown.Length; i++)
+                    {
+                        var face = i;
+                        <button type="button" class="defuse-key" aria-label="@string.Join(", ", Enumerable.Range(0, 9).Where(f => DefuseGame.HasFeature(p.Shown[face], f)).Select(Feature))" @onclick="() => Press(face)"><DefuseFace Id="p.Shown[i]" /></button>
+                    }
+                </div>
+                break;
         }
     };
+
+    private RenderFragment Round(DefusePuzzle p) => @<p class="center"><b>@T["Defuse_Round", Math.Min(p.Done + 1, DefuseGame.MemoryRounds), DefuseGame.MemoryRounds]</b></p>;
 
     private RenderFragment ManualSide(DefusePuzzle p) => __builder =>
     {
@@ -452,6 +490,37 @@ else
                 @for (var i = 0; i < p.Manual.Length; i++)
                 {
                     <p class="defuse-line"><span>@WordList[i]</span><span aria-hidden="true">→</span><b>@WordList[p.Manual[i]]</b></p>
+                }
+                break;
+            case DefuseKind.Memory:
+                @Round(p)
+                @foreach (var (told, screen) in p.Manual.Skip(p.Done * DefuseGame.MemoryButtons).Take(DefuseGame.MemoryButtons).Select((told, screen) => (told, screen)))
+                {
+                    <p class="defuse-line start"><b class="defuse-digit">@(screen + 1)</b><span>@T[$"Defuse_Memory_{(MemoryRule)(told / 4)}", told % 4 + 1, Nth(told % 4)]</span></p>
+                }
+                break;
+            case DefuseKind.Lock:
+                @foreach (var row in p.Manual.Chunk(DefuseGame.LockColumns))
+                {
+                    <p class="defuse-combo">@foreach (var picture in row) { <span>@LockPictures[picture]</span> }</p>
+                }
+                break;
+            case DefuseKind.Scales:
+                <div class="defuse-two">
+                    @for (var i = 0; i < p.Manual.Length; i++)
+                    {
+                        <p class="defuse-line"><span class="defuse-emoji">@Fruits[i]</span><b class="defuse-digit">@p.Manual[i]</b></p>
+                    }
+                </div>
+                break;
+            case DefuseKind.Suspect:
+                @foreach (var l in p.Manual.Chunk(4))
+                {
+                    <div class="defuse-ask">
+                        <b>@T["Defuse_HowMany", Feature(l[0])]</b>
+                        <p class="defuse-line"><span>@T["Defuse_AtLeast", l[1]]</span><span aria-hidden="true">→</span><span>@Feature(l[2])</span></p>
+                        <p class="defuse-line"><span>@T["Defuse_Fewer", l[1]]</span><span aria-hidden="true">→</span><span>@Feature(l[3])</span></p>
+                    </div>
                 }
                 break;
         }

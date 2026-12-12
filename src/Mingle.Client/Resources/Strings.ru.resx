@@ -1475,14 +1475,12 @@
   <data name="Defuse_Faces" xml:space="preserve"><value>Рожицы</value></data>
   <data name="Defuse_Lights" xml:space="preserve"><value>Огни</value></data>
   <data name="Defuse_Button" xml:space="preserve"><value>Кнопка</value></data>
-  <data name="Defuse_AboutUs" xml:space="preserve"><value>Про нас</value></data>
   <data name="Defuse_Maze" xml:space="preserve"><value>Лабиринт</value></data>
   <data name="Defuse_Switches" xml:space="preserve"><value>Рычажки</value></data>
   <data name="Defuse_Number" xml:space="preserve"><value>Число</value></data>
   <data name="Defuse_Difference" xml:space="preserve"><value>Отличие</value></data>
   <data name="Defuse_Signal" xml:space="preserve"><value>Сигнал</value></data>
   <data name="Defuse_Words" xml:space="preserve"><value>Слова</value></data>
-  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Договоритесь и оба выберите одного и того же человека</value></data>
   <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Назови цвета проводов сверху вниз и перережь один</value></data>
   <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Читай сверху: нужна первая строка, которая подходит</value></data>
   <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Опиши рожицы и нажми их в правильном порядке</value></data>
@@ -1528,4 +1526,27 @@
   <data name="Defuse_Color3" xml:space="preserve"><value>зелёный</value></data>
   <data name="Defuse_Color4" xml:space="preserve"><value>белый</value></data>
   <data name="Defuse_WordList" xml:space="preserve"><value>Ага|Да|Не-а|Нет|Что?|А?|Подожди|Говори</value></data>
+  <data name="Defuse_OtherTaps" xml:space="preserve"><value>Здесь нажимать нечего: ты читаешь, а нажимает другой</value></data>
+  <data name="Defuse_Memory" xml:space="preserve"><value>Память</value></data>
+  <data name="Defuse_Memory_Bomb" xml:space="preserve"><value>Назови число на экране и нажми то, что скажут. Запоминай место и число, которые нажимаешь: потом пригодится</value></data>
+  <data name="Defuse_Memory_Manual" xml:space="preserve"><value>Число на экране → что нажать</value></data>
+  <data name="Defuse_Memory_Place" xml:space="preserve"><value>{1} кнопку слева</value></data>
+  <data name="Defuse_Memory_Number" xml:space="preserve"><value>кнопку с числом {0}</value></data>
+  <data name="Defuse_Memory_SamePlace" xml:space="preserve"><value>то же место, что в раунде {0}</value></data>
+  <data name="Defuse_Memory_SameNumber" xml:space="preserve"><value>то же число, что в раунде {0}</value></data>
+  <data name="Defuse_Round" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
+  <data name="Defuse_Nth" xml:space="preserve"><value>первую|вторую|третью|четвёртую</value></data>
+  <data name="Defuse_Lock" xml:space="preserve"><value>Замок</value></data>
+  <data name="Defuse_Lock_Bomb" xml:space="preserve"><value>Скажи, какие картинки в каждом столбце, и выбери в каждом нужную</value></data>
+  <data name="Defuse_Lock_Manual" xml:space="preserve"><value>Только один из этих кодов можно собрать из столбцов на другом телефоне. Спрашивай и найди его</value></data>
+  <data name="Defuse_Scales" xml:space="preserve"><value>Весы</value></data>
+  <data name="Defuse_Scales_Bomb" xml:space="preserve"><value>Скажи, что лежит слева и из чего можно выбрать. Обе стороны должны весить одинаково</value></data>
+  <data name="Defuse_Scales_Manual" xml:space="preserve"><value>Это вес фруктов. Посчитай левую сторону и скажи, что положить справа, чтобы стало поровну</value></data>
+  <data name="Defuse_Suspect" xml:space="preserve"><value>Подозреваемый</value></data>
+  <data name="Defuse_Suspect_Bomb" xml:space="preserve"><value>Один из них заложил бомбу. Ответь на вопросы и нажми на него</value></data>
+  <data name="Defuse_Suspect_Manual" xml:space="preserve"><value>Спрашивай и узнай, как выглядит тот, кто заложил бомбу</value></data>
+  <data name="Defuse_HowMany" xml:space="preserve"><value>Сколько лиц {0}?</value></data>
+  <data name="Defuse_AtLeast" xml:space="preserve"><value>{0} или больше</value></data>
+  <data name="Defuse_Fewer" xml:space="preserve"><value>меньше {0}</value></data>
+  <data name="Defuse_Features" xml:space="preserve"><value>с короной|с антеннами|с завитком|с одним глазом|с глазами-крестиками|с тремя глазами|с улыбкой|с высунутым языком|с кривым ртом</value></data>
 </root>

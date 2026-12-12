@@ -7,14 +7,11 @@ public class DefuseTests
     private static readonly Player[] Two = [new("a", "Ani", Lang.En), new("b", "Arman", Lang.En)];
     private static readonly DateTimeOffset Start = new(2026, 12, 13, 20, 0, 0, TimeSpan.Zero);
 
-    private static readonly Card[] Cards = [.. Enumerable.Range(1, 10).Select(i =>
-        new Card($"c{i}", "meyou", 1, [], ImmutableDictionary<Lang, CardText>.Empty.Add(Lang.En, new CardText($"Who {i}?"))))];
-
-    private static DefuseGame Game(int seed, DefuseSettings? settings = null, Card[]? cards = null) => new(Two, cards ?? Cards, settings ?? new(), seed);
+    private static DefuseGame Game(int seed, DefuseSettings? settings = null) => new(Two, settings ?? new(), seed);
 
     private static (string Holder, string Reader) Sides(DefuseGame g)
     {
-        var holder = g.ForPlayer("a", Lang.En, Start).HolderId;
+        var holder = g.ForPlayer("a", Start).HolderId;
         return (holder, holder == "a" ? "b" : "a");
     }
 
@@ -24,14 +21,14 @@ public class DefuseTests
     private static DateTimeOffset Solve(DefuseGame g, int index, DateTimeOffset now)
     {
         var (holder, reader) = Sides(g);
-        DefusePuzzle Bomb() => g.ForPlayer(holder, Lang.En, now).Puzzles[index];
+        DefusePuzzle Bomb() => g.ForPlayer(holder, now).Puzzles[index];
         var bomb = Bomb();
-        var (shown, manual) = (bomb.Shown, g.ForPlayer(reader, Lang.En, now).Puzzles[index].Manual);
+        var (shown, manual) = (bomb.Shown, g.ForPlayer(reader, now).Puzzles[index].Manual);
         void Press(int value) => g.Press(holder, index, value, now);
         switch (bomb.Kind)
         {
             case DefuseKind.Wires:
-                var rule = g.ForPlayer(reader, Lang.En, now).Puzzles[index].Rules.First(r => r.Holds(shown));
+                var rule = g.ForPlayer(reader, now).Puzzles[index].Rules.First(r => r.Holds(shown));
                 Press(rule.WireIn(shown));
                 break;
             case DefuseKind.Faces:
@@ -42,14 +39,10 @@ public class DefuseTests
                 foreach (var light in shown) Press(manual[light]);
                 break;
             case DefuseKind.Button:
-                var clock = (int)Math.Ceiling(g.ForPlayer(holder, Lang.En, now).SecondsLeft);
+                var clock = (int)Math.Ceiling(g.ForPlayer(holder, now).SecondsLeft);
                 var wait = (clock - manual[shown[0]] + 100) % 10;
-                now = now.AddSeconds(wait / g.ForPlayer(holder, Lang.En, now).Speed);
+                now = now.AddSeconds(wait / g.ForPlayer(holder, now).Speed);
                 Press(clock - wait);
-                break;
-            case DefuseKind.AboutUs:
-                Press(1);
-                g.Press(reader, index, 1, now);
                 break;
             case DefuseKind.Maze:
                 foreach (var way in Way(manual, bomb.Place, shown[0])) Press(way);
@@ -69,6 +62,39 @@ public class DefuseTests
                 break;
             case DefuseKind.Words:
                 Press(shown.IndexOf(manual[shown[0]], 1) - 1);
+                break;
+            case DefuseKind.Memory:
+                List<(int Place, int Number)> pressed = [];
+                for (var round = 0; round < DefuseGame.MemoryRounds; round++)
+                {
+                    var now4 = Bomb().Shown;
+                    var buttons = now4[1..];
+                    var told = manual[round * DefuseGame.MemoryButtons + now4[0]];
+                    var place = (MemoryRule)(told / 4) switch
+                    {
+                        MemoryRule.Place => told % 4,
+                        MemoryRule.Number => buttons.IndexOf(told % 4),
+                        MemoryRule.SamePlace => pressed[told % 4].Place,
+                        _ => buttons.IndexOf(pressed[told % 4].Number),
+                    };
+                    pressed.Add((place, buttons[place]));
+                    Press(place);
+                }
+                break;
+            case DefuseKind.Lock:
+                var columns = shown.Chunk(DefuseGame.LockColumns).ToArray();
+                var code = Assert.Single(manual.Chunk(DefuseGame.LockColumns), c => c.Select((picture, i) => columns[i].Contains(picture)).All(x => x));
+                Press(code.Select((picture, i) => Array.IndexOf(columns[i], picture) << 2 * i).Sum());
+                break;
+            case DefuseKind.Scales:
+                var goal = shown.Take(DefuseGame.FruitsLeft).Sum(f => manual[f]);
+                var choices = shown[DefuseGame.FruitsLeft..];
+                Press(Enumerable.Range(1, 31).First(bits => choices.Where((_, i) => (bits & 1 << i) != 0).Sum(f => manual[f]) == goal));
+                break;
+            case DefuseKind.Suspect:
+                Assert.Equal(3, manual.Chunk(4).Select(l => l[0]).Distinct().Count()); // three different questions
+                var looks = manual.Chunk(4).Select(l => shown.Count(f => DefuseGame.HasFeature(f, l[0])) >= l[1] ? l[2] : l[3]).ToArray();
+                Press(shown.IndexOf(Assert.Single(shown, f => looks.All(l => DefuseGame.HasFeature(f, l)))));
                 break;
         }
         return now;
@@ -96,11 +122,12 @@ public class DefuseTests
             for (var bomb = 1; bomb <= 3; bomb++)
             {
                 BeginBomb(g, now);
-                var puzzles = g.ForPlayer("a", Lang.En, now).Puzzles;
+                var puzzles = g.ForPlayer("a", now).Puzzles;
                 Assert.Equal(2 + bomb, puzzles.Select(p => p.Kind).Distinct().Count());
+                Assert.Equal(Math.Min(bomb, 2), puzzles.Count(p => DefuseGame.IsHard(p.Kind)));
                 seen.UnionWith(puzzles.Select(p => p.Kind));
                 for (var i = 0; i < puzzles.Length; i++) now = Solve(g, i, now);
-                var last = g.ForPlayer("a", Lang.En, now).Played[^1];
+                var last = g.ForPlayer("a", now).Played[^1];
                 Assert.True(last.Defused, $"seed {seed}, bomb {bomb}: {string.Join(", ", puzzles.Select(p => p.Kind))}");
                 Assert.Equal(0, last.Mistakes);
             }
@@ -115,12 +142,12 @@ public class DefuseTests
         var g = Game(1);
         BeginBomb(g, Start);
         var (holder, reader) = Sides(g);
-        foreach (var p in g.ForPlayer(holder, Lang.En, Start).Puzzles) { Assert.Empty(p.Manual); Assert.Empty(p.Rules); }
-        foreach (var p in g.ForPlayer(reader, Lang.En, Start).Puzzles) { Assert.Empty(p.Shown); Assert.Equal(0, p.Place); }
+        foreach (var p in g.ForPlayer(holder, Start).Puzzles) { Assert.Empty(p.Manual); Assert.Empty(p.Rules); }
+        foreach (var p in g.ForPlayer(reader, Start).Puzzles) { Assert.Empty(p.Shown); Assert.Equal(0, p.Place); }
 
-        g.TimeUp(Start.AddSeconds(181));
+        g.TimeUp(Start.AddSeconds(211));
         Assert.Equal(DefuseStage.Ready, g.Stage);
-        Assert.False(Assert.Single(g.ForPlayer(holder, Lang.En, Start).Played).Defused);
+        Assert.False(Assert.Single(g.ForPlayer(holder, Start).Played).Defused);
         Assert.Equal(reader, Sides(g).Holder);
     }
 
@@ -131,7 +158,7 @@ public class DefuseTests
         {
             var g = Game(seed, settings);
             BeginBomb(g, Start);
-            var puzzles = g.ForPlayer("a", Lang.En, Start).Puzzles;
+            var puzzles = g.ForPlayer("a", Start).Puzzles;
             if (puzzles.FirstOrDefault(p => p.Kind == kind) is { } found) return (g, puzzles.IndexOf(found));
         }
     }
@@ -141,19 +168,19 @@ public class DefuseTests
     {
         var (g, i) = With(DefuseKind.Number);
         var (holder, _) = Sides(g);
-        DefuseView At(DateTimeOffset now) => g.ForPlayer(holder, Lang.En, now);
+        DefuseView At(DateTimeOffset now) => g.ForPlayer(holder, now);
 
         g.Press(holder, i, 999, Start.AddSeconds(10));
         g.Press(holder, i, 999, Start.AddSeconds(10.1)); // the same slip
         Assert.Equal(1, At(Start.AddSeconds(10)).Mistakes);
-        Assert.Equal(170, At(Start.AddSeconds(10)).SecondsLeft, 3);
-        Assert.Equal(157.5, At(Start.AddSeconds(20)).SecondsLeft, 3); // a quarter faster
+        Assert.Equal(200, At(Start.AddSeconds(10)).SecondsLeft, 3);
+        Assert.Equal(187.5, At(Start.AddSeconds(20)).SecondsLeft, 3); // a quarter faster
 
         g.Press(holder, i, 999, Start.AddSeconds(20));
         Assert.Equal(DefuseStage.Defusing, g.Stage);
         g.Press(holder, i, 999, Start.AddSeconds(22));
         Assert.Equal(DefuseStage.Ready, g.Stage);
-        Assert.Equal(new DefusedBomb(false, 155, 3), At(Start).Played[^1]);
+        Assert.Equal(new DefusedBomb(false, 185, 3), At(Start).Played[^1]);
     }
 
     [Fact]
@@ -168,22 +195,7 @@ public class DefuseTests
         g.Press(holder, 99, 0, Start);
         Solve(g, i, Start);
         g.Press(holder, i, 99, Start.AddSeconds(5)); // solved already
-        Assert.Equal(0, g.ForPlayer(holder, Lang.En, Start).Mistakes);
-    }
-
-    [Fact]
-    public void Disagreeing_about_the_two_is_a_mistake_and_brings_another_question()
-    {
-        var (g, i) = With(DefuseKind.AboutUs);
-        var before = g.ForPlayer("a", Lang.En, Start).Puzzles[i].Question;
-        g.Press("a", i, 0, Start);
-        Assert.Equal("a", Assert.Single(g.ForPlayer("b", Lang.En, Start).Puzzles[i].PickedIds));
-        g.Press("b", i, 1, Start);
-        var after = g.ForPlayer("b", Lang.En, Start);
-        Assert.Equal(1, after.Mistakes);
-        Assert.NotEqual(before, after.Puzzles[i].Question);
-        Assert.Empty(after.Puzzles[i].PickedIds);
-        Assert.Equal(2, g.PlayedCardIds.Count());
+        Assert.Equal(0, g.ForPlayer(holder, Start).Mistakes);
     }
 
     [Fact]
@@ -191,20 +203,22 @@ public class DefuseTests
     {
         var (g, i) = With(DefuseKind.Button);
         var (holder, reader) = Sides(g);
-        var digit = g.ForPlayer(reader, Lang.En, Start).Puzzles[i].Manual[g.ForPlayer(holder, Lang.En, Start).Puzzles[i].Shown[0]];
-        g.Press(holder, i, 50 + digit, Start); // the clock shows 180
-        Assert.Equal(1, g.ForPlayer(holder, Lang.En, Start).Mistakes);
+        var digit = g.ForPlayer(reader, Start).Puzzles[i].Manual[g.ForPlayer(holder, Start).Puzzles[i].Shown[0]];
+        g.Press(holder, i, 50 + digit, Start); // the clock shows 210
+        Assert.Equal(1, g.ForPlayer(holder, Start).Mistakes);
     }
 
     [Fact]
-    public void Needs_two_players_and_leaves_the_question_out_without_cards()
+    public void Scales_need_the_same_weight_on_both_sides()
     {
-        Assert.Throws<DefuseRuleException>(() => new DefuseGame([Two[0]], Cards, new(), 1));
-        for (var seed = 0; seed < 30; seed++)
-        {
-            var g = Game(seed, cards: []);
-            BeginBomb(g, Start);
-            Assert.DoesNotContain(g.ForPlayer("a", Lang.En, Start).Puzzles, p => p.Kind == DefuseKind.AboutUs);
-        }
+        var (g, i) = With(DefuseKind.Scales);
+        var (holder, _) = Sides(g);
+        g.Press(holder, i, 0, Start); // nothing on the right
+        Assert.Equal(1, g.ForPlayer(holder, Start).Mistakes);
+        Solve(g, i, Start.AddSeconds(5));
+        Assert.True(g.ForPlayer(holder, Start).Puzzles[i].Solved);
     }
+
+    [Fact]
+    public void Needs_two_players() => Assert.Throws<DefuseRuleException>(() => new DefuseGame([Two[0]], new(), 1));
 }

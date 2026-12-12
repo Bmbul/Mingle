@@ -460,8 +460,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             {
                 try
                 {
-                    defuse = new DefuseGame(members.Select(m => m.ToPlayer()), decks.Where(d => d.Style == DeckStyle.MeYou).SelectMany(d => d.Cards),
-                        defuseSettings, seed, fresh);
+                    defuse = new DefuseGame(members.Select(m => m.ToPlayer()), defuseSettings, seed);
                 }
                 catch (DefuseRuleException ex)
                 {
@@ -1013,7 +1012,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var sabotageView = Stage is RoomStage.Playing or RoomStage.Ended ? sabotage?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var tunnelView = Stage is RoomStage.Playing or RoomStage.Ended ? tunnels?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         var pieceView = Stage is RoomStage.Playing or RoomStage.Ended ? pieces?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
-        var defuseView = Stage is RoomStage.Playing or RoomStage.Ended ? defuse?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
+        var defuseView = Stage is RoomStage.Playing or RoomStage.Ended ? defuse?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         var spyView = Stage is RoomStage.Playing or RoomStage.Ended ? spy?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var mafiaView = Stage is RoomStage.Playing or RoomStage.Ended ? mafia?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,

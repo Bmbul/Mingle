@@ -1464,14 +1464,12 @@
   <data name="Defuse_Faces" xml:space="preserve"><value>Դեմքեր</value></data>
   <data name="Defuse_Lights" xml:space="preserve"><value>Լույսեր</value></data>
   <data name="Defuse_Button" xml:space="preserve"><value>Կոճակ</value></data>
-  <data name="Defuse_AboutUs" xml:space="preserve"><value>Մեր մասին</value></data>
   <data name="Defuse_Maze" xml:space="preserve"><value>Լաբիրինթոս</value></data>
   <data name="Defuse_Switches" xml:space="preserve"><value>Անջատիչներ</value></data>
   <data name="Defuse_Number" xml:space="preserve"><value>Թիվ</value></data>
   <data name="Defuse_Difference" xml:space="preserve"><value>Տարբերություն</value></data>
   <data name="Defuse_Signal" xml:space="preserve"><value>Ազդանշան</value></data>
   <data name="Defuse_Words" xml:space="preserve"><value>Բառեր</value></data>
-  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Պայմանավորվեք ու երկուսդ էլ նույն մարդուն ընտրեք</value></data>
   <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Ասա լարերի գույները վերևից ներքև ու կտրիր մեկը</value></data>
   <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Կարդա վերևից ներքև․ պետք է առաջին տողը, որը ճիշտ է</value></data>
   <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Նկարագրիր դեմքերը ու սեղմիր ճիշտ հերթով</value></data>
@@ -1517,4 +1515,27 @@
   <data name="Defuse_Color3" xml:space="preserve"><value>կանաչ</value></data>
   <data name="Defuse_Color4" xml:space="preserve"><value>սպիտակ</value></data>
   <data name="Defuse_WordList" xml:space="preserve"><value>Հա|Այո|Չէ|Ոչ|Ի՞նչ|Հը՞|Սպասի|Ասա</value></data>
+  <data name="Defuse_OtherTaps" xml:space="preserve"><value>Այստեղ սեղմելու բան չկա․ դու կարդում ես, մյուսը՝ սեղմում</value></data>
+  <data name="Defuse_Memory" xml:space="preserve"><value>Հիշողություն</value></data>
+  <data name="Defuse_Memory_Bomb" xml:space="preserve"><value>Ասա էկրանի թիվը ու սեղմիր այն, ինչ կասեն։ Հիշիր, թե ամեն անգամ ո՛ր տեղն ու ո՛ր թիվը սեղմեցիր, հետո պետք կգա</value></data>
+  <data name="Defuse_Memory_Manual" xml:space="preserve"><value>Ի՞նչ թիվ է էկրանին → ի՞նչ սեղմել</value></data>
+  <data name="Defuse_Memory_Place" xml:space="preserve"><value>ձախից {1} կոճակը</value></data>
+  <data name="Defuse_Memory_Number" xml:space="preserve"><value>այն կոճակը, որի վրա գրված է {0}</value></data>
+  <data name="Defuse_Memory_SamePlace" xml:space="preserve"><value>նույն տեղը, ինչ {1} փուլում</value></data>
+  <data name="Defuse_Memory_SameNumber" xml:space="preserve"><value>նույն թիվը, ինչ {1} փուլում</value></data>
+  <data name="Defuse_Round" xml:space="preserve"><value>Փուլ {0}/{1}</value></data>
+  <data name="Defuse_Nth" xml:space="preserve"><value>առաջին|երկրորդ|երրորդ|չորրորդ</value></data>
+  <data name="Defuse_Lock" xml:space="preserve"><value>Կողպեք</value></data>
+  <data name="Defuse_Lock_Bomb" xml:space="preserve"><value>Ասա, թե ամեն սյունակում ինչ նկարներ կան, ու ամեն մեկից ընտրիր ճիշտը</value></data>
+  <data name="Defuse_Lock_Manual" xml:space="preserve"><value>Սրանցից միայն մի կոդը կարելի է հավաքել մյուսի սյունակներից։ Հարցրու ու գտիր այն</value></data>
+  <data name="Defuse_Scales" xml:space="preserve"><value>Կշեռք</value></data>
+  <data name="Defuse_Scales_Bomb" xml:space="preserve"><value>Ասա, թե ձախ կողմում ինչ կա ու ինչից կարող ես ընտրել։ Երկու կողմը պետք է նույն քաշն ունենա</value></data>
+  <data name="Defuse_Scales_Manual" xml:space="preserve"><value>Սա մրգերի քաշն է։ Հաշվիր ձախ կողմը ու ասա, թե աջում ինչ դնել, որ հավասար լինեն</value></data>
+  <data name="Defuse_Suspect" xml:space="preserve"><value>Կասկածյալ</value></data>
+  <data name="Defuse_Suspect_Bomb" xml:space="preserve"><value>Սրանցից մեկն է դրել ռումբը։ Պատասխանիր հարցերին, հետո սեղմիր նրա վրա</value></data>
+  <data name="Defuse_Suspect_Manual" xml:space="preserve"><value>Հարցրու ու իմացիր, թե ինչ տեսք ունի ռումբը դնողը</value></data>
+  <data name="Defuse_HowMany" xml:space="preserve"><value>Քանի՞ դեմք կա {0}</value></data>
+  <data name="Defuse_AtLeast" xml:space="preserve"><value>{0} կամ ավելի</value></data>
+  <data name="Defuse_Fewer" xml:space="preserve"><value>{0}-ից քիչ</value></data>
+  <data name="Defuse_Features" xml:space="preserve"><value>թագով|անտենաներով|գանգուր մազով|մի աչքով|խաչ աչքերով|երեք աչքով|ժպիտով|լեզուն հանած|ծուռումուռ բերանով</value></data>
 </root>

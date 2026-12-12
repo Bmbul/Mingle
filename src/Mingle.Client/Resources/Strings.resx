@@ -1464,14 +1464,12 @@
   <data name="Defuse_Faces" xml:space="preserve"><value>Faces</value></data>
   <data name="Defuse_Lights" xml:space="preserve"><value>Lights</value></data>
   <data name="Defuse_Button" xml:space="preserve"><value>The button</value></data>
-  <data name="Defuse_AboutUs" xml:space="preserve"><value>About us</value></data>
   <data name="Defuse_Maze" xml:space="preserve"><value>Maze</value></data>
   <data name="Defuse_Switches" xml:space="preserve"><value>Switches</value></data>
   <data name="Defuse_Number" xml:space="preserve"><value>Number</value></data>
   <data name="Defuse_Difference" xml:space="preserve"><value>Difference</value></data>
   <data name="Defuse_Signal" xml:space="preserve"><value>Signal</value></data>
   <data name="Defuse_Words" xml:space="preserve"><value>Words</value></data>
-  <data name="Defuse_AboutUs_Both" xml:space="preserve"><value>Talk it over, then both pick the same person</value></data>
   <data name="Defuse_Wires_Bomb" xml:space="preserve"><value>Say the wires' colours from top to bottom, then cut one</value></data>
   <data name="Defuse_Wires_Manual" xml:space="preserve"><value>Read from the top: use the first line that is true</value></data>
   <data name="Defuse_Faces_Bomb" xml:space="preserve"><value>Describe the faces and tap them in the right order</value></data>
@@ -1517,4 +1515,27 @@
   <data name="Defuse_Color3" xml:space="preserve"><value>green</value></data>
   <data name="Defuse_Color4" xml:space="preserve"><value>white</value></data>
   <data name="Defuse_WordList" xml:space="preserve"><value>Yeah|Yes|Nope|No|What?|Huh?|Wait|Say it</value></data>
+  <data name="Defuse_OtherTaps" xml:space="preserve"><value>Nothing to tap here: you read, the other one taps</value></data>
+  <data name="Defuse_Memory" xml:space="preserve"><value>Memory</value></data>
+  <data name="Defuse_Memory_Bomb" xml:space="preserve"><value>Say the number on the screen and press what you are told. Remember the place and the number you press each time: you will need them</value></data>
+  <data name="Defuse_Memory_Manual" xml:space="preserve"><value>The number on the screen → what to press</value></data>
+  <data name="Defuse_Memory_Place" xml:space="preserve"><value>the {1} button from the left</value></data>
+  <data name="Defuse_Memory_Number" xml:space="preserve"><value>the button that says {0}</value></data>
+  <data name="Defuse_Memory_SamePlace" xml:space="preserve"><value>the same place as in round {0}</value></data>
+  <data name="Defuse_Memory_SameNumber" xml:space="preserve"><value>the same number as in round {0}</value></data>
+  <data name="Defuse_Round" xml:space="preserve"><value>Round {0}/{1}</value></data>
+  <data name="Defuse_Nth" xml:space="preserve"><value>first|second|third|fourth</value></data>
+  <data name="Defuse_Lock" xml:space="preserve"><value>Lock</value></data>
+  <data name="Defuse_Lock_Bomb" xml:space="preserve"><value>Say which pictures each column has, then pick the right one in every column</value></data>
+  <data name="Defuse_Lock_Manual" xml:space="preserve"><value>Only one of these codes can be made from the columns on the other phone. Ask and find it</value></data>
+  <data name="Defuse_Scales" xml:space="preserve"><value>Scales</value></data>
+  <data name="Defuse_Scales_Bomb" xml:space="preserve"><value>Say what is on the left and what you can choose from. Both sides must weigh the same</value></data>
+  <data name="Defuse_Scales_Manual" xml:space="preserve"><value>This is what each fruit weighs. Add up the left side and say what to put on the right to match it</value></data>
+  <data name="Defuse_Suspect" xml:space="preserve"><value>Suspect</value></data>
+  <data name="Defuse_Suspect_Bomb" xml:space="preserve"><value>One of them planted the bomb. Answer the questions, then tap that one</value></data>
+  <data name="Defuse_Suspect_Manual" xml:space="preserve"><value>Ask, and find out what the one who planted the bomb looks like</value></data>
+  <data name="Defuse_HowMany" xml:space="preserve"><value>How many faces are there {0}?</value></data>
+  <data name="Defuse_AtLeast" xml:space="preserve"><value>{0} or more</value></data>
+  <data name="Defuse_Fewer" xml:space="preserve"><value>fewer than {0}</value></data>
+  <data name="Defuse_Features" xml:space="preserve"><value>with a crown|with antennae|with a curl|with one eye|with crosses for eyes|with three eyes|with a smile|with its tongue out|with a zigzag mouth</value></data>
 </root>
