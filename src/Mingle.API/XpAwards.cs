@@ -36,8 +36,9 @@ public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvide
             var xp = rules.Roll(rules.Finish, Random.Shared) + forWin + first;
             gains[account] = new(xp, row.Total + xp, forWin, first);
         }
+        var now = clock.GetUtcNow(); // the same for everyone in the game
         await store.AddAsync(gains.Where(g => g.Value.Xp > 0)
-            .Select(g => new GameFinish { AccountId = g.Key, Game = game, Online = online, Xp = g.Value.Xp, At = clock.GetUtcNow() }), ct);
+            .Select(g => new GameFinish { AccountId = g.Key, Game = game, Online = online, Xp = g.Value.Xp, At = now }), ct);
         return gains;
     }
 }

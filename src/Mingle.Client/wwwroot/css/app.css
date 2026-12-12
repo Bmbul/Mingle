@@ -1749,3 +1749,10 @@ button.spy-place { cursor: pointer; }
 @keyframes defuse-low { from { opacity: 1; } to { opacity: 0.55; } }
 @keyframes defuse-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .defuse.wrong .defuse-case, .defuse-clock.low > span:first-child { animation: none; } }
+
+/* Admin: how often each game is finished. */
+.admin-games { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; max-width: 680px; }
+.admin-games li { display: flex; flex-direction: column; gap: 4px; }
+.admin-games-name { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+.admin-games-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
+.admin-games-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }

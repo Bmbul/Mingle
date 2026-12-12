@@ -1,0 +1,70 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* How often each game is finished, the most played first, so it is clear what to lock, improve or hide. *@
+<section class="admin-deck">
+    <h2 class="h2">Games people finish</h2>
+    <p class="muted small">Only signed-in players count. Not counted: games stopped early, one-phone games played offline, and one-phone games past a player's daily XP limit. An online game counts once, however many played.</p>
+    <div class="admin-tabs" role="group" aria-label="Period">
+        @foreach (var (length, label) in Periods)
+        {
+            <button class="chip small-chip @(days == length ? "on" : "")" aria-pressed="@(days == length ? "true" : "false")" @onclick="() => Load(length)">@label</button>
+        }
+    </div>
+    @if (error is not null)
+    {
+        <p class="error-inline" role="alert">@error</p>
+    }
+    else if (counts is null)
+    {
+        <p class="muted" role="status">Loading…</p>
+    }
+    else
+    {
+        var most = counts.Count == 0 ? 1 : counts.Max(Total);
+        var unplayed = GameCatalog.All.Where(g => counts.All(c => c.Game != g.Id)).ToList();
+        @if (counts.Count == 0)
+        {
+            <p class="muted">Nobody finished a game in this time.</p>
+        }
+        <ul class="admin-games">
+            @foreach (var game in counts.OrderByDescending(Total).ThenByDescending(c => c.Last))
+            {
+                var info = GameCatalog.Find(game.Game);
+                <li @key="game.Game">
+                    <span class="admin-games-name"><span>@(info?.EnglishName ?? game.Game)</span><b>@Total(game)</b></span>
+                    <span class="admin-games-bar" aria-hidden="true"><i style="width:@(100 * Total(game) / most)%"></i></span>
+                    <span class="muted small">@game.Online online · @game.Phone on one phone · @game.Players @(game.Players == 1 ? "player" : "players") · last @game.Last.ToLocalTime().ToString("d MMM", System.Globalization.CultureInfo.InvariantCulture)</span>
+                </li>
+            }
+        </ul>
+        @if (counts.Count > 0 && unplayed.Count > 0)
+        {
+            <h3 class="h2">Nobody finished these</h3>
+            <p class="muted">@string.Join(", ", unplayed.Select(g => g.EnglishName))</p>
+        }
+    }
+</section>
+
+@code {
+    private static readonly (int Days, string Label)[] Periods = [(7, "7 days"), (30, "30 days"), (0, "All time")];
+
+    private List<AdminGameCount>? counts;
+    private int days = 30;
+    private string? error;
+
+    private static int Total(AdminGameCount game) => game.Online + game.Phone;
+
+    protected override Task OnInitializedAsync() => Load(days);
+
+    private async Task Load(int period)
+    {
+        (days, counts, error) = (period, null, null);
+        try
+        {
+            var loaded = await Api.GamesAsync(period);
+            if (days == period) counts = loaded; // another period may have been picked meanwhile
+        }
+        catch (AdminApiException ex) { if (days == period) error = ex.Message; }
+    }
+}

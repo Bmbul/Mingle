@@ -47,6 +47,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         public Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default) =>
             Task.FromResult(Finishes.Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
                 .ToDictionary(g => g.Key, g => new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since), g.Count(f => f.At >= since && !f.Online))));
+        public Task<List<GameCount>> CountsAsync(DateTimeOffset since, CancellationToken ct = default) => Task.FromResult(new List<GameCount>());
         public Task AddAsync(IEnumerable<Mingle.DAL.Entities.GameFinish> finishes, CancellationToken ct = default)
         {
             foreach (var f in finishes) Finishes.Add(f);

@@ -102,6 +102,10 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     public async Task<List<AdminSharedDeck>> SharedAsync() =>
         await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/shared")), Json.ListAdminSharedDeck);
 
+    /// <summary>How often each game was finished in the last days; 0 for all time.</summary>
+    public async Task<List<AdminGameCount>> GamesAsync(int days) =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, $"api/admin/games?days={days}")), Json.ListAdminGameCount);
+
     /// <summary>Hides a shared deck from everyone, or says it is fine; its reports are cleared either way.</summary>
     public async Task SetHiddenAsync(string id, bool hidden) =>
         await SendAsync(new(HttpMethod.Put, $"api/admin/shared/{id}/hidden?value={(hidden ? "true" : "false")}"));

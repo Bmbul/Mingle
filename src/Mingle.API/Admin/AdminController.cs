@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text;
@@ -98,6 +99,12 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
         if (!await store.SetTagAsync(id, new CardTag(DeckChecks.TagValue(tag), body.Note), ct)) return NotFound();
         return NoContent();
     }
+
+    /// <summary>How often each game was finished in the last <paramref name="days"/> days, or ever with 0.</summary>
+    [HttpGet("games")]
+    public async Task<List<AdminGameCount>> Games([FromQuery, Range(0, 3650)] int days, [FromServices] IXpStore xp, [FromServices] TimeProvider clock, CancellationToken ct) =>
+        [.. (await xp.CountsAsync(days == 0 ? DateTimeOffset.UnixEpoch : clock.GetUtcNow().AddDays(-days), ct))
+            .Select(g => new AdminGameCount(g.Game, g.Online, g.Phone, g.Players, g.Last))];
 
     /// <summary>The decks players shared, reported ones first.</summary>
     [HttpGet("shared")]

@@ -48,9 +48,6 @@
 </section>
 
 @code {
-    // Game names in English whatever language the app is in, like the rest of the panel.
-    private static readonly System.Resources.ResourceManager English = new(typeof(Mingle.Client.Resources.Strings));
-
     private List<AdminDeckSummary>? decks;
     // Only what is not open.
     private readonly Dictionary<string, ItemAccess> games = [], deckAccess = [];
@@ -63,7 +60,7 @@
     private IEnumerable<(string Title, Dictionary<string, ItemAccess> Access, List<Row> Rows)> Sections() =>
         decks!.GroupBy(d => d.Game)
             .Select(g => ($"Decks: {g.Key}", deckAccess, g.Select(d => new Row(d.Id, d.Names.GetValueOrDefault("en") ?? d.Names.Values.FirstOrDefault() ?? d.Id)).ToList()))
-            .Prepend(("Games", games, GameCatalog.All.Select(g => new Row(g.Id, English.GetString(g.NameKey, System.Globalization.CultureInfo.InvariantCulture) ?? g.Id)).ToList()));
+            .Prepend(("Games", games, GameCatalog.All.Select(g => new Row(g.Id, g.EnglishName)).ToList()));
 
     protected override async Task OnInitializedAsync()
     {

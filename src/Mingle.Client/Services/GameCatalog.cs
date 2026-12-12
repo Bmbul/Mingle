@@ -11,6 +11,11 @@ public sealed record GameInfo(string Id, string NameKey, string Icon, string Col
     /// <summary>Text key of the one-line description on the tile.</summary>
     public string LineKey => $"Tile_{Id}";
 
+    private static readonly System.Resources.ResourceManager English = new(typeof(Mingle.Client.Resources.Strings));
+
+    /// <summary>For the admin panel, which is in English whatever language the app is in.</summary>
+    public string EnglishName => English.GetString(NameKey, System.Globalization.CultureInfo.InvariantCulture) ?? Id;
+
     /// <summary>The description for a couple or a group: a few games read differently for two.</summary>
     public string LineFor(bool couple) => couple && GameCatalog.CoupleLines.Contains(Id) ? $"Tile_{Id}_couple" : LineKey;
 }

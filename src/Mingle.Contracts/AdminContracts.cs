@@ -118,6 +118,9 @@ public sealed record AdminCardTag(string? Tag, string? Note);
 /// <summary>A deck a player shared with everyone, and how many players reported it.</summary>
 public sealed record AdminSharedDeck(string Id, Dictionary<string, string> Names, string Game, int Cards, string Owner, int Gets, int Reports, bool Hidden);
 
+/// <summary>How often a game was finished: in online rooms, on one phone, by how many accounts, and when last.</summary>
+public sealed record AdminGameCount(string Game, int Online, int Phone, int Players, DateTimeOffset Last);
+
 public sealed record AdminPublished(string Id);
 
 /// <summary>The AI review of a deck, card by card in the deck's order.</summary>
@@ -135,5 +138,6 @@ public sealed class AdminReviewResult
 [JsonSerializable(typeof(List<AdminDeckSummary>))]
 [JsonSerializable(typeof(AdminCardTag))]
 [JsonSerializable(typeof(List<AdminSharedDeck>))]
+[JsonSerializable(typeof(List<AdminGameCount>))]
 [JsonSerializable(typeof(GameConfig))]
 public sealed partial class AdminJsonContext : JsonSerializerContext;

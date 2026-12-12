@@ -29,6 +29,26 @@ public class CardPlayStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task An_online_game_counts_once_for_all_its_players_and_each_phone_game_by_itself()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var (ani, arman) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"));
+        var now = new DateTimeOffset(2026, 12, 13, 20, 0, 0, TimeSpan.Zero);
+        var store = new XpStore(db);
+        await store.AddAsync([
+            new() { AccountId = ani, Game = "spy", Online = true, Xp = 47, At = now },
+            new() { AccountId = arman, Game = "spy", Online = true, Xp = 50, At = now },
+            new() { AccountId = ani, Game = "spy", Xp = 50, At = now },
+            new() { AccountId = arman, Game = "spy", Xp = 50, At = now },
+            new() { AccountId = ani, Game = "spy", Online = true, Xp = 50, At = now.AddDays(-10) },
+            new() { AccountId = ani, Game = "mafia", Online = true, Xp = 50, At = now.AddDays(-10) }]);
+
+        Assert.Equal([new("spy", 1, 2, 2, now)], await store.CountsAsync(now.AddDays(-7)));
+        Assert.Equal([new("mafia", 1, 0, 1, now.AddDays(-10)), new("spy", 2, 2, 2, now)],
+            (await store.CountsAsync(DateTimeOffset.UnixEpoch)).OrderBy(g => g.Game));
+    }
+
+    [Fact]
     public async Task Played_cards_count_the_players_who_saw_them_and_start_over_forgets_them()
     {
         await using var db = await postgres.NewDatabaseAsync();
