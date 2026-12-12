@@ -12,8 +12,21 @@ namespace Mingle.Client.Services;
 /// This device's connection to an online room. Seats are saved in the browser, so a reload or a
 /// dropped connection puts the player straight back in their seat.
 /// </summary>
-public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDisposable
+public sealed class RoomClient : IAsyncDisposable
 {
+    private readonly NavigationManager nav;
+    private readonly IJSRuntime js;
+
+    public RoomClient(NavigationManager nav, IJSRuntime js, AccountService accounts)
+    {
+        (this.nav, this.js) = (nav, js);
+        accounts.Changed += () => accountChanged = true;
+    }
+
+    /// <summary>The server knows a connection by who was signed in when it opened, so after signing in or out
+    /// the next call opens a new one.</summary>
+    private bool accountChanged;
+
     private sealed record Seat(string PlayerId, string Token)
     {
         public override string ToString() => $"{PlayerId}|{Token}";
@@ -56,6 +69,7 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public async Task<bool> RejoinSaved(string code)
     {
         code = code.ToUpperInvariant();
+        if (accountChanged) await Hub(); // forgets the old connection's room, so the seat is taken back below
         if (View?.Code == code) return true;
 
         var saved = await js.InvokeAsync<string?>("mingle.get", SeatKey(code));
@@ -227,6 +241,16 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
 
     private async Task<HubConnection> Hub()
     {
+        if (accountChanged)
+        {
+            accountChanged = false;
+            if (hub is { } old)
+            {
+                hub = null;
+                views.Clear();
+                await old.DisposeAsync();
+            }
+        }
         if (hub is not null)
         {
             if (hub.State == HubConnectionState.Disconnected) await hub.StartAsync();
