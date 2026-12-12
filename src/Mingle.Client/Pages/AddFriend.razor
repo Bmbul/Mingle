@@ -30,7 +30,7 @@
     }
     else
     {
-        <span class="avatar add-friend-avatar" aria-hidden="true">@(owner.Name.Length > 0 ? owner.Name[..1].ToUpperInvariant() : "?")</span>
+        <span class="avatar add-friend-avatar" style="--face:@TeamColors.ForName(owner.Username)" aria-hidden="true">@(owner.Name.Length > 0 ? owner.Name[..1].ToUpperInvariant() : "?")</span>
         <p class="h2 center">@T["AddFriend_Ask", owner.Name]</p>
         <p class="muted center">@@@owner.Username</p>
         <button class="btn" disabled="@busy" @onclick="Add">@T["Friends_Add"]</button>

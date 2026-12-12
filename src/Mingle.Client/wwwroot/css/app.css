@@ -1445,16 +1445,15 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .invite-scroll::-webkit-scrollbar { display: none; }
 .invite-friend { flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; background: none; border: none; color: #06212C; font: inherit; cursor: pointer; scroll-snap-align: start; }
 .invite-friend:disabled { cursor: default; opacity: 1; }
-.invite-friend .avatar { width: 54px; height: 54px; border-radius: 27px; font-size: 21px; font-weight: 800; background: #06212C; color: #fff; transition: transform 0.15s; }
+.invite-friend .avatar { width: 54px; height: 54px; border-radius: 27px; font-size: 21px; font-weight: 800; background: var(--face); border: 3px solid #06212C; color: #14110F; transition: transform 0.15s; }
 .invite-friend:active .avatar { transform: scale(0.92); }
-.invite-friend.sent .avatar { background: #3DDC97; color: #06212C; }
 .invite-name { max-width: 64px; font-size: 12px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .room-code-card a { color: inherit; font-weight: 800; }
 /* My friend QR code: dark on white, so every phone camera reads it. */
 .qr-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; border-radius: 22px; background: #4CC9F0; color: #06212C; }
 .qr { align-self: center; width: min(240px, 70vw); padding: 10px; border-radius: 16px; background: #fff; line-height: 0; }
 .qr svg { width: 100%; height: auto; display: block; }
-.add-friend-avatar { align-self: center; width: 84px; height: 84px; border-radius: 42px; font-size: 34px; font-weight: 800; }
+.add-friend-avatar { align-self: center; background: var(--face); color: #14110F; width: 84px; height: 84px; border-radius: 42px; font-size: 34px; font-weight: 800; }
 /* Fact topics: tap the topic to pick another; the choices open right under it. */
 .topic-pick { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; border: 1px dashed var(--line, rgba(255,255,255,.25)); background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; text-align: start; }
 .topic-menu { margin: 2px 0 4px; }
@@ -1475,16 +1474,13 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
     background: color-mix(in srgb, var(--you) 18%, transparent); color: color-mix(in srgb, var(--you) 55%, var(--text)); }
 .you-tag.more { background: none; color: var(--muted); }
 .you-ready { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--muted); }
-.you-friends { display: flex; align-items: center; gap: 10px; min-height: 56px; margin: 0 -16px; padding: 0 16px;
+.you-friends { display: flex; flex-direction: column; margin: 0 -16px; padding: 0 16px;
     border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .you-friends:hover { color: var(--text); }
-.you-faces { display: flex; }
-.you-faces .friend-initial { width: 28px; height: 28px; font-size: 13px; margin-left: -8px; border: 2px solid var(--surface); }
-.you-faces .friend-initial:first-child { margin-left: 0; }
+.you-friends-head { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.you-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 2px 0 10px; }
 .you-count { color: var(--muted); font-size: 14px; font-weight: 700; }
 .you-badge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: var(--accent); color: var(--on-accent); }
-.friend-initial[style] { background: var(--face); border-color: var(--face); color: #14110F; }
-.you-faces .friend-initial[style] { border-color: var(--surface); }
 .decks-head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .decks-head .label { margin: 0 auto 0 0; }
 .decks-new { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; flex: none; }

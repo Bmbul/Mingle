@@ -70,24 +70,32 @@
             </a>
 
             <a class="you-friends" href="friends">
-                <span class="row-title">@T["Friends_Title"]</span>
+                <span class="you-friends-head">
+                    <span class="row-title">@T["Friends_Title"]</span>
+                    @if (friends is { Friends.Count: > 0 } all)
+                    {
+                        <span class="you-count">@all.Friends.Count</span>
+                    }
+                    <span class="grow"></span>
+                    @if (friends is { Incoming.Count: > 0 } r)
+                    {
+                        <span class="you-badge" aria-hidden="true">@r.Incoming.Count</span>
+                        <span class="visually-hidden">@T["Friends_Waiting", r.Incoming.Count]</span>
+                    }
+                    <Icon Name="forward" Size="20" />
+                </span>
                 @if (friends is { Friends.Count: > 0 } f)
                 {
                     <span class="you-faces" aria-hidden="true">
-                        @foreach (var friend in f.Friends.Take(4))
+                        @foreach (var friend in f.Friends.Take(5))
                         {
-                            <span class="friend-initial" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
+                            <span class="face">
+                                <span class="face-pic" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
+                                <span class="face-name">@friend.Name</span>
+                            </span>
                         }
                     </span>
-                    <span class="you-count">@f.Friends.Count</span>
                 }
-                <span class="grow"></span>
-                @if (friends is { Incoming.Count: > 0 } r)
-                {
-                    <span class="you-badge" aria-hidden="true">@r.Incoming.Count</span>
-                    <span class="visually-hidden">@T["Friends_Waiting", r.Incoming.Count]</span>
-                }
-                <Icon Name="forward" Size="20" />
             </a>
         </section>
 

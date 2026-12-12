@@ -59,7 +59,7 @@ else if (room.Stage == RoomStage.Lobby)
                             <button type="button" role="listitem" class="invite-friend @(sent ? "sent" : "")" disabled="@sent"
                                     aria-label="@(sent ? $"{f.Name}, {T["Friends_Sent"]}" : $"{T["Friends_Send"]}: {f.Name}")"
                                     @onclick="() => Invite(room.Code, friend.Id)">
-                                <span class="avatar">@(sent ? "✓" : f.Name[..1].ToUpperInvariant())</span>
+                                <span class="avatar" style="--face:@TeamColors.ForName(f.Username)">@(sent ? "✓" : f.Name[..1].ToUpperInvariant())</span>
                                 <span class="invite-name">@f.Name</span>
                             </button>
                         }
