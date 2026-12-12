@@ -13,6 +13,18 @@ public sealed class CardFreshness(IReadOnlyDictionary<string, CardSeen> seen)
 
     public int Count => seen.Count;
 
+    /// <summary>This history and the cards a room has <paramref name="shown"/>, which its guests saw too.</summary>
+    public CardFreshness With(IReadOnlyDictionary<string, DateTimeOffset> shown, int guests)
+    {
+        var all = new Dictionary<string, CardSeen>(seen);
+        foreach (var (id, at) in shown)
+        {
+            var known = all.GetValueOrDefault(id);
+            all[id] = new CardSeen(known.By + guests, known.Last > at ? known.Last : at);
+        }
+        return new CardFreshness(all);
+    }
+
     /// <summary>Smaller is fresher.</summary>
     public (int By, long Last) Rank(Card card) => Rank(card.Id);
 

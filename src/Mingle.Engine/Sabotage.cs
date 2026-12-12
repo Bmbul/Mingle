@@ -6,7 +6,7 @@ public enum SabotageStage { Teams, Answering, Result, Shop, Ended }
 
 /// <summary>
 /// What a team can buy for the next round: half the time, the screen upside down, answers that keep swapping,
-/// answers that show up one by one, stealing their coins if they get it right, or a shield against all of it.
+/// only one answer clear at a time, stealing their coins if they get it right, or a shield against all of it.
 /// </summary>
 public enum Sabotage { HalfTime, Flip, Shuffle, Fog, Steal, Shield }
 

@@ -100,7 +100,7 @@ public class PieceTests
         Assert.Equal(PieceStage.Talking, game.Stage);
         Assert.Equal([0], View(game).AnsweredTeams.ToArray());
 
-        game.Answer(boards[1].CaptainId, Correct(4, 4, 7, 1, 1), Now.AddSeconds(45));
+        game.Answer(boards[1].CaptainId, Correct(4, 4, 7, 1, 1), Now.AddSeconds(PieceGame.RoundSeconds / 2));
         var view = View(game);
         Assert.Equal(PieceStage.Result, view.Stage);
         Assert.Equal([150, 125], view.Boards.Select(b => b.Gain).ToArray());

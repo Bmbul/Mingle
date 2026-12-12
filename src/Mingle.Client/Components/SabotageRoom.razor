@@ -5,7 +5,7 @@
 
 @* «Սաբոտաժ» in an online room: teams answer their own quiz question each round; right answers earn coins, and
    between rounds coins buy sabotages against the others (half the time, the screen upside down, swapping answers,
-   answers one by one, stealing the reward) or a shield. Coins are the score. *@
+   one answer clear at a time, stealing the reward) or a shield. Coins are the score. *@
 @{
     var view = Game;
     var host = Room.YouAreHost;
@@ -65,7 +65,7 @@ else
                     @foreach (var i in Order(view))
                     {
                         var option = i;
-                        var hidden = Has(view, Sabotage.Fog) && FogHides(Order(view).IndexOf(i));
+                        var hidden = Has(view, Sabotage.Fog) && FogHides(view, i);
                         var who = ask.Votes.Where(v => v.Option == option).Select(v => NameOf(v.PlayerId)).ToList();
                         <button type="button" class="map-option @(view.MyPick == option ? "on" : "") @(hidden ? "sab-fog" : "")" disabled="@(hidden || SecondsLeft == 0)"
                                 aria-pressed="@(view.MyPick == option ? "true" : "false")" @onclick="() => Rooms.AnswerSabotage(option)">
@@ -195,7 +195,9 @@ else
 
     private bool confirmEnd;
     private string? step;
-    private DateTime startedAt;
+    /// <summary>Milliseconds into this round: what the fog and the shuffle go by.</summary>
+    private int elapsed;
+    private int tickEvery = 1000;
     private DateTime endsAt;
     private DateTime lastTimeUp;
     private Timer? ticker;
@@ -207,7 +209,6 @@ else
 
     private bool Hurry => SecondsLeft <= 5;
     private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
-    private double Elapsed => (DateTime.UtcNow - startedAt).TotalSeconds;
 
     protected override void OnInitialized() =>
         ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
@@ -220,15 +221,18 @@ else
         step = now;
         picking = null;
         order = [0, 1, 2, 3];
-        startedAt = DateTime.UtcNow;
+        elapsed = 0;
+        tickEvery = QuickFog(Game) ? 250 : 1000;
+        ticker?.Change(tickEvery, tickEvery); // so the first answer in the fog gets its full time
         if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
     }
 
     private async Task Tick()
     {
         if (Game.Stage != SabotageStage.Answering) return;
-        // Shuffle sabotage: the answers swap places every two seconds.
-        if (Has(Game, Sabotage.Shuffle) && (int)Elapsed % 2 == 0) order = [.. order.OrderBy(_ => shuffle.Next())];
+        elapsed += tickEvery;
+        // Shuffle sabotage: the answers swap places every two seconds, in a quick fog only as the clear answer changes.
+        if (Has(Game, Sabotage.Shuffle) && elapsed % (QuickFog(Game) ? 2500 : 2000) == 0) order = [.. order.OrderBy(_ => shuffle.Next())];
         StateHasChanged();
         // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
         if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
@@ -245,8 +249,13 @@ else
 
     private ImmutableArray<int> Order(SabotageView view) => Has(view, Sabotage.Shuffle) ? order : [0, 1, 2, 3];
 
-    /// <summary>Fog: the answer in place <paramref name="place"/> shows up after that many three-second steps.</summary>
-    private bool FogHides(int place) => Elapsed < place * 3;
+    /// <summary>
+    /// Fog: one answer is clear at a time, two seconds each (1.25 with half the time, so twice each), in turn. It goes by the answer,
+    /// not its place, so with the shuffle on top every answer still comes round.
+    /// </summary>
+    private bool FogHides(SabotageView view, int option) => elapsed / (QuickFog(view) ? 1250 : 2000) % 4 != option;
+
+    private static bool QuickFog(SabotageView view) => Has(view, Sabotage.Fog) && Has(view, Sabotage.HalfTime);
 
     private RenderFragment Scores(SabotageView view) => __builder =>
     {

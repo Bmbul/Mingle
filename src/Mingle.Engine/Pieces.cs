@@ -60,7 +60,7 @@ public sealed class PieceRuleException(string message) : Exception(message);
 public sealed class PieceGame : IPlaysCards
 {
     public const int MinPlayers = 2;
-    public const int RoundSeconds = 90;
+    public const int RoundSeconds = 60;
     public const int AnyoneSeconds = 15;
     public const int Reward = 100;
     /// <summary>On top of the reward for an instant answer, less the longer it takes.</summary>

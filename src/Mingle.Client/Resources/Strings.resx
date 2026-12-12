@@ -1003,7 +1003,7 @@
   <data name="Sabotage_Shuffle" xml:space="preserve"><value>Shuffle</value></data>
   <data name="Sabotage_Shuffle_Desc" xml:space="preserve"><value>Answers keep swapping places</value></data>
   <data name="Sabotage_Fog" xml:space="preserve"><value>Fog</value></data>
-  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Answers show up one by one</value></data>
+  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Only one answer shows at a time</value></data>
   <data name="Sabotage_Steal" xml:space="preserve"><value>Steal</value></data>
   <data name="Sabotage_Steal_Desc" xml:space="preserve"><value>If they're right, the coins are yours</value></data>
   <data name="Sabotage_Shield" xml:space="preserve"><value>Shield</value></data>

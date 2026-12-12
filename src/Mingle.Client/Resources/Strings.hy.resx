@@ -1003,7 +1003,7 @@
   <data name="Sabotage_Shuffle" xml:space="preserve"><value>Խառնաշփոթ</value></data>
   <data name="Sabotage_Shuffle_Desc" xml:space="preserve"><value>Պատասխաններն անընդհատ տեղերը փոխում են</value></data>
   <data name="Sabotage_Fog" xml:space="preserve"><value>Մառախուղ</value></data>
-  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Պատասխանները հայտնվում են մեկ-մեկ</value></data>
+  <data name="Sabotage_Fog_Desc" xml:space="preserve"><value>Միաժամանակ երևում է միայն մեկ պատասխան</value></data>
   <data name="Sabotage_Steal" xml:space="preserve"><value>Գողություն</value></data>
   <data name="Sabotage_Steal_Desc" xml:space="preserve"><value>Եթե ճիշտ պատասխանեն, մետաղադրամները ձերն են</value></data>
   <data name="Sabotage_Shield" xml:space="preserve"><value>Վահան</value></data>

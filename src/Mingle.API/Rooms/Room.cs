@@ -51,6 +51,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private ClosestGame? closest;
     /// <summary>The ended game's cards went into the players' history already.</summary>
     private bool cardsTaken;
+    /// <summary>The cards of this room's ended games, and when: guests have no history of their own, so the room keeps one while it is open.</summary>
+    private readonly Dictionary<string, DateTimeOffset> shown = [];
     /// <summary>Deals the questions game the way it started: cards the table has not played first.</summary>
     private ICardSelector? selector;
     private ImmutableArray<TopicInfo> topicPool = [];
@@ -120,8 +122,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             cardsTaken = true;
             IPlaysCards? side = (IPlaysCards?)facts ?? (IPlaysCards?)guess ?? (IPlaysCards?)odd ?? (IPlaysCards?)match ?? (IPlaysCards?)never
                 ?? (IPlaysCards?)mirror ?? (IPlaysCards?)higher ?? (IPlaysCards?)meYou ?? (IPlaysCards?)pick ?? (IPlaysCards?)codeGame ?? (IPlaysCards?)map ?? (IPlaysCards?)sabotage ?? (IPlaysCards?)tunnels ?? (IPlaysCards?)pieces ?? (IPlaysCards?)auction ?? closest;
-            var cards = side?.PlayedCardIds ?? (game is null ? [] : Game.PlayedCardIds(game));
-            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], [.. cards]);
+            List<string> cards = [.. side?.PlayedCardIds ?? (game is null ? [] : Game.PlayedCardIds(game))];
+            foreach (var id in cards) shown[id] = Now;
+            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards);
         }
     }
 
@@ -341,6 +344,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
             // Suggestions were for this choice; the next lobby starts fresh.
             foreach (var m in members) m.Suggestion = null;
+            if (shown.Count > 0) fresh = (fresh ?? CardFreshness.None).With(shown, members.Count(m => !m.Left && m.AccountId is null));
             if (settings.Facts is { } factSettings)
             {
                 StartFacts(factSettings, decks, seed, fresh);

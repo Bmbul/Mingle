@@ -71,6 +71,39 @@ public class RoomTests
     }
 
     [Fact]
+    public void Guests_get_new_quiz_questions_in_the_next_game_even_in_another_quiz_game()
+    {
+        var (room, ani, arman) = Lobby();
+        var quiz = new Deck("quiz", ImmutableDictionary<Lang, string>.Empty, [.. Enumerable.Range(1, 40).Select(i => new Card(
+            $"q{i}", "quiz", 1, [], Langs.All.ToImmutableDictionary(l => l, l => new CardText($"Question {i}", ["a", "b", "c", "d"]))))]);
+        var seen = new HashSet<string>();
+
+        for (var game = 0; game < 6; game++)
+        {
+            room.UpdateSettings(ani.Id, game % 2 == 0 ? Written with { DeckIds = [], Sabotage = new SabotageSettings(3) } : Written with { DeckIds = [], Map = new MapSettings() });
+            room.Start(ani.Id, [quiz], game);
+            if (game % 2 == 0) room.ActOnSabotage(ani.Id, g => g.Begin(room.Now), hostOnly: true);
+            else
+                room.ActOnMap(ani.Id, g =>
+                {
+                    g.Begin();
+                    var team = g.ForPlayer(ani.Id, Lang.En, room.Now).MyTeam == g.TurnTeam ? ani.Id : arman.Id;
+                    g.Choose(team, g.Choosable(g.TurnTeam).First(), room.Now);
+                }, hostOnly: true);
+
+            // Taken once, when the game is over, and nothing the room has shown before.
+            Assert.Null(room.TakePlayedCards());
+            room.Act(ani.Id, new EndGame(ani.Id));
+            var played = room.TakePlayedCards()!.Value.CardIds;
+            Assert.NotEmpty(played);
+            Assert.All(played, id => Assert.True(seen.Add(id), $"{id} came back in game {game}"));
+            Assert.Null(room.TakePlayedCards());
+
+            room.BackToLobby(ani.Id);
+        }
+    }
+
+    [Fact]
     public void Only_the_host_can_change_settings_or_start()
     {
         var (room, _, arman) = Lobby();
