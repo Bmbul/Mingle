@@ -108,7 +108,7 @@ public class StarterContentTests
     public void Alias_has_enough_words_in_every_language_and_none_twice()
     {
         var decks = Decks.Where(d => d.Style == DeckStyle.Alias).ToList();
-        Assert.Equal(3, decks.Count);
+        Assert.Equal(13, decks.Count);
         foreach (var lang in Langs.All)
         {
             Assert.All(decks, d => Assert.InRange(d.Cards.Count(c => c.Supports(lang)), 100, 200));
