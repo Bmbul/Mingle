@@ -1006,6 +1006,7 @@
                 mafiaGame ? new MafiaSettings(mafiaSpeech) : null);
             if (ForRoom)
             {
+                await Rooms.RejoinSaved(RoomCode!); // the phone may have reloaded this page
                 // Same group, new game: the room's lobby takes the new settings, and everyone sees it there.
                 await Rooms.UpdateSettings(settings);
                 Nav.NavigateTo($"room/{RoomCode}");
