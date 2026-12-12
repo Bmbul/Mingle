@@ -163,6 +163,18 @@ public sealed class RoomClient(NavigationManager nav, IJSRuntime js) : IAsyncDis
     public Task GuessSpy(string placeId) => Send(nameof(IGameHub.GuessSpy), placeId);
     public Task TimeUpSpy() => Send(nameof(IGameHub.TimeUpSpy));
     public Task NextSpy() => Send(nameof(IGameHub.NextSpy));
+
+    public Task ReadyMafia() => Send(nameof(IGameHub.ReadyMafia));
+    public Task BeginMafia() => Send(nameof(IGameHub.BeginMafia));
+    public Task OrderMafia(string targetId) => Send(nameof(IGameHub.OrderMafia), targetId);
+    public Task NominateMafia(string targetId) => Send(nameof(IGameHub.NominateMafia), targetId);
+    public Task SpokenMafia() => Send(nameof(IGameHub.SpokenMafia));
+    public Task VoteMafia(string targetId) => Send(nameof(IGameHub.VoteMafia), targetId);
+    public Task LiftMafia(bool leave) => Send(nameof(IGameHub.LiftMafia), leave);
+    public Task SuspectMafia(string targetId) => Send(nameof(IGameHub.SuspectMafia), targetId);
+    public Task ShootMafia(string targetId) => Send(nameof(IGameHub.ShootMafia), targetId);
+    public Task LookMafia(string targetId) => Send(nameof(IGameHub.LookMafia), targetId);
+    public Task TimeUpMafia() => Send(nameof(IGameHub.TimeUpMafia));
     public Task ShufflePieces(int teams) => Send(nameof(IGameHub.ShufflePieces), teams);
     public Task BeginPieces() => Send(nameof(IGameHub.BeginPieces));
     public Task AnswerPieces(int option) => Send(nameof(IGameHub.AnswerPieces), option);

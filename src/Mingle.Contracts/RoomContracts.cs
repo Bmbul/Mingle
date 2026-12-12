@@ -55,7 +55,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -102,7 +102,8 @@ public sealed record RoomView(
     SabotageView? Sabotage = null,
     TunnelView? Tunnels = null,
     PieceView? Pieces = null,
-    SpyView? Spy = null)
+    SpyView? Spy = null,
+    MafiaView? Mafia = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -304,6 +305,29 @@ public interface IGameHub
     Task TimeUpSpy();
     /// <summary>Host: after the result, on to the next round.</summary>
     Task NextSpy();
+
+    // «Մաֆիա» (Mafia).
+    /// <summary>I have read my card.</summary>
+    Task ReadyMafia();
+    /// <summary>Host: start without waiting for everyone.</summary>
+    Task BeginMafia();
+    /// <summary>The don, on the first night: put a player in the order of the shots, or take them out.</summary>
+    Task OrderMafia(string targetId);
+    /// <summary>The one speaking puts a player up for the vote.</summary>
+    Task NominateMafia(string targetId);
+    /// <summary>The one speaking is done; the host can also move on from somebody who is not there.</summary>
+    Task SpokenMafia();
+    Task VoteMafia(string targetId);
+    /// <summary>After the same tie twice: do all the tied ones leave?</summary>
+    Task LiftMafia(bool leave);
+    /// <summary>The first one shot names a suspect, or takes the name back.</summary>
+    Task SuspectMafia(string targetId);
+    /// <summary>My first pick of the night; the mafia's is a shot.</summary>
+    Task ShootMafia(string targetId);
+    /// <summary>My second pick of the night; the don's and the sheriff's is a check.</summary>
+    Task LookMafia(string targetId);
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpMafia();
 
     // «Մեր ընտրությունը» (Our pick).
     /// <summary>The cards you keep from the deal.</summary>

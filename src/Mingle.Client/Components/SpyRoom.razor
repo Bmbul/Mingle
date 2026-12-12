@@ -12,7 +12,8 @@
 
 @if (revealing)
 {
-    <SpyReveal View="view" NameOf="NameOf" OnDone="() => revealing = false" />
+    <VoteReveal Votes="view.Votes.Select(v => (v.VoterId, v.ForId))" Picked="@view.Accused" NameOf="NameOf"
+                Result="@(view.Accused is { } picked ? NameOf(picked) : T["Spy_NoOne"])" Suspense="@(view.Accused is null ? null : T["Spy_IsItThem"])" OnDone="() => revealing = false" />
 }
 else if (view.Stage == SpyStage.Ended)
 {

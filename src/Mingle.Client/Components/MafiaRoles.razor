@@ -1,0 +1,14 @@
+@inject Text T
+
+@* Everyone's role in «Մաֆիա»: for the judge, for whoever is out, and for all at the end. *@
+<section class="card stack-tight">
+    @foreach (var seat in View.Seats)
+    {
+        <p class="mafia-seat @(seat.Out ? "out" : "")"><span>@NameOf(seat.Id)</span><span>@(seat.Role is { } role ? $"{MafiaCard.Icon(role)} {T[$"Mafia_Role_{role}"]}" : "")</span></p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public MafiaView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+}

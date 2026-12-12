@@ -1340,4 +1340,94 @@
   <data name="Alias_Round" xml:space="preserve"><value>Ռաունդ {0}</value></data>
   <data name="Lobby_Scan" xml:space="preserve"><value>Սկանավորեք և միացեք</value></data>
   <data name="Lobby_ShareOpen" xml:space="preserve"><value>Կիսվել</value></data>
+  <data name="Mafia_Game" xml:space="preserve"><value>Մաֆիա</value></data>
+  <data name="Tile_mafia" xml:space="preserve"><value>Քաղաքում մաֆիա կա․ գտեք նրանց, քանի ուշ չէ</value></data>
+  <data name="Mafia_OnlineLine" xml:space="preserve"><value>6 և ավելի հոգու համար, նույն սենյակում կամ զանգով։ Դատավոր պետք չի․ հավելվածն է վարում խաղը։ Ցերեկը հերթով խոսում եք և քվեարկում, գիշերը մաֆիան կրակում է, իսկ շերիֆը փնտրում է մաֆիային</value></data>
+  <data name="Mafia_Line" xml:space="preserve"><value>6 և ավելի հոգու համար, գումարած դատավորը։ Հեռախոսը դատավորի մոտ է, և ինքը չի խաղում․ հավելվածը հուշում է, թե ինչ ասի և ինչ անի։ Դատավորի անունը մի՛ գրեք, իսկ խաղացողներին գրեք այն հերթով, ինչպես նստած եք</value></data>
+  <data name="Mafia_SpeechLength" xml:space="preserve"><value>Ինչքա՞ն է խոսում ամեն մեկը</value></data>
+  <data name="Mafia_Seconds" xml:space="preserve"><value>{0} վրկ</value></data>
+  <data name="Lobby_NeedSix" xml:space="preserve"><value>Անհրաժեշտ է առնվազն 6 խաղացող։</value></data>
+  <data name="Setup_NeedSix" xml:space="preserve"><value>Ավելացրեք առնվազն 6 խաղացող։</value></data>
+  <data name="Mafia_Role_Citizen" xml:space="preserve"><value>Քաղաքացի</value></data>
+  <data name="Mafia_Role_Sheriff" xml:space="preserve"><value>Շերիֆ</value></data>
+  <data name="Mafia_Role_Mafia" xml:space="preserve"><value>Մաֆիա</value></data>
+  <data name="Mafia_Role_Don" xml:space="preserve"><value>Դոն</value></data>
+  <data name="Mafia_You_Citizen" xml:space="preserve"><value>Դու քաղաքացի ես</value></data>
+  <data name="Mafia_You_Sheriff" xml:space="preserve"><value>Դու շերիֆն ես</value></data>
+  <data name="Mafia_You_Mafia" xml:space="preserve"><value>Դու մաֆիա ես</value></data>
+  <data name="Mafia_You_Don" xml:space="preserve"><value>Դու դոնն ես</value></data>
+  <data name="Mafia_Goal_Citizen" xml:space="preserve"><value>Լսիր, կասկածիր և քվեարկիր․ պետք է գտնել ամբողջ մաֆիային</value></data>
+  <data name="Mafia_Goal_Sheriff" xml:space="preserve"><value>Ամեն գիշեր ստուգում ես մեկին՝ մաֆիա է, թե ոչ։ Զգույշ եղիր, դոնը քեզ է փնտրում</value></data>
+  <data name="Mafia_Goal_Mafia" xml:space="preserve"><value>Ցերեկը ձևացրու, թե քաղաքացի ես։ Գիշերը բոլորդ նույն մարդու վրա կրակեք, թե չէ կվրիպեք</value></data>
+  <data name="Mafia_Goal_Don" xml:space="preserve"><value>Դու ես մաֆիայի գլխավորը։ Գիշերը կրակում եք նույն մարդու վրա, իսկ դու նաև շերիֆին ես փնտրում</value></data>
+  <data name="Mafia_Team" xml:space="preserve"><value>Քո թիմը՝ {0}</value></data>
+  <data name="Mafia_Order" xml:space="preserve"><value>Կրակելու հերթը՝ {0}</value></data>
+  <data name="Mafia_IsSheriff" xml:space="preserve"><value>{0} շերիֆն է</value></data>
+  <data name="Mafia_NotSheriff" xml:space="preserve"><value>{0} շերիֆը չէ</value></data>
+  <data name="Mafia_IsMafia" xml:space="preserve"><value>{0} մաֆիա է</value></data>
+  <data name="Mafia_NotMafia" xml:space="preserve"><value>{0} մաֆիա չէ</value></data>
+  <data name="Mafia_Day" xml:space="preserve"><value>Օր {0}</value></data>
+  <data name="Mafia_Night" xml:space="preserve"><value>Գիշեր</value></data>
+  <data name="Mafia_OpenSecretly" xml:space="preserve"><value>Բացիր քարտդ այնպես, որ ոչ ոք չտեսնի</value></data>
+  <data name="Mafia_MyCard" xml:space="preserve"><value>Իմ քարտը</value></data>
+  <data name="Mafia_FirstNight" xml:space="preserve"><value>Առաջին գիշեր</value></data>
+  <data name="Mafia_MeetDon" xml:space="preserve"><value>Այս գիշեր չեք կրակում։ Ընտրիր, թե հետո ում վրա եք կրակելու և ինչ հերթով․ մաֆիան կտեսնի</value></data>
+  <data name="Mafia_MeetMafia" xml:space="preserve"><value>Այս գիշեր չեք կրակում։ Նայիր քարտդ․ այնտեղ քո թիմն է և դոնի ընտրած հերթը</value></data>
+  <data name="Mafia_MeetTown" xml:space="preserve"><value>Մաֆիան ծանոթանում է։ Դու էլ սեղմիր մի քանի անուն, որ ոչ ոք չհասկանա՝ ով ով է</value></data>
+  <data name="Mafia_Speaks" xml:space="preserve"><value>Խոսում է</value></data>
+  <data name="Mafia_YouSpeak" xml:space="preserve"><value>Դու ես խոսում</value></data>
+  <data name="Mafia_LastWords" xml:space="preserve"><value>Վերջին խոսքը</value></data>
+  <data name="Mafia_TieSpeech" xml:space="preserve"><value>Ձայները հավասար են․ նորից խոսում է</value></data>
+  <data name="Mafia_Up" xml:space="preserve"><value>Քվեարկության են դրված՝ {0}</value></data>
+  <data name="Mafia_PutUp" xml:space="preserve"><value>Ո՞ւմ ես դնում քվեարկության (եթե ուզում ես)</value></data>
+  <data name="Mafia_PutUpJudge" xml:space="preserve"><value>Ո՞ւմ դրեց քվեարկության</value></data>
+  <data name="Mafia_Spoken" xml:space="preserve"><value>Ասացի</value></data>
+  <data name="Mafia_NextSpeaker" xml:space="preserve"><value>Հաջորդը</value></data>
+  <data name="Mafia_NameThree" xml:space="preserve"><value>Քեզ առաջինն են սպանել։ Ասա երեք հոգու, ում կասկածում ես</value></data>
+  <data name="Mafia_NameThreeJudge" xml:space="preserve"><value>Առաջին սպանվածն ասում է երեք կասկածյալ</value></data>
+  <data name="Mafia_Suspects" xml:space="preserve"><value>Կասկածում էր՝ {0}</value></data>
+  <data name="Mafia_Vote" xml:space="preserve"><value>Ո՞վ է դուրս գալիս</value></data>
+  <data name="Mafia_NoVoteGoes" xml:space="preserve"><value>Եթե մեկը չքվեարկի, իր ձայնը կգնա՝ {0}</value></data>
+  <data name="Mafia_TieBetween" xml:space="preserve"><value>Հավասար ձայներ՝ {0}</value></data>
+  <data name="Mafia_Lift" xml:space="preserve"><value>Էլի հավասար է։ Բոլո՞րը դուրս գան՝ {0}</value></data>
+  <data name="Mafia_LiftYes" xml:space="preserve"><value>Դուրս գան</value></data>
+  <data name="Mafia_LiftNo" xml:space="preserve"><value>Մնան</value></data>
+  <data name="Mafia_LiftJudge" xml:space="preserve"><value>Դուրս են գալիս, եթե կողմ է առնվազն {0} հոգի</value></data>
+  <data name="Mafia_News_Killed" xml:space="preserve"><value>Գիշերը սպանեցին՝ {0}</value></data>
+  <data name="Mafia_News_Missed" xml:space="preserve"><value>Մաֆիան վրիպեց․ ոչ ոք չի սպանվել</value></data>
+  <data name="Mafia_News_VotedOut" xml:space="preserve"><value>Խաղից դուրս է՝ {0}</value></data>
+  <data name="Mafia_News_NoVote" xml:space="preserve"><value>Այսօր քվեարկություն չկա, ոչ ոք դուրս չեկավ</value></data>
+  <data name="Mafia_News_Stayed" xml:space="preserve"><value>Այսօր ոչ ոք դուրս չեկավ</value></data>
+  <data name="Mafia_Shoot" xml:space="preserve"><value>Ո՞ւմ վրա ես կրակում</value></data>
+  <data name="Mafia_ShootHint" xml:space="preserve"><value>Բոլորդ նույն մարդուն ընտրեք, թե չէ կվրիպեք</value></data>
+  <data name="Mafia_Suspect" xml:space="preserve"><value>Ո՞ւմ ես կասկածում</value></data>
+  <data name="Mafia_Trust" xml:space="preserve"><value>Ո՞ւմ ես վստահում</value></data>
+  <data name="Mafia_TapAnyway" xml:space="preserve"><value>Սա ոչինչ չի փոխում․ ուղղակի բոլորը պիտի սեղմեն</value></data>
+  <data name="Mafia_FindSheriff" xml:space="preserve"><value>Ո՞վ է շերիֆը</value></data>
+  <data name="Mafia_FindSheriffHint" xml:space="preserve"><value>Ընտրիր մեկին, և կիմանաս՝ շերիֆն է, թե ոչ</value></data>
+  <data name="Mafia_Check" xml:space="preserve"><value>Ո՞ւմ ես ստուգում</value></data>
+  <data name="Mafia_CheckHint" xml:space="preserve"><value>Ընտրիր մեկին, և կիմանաս՝ մաֆիա է, թե ոչ</value></data>
+  <data name="Mafia_WaitMorning" xml:space="preserve"><value>Սպասիր առավոտին…</value></data>
+  <data name="Mafia_YouOut" xml:space="preserve"><value>Դու այլևս խաղի մեջ չես։ Նայիր, բայց ոչինչ մի՛ հուշիր</value></data>
+  <data name="Mafia_TownWon" xml:space="preserve"><value>Քաղաքը հաղթեց</value></data>
+  <data name="Mafia_MafiaWon" xml:space="preserve"><value>Մաֆիան հաղթեց</value></data>
+  <data name="Mafia_ToJudge" xml:space="preserve"><value>Հեռախոսը տվեք դատավորին</value></data>
+  <data name="Mafia_ToJudgeHint" xml:space="preserve"><value>Հիմա այստեղ երևալու է, թե ով ով է․ մնացածը չնայեն</value></data>
+  <data name="Mafia_IAmJudge" xml:space="preserve"><value>Ես դատավորն եմ, սկսել</value></data>
+  <data name="Mafia_SayAloud" xml:space="preserve"><value>Ասա բարձրաձայն</value></data>
+  <data name="Mafia_Say_Meet" xml:space="preserve"><value>Գիշեր է։ Բոլորը փակեք աչքերը։ Մաֆիա, արթնացեք և ծանոթացեք</value></data>
+  <data name="Mafia_MeetJudge" xml:space="preserve"><value>Դոնը ձեռքով ցույց է տալիս, թե ինչ հերթով եք կրակելու։ Այս գիշեր կրակոց չկա</value></data>
+  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>Մաֆիան քնում է։ Շերիֆ, արթնացիր, որ տեսնեմ քեզ… Շերիֆը քնում է</value></data>
+  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>Գիշեր է, բոլորը փակեք աչքերը։ Մաֆիան կրակում է</value></data>
+  <data name="Mafia_ShootJudge" xml:space="preserve"><value>Հերթով ասա թվերը․ մաֆիան աչքերը փակ ձեռք է բարձրացնում, երբ լսում է իր ընտրածը։ Եթե բոլորը նույնն ընտրեցին, սեղմիր նրա անունը</value></data>
+  <data name="Mafia_Miss" xml:space="preserve"><value>Վրիպեցին</value></data>
+  <data name="Mafia_Hit" xml:space="preserve"><value>Սպանեցին՝ {0}</value></data>
+  <data name="Mafia_Say_Don" xml:space="preserve"><value>Մաֆիան քնում է։ Դոն, արթնացիր և գտիր շերիֆին</value></data>
+  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>Դոնը քնում է։ Շերիֆ, արթնացիր և ստուգիր մեկին</value></data>
+  <data name="Mafia_SayAnyway" xml:space="preserve"><value>Նա այլևս խաղի մեջ չէ։ Միևնույն է, ասա և մի քիչ սպասիր, որ ոչ ոք չհասկանա</value></data>
+  <data name="Mafia_Next" xml:space="preserve"><value>Հաջորդը</value></data>
+  <data name="Mafia_Morning" xml:space="preserve"><value>Առավոտ է</value></data>
+  <data name="Mafia_CountHands" xml:space="preserve"><value>Հերթով ասա անունները և գրիր, թե քանի ձեռք բարձրացավ</value></data>
+  <data name="Mafia_VoteDone" xml:space="preserve"><value>Ավարտել քվեարկությունը</value></data>
+  <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Ով ով է</value></data>
 </root>

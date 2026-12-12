@@ -1,0 +1,41 @@
+@inject Text T
+
+@* A player's secret card in «Մաֆիա»: the role, and what it lets them know. *@
+@if (View.Role is { } role)
+{
+    <section class="tun-role">
+        <span class="tun-role-icon" aria-hidden="true">@Icon(role)</span>
+        <h1 class="h1">@T[$"Mafia_You_{role}"]</h1>
+        <p>@T[$"Mafia_Goal_{role}"]</p>
+        @if (Team.Any())
+        {
+            <p class="h2">@T["Mafia_Team", string.Join(", ", Team.Select(s => s.Role == MafiaRole.Don ? $"{NameOf(s.Id)} ({T["Mafia_Role_Don"]})" : NameOf(s.Id)))]</p>
+        }
+        @if (!View.KillOrder.IsEmpty)
+        {
+            <p class="muted">@T["Mafia_Order", string.Join(" → ", View.KillOrder.Select(NameOf))]</p>
+        }
+        @foreach (var check in View.Checks)
+        {
+            <p><MafiaCheckLine Check="check" Don="role == MafiaRole.Don" NameOf="NameOf" /></p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public MafiaView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+    /// <summary>Whose card this is.</summary>
+    [Parameter, EditorRequired] public string PlayerId { get; set; } = "";
+
+    private IEnumerable<MafiaSeat> Team => View.Role is MafiaRole.Mafia or MafiaRole.Don
+        ? View.Seats.Where(s => s.Id != PlayerId && (s.Role is MafiaRole.Mafia or MafiaRole.Don)) : [];
+
+    public static string Icon(MafiaRole role) => role switch
+    {
+        MafiaRole.Don => "👑",
+        MafiaRole.Mafia => "🔫",
+        MafiaRole.Sheriff => "⭐",
+        _ => "🙂",
+    };
+}

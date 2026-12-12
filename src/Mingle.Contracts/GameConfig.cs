@@ -69,6 +69,8 @@ public sealed record GameConfig
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     /// <summary>Alias: points to win.</summary>
     public CountChoice AliasTargets { get; set; } = new([20, 30, 50], 30);
+    /// <summary>Mafia: seconds for a speech.</summary>
+    public CountChoice MafiaSpeech { get; set; } = new([30, 45, 60], 30);
 
     // The rest of those games' numbers; their counts come from the setup screen, not from here.
     public MapSettings Map { get; set; } = new();
@@ -77,6 +79,7 @@ public sealed record GameConfig
     public PieceSettings Pieces { get; set; } = new();
     public SpySettings Spy { get; set; } = new(Twists: new());
     public AliasSettings Alias { get; set; } = new();
+    public MafiaSettings Mafia { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -86,6 +89,7 @@ public sealed record GameConfig
         Tunnels = room.Tunnels is { } tunnels ? Tunnels with { Rooms = tunnels.Rooms } : null,
         Pieces = room.Pieces is { } pieces ? Pieces with { Rounds = pieces.Rounds } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
+        Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
     };
 
     /// <summary>What is wrong with these settings, in plain words; empty when they can be saved.</summary>
@@ -145,6 +149,14 @@ public sealed record GameConfig
             .. Choice("Alias points to win", AliasTargets, 5, 200),
             .. Range("Alias: seconds per turn", Alias.Seconds, 15, 300),
             .. Range("Alias: points a skipped word costs", Alias.SkipCost, 0, 5),
+            .. Choice("Mafia: seconds for a speech", MafiaSpeech, 10, 300),
+            .. Range("Mafia: seconds for a tied player", Mafia.TieSeconds, 10, 300),
+            .. Range("Mafia: seconds to vote", Mafia.VoteSeconds, 5, 120),
+            .. Range("Mafia: seconds of the first night", Mafia.MeetSeconds, 10, 300),
+            .. Range("Mafia: seconds of a night", Mafia.NightSeconds, 10, 300),
+            .. Range("Mafia: players for two mafia", Mafia.TwoFrom, 7, 20),
+            .. Range("Mafia: players for three mafia", Mafia.ThreeFrom, Math.Max(9, Mafia.TwoFrom + 1), 21),
+            .. Range("Mafia: players for four mafia", Mafia.FourFrom, Math.Max(11, Mafia.ThreeFrom + 1), 22),
             .. Range("Our pick: cards dealt", PickDeal, 4, 40),
             .. Range("Our pick: cards kept", PickKeep, 2, PickDeal - 1),
         ];

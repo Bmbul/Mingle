@@ -1,0 +1,52 @@
+@implements IDisposable
+
+@* After a vote in «Լրտես» and «Մաֆիա»: the votes come out one by one, then who was picked, then a held breath.
+   The times are the engine's, as the next clock waits for this. *@
+<main class="main center-screen">
+    <div class="stack-tight" role="status">
+        @foreach (var vote in votes.Take(shown))
+        {
+            <p class="tun-vote-line spy-in" @key="vote.Voter">@NameOf(vote.Voter) → @NameOf(vote.For)</p>
+        }
+    </div>
+    @if (shown >= votes.Count)
+    {
+        <p class="blitz-name center spy-in">@Result</p>
+        @if (Suspense is not null)
+        {
+            <p class="h1 center spy-hold">@Suspense</p>
+        }
+    }
+</main>
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<(string Voter, string For)> Votes { get; set; } = [];
+    /// <summary>Whom the vote picked; null for a tie.</summary>
+    [Parameter] public string? Picked { get; set; }
+    [Parameter, EditorRequired] public string Result { get; set; } = "";
+    /// <summary>The question left hanging under the result.</summary>
+    [Parameter] public string? Suspense { get; set; }
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+    [Parameter] public EventCallback OnDone { get; set; }
+
+    private List<(string Voter, string For)> votes = [];
+    private int shown;
+    private bool gone;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The votes that decide come last, so it isn't clear from the first one.
+        votes = [.. Votes.OrderBy(v => v.For == Picked)];
+        while (shown < votes.Count)
+        {
+            await Task.Delay(SpyGame.RevealVoteMs);
+            if (gone) return;
+            shown++;
+            StateHasChanged();
+        }
+        await Task.Delay(SpyGame.RevealPauseMs);
+        if (!gone) await OnDone.InvokeAsync();
+    }
+
+    public void Dispose() => gone = true;
+}

@@ -48,6 +48,7 @@ public static class GameCatalog
         new("tunnels", "Tunnels_Game", "door", Violet, "4+", Phone: false, Online: true),
         new("pieces", "Pieces_Game", "puzzle", Green, "2+", Phone: false, Online: true),
         new("spy", "Spy_Game", "spy", Sky, "3+", Phone: true, Online: true),
+        new("mafia", "Mafia_Game", "moon", Coral, "6+", Phone: true, Online: true),
         new("alias", "Alias_Game", "speaker", Yellow, "4+", Phone: true, Online: false),
     ];
 
@@ -86,9 +87,9 @@ public static class GameCatalog
     private static readonly string[] CouplePhone = ["questions", "guess", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] CoupleOnline = ["code", "meyou", "pick", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
-        ["alias", "spy", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
+        ["alias", "spy", "mafia", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
-        ["spy", "tunnels", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+        ["spy", "mafia", "tunnels", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
     /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>

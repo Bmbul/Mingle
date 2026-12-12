@@ -291,6 +291,18 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task TimeUpSpy() => Change((room, me) => room.ActOnSpy(me, g => g.TimeUp(room.Now)));
     public Task NextSpy() => Change((room, me) => room.ActOnSpy(me, g => { if (g.Stage == SpyStage.Result) g.Next(room.Now); }, hostOnly: true));
 
+    public Task ReadyMafia() => Change((room, me) => room.ActOnMafia(me, g => g.Ready(me, room.Now)));
+    public Task BeginMafia() => Change((room, me) => room.ActOnMafia(me, g => g.Begin(room.Now), hostOnly: true));
+    public Task OrderMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Order(me, targetId ?? "")));
+    public Task NominateMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Nominate(me, targetId ?? "")));
+    public Task SpokenMafia() => Change((room, me) => room.ActOnMafia(me, g => g.Spoken(room.Now), speakerOrHost: true));
+    public Task VoteMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Vote(me, targetId ?? "", room.Now)));
+    public Task LiftMafia(bool leave) => Change((room, me) => room.ActOnMafia(me, g => g.VoteLift(me, leave, room.Now)));
+    public Task SuspectMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Suspect(me, targetId ?? "")));
+    public Task ShootMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Shoot(me, targetId ?? "", room.Now)));
+    public Task LookMafia(string targetId) => Change((room, me) => room.ActOnMafia(me, g => g.Look(me, targetId ?? "", room.Now)));
+    public Task TimeUpMafia() => Change((room, me) => room.ActOnMafia(me, g => g.TimeUp(room.Now)));
+
     public Task ShufflePieces(int teams) => Change((room, me) => room.ActOnPieces(me, g => g.Shuffle(teams), hostOnly: true));
     public Task BeginPieces() => Change((room, me) => room.ActOnPieces(me, g => g.Begin(room.Now), hostOnly: true));
     public Task AnswerPieces(int option) => Change((room, me) => room.ActOnPieces(me, g => g.Answer(me, option, room.Now)));

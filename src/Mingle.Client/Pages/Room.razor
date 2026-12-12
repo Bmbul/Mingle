@@ -222,7 +222,7 @@ else if (room.Stage == RoomStage.Lobby)
             var tooFew = room.Players.Length < MinPlayers(room);
             // The couple games are for exactly two.
             var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null) && room.Players.Length > 2;
-            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 3 ? T["Lobby_NeedFour"] : MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
+            <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 4 ? T["Lobby_NeedSix"] : MinPlayers(room) > 3 ? T["Lobby_NeedFour"] : MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
             <button class="btn" disabled="@(tooFew || tooMany || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
         }
         else
@@ -261,6 +261,10 @@ else if (room.Tunnels is { } tunnelView)
 else if (room.Spy is { } spyView)
 {
     <SpyRoom Room="room" Game="spyView" OnHome="LeaveRoom" />
+}
+else if (room.Mafia is { } mafiaView)
+{
+    <MafiaRoom Room="room" Game="mafiaView" OnHome="LeaveRoom" />
 }
 else if (room.Pieces is { } pieceView)
 {
@@ -441,6 +445,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Tunnels is not null ? "tunnels"
         : room.Settings.Pieces is not null ? "pieces"
         : room.Settings.Spy is not null ? "spy"
+        : room.Settings.Mafia is not null ? "mafia"
         : room.Settings.Auction is not null ? "auction"
         : room.Settings.Match is not null ? "match"
         : "questions")!;
@@ -509,6 +514,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
         : room.Settings.Spy is not null ? SpyGame.MinPlayers
+        : room.Settings.Mafia is not null ? MafiaGame.MinPlayers
         : Game.MinPlayers;
 
     private static Lang[] RoomLanguages(RoomView room) => [.. room.Players.Select(p => p.Lang).Distinct()];

@@ -1,0 +1,312 @@
+@page "/mafia"
+@implements IDisposable
+@inject Text T
+@inject MafiaSession Session
+
+@* «Մաֆիա» with a judge: one friend holds the phone and does not play. The phone says what to say aloud, knows every
+   role, keeps the time and answers the checks; the judge tells it what happened at the table. *@
+<PageTitle>@T["Mafia_Game"] · Mingle</PageTitle>
+
+@if (Session.Game is not { } game)
+{
+    <main class="main center-screen">
+        <p class="muted">@T["Handoff_NotStarted"]</p>
+        <a class="btn" href="">@T["End_Home"]</a>
+    </main>
+}
+else
+{
+    var now = DateTimeOffset.UtcNow;
+    var view = game.ForJudge(now);
+    var alive = view.Seats.Where(s => !s.Out).Select(s => s.Id).ToList();
+    @if (game.Stage == MafiaStage.Ended)
+    {
+        <main class="main mafia">
+            <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+        </main>
+        <footer class="foot">
+            <button class="btn" @onclick="Restart">@T["Handoff_Again"]</button>
+            <a class="btn2" href="">@T["End_Home"]</a>
+        </footer>
+        return;
+    }
+    <header class="top spread">
+        <span class="muted">@MafiaNewsCard.When(view, T)</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @switch (game.Stage)
+    {
+        case MafiaStage.Roles when Session.Read < Session.Players.Length:
+            var reader = Session.Players[Session.Read];
+            @if (!showing)
+            {
+                <main class="main center-screen">
+                    <p class="muted">@T["Facts_PassTo"]</p>
+                    <p class="blitz-name">@Session.NameOf(reader.Id)</p>
+                    <p class="muted center"><Icon Name="secret" Size="18" /> @T["Spy_ReadSecretly"]</p>
+                </main>
+                <footer class="foot">
+                    <button class="btn" @onclick="() => showing = true">@T["Facts_ImReady", reader.Name]</button>
+                </footer>
+            }
+            else
+            {
+                @* The mafia meet on the first night, as at any table: the card does not name them. *@
+                <main class="main mafia">
+                    <MafiaCard View="OwnCard(game.ForPlayer(reader.Id, now), reader.Id)" NameOf="Session.NameOf" PlayerId="@reader.Id" />
+                </main>
+                <footer class="foot">
+                    <button class="btn" @onclick="Hide">@T["Odd_HideIt"]</button>
+                </footer>
+            }
+            break;
+
+        case MafiaStage.Roles:
+            <main class="main center-screen">
+                <h1 class="h1 center">@T["Mafia_ToJudge"]</h1>
+                <p class="muted center">@T["Mafia_ToJudgeHint"]</p>
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => game.Begin(DateTimeOffset.UtcNow)">@T["Mafia_IAmJudge"]</button>
+            </footer>
+            break;
+
+        case MafiaStage.Meeting:
+            <main class="main mafia">
+                @Say(step == 0 ? "Mafia_Say_Meet" : "Mafia_Say_SheriffMeet")
+                @if (step == 0)
+                {
+                    @Clock(view)
+                    <p class="center">@T["Mafia_MeetJudge"]</p>
+                }
+                @Awake(view, step == 0 ? [MafiaRole.Don, MafiaRole.Mafia] : [MafiaRole.Sheriff])
+                @Who(view)
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => MeetNext(game)">@T[step == 0 ? "Mafia_Next" : "Mafia_Morning"]</button>
+            </footer>
+            break;
+
+        case MafiaStage.Night:
+            <main class="main mafia">
+                @if (step == 0)
+                {
+                    <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+                }
+                @Say(step switch { 0 => "Mafia_Say_Shoot", 1 => "Mafia_Say_Don", _ => "Mafia_Say_Sheriff" })
+                @if (step == 0)
+                {
+                    <p class="center">@T["Mafia_ShootJudge"]</p>
+                    @Awake(view, [MafiaRole.Don, MafiaRole.Mafia])
+                    <MafiaPeople Ids="alive" NameOf="Session.NameOf" Picked="@(victim is null ? [] : [victim])" OnPick="id => victim = victim == id ? null : id" />
+                }
+                else
+                {
+                    var role = step == 1 ? MafiaRole.Don : MafiaRole.Sheriff;
+                    @if (alive.Any(id => game.RoleOf(id) == role))
+                    {
+                        @Awake(view, [role])
+                        <MafiaPeople Ids="alive.Where(id => game.RoleOf(id) != role)" NameOf="Session.NameOf" Picked="@(look is null ? [] : [look])" OnPick="id => look = id" />
+                        @if (look is not null)
+                        {
+                            <p class="h1 center" role="status"><MafiaCheckLine Don="step == 1" NameOf="Session.NameOf"
+                                Check="new(look, step == 1 ? game.RoleOf(look) == MafiaRole.Sheriff : game.IsMafia(look))" /></p>
+                        }
+                    }
+                    else
+                    {
+                        <p class="center">@T["Mafia_SayAnyway"]</p>
+                    }
+                }
+                @Who(view)
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => NightNext(game)">@(step == 0 ? (victim is null ? T["Mafia_Miss"] : T["Mafia_Hit", Session.NameOf(victim)]) : T[step == 1 ? "Mafia_Next" : "Mafia_Morning"])</button>
+            </footer>
+            break;
+
+        case MafiaStage.Voting:
+            <main class="main mafia">
+                <h1 class="h1 center">@T["Mafia_Vote"]</h1>
+                <p class="center">@T["Mafia_CountHands"]</p>
+                @for (var i = 0; i < view.Nominees.Length; i++)
+                {
+                    var n = i;
+                    var name = Session.NameOf(view.Nominees[n]);
+                    var lastOne = n == view.Nominees.Length - 1;
+                    <div class="mafia-count card">
+                        <span class="h2">@name</span>
+                        @if (!lastOne)
+                        {
+                            <button class="icon" aria-label="−1, @name" disabled="@(Hands(n) == 0)" @onclick="() => hands[n] = Hands(n) - 1">−</button>
+                        }
+                        <span class="h1">@(lastOne ? Rest(view, alive.Count) : Hands(n))</span>
+                        @if (!lastOne)
+                        {
+                            <button class="icon" aria-label="+1, @name" disabled="@(Rest(view, alive.Count) == 0)" @onclick="() => hands[n] = Hands(n) + 1">+</button>
+                        }
+                    </div>
+                }
+                <p class="muted center">@T["Mafia_NoVoteGoes", Session.NameOf(view.Nominees[^1])]</p>
+                @Who(view)
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => Count(game, view, alive.Count)">@T["Mafia_VoteDone"]</button>
+            </footer>
+            break;
+
+        case MafiaStage.Lift:
+            <main class="main mafia">
+                <h1 class="h1 center">@T["Mafia_Lift", string.Join(", ", view.Nominees.Select(Session.NameOf))]</h1>
+                <p class="center">@T["Mafia_LiftJudge", alive.Count / 2 + 1]</p>
+                @Who(view)
+            </main>
+            <footer class="foot row gap">
+                <button class="btn2 grow" @onclick="() => game.CloseLift(true, DateTimeOffset.UtcNow)">@T["Mafia_LiftYes"]</button>
+                <button class="btn2 grow" @onclick="() => game.CloseLift(false, DateTimeOffset.UtcNow)">@T["Mafia_LiftNo"]</button>
+            </footer>
+            break;
+
+        default:
+            var speaker = view.SpeakerId!;
+            <main class="main mafia">
+                <MafiaNewsCard View="view" NameOf="Session.NameOf" />
+                @Clock(view)
+                <section class="stack-tight center spy-asker" role="status">
+                    <span class="muted">@T[view.Stage switch { MafiaStage.LastWords => "Mafia_LastWords", MafiaStage.TieSpeeches => "Mafia_TieSpeech", _ => "Mafia_Speaks" }]</span>
+                    <p class="blitz-name">@Session.NameOf(speaker)</p>
+                    @if (view.Speakers.SkipWhile(id => id != speaker).Skip(1).FirstOrDefault() is { } next)
+                    {
+                        <p class="muted">@T["Spy_ThenAsk", Session.NameOf(next)]</p>
+                    }
+                </section>
+                @if (view.Stage != MafiaStage.LastWords && !view.Nominees.IsEmpty)
+                {
+                    <p class="center">@T["Mafia_Up", string.Join(", ", view.Nominees.Select(Session.NameOf))]</p>
+                }
+                @if (view.CanName)
+                {
+                    <p class="center">@T["Mafia_NameThreeJudge"]</p>
+                    <MafiaPeople Ids="alive" NameOf="Session.NameOf" Picked="view.Suspects" OnPick="id => { if (view.Suspects.Contains(id) || view.Suspects.Length < MafiaGame.SuspectCount) game.Suspect(speaker, id); }" />
+                }
+                else if (view.Stage == MafiaStage.Speeches)
+                {
+                    var mine = game.ForPlayer(speaker, now).MyNominee;
+                    <p class="center">@T["Mafia_PutUpJudge"]</p>
+                    <MafiaPeople Ids="alive.Where(id => id == mine || !view.Nominees.Contains(id))" NameOf="Session.NameOf"
+                                 Picked="@(mine is null ? [] : [mine])" OnPick="id => game.Nominate(speaker, id)" />
+                }
+                @Who(view)
+            </main>
+            <footer class="foot">
+                <button class="btn" @onclick="() => game.Spoken(DateTimeOffset.UtcNow)">@T["Mafia_NextSpeaker"]</button>
+            </footer>
+            break;
+    }
+}
+
+@code {
+    private bool confirmEnd;
+    private bool showing;
+    private bool who;
+    /// <summary>Where the judge is in the night's script.</summary>
+    private int step;
+    private string? victim;
+    private string? look;
+    private readonly Dictionary<int, int> hands = [];
+    private Timer? ticker;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    public void Dispose() => ticker?.Dispose();
+
+    // The judge moves the game on; the clock only counts.
+    private RenderFragment Clock(MafiaView view) => __builder =>
+    {
+        <p class="map-timer @(view.SecondsLeft <= 5 ? "low" : "")" aria-live="off">@view.SecondsLeft</p>
+    };
+
+    private RenderFragment Say(string key) => __builder =>
+    {
+        <section class="mafia-say">
+            <span class="label">@T["Mafia_SayAloud"]</span>
+            <p>«@T[key]»</p>
+        </section>
+    };
+
+    /// <summary>Who should open their eyes now.</summary>
+    private RenderFragment Awake(MafiaView view, MafiaRole[] roles) => __builder =>
+    {
+        <p class="h2 center">@string.Join(", ", view.Seats.Where(s => !s.Out && roles.Contains(s.Role!.Value)).Select(s => s.Role == MafiaRole.Don ? $"👑 {Session.NameOf(s.Id)}" : Session.NameOf(s.Id)))</p>
+    };
+
+    /// <summary>The judge's crib of roles, closed until asked for: others may be looking.</summary>
+    private RenderFragment Who(MafiaView view) => __builder =>
+    {
+        <button class="text-btn" aria-expanded="@(who ? "true" : "false")" @onclick="() => who = !who">@T[who ? "Spy_HideCard" : "Mafia_WhoIsWho"]</button>
+        @if (who)
+        {
+            <MafiaRoles View="view" NameOf="Session.NameOf" />
+        }
+    };
+
+    private static MafiaView OwnCard(MafiaView view, string id) =>
+        view with { Seats = [.. view.Seats.Select(s => s.Id == id ? s : s with { Role = null })] };
+
+    private void Hide()
+    {
+        showing = false;
+        Session.Read++;
+    }
+
+    private void MeetNext(MafiaGame game)
+    {
+        if (step++ == 0) return;
+        step = 0;
+        game.EndMeeting(DateTimeOffset.UtcNow);
+    }
+
+    private void NightNext(MafiaGame game)
+    {
+        look = null;
+        if (step++ < 2) return;
+        var shot = victim;
+        (step, victim) = (0, null);
+        game.EndNight(shot, DateTimeOffset.UtcNow);
+    }
+
+    private int Hands(int nominee) => hands.GetValueOrDefault(nominee);
+
+    /// <summary>Whoever did not raise a hand counts for the last one.</summary>
+    private int Rest(MafiaView view, int voters) => voters - Enumerable.Range(0, view.Nominees.Length - 1).Sum(Hands);
+
+    private void Count(MafiaGame game, MafiaView view, int voters)
+    {
+        game.CountVotes([.. Enumerable.Range(0, view.Nominees.Length - 1).Select(Hands), Rest(view, voters)], DateTimeOffset.UtcNow);
+        hands.Clear();
+    }
+
+    private void EndNow()
+    {
+        confirmEnd = false;
+        Session.Game?.End();
+    }
+
+    private void Restart()
+    {
+        Session.Restart();
+        (showing, who, step, victim, look) = (false, false, 0, null, null);
+        hands.Clear();
+    }
+}

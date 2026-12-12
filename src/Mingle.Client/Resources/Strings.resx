@@ -1340,4 +1340,94 @@
   <data name="Alias_Round" xml:space="preserve"><value>Round {0}</value></data>
   <data name="Lobby_Scan" xml:space="preserve"><value>Scan to join</value></data>
   <data name="Lobby_ShareOpen" xml:space="preserve"><value>Share</value></data>
+  <data name="Mafia_Game" xml:space="preserve"><value>Mafia</value></data>
+  <data name="Tile_mafia" xml:space="preserve"><value>There is mafia in town: find them before it's too late</value></data>
+  <data name="Mafia_OnlineLine" xml:space="preserve"><value>For 6 or more, in one room or on a call. No judge needed: the app runs the game. By day you speak in turn and vote; by night the mafia shoot and the sheriff looks for them</value></data>
+  <data name="Mafia_Line" xml:space="preserve"><value>For 6 or more, plus a judge. The judge keeps the phone and doesn't play: the app tells them what to say and do. Leave the judge's name out, and add the players in the order you sit</value></data>
+  <data name="Mafia_SpeechLength" xml:space="preserve"><value>How long does each player speak?</value></data>
+  <data name="Mafia_Seconds" xml:space="preserve"><value>{0} sec</value></data>
+  <data name="Lobby_NeedSix" xml:space="preserve"><value>At least 6 players are needed.</value></data>
+  <data name="Setup_NeedSix" xml:space="preserve"><value>Add at least 6 players.</value></data>
+  <data name="Mafia_Role_Citizen" xml:space="preserve"><value>Citizen</value></data>
+  <data name="Mafia_Role_Sheriff" xml:space="preserve"><value>Sheriff</value></data>
+  <data name="Mafia_Role_Mafia" xml:space="preserve"><value>Mafia</value></data>
+  <data name="Mafia_Role_Don" xml:space="preserve"><value>Don</value></data>
+  <data name="Mafia_You_Citizen" xml:space="preserve"><value>You are a citizen</value></data>
+  <data name="Mafia_You_Sheriff" xml:space="preserve"><value>You are the sheriff</value></data>
+  <data name="Mafia_You_Mafia" xml:space="preserve"><value>You are mafia</value></data>
+  <data name="Mafia_You_Don" xml:space="preserve"><value>You are the don</value></data>
+  <data name="Mafia_Goal_Citizen" xml:space="preserve"><value>Listen, suspect and vote: the whole mafia has to be found</value></data>
+  <data name="Mafia_Goal_Sheriff" xml:space="preserve"><value>Every night you check one player: mafia or not. Be careful, the don is looking for you</value></data>
+  <data name="Mafia_Goal_Mafia" xml:space="preserve"><value>By day, act like a citizen. By night, all of you shoot the same player, or you miss</value></data>
+  <data name="Mafia_Goal_Don" xml:space="preserve"><value>You lead the mafia. By night you all shoot the same player, and you also look for the sheriff</value></data>
+  <data name="Mafia_Team" xml:space="preserve"><value>Your team: {0}</value></data>
+  <data name="Mafia_Order" xml:space="preserve"><value>Shots in this order: {0}</value></data>
+  <data name="Mafia_IsSheriff" xml:space="preserve"><value>{0} is the sheriff</value></data>
+  <data name="Mafia_NotSheriff" xml:space="preserve"><value>{0} is not the sheriff</value></data>
+  <data name="Mafia_IsMafia" xml:space="preserve"><value>{0} is mafia</value></data>
+  <data name="Mafia_NotMafia" xml:space="preserve"><value>{0} is not mafia</value></data>
+  <data name="Mafia_Day" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Mafia_Night" xml:space="preserve"><value>Night</value></data>
+  <data name="Mafia_OpenSecretly" xml:space="preserve"><value>Open your card so that nobody sees it</value></data>
+  <data name="Mafia_MyCard" xml:space="preserve"><value>My card</value></data>
+  <data name="Mafia_FirstNight" xml:space="preserve"><value>The first night</value></data>
+  <data name="Mafia_MeetDon" xml:space="preserve"><value>No shots tonight. Pick whom you'll shoot later and in what order: the mafia will see it</value></data>
+  <data name="Mafia_MeetMafia" xml:space="preserve"><value>No shots tonight. Open your card: it shows your team and the order the don picks</value></data>
+  <data name="Mafia_MeetTown" xml:space="preserve"><value>The mafia are meeting. Tap a few names too, so nobody can tell who is who</value></data>
+  <data name="Mafia_Speaks" xml:space="preserve"><value>Speaking</value></data>
+  <data name="Mafia_YouSpeak" xml:space="preserve"><value>You're speaking</value></data>
+  <data name="Mafia_LastWords" xml:space="preserve"><value>Last words</value></data>
+  <data name="Mafia_TieSpeech" xml:space="preserve"><value>A tie: speaking again</value></data>
+  <data name="Mafia_Up" xml:space="preserve"><value>Up for the vote: {0}</value></data>
+  <data name="Mafia_PutUp" xml:space="preserve"><value>Whom do you put up for the vote (if anyone)?</value></data>
+  <data name="Mafia_PutUpJudge" xml:space="preserve"><value>Whom did they put up for the vote?</value></data>
+  <data name="Mafia_Spoken" xml:space="preserve"><value>I'm done</value></data>
+  <data name="Mafia_NextSpeaker" xml:space="preserve"><value>Next</value></data>
+  <data name="Mafia_NameThree" xml:space="preserve"><value>You were the first one shot. Name three players you suspect</value></data>
+  <data name="Mafia_NameThreeJudge" xml:space="preserve"><value>The first one shot names three suspects</value></data>
+  <data name="Mafia_Suspects" xml:space="preserve"><value>Suspected: {0}</value></data>
+  <data name="Mafia_Vote" xml:space="preserve"><value>Who leaves?</value></data>
+  <data name="Mafia_NoVoteGoes" xml:space="preserve"><value>Anyone who doesn't vote counts for {0}</value></data>
+  <data name="Mafia_TieBetween" xml:space="preserve"><value>A tie: {0}</value></data>
+  <data name="Mafia_Lift" xml:space="preserve"><value>A tie again. Do they all leave: {0}?</value></data>
+  <data name="Mafia_LiftYes" xml:space="preserve"><value>They leave</value></data>
+  <data name="Mafia_LiftNo" xml:space="preserve"><value>They stay</value></data>
+  <data name="Mafia_LiftJudge" xml:space="preserve"><value>They leave if at least {0} raise a hand</value></data>
+  <data name="Mafia_News_Killed" xml:space="preserve"><value>Killed at night: {0}</value></data>
+  <data name="Mafia_News_Missed" xml:space="preserve"><value>The mafia missed: nobody was killed</value></data>
+  <data name="Mafia_News_VotedOut" xml:space="preserve"><value>Voted out: {0}</value></data>
+  <data name="Mafia_News_NoVote" xml:space="preserve"><value>No vote today: nobody leaves</value></data>
+  <data name="Mafia_News_Stayed" xml:space="preserve"><value>Nobody leaves today</value></data>
+  <data name="Mafia_Shoot" xml:space="preserve"><value>Whom do you shoot?</value></data>
+  <data name="Mafia_ShootHint" xml:space="preserve"><value>All of you must pick the same player, or you miss</value></data>
+  <data name="Mafia_Suspect" xml:space="preserve"><value>Whom do you suspect?</value></data>
+  <data name="Mafia_Trust" xml:space="preserve"><value>Whom do you trust?</value></data>
+  <data name="Mafia_TapAnyway" xml:space="preserve"><value>It changes nothing: everyone just has to tap</value></data>
+  <data name="Mafia_FindSheriff" xml:space="preserve"><value>Who is the sheriff?</value></data>
+  <data name="Mafia_FindSheriffHint" xml:space="preserve"><value>Pick one player and see if they are the sheriff</value></data>
+  <data name="Mafia_Check" xml:space="preserve"><value>Whom do you check?</value></data>
+  <data name="Mafia_CheckHint" xml:space="preserve"><value>Pick one player and see if they are mafia</value></data>
+  <data name="Mafia_WaitMorning" xml:space="preserve"><value>Wait for the morning…</value></data>
+  <data name="Mafia_YouOut" xml:space="preserve"><value>You're out of the game. Watch, but give no hints</value></data>
+  <data name="Mafia_TownWon" xml:space="preserve"><value>The town won</value></data>
+  <data name="Mafia_MafiaWon" xml:space="preserve"><value>The mafia won</value></data>
+  <data name="Mafia_ToJudge" xml:space="preserve"><value>Give the phone to the judge</value></data>
+  <data name="Mafia_ToJudgeHint" xml:space="preserve"><value>From now on it shows who is who: nobody else should look</value></data>
+  <data name="Mafia_IAmJudge" xml:space="preserve"><value>I'm the judge, start</value></data>
+  <data name="Mafia_SayAloud" xml:space="preserve"><value>Say aloud</value></data>
+  <data name="Mafia_Say_Meet" xml:space="preserve"><value>It is night. Everyone, close your eyes. Mafia, wake up and meet</value></data>
+  <data name="Mafia_MeetJudge" xml:space="preserve"><value>The don shows with their hands in what order to shoot. There are no shots tonight</value></data>
+  <data name="Mafia_Say_SheriffMeet" xml:space="preserve"><value>The mafia sleep. Sheriff, wake up so I can see you… The sheriff sleeps</value></data>
+  <data name="Mafia_Say_Shoot" xml:space="preserve"><value>It is night, everyone close your eyes. The mafia shoot</value></data>
+  <data name="Mafia_ShootJudge" xml:space="preserve"><value>Call the numbers one by one: the mafia, eyes closed, raise a hand at their pick. If they all picked the same player, tap that name</value></data>
+  <data name="Mafia_Miss" xml:space="preserve"><value>They missed</value></data>
+  <data name="Mafia_Hit" xml:space="preserve"><value>They shot {0}</value></data>
+  <data name="Mafia_Say_Don" xml:space="preserve"><value>The mafia sleep. Don, wake up and find the sheriff</value></data>
+  <data name="Mafia_Say_Sheriff" xml:space="preserve"><value>The don sleeps. Sheriff, wake up and check someone</value></data>
+  <data name="Mafia_SayAnyway" xml:space="preserve"><value>They are out of the game. Say it anyway and wait a little, so nobody can tell</value></data>
+  <data name="Mafia_Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Mafia_Morning" xml:space="preserve"><value>Morning</value></data>
+  <data name="Mafia_CountHands" xml:space="preserve"><value>Call the names one by one and enter how many hands went up</value></data>
+  <data name="Mafia_VoteDone" xml:space="preserve"><value>End the vote</value></data>
+  <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Who is who</value></data>
 </root>

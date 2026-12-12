@@ -1620,3 +1620,19 @@ button.spy-place { cursor: pointer; }
 .alias-word.skipped .ic { color: #FF5A5F; }
 .room-qr { padding: 0; overflow: hidden; }
 .room-qr img { width: 100%; aspect-ratio: 1; display: block; }
+
+/* «Մաֆիա»: what the judge says aloud, the count of hands, and who is who. */
+.mafia-say { display: flex; flex-direction: column; gap: 6px; padding: 18px 16px; border-radius: 22px; background: var(--surface); border: 2px solid var(--accent); text-align: center; }
+.mafia-say p { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
+.mafia-count { flex-direction: row; align-items: center; gap: 10px; }
+.mafia-count .h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mafia-count .h1 { min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.mafia-news { margin: 0; }
+.mafia-seat { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 0; }
+.mafia-seat span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.mafia-seat.out span:first-child { text-decoration: line-through; opacity: .6; }
+.mafia { gap: 14px; }
+.mafia > p, .mafia > h1 { margin: 0; }
+.mafia .handoff-players { margin-top: 0; }
+.mafia .spy-asker { padding: 14px 16px; }
+.mafia .blitz-name { font-size: 28px; overflow-wrap: anywhere; }

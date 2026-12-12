@@ -1,0 +1,39 @@
+@inject Text T
+
+@* What just happened in «Մաֆիա»; at the end who won and who was who. *@
+@if (View.Stage == MafiaStage.Ended)
+{
+    <EndHero Game="mafia" Title="@(View.TownWon is { } town ? T[town ? "Mafia_TownWon" : "Mafia_MafiaWon"] : null)" />
+}
+@if (Words(View, T, NameOf) is { } news)
+{
+    <section class="card center" role="status"><p class="h2 mafia-news">@news</p></section>
+}
+@if (!View.Suspects.IsEmpty && View.Stage is (MafiaStage.LastWords or MafiaStage.Ended))
+{
+    <p class="center">@T["Mafia_Suspects", string.Join(", ", View.Suspects.Select(NameOf))]</p>
+}
+@if (View.Stage == MafiaStage.Ended)
+{
+    <MafiaRoles View="View" NameOf="NameOf" />
+}
+
+@code {
+    [Parameter, EditorRequired] public MafiaView View { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+
+    /// <summary>The day or the night it is; the last words of somebody shot open the next day.</summary>
+    public static string When(MafiaView view, Text t) => view.Stage switch
+    {
+        MafiaStage.Roles => t["Mafia_Game"],
+        MafiaStage.Meeting or MafiaStage.Night => t["Mafia_Night"],
+        MafiaStage.LastWords when view.News?.Kind == MafiaNewsKind.Killed => t["Mafia_Day", view.Day + 1],
+        _ => t["Mafia_Day", view.Day],
+    };
+
+    /// <summary>The news in words; null once the day has moved on from it.</summary>
+    public static string? Words(MafiaView view, Text t, Func<string, string> nameOf) =>
+        view.News is not { } news || (view.Stage == MafiaStage.Speeches && view.SpeakerId != view.Speakers[0])
+            || view.Stage is MafiaStage.Voting or MafiaStage.TieSpeeches or MafiaStage.Lift ? null
+        : t[$"Mafia_News_{news.Kind}", string.Join(", ", news.Players.Select(nameOf))];
+}

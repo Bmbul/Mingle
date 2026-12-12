@@ -1,0 +1,10 @@
+@inject Text T
+@(Check.Found == Don ? "👍" : "👎") @T[(Don, Check.Found) switch { (true, true) => "Mafia_IsSheriff", (true, false) => "Mafia_NotSheriff", (false, true) => "Mafia_IsMafia", _ => "Mafia_NotMafia" }, NameOf(Check.PlayerId)]
+
+@code {
+    /// <summary>The signs of the clubs' judge: for the sheriff 👎 is mafia; for the don 👍 is the sheriff.</summary>
+    [Parameter, EditorRequired] public MafiaCheck Check { get; set; } = default!;
+    /// <summary>The don looks for the sheriff; the sheriff for the mafia.</summary>
+    [Parameter] public bool Don { get; set; }
+    [Parameter, EditorRequired] public Func<string, string> NameOf { get; set; } = default!;
+}

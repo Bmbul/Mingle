@@ -18,7 +18,8 @@ else
     var view = game.ForPlayer("", Text.UiLang, DateTimeOffset.UtcNow);
     @if (revealing)
     {
-        <SpyReveal View="view" NameOf="Session.NameOf" OnDone="() => revealing = false" />
+        <VoteReveal Votes="view.Votes.Select(v => (v.VoterId, v.ForId))" Picked="@view.Accused" NameOf="Session.NameOf"
+                Result="@(view.Accused is { } picked ? Session.NameOf(picked) : T["Spy_NoOne"])" Suspense="@(view.Accused is null ? null : T["Spy_IsItThem"])" OnDone="() => revealing = false" />
         return;
     }
     @if (game.Stage == SpyStage.Ended)
@@ -57,7 +58,7 @@ else
                 <p class="muted center"><Icon Name="secret" Size="18" /> @T["Spy_ReadSecretly"]</p>
             </main>
             <footer class="foot">
-                <button class="btn" @onclick="() => showing = true">@T["Odd_ShowMine", reader.Name]</button>
+                <button class="btn" @onclick="() => showing = true">@T["Facts_ImReady", reader.Name]</button>
             </footer>
         }
         else

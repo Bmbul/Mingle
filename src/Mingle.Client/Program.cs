@@ -27,6 +27,7 @@ builder.Services.AddScoped<FactSession>();
 builder.Services.AddScoped<GuessSession>();
 builder.Services.AddScoped<OddSession>();
 builder.Services.AddScoped<SpySession>();
+builder.Services.AddScoped<MafiaSession>();
 builder.Services.AddScoped<AliasSession>();
 builder.Services.AddScoped<NeverSession>();
 builder.Services.AddScoped<StorySession>();

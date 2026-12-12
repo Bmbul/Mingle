@@ -1,0 +1,252 @@
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Մաֆիա» in an online room: the talking happens out loud; the phone holds the secret card, gives the floor, takes the
+   votes and runs the night. At night every phone shows the same two lists, so tapping gives nobody away. *@
+@{
+    var view = Game;
+    var me = Room.YouId;
+    var iAmOut = view.Seats.Any(s => s.Id == me && s.Out);
+    var alive = view.Seats.Where(s => !s.Out).Select(s => s.Id).ToList();
+    var others = alive.Where(id => id != me).ToList();
+}
+
+@if (revealing)
+{
+    <VoteReveal Votes="view.Votes.Select(v => (v.VoterId, v.ForId))" NameOf="NameOf" OnDone="() => revealing = false"
+                Picked="@(view.News is { Kind: MafiaNewsKind.VotedOut, Players: [var one] } ? one : null)"
+                Result="@(view.Stage is MafiaStage.TieSpeeches or MafiaStage.Lift ? T["Mafia_TieBetween", string.Join(", ", view.Nominees.Select(NameOf))] : T[$"Mafia_News_{view.News!.Kind}", string.Join(", ", view.News.Players.Select(NameOf))])" />
+}
+else if (view.Stage == MafiaStage.Ended)
+{
+    <main class="main mafia">
+        <MafiaNewsCard View="view" NameOf="NameOf" />
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@MafiaNewsCard.When(view, T)</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main mafia">
+        @if (view.Stage != MafiaStage.Roles)
+        {
+            <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
+        }
+        <MafiaNewsCard View="view" NameOf="NameOf" />
+        @switch (view.Stage)
+        {
+            case MafiaStage.Roles:
+                <p class="center">@T["Mafia_OpenSecretly"]</p>
+                break;
+
+            case MafiaStage.Meeting:
+                var don = view.Role == MafiaRole.Don;
+                <h1 class="h1 center">@T["Mafia_FirstNight"]</h1>
+                <p class="center">@T[view.Role switch { MafiaRole.Don => "Mafia_MeetDon", MafiaRole.Mafia => "Mafia_MeetMafia", _ => "Mafia_MeetTown" }]</p>
+                @if (!iAmOut)
+                {
+                    <MafiaPeople Ids="others" NameOf="NameOf" Numbered="don" Picked="@(don ? view.KillOrder : firstLook)" OnPick="id => MeetPick(id, don)" />
+                }
+                break;
+
+            case MafiaStage.Speeches or MafiaStage.TieSpeeches or MafiaStage.LastWords:
+                var mine = view.SpeakerId == me;
+                var next = view.Speakers.SkipWhile(id => id != view.SpeakerId).Skip(1).FirstOrDefault();
+                <section class="stack-tight center spy-asker @(mine ? "mine" : "")" role="status">
+                    @if (!mine || view.Stage != MafiaStage.Speeches)
+                    {
+                        <span class="muted">@T[view.Stage switch { MafiaStage.LastWords => "Mafia_LastWords", MafiaStage.TieSpeeches => "Mafia_TieSpeech", _ => "Mafia_Speaks" }]</span>
+                    }
+                    <p class="@(mine ? "h1" : "blitz-name")">@(mine ? T["Mafia_YouSpeak"] : NameOf(view.SpeakerId!))</p>
+                    @if (next is not null)
+                    {
+                        <p class="muted">@T["Spy_ThenAsk", NameOf(next)]</p>
+                    }
+                </section>
+                @if (view.Stage != MafiaStage.LastWords && !view.Nominees.IsEmpty)
+                {
+                    <p class="center">@T["Mafia_Up", string.Join(", ", view.Nominees.Select(NameOf))]</p>
+                }
+                @if (view.CanName)
+                {
+                    <p class="center">@T["Mafia_NameThree"]</p>
+                    <MafiaPeople Ids="alive" NameOf="NameOf" Picked="view.Suspects" OnPick="Rooms.SuspectMafia" />
+                }
+                else if (mine && view.Stage == MafiaStage.Speeches)
+                {
+                    <p class="center">@T["Mafia_PutUp"]</p>
+                    <MafiaPeople Ids="alive.Where(id => id == view.MyNominee || !view.Nominees.Contains(id))" NameOf="NameOf"
+                                 Picked="@(view.MyNominee is { } up ? [up] : [])" OnPick="Rooms.NominateMafia" />
+                }
+                break;
+
+            case MafiaStage.Voting:
+                <h1 class="h1 center">@T["Mafia_Vote"]</h1>
+                <MafiaPeople Ids="view.Nominees" NameOf="NameOf" Disabled="iAmOut" Picked="@(view.MyVote is { } vote ? [vote] : [])" OnPick="Rooms.VoteMafia" />
+                <p class="muted center">@T["Mafia_NoVoteGoes", NameOf(view.Nominees[^1])]</p>
+                <p class="muted center" role="status">@T["Tunnels_Voted", view.VotedIds.Length, alive.Count]</p>
+                break;
+
+            case MafiaStage.Lift:
+                <h1 class="h1 center">@T["Mafia_Lift", string.Join(", ", view.Nominees.Select(NameOf))]</h1>
+                @if (!iAmOut)
+                {
+                    <div class="row gap">
+                        <button class="btn2 grow @(view.MyLift == true ? "on" : "")" aria-pressed="@(view.MyLift == true ? "true" : "false")" @onclick="() => Rooms.LiftMafia(true)">@T["Mafia_LiftYes"]</button>
+                        <button class="btn2 grow @(view.MyLift == false ? "on" : "")" aria-pressed="@(view.MyLift == false ? "true" : "false")" @onclick="() => Rooms.LiftMafia(false)">@T["Mafia_LiftNo"]</button>
+                    </div>
+                }
+                <p class="muted center" role="status">@T["Tunnels_Voted", view.VotedIds.Length, alive.Count]</p>
+                break;
+
+            case MafiaStage.Night when !iAmOut:
+                var mafia = view.Role is MafiaRole.Mafia or MafiaRole.Don;
+                @if (view.MyShot is null)
+                {
+                    <h1 class="h1 center">@T[mafia ? "Mafia_Shoot" : "Mafia_Suspect"]</h1>
+                    <p class="center">@(mafia ? (view.KillOrder.IsEmpty ? T["Mafia_ShootHint"] : T["Mafia_Order", string.Join(" → ", view.KillOrder.Select(NameOf))]) : T["Mafia_TapAnyway"])</p>
+                    <MafiaPeople Ids="others" NameOf="NameOf" OnPick="Rooms.ShootMafia" />
+                }
+                else if (view.MyCheck is null)
+                {
+                    <h1 class="h1 center">@T[view.Role switch { MafiaRole.Don => "Mafia_FindSheriff", MafiaRole.Sheriff => "Mafia_Check", _ => "Mafia_Trust" }]</h1>
+                    <p class="center">@T[view.Role switch { MafiaRole.Don => "Mafia_FindSheriffHint", MafiaRole.Sheriff => "Mafia_CheckHint", _ => "Mafia_TapAnyway" }]</p>
+                    <MafiaPeople Ids="others" NameOf="NameOf" OnPick="Rooms.LookMafia" />
+                }
+                else
+                {
+                    @if (view.Role is MafiaRole.Don or MafiaRole.Sheriff && !view.Checks.IsEmpty)
+                    {
+                        <p class="h2 center"><MafiaCheckLine Check="view.Checks[^1]" Don="view.Role == MafiaRole.Don" NameOf="NameOf" /></p>
+                    }
+                    <p class="muted center" role="status">@T["Mafia_WaitMorning"]</p>
+                }
+                break;
+        }
+        @if (iAmOut)
+        {
+            <p class="center">@T["Mafia_YouOut"]</p>
+            @if (view.Seats.All(s => s.Role is not null))
+            {
+                <MafiaRoles View="view" NameOf="NameOf" />
+            }
+        }
+        else
+        {
+            <button class="btn2" aria-expanded="@(open ? "true" : "false")" @onclick="OpenCard"><Icon Name="@(open ? "secret" : "eye")" Size="18" /> @T[open ? "Spy_HideCard" : "Mafia_MyCard"]</button>
+            @if (open)
+            {
+                <MafiaCard View="view" NameOf="NameOf" PlayerId="@me" />
+            }
+        }
+    </main>
+    @if (view.Stage == MafiaStage.Roles)
+    {
+        <footer class="foot">
+            <p class="muted center" role="status">@T["Tunnels_ReadyCount", view.ReadyIds.Length, view.Seats.Length]</p>
+            <div class="row gap">
+                @if (Room.YouAreHost)
+                {
+                    <button class="btn2 grow" @onclick="Rooms.BeginMafia">@T["Tunnels_StartNow"]</button>
+                }
+                <button class="btn grow" disabled="@(!seen || view.ReadyIds.Contains(me))" @onclick="Rooms.ReadyMafia">@T["Tunnels_Ready"]</button>
+            </div>
+        </footer>
+    }
+    else if (view.SpeakerId == me)
+    {
+        <footer class="foot"><button class="btn" @onclick="Rooms.SpokenMafia">@T["Mafia_Spoken"]</button></footer>
+    }
+    else if (view.SpeakerId is not null && Room.YouAreHost)
+    {
+        @* For somebody who has put the phone away or has no connection. *@
+        <footer class="foot"><button class="btn2" @onclick="Rooms.SpokenMafia">@T["Mafia_NextSpeaker"]</button></footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public MafiaView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    /// <summary>My card is open, and whether it ever was.</summary>
+    private bool open, seen;
+    /// <summary>What the others tap while the don sets the order; it stays on this phone.</summary>
+    private List<string> firstLook = [];
+    private MafiaView? shown;
+    private MafiaStage? last;
+    /// <summary>A vote has just closed and its result is being played out.</summary>
+    private bool revealing;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // Only a new view brings a fresh clock: the same one comes again whenever the page redraws.
+        if (ReferenceEquals(Game, shown)) return;
+        shown = Game;
+        if (last != Game.Stage)
+        {
+            // Votes stay in the view for a while, so it is the step from the vote that starts this, not having them.
+            revealing = last == MafiaStage.Voting && !Game.Votes.IsEmpty;
+            open = false;
+            last = Game.Stage;
+        }
+        if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.SecondsLeft is null) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpMafia();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private void OpenCard() => (open, seen) = (!open, true);
+
+    private Task MeetPick(string id, bool don)
+    {
+        if (don) return Rooms.OrderMafia(id);
+        if (!firstLook.Remove(id)) firstLook.Add(id);
+        return Task.CompletedTask;
+    }
+
+    private string NameOf(string id) => $"{Game.Seats.ToList().FindIndex(s => s.Id == id) + 1}.\u00a0{Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?"}";
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

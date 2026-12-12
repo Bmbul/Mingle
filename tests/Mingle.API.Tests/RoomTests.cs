@@ -71,6 +71,28 @@ public class RoomTests
     }
 
     [Fact]
+    public void Mafia_keeps_roles_secret_and_ends_when_the_last_mafia_player_leaves()
+    {
+        var (room, ani, arman) = Lobby();
+        room.UpdateSettings(ani.Id, Written with { DeckIds = [], Mafia = new MafiaSettings(SpeechSeconds: 45, NightSeconds: 9999) });
+        Assert.Throws<RoomException>(() => room.Start(ani.Id, [], 1)); // two are not enough
+        List<string> all = [ani.Id, arman.Id, .. Enumerable.Range(0, 4).Select(i => room.Join($"P{i}", Lang.Ru, $"c-{i}").Id)];
+        room.Start(ani.Id, [], 1);
+        foreach (var id in all) room.ActOnMafia(id, g => g.Ready(id, room.Now));
+        Assert.Equal(MafiaStage.Meeting, room.ViewFor(ani.Id).Mafia!.Stage);
+        Assert.Equal((45, new MafiaSettings().NightSeconds), (room.ViewFor(ani.Id).Settings.Mafia!.SpeechSeconds, room.ViewFor(ani.Id).Settings.Mafia!.NightSeconds));
+        Assert.All(all, id => Assert.Single(room.ViewFor(id).Mafia!.Seats, s => s.Role is not null));
+
+        room.ActOnMafia(ani.Id, g => g.EndMeeting(room.Now));
+        Assert.Throws<RoomException>(() => room.ActOnMafia(all[2], g => g.Spoken(room.Now), speakerOrHost: true));
+        room.ActOnMafia(ani.Id, g => g.Spoken(room.Now), speakerOrHost: true);
+
+        room.Leave(all.Single(id => room.ViewFor(id).Mafia!.Role == MafiaRole.Don));
+        Assert.Equal(RoomStage.Ended, room.Stage);
+        Assert.True(room.ViewFor(ani.Id).Mafia!.TownWon);
+    }
+
+    [Fact]
     public void Pieces_plays_in_a_room_without_decks_each_phone_with_its_own_pieces_and_language()
     {
         var (room, ani, arman) = Lobby();
