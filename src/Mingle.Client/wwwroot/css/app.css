@@ -866,7 +866,8 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .join-card-name { border-top: 1px solid var(--border); padding-top: 8px; }
 .join-card-name input { font-size: 17px; font-weight: 700; }
 .join-card .error-inline { margin: 0; }
-.join-card-go {
+.join-card-go, .join-card-go:hover { /* a link when signed out, a button when signed in */
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
     min-height: 52px; border-radius: 16px; border: 0; cursor: pointer;
     background: #4CC9F0; color: #06212C; font: inherit; font-size: 17px; font-weight: 800;
 }
