@@ -25,7 +25,7 @@ else if (view.Stage == PieceStage.Ended)
         {
             @foreach (var team in view.Teams)
             {
-                <p class="muted center">@T[$"Map_Short{team.Index}"] · @T["Pieces_Solved", view.Solved[team.Index], view.Rounds]</p>
+                <p class="muted center">@T[$"Map_Short{team.Index}"] · @view.Solved[team.Index]/@view.Rounds</p>
             }
         }
     </main>
@@ -208,7 +208,15 @@ else
             @foreach (var team in view.Teams)
             {
                 <span class="map-score @(team.Index == view.MyTeam && view.Teams.Length > 1 ? "mine" : "")" style="--team:@TeamColors.Of(team.Index)">
-                    <span class="map-dot"></span>@T[$"Map_Short{team.Index}"] <b>@team.Points</b>
+                    @if (view.Teams.Length == 1)
+                    {
+                        @T["MeYou_Score"]
+                    }
+                    else
+                    {
+                        <span class="map-dot"></span>@T[$"Map_Short{team.Index}"]
+                    }
+                    <b>@team.Points</b>
                 </span>
             }
         </div>

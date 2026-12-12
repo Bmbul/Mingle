@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.RegularExpressions;
 
 namespace Mingle.Engine;
 
@@ -178,7 +179,8 @@ public static class PieceMessages
     private static ImmutableArray<PiecePuzzle> Parse()
     {
         Lang[] order = [Lang.Hy, Lang.En, Lang.Ru];
-        return [.. Text.ReplaceLineEndings("\n").Split("\n\n").Select((block, i) =>
+        // A number like 20 000 stays on one line: its space becomes a non-breaking one.
+        return [.. Regex.Replace(Text, @"(?<=\d) (?=\d{3}\b)", "\u00A0").ReplaceLineEndings("\n").Split("\n\n").Select((block, i) =>
             new PiecePuzzle($"torn-{i + 1:00}", PieceKind.Torn, Needed, block.Split('\n').Zip(order).ToImmutableDictionary(l => l.Second, l =>
             {
                 var parts = l.First.Split('|', StringSplitOptions.TrimEntries);

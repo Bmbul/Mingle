@@ -166,6 +166,7 @@ public class PieceTests
             Assert.Equal(4, text.Options.Distinct().Count());
             Assert.Equal(PieceMessages.Needed + 1, text.Pieces.Distinct().Count());
             Assert.All(text.Pieces.Concat(text.Options), s => Assert.NotEmpty(s));
+            Assert.All(text.Pieces.Concat(text.Options), s => Assert.DoesNotMatch(@"\d \d{3}\b", s)); // no number split over two lines
             // The language lines are in the right order.
             var script = text.Question.First(char.IsLetter);
             Assert.Equal(lang, script is >= 'Ա' and <= 'և' ? Lang.Hy : script is >= 'А' and <= 'я' or 'Ё' ? Lang.Ru : Lang.En);
