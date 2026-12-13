@@ -1638,4 +1638,24 @@
   <data name="Friend_Streak" xml:space="preserve"><value>Days in a row</value></data>
   <data name="Friend_StreakBest" xml:space="preserve"><value>Best streak</value></data>
   <data name="Never_PairLine" xml:space="preserve"><value>Answer in secret and guess whether the other has done it. A point for each right guess</value></data>
+  <data name="Tile_alias_couple" xml:space="preserve"><value>One guesses the word, the other explains or acts it</value></data>
+  <data name="Alias_Play" xml:space="preserve"><value>How to play</value></data>
+  <data name="Alias_InTeams" xml:space="preserve"><value>In teams</value></data>
+  <data name="Alias_Forehead" xml:space="preserve"><value>On your forehead</value></data>
+  <data name="Alias_Others" xml:space="preserve"><value>What the others do</value></data>
+  <data name="Alias_Way_Explain" xml:space="preserve"><value>Explain</value></data>
+  <data name="Alias_Way_Act" xml:space="preserve"><value>Act it out</value></data>
+  <data name="Alias_Way_Mix" xml:space="preserve"><value>Both</value></data>
+  <data name="Alias_Turns" xml:space="preserve"><value>Turns each</value></data>
+  <data name="Alias_ForeheadLine" xml:space="preserve"><value>For 2 or more, on one phone: hold the phone to your forehead and guess the word, while the others help. {0} seconds a turn, and the most words wins</value></data>
+  <data name="Alias_Guesses" xml:space="preserve"><value>Guesses</value></data>
+  <data name="Alias_Theme" xml:space="preserve"><value>Pick a theme</value></data>
+  <data name="Alias_HowTilt" xml:space="preserve"><value>Phone to your forehead, screen to the others. Guessed it? Tilt the phone down. Skipping? Tilt it up</value></data>
+  <data name="Alias_RuleExplain" xml:space="preserve"><value>The others explain without saying the word</value></data>
+  <data name="Alias_RuleAct" xml:space="preserve"><value>The others act it out, no talking</value></data>
+  <data name="Alias_RuleMix" xml:space="preserve"><value>For every word the screen says whether to explain it or act it out</value></data>
+  <data name="Alias_Hold" xml:space="preserve"><value>Phone to your forehead!</value></data>
+  <data name="Alias_DoExplain" xml:space="preserve"><value>🗣️ Explain</value></data>
+  <data name="Alias_DoAct" xml:space="preserve"><value>🎭 Act it out, no talking</value></data>
+  <data name="Alias_ReviewTilt" xml:space="preserve"><value>Marked the wrong way? Tap the word</value></data>
 </root>

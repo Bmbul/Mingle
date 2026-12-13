@@ -1,11 +1,11 @@
 @inject Text T
 
-@* Every team's points, the team whose turn it is outlined. *@
+@* Every team's points (on your forehead, every player's), the one whose turn it is outlined. *@
 <div class="map-scores">
     @for (var i = 0; i < Game.Teams.Length; i++)
     {
         <span class="map-score @(i == Game.Team ? "turn" : "")" style="--team:@TeamColors.Of(i)">
-            <span class="map-dot"></span><span>@T[$"Map_Team{i}"]</span> <b>@Game.Scores[i]</b>
+            <span class="map-dot"></span><span>@(Game.Forehead ? Game.Teams[i][0].Name : T[$"Map_Team{i}"])</span> <b>@Game.Scores[i]</b>
         </span>
     }
 </div>

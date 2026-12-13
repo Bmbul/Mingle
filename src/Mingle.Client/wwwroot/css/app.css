@@ -1668,6 +1668,26 @@ button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-ali
 .alias-word .ic { color: #3DDC97; flex: none; }
 .alias-word.skipped { color: var(--muted); }
 .alias-word.skipped .ic { color: #FF5A5F; }
+/* On your forehead: a screen lying on its side, whichever way the page itself stands. */
+.forehead { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: var(--bg); }
+.forehead-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px max(20px, env(safe-area-inset-right)) 12px max(20px, env(safe-area-inset-left)); }
+@media (orientation: portrait) {
+    .forehead-face { inset: auto; top: 50%; left: 50%; width: 100vh; width: 100dvh; height: 100vw; padding: 12px 32px; transform: translate(-50%, -50%) rotate(90deg); }
+    .flip .forehead-face { transform: translate(-50%, -50%) rotate(-90deg); }
+}
+.forehead-hold { margin: 0; font-size: 24px; font-weight: 800; text-align: center; }
+.forehead-top { position: relative; align-self: stretch; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.forehead-top .map-timer { text-align: left; }
+.forehead-top .forehead-got { grid-column: 3; text-align: right; color: #3DDC97; }
+.forehead-way { padding: 6px 14px; border-radius: 999px; background: var(--surface); font-size: 18px; font-weight: 800; text-align: center; }
+.forehead-way.act { background: #FFD23F; color: #1b1600; }
+.forehead-word { position: relative; flex: 1; display: flex; align-items: center; margin: 0; font-size: clamp(20px, calc(88vmax / var(--longest)), 22vmin); font-weight: 800; line-height: 1.1; text-align: center; hyphens: none; }
+.forehead-buttons { position: relative; align-self: stretch; display: flex; gap: 12px; }
+.tilts .forehead-buttons { display: none; }
+.forehead-flash { position: absolute; inset: 0; opacity: 0; animation: forehead-flash .7s ease-out; }
+.forehead-flash.got { background: #3DDC97; }
+.forehead-flash.skip { background: #FF5A5F; }
+@keyframes forehead-flash { from { opacity: 1; } }
 .room-qr { padding: 0; overflow: hidden; }
 .room-qr img { width: 100%; aspect-ratio: 1; display: block; }
 

@@ -1,0 +1,94 @@
+@implements IAsyncDisposable
+@inject Text T
+@inject IJSRuntime JS
+
+@*
+    One turn of «On your forehead» (js/tilt.js): the phone lies on its side, so on an upright page everything is turned
+    by CSS. Tilting answers; where there is no sensor, the others tap the buttons.
+*@
+<main class="forehead">
+    @if (countdown > 0)
+    {
+        <div class="forehead-face" aria-live="assertive">
+            <p class="forehead-hold">@T["Alias_Hold"]</p>
+            <p class="blitz-countdown">@countdown</p>
+        </div>
+    }
+    else if (Game.Word is { } word)
+    {
+        var left = Game.SecondsLeft(DateTimeOffset.UtcNow);
+        var lang = Game.Explainer.Lang;
+        var text = word.TextFor(lang).Text;
+        <div class="forehead-face">
+            @* A new key restarts the flash that says what the last tilt did. *@
+            @if (Game.Words.Count > 0)
+            {
+                <span @key="Game.Words.Count" class="forehead-flash @(Game.Words[^1].Team is null ? "skip" : "got")"></span>
+            }
+            <div class="forehead-top">
+                <span class="map-timer @(left <= 5 ? "low" : "")">@left</span>
+                @if (Way == AliasWay.Mix || Game.Acted)
+                {
+                    <span class="forehead-way @(Game.Acted ? "act" : "")">@T[Game.Acted ? "Alias_DoAct" : "Alias_DoExplain"]</span>
+                }
+                <span class="map-timer forehead-got">✓ @Game.Words.Count(w => w.Team is not null)</span>
+            </div>
+            <p class="forehead-word" lang="@lang.Code()" style="--longest:@text.Split(' ').Max(w => w.Length)">@text</p>
+            <div class="forehead-buttons">
+                <button class="btn2 grow" @onclick="() => Tilted(false)">@T["Blitz_Skip"]</button>
+                <button class="btn grow" @onclick="() => Tilted(true)">@T["Alias_Got"]</button>
+            </div>
+        </div>
+    }
+</main>
+
+@code {
+    [Parameter, EditorRequired] public AliasGame Game { get; set; } = default!;
+    [Parameter] public AliasWay Way { get; set; }
+    /// <summary>The theme this turn plays; null for every chosen deck.</summary>
+    [Parameter] public Deck? Theme { get; set; }
+
+    private int countdown = 3;
+    private bool gone;
+    private DotNetObjectReference<Forehead>? self;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        self = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("mingle.awake", true); // nobody touches the screen for a minute
+        await JS.InvokeVoidAsync("mingleTilt.start", self); // on iPhone waits for the answer to its question
+        for (; countdown > 0; countdown--)
+        {
+            if (gone) return;
+            StateHasChanged();
+            await Task.Delay(1000);
+        }
+        if (gone) return;
+        Game.Begin(DateTimeOffset.UtcNow, Theme);
+        StateHasChanged();
+    }
+
+    /// <summary>Called by the sensor too; a tilt during the countdown or just after the time is up does not count.</summary>
+    [JSInvokable]
+    public async Task Tilted(bool guessed)
+    {
+        if (Game.Stage != AliasStage.Explaining) return;
+        if (guessed) Game.Guessed();
+        else Game.Skip();
+        StateHasChanged();
+        await JS.InvokeVoidAsync("mingle.buzz", guessed ? 880 : 330);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        gone = true;
+        try
+        {
+            await JS.InvokeVoidAsync("mingleTilt.stop");
+            await JS.InvokeVoidAsync("mingle.awake", false);
+        }
+        catch (JSDisconnectedException) { }
+        self?.Dispose();
+    }
+}

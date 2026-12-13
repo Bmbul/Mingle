@@ -62,13 +62,13 @@ else if (Session.Game is not { } game)
 else if (game.Stage == AliasStage.Ended)
 {
     <main class="main">
-        <EndHero Game="alias" Of="game" Title="@(game.Winners.Length == 1 ? T["Map_Wins", TeamName(game.Winners[0])] : T["Map_Draw"])" />
+        <EndHero Game="alias" Of="game" Title="@(game.Forehead ? Winners(game) : game.Winners.Length == 1 ? T["Map_Wins", TeamName(game.Winners[0])] : T["Map_Draw"])" />
         <section class="stack-tight scoreboard">
             @foreach (var (points, team) in game.Scores.Select((s, t) => (s, t)).OrderByDescending(x => x.s))
             {
                 <div class="score-line @(game.Winners.Contains(team) ? "lead" : "")" style="--team:@TeamColors.Of(team)">
                     <span class="map-dot"></span>
-                    <span class="grow">@TeamName(team)<br /><span class="muted small">@Names(game.Teams[team])</span></span>
+                    <span class="grow">@TeamName(team)@if (!game.Forehead) {<br /><span class="muted small">@Names(game.Teams[team])</span>}</span>
                     <span class="score-points">@points</span>
                 </div>
             }
@@ -78,6 +78,10 @@ else if (game.Stage == AliasStage.Ended)
         <button class="btn" @onclick="Session.Again">@T["Handoff_Again"]</button>
         <a class="btn2" href="">@T["End_Home"]</a>
     </footer>
+}
+else if (holding)
+{
+    <Forehead Game="game" Way="Session.Way" Theme="Theme(game)" />
 }
 else if (countdown > 0)
 {
@@ -104,15 +108,51 @@ else if (game.Stage == AliasStage.Ready)
     <main class="main">
         <AliasScores Game="game" />
         <section class="alias-turn" style="--team:@TeamColors.Of(game.Team)">
-            <span class="map-team-name"><span class="map-dot"></span>@TeamName(game.Team)</span>
-            <span class="muted">@T["Alias_Explains"]</span>
-            <p class="blitz-name">@game.Explainer.Name</p>
-            <p>@T["Alias_Guess", Names(game.Teams[game.Team].Where(p => p.Id != game.Explainer.Id))]</p>
+            @if (game.Forehead)
+            {
+                <span class="muted">@T["Alias_Guesses"]</span>
+                <p class="blitz-name">@game.Explainer.Name</p>
+            }
+            else
+            {
+                <span class="map-team-name"><span class="map-dot"></span>@TeamName(game.Team)</span>
+                <span class="muted">@T["Alias_Explains"]</span>
+                <p class="blitz-name">@game.Explainer.Name</p>
+                <p>@T["Alias_Guess", Names(game.Teams[game.Team].Where(p => p.Id != game.Explainer.Id))]</p>
+            }
         </section>
-        <p class="muted center">@T["Alias_Rule"]</p>
+        @if (game.Forehead && Session.Decks.Length > 1)
+        {
+            <section class="stack">
+                <h2 class="label">@T["Alias_Theme"]</h2>
+                <div class="chips">
+                    @foreach (var deck in Session.Decks)
+                    {
+                        var on = deck == Theme(game);
+                        <button class="chip @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => picked = deck">@ThemeName(deck)</button>
+                    }
+                </div>
+            </section>
+        }
+        @if (game.Forehead)
+        {
+            <p class="center">@T["Alias_HowTilt"]</p>
+            <p class="muted center">@T[Session.Way switch { AliasWay.Act => "Alias_RuleAct", AliasWay.Mix => "Alias_RuleMix", _ => "Alias_RuleExplain" }]</p>
+        }
+        else
+        {
+            <p class="muted center">@T["Alias_Rule"]</p>
+        }
     </main>
     <footer class="foot">
-        <button class="btn" @onclick="() => Begin(game)">@T["Blitz_Go"]</button>
+        @if (game.Forehead)
+        {
+            <button class="btn" data-tilt @onclick="() => holding = true">@T["Blitz_Go"]</button>
+        }
+        else
+        {
+            <button class="btn" @onclick="() => Begin(game)">@T["Blitz_Go"]</button>
+        }
     </footer>
 }
 else if (game.Stage == AliasStage.Explaining)
@@ -167,7 +207,7 @@ else
         </div>
         @if (game.Words.Count > 0)
         {
-            <p class="muted small center">@T["Alias_ReviewHint"]</p>
+            <p class="muted small center">@T[game.Forehead ? "Alias_ReviewTilt" : "Alias_ReviewHint"]</p>
         }
         <section class="stack-tight">
             @for (var i = 0; i < game.Words.Count; i++)
@@ -186,13 +226,16 @@ else
         </section>
     </main>
     <footer class="foot">
-        <button class="btn" @onclick="game.Accept">@T["Alias_Next"]</button>
+        <button class="btn" @onclick="() => Accept(game)">@T["Alias_Next"]</button>
     </footer>
 }
 
 @code {
     private int countdown;
     private bool confirmEnd;
+    /// <summary>On your forehead: the phone is up, from the countdown until the time is up.</summary>
+    private bool holding;
+    private Deck? picked;
     private bool gone;
     private Timer? ticker;
 
@@ -203,8 +246,9 @@ else
     {
         if (gone || Session.Game is not { Stage: AliasStage.Explaining } game) return;
         game.TimeUp(DateTimeOffset.UtcNow);
+        if (game.Stage != AliasStage.Explaining) holding = false;
         StateHasChanged();
-        if (game.Stage == AliasStage.LastWord) await JS.InvokeVoidAsync("mingle.buzz");
+        if (game.Stage != AliasStage.Explaining) await JS.InvokeVoidAsync("mingle.buzz");
     }
 
     private async Task Begin(AliasGame game)
@@ -234,7 +278,28 @@ else
         Session.Game?.End();
     }
 
-    private string TeamName(int team) => T[$"Map_Team{team}"];
+    private void Accept(AliasGame game)
+    {
+        game.Accept();
+        picked = null;
+    }
+
+    /// <summary>The theme whoever guesses picked; until then the decks take turns.</summary>
+    private Deck Theme(AliasGame game) => picked ?? Session.Decks[((game.Round - 1) * game.Teams.Length + game.Team) % Session.Decks.Length];
+
+    /// <summary>The deck's name without the game's: «Ալիաս՝ ուտելիք» is «Ուտելիք».</summary>
+    private static string ThemeName(Deck deck)
+    {
+        var name = deck.NameFor(Text.UiLang);
+        foreach (var start in (string[])["Ալիաս՝ ", "Alias: ", "Алиас: "])
+            if (name.StartsWith(start, StringComparison.Ordinal)) return char.ToUpper(name[start.Length]) + name[(start.Length + 1)..];
+        return name;
+    }
+
+    private string Winners(AliasGame game) =>
+        game.Winners.Length is > 0 and <= 3 ? string.Join(" + ", game.Winners.Select(TeamName)) : T["Map_Draw"];
+
+    private string TeamName(int team) => Session.Game is { Forehead: true } game ? game.Teams[team][0].Name : T[$"Map_Team{team}"];
     private static string Names(IEnumerable<Player> players) => string.Join(", ", players.Select(p => p.Name));
     private static string Signed(int points) => points > 0 ? $"+{points}" : points < 0 ? $"−{-points}" : "0";
 

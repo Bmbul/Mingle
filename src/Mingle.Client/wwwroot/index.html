@@ -74,13 +74,21 @@
             },
             // Screen size in CSS pixels (the blitz timer bar runs around the edge).
             viewport: function () { return [window.innerWidth, window.innerHeight]; },
+            // The one sound player; iPhone lets it play once it was asked for inside a tap.
+            sound: function () {
+                try {
+                    this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)();
+                    this.audio.resume();
+                } catch (e) { }
+                return this.audio;
+            },
             // End of a blitz turn: a short vibration and a beep, where the phone allows them.
-            buzz: function () {
+            buzz: function (pitch) {
                 try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) { }
                 try {
-                    var ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    var ctx = this.sound();
                     var osc = ctx.createOscillator(), gain = ctx.createGain();
-                    osc.frequency.value = 660; gain.gain.value = 0.15;
+                    osc.frequency.value = pitch || 660; gain.gain.value = 0.15;
                     osc.connect(gain); gain.connect(ctx.destination);
                     osc.start(); osc.stop(ctx.currentTime + 0.25);
                 } catch (e) { }
@@ -122,6 +130,7 @@
     </div>
     <script src="js/swipe.js"></script>
     <script src="js/cardswipe.js"></script>
+    <script src="js/tilt.js"></script>
     <script src="_framework/blazor.webassembly.js"></script>
     <script>
         // When a new version takes over, reload once so the page runs it (not on the very first install).

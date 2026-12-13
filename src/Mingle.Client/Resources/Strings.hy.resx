@@ -1638,4 +1638,24 @@
   <data name="Friend_Streak" xml:space="preserve"><value>Օր անընդմեջ</value></data>
   <data name="Friend_StreakBest" xml:space="preserve"><value>Օրերի ռեկորդ</value></data>
   <data name="Never_PairLine" xml:space="preserve"><value>Պատասխանիր գաղտնի և գուշակիր՝ մյուսն արե՞լ է, թե ոչ։ Մեկ միավոր՝ ամեն ճիշտ գուշակության համար</value></data>
+  <data name="Tile_alias_couple" xml:space="preserve"><value>Մեկդ գուշակում է բառը, մյուսը՝ բացատրում կամ ցույց տալիս</value></data>
+  <data name="Alias_Play" xml:space="preserve"><value>Ինչպե՞ս խաղալ</value></data>
+  <data name="Alias_InTeams" xml:space="preserve"><value>Թիմերով</value></data>
+  <data name="Alias_Forehead" xml:space="preserve"><value>Ճակատին</value></data>
+  <data name="Alias_Others" xml:space="preserve"><value>Ի՞նչ են անում մյուսները</value></data>
+  <data name="Alias_Way_Explain" xml:space="preserve"><value>Բացատրում են</value></data>
+  <data name="Alias_Way_Act" xml:space="preserve"><value>Ցույց են տալիս</value></data>
+  <data name="Alias_Way_Mix" xml:space="preserve"><value>Երկուսն էլ</value></data>
+  <data name="Alias_Turns" xml:space="preserve"><value>Քանի՞ անգամ ամեն մեկը</value></data>
+  <data name="Alias_ForeheadLine" xml:space="preserve"><value>2 և ավելի հոգու համար, մեկ հեռախոսով․ հեռախոսը պահիր ճակատիդ ու գուշակիր բառը, իսկ մյուսները կօգնեն։ Ամեն մեկին՝ {0} վայրկյան, հաղթում է ամենաշատ բառ գուշակողը</value></data>
+  <data name="Alias_Guesses" xml:space="preserve"><value>Գուշակում է</value></data>
+  <data name="Alias_Theme" xml:space="preserve"><value>Ընտրիր թեման</value></data>
+  <data name="Alias_HowTilt" xml:space="preserve"><value>Հեռախոսը պահիր ճակատիդ՝ էկրանը դեպի մյուսները։ Գուշակեցի՞ր՝ թեքիր ներքև, բաց ես թողնո՞ւմ՝ վերև</value></data>
+  <data name="Alias_RuleExplain" xml:space="preserve"><value>Մյուսները բացատրում են՝ առանց բառն ասելու</value></data>
+  <data name="Alias_RuleAct" xml:space="preserve"><value>Մյուսները ցույց են տալիս՝ առանց խոսելու</value></data>
+  <data name="Alias_RuleMix" xml:space="preserve"><value>Ամեն բառի մոտ գրված է՝ բացատրե՞լ, թե՞ ցույց տալ</value></data>
+  <data name="Alias_Hold" xml:space="preserve"><value>Հեռախոսը՝ ճակատիդ</value></data>
+  <data name="Alias_DoExplain" xml:space="preserve"><value>🗣️ Բացատրեք</value></data>
+  <data name="Alias_DoAct" xml:space="preserve"><value>🎭 Ցույց տվեք՝ առանց խոսելու</value></data>
+  <data name="Alias_ReviewTilt" xml:space="preserve"><value>Սխա՞լ է նշվել․ սեղմեք բառի վրա</value></data>
 </root>

@@ -191,6 +191,7 @@
                 c => c.Defuse.TeamMax, (c, v) => c with { Defuse = c.Defuse with { TeamMax = v } })]),
         ("Alias", [
             new Choice("alias", "Points to win", c => c.AliasTargets, (c, v) => c with { AliasTargets = v }),
+            new Choice("aliasTurns", "On your forehead: turns each", c => c.AliasTurns, (c, v) => c with { AliasTurns = v }),
             new Number("aliasSec", "Seconds per turn", "To explain as many words as possible.",
                 c => c.Alias.Seconds, (c, v) => c with { Alias = c.Alias with { Seconds = v } }),
             new Number("aliasSkip", "Points a skipped word costs", "0 makes skipping free.",

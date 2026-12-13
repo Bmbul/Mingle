@@ -3,14 +3,19 @@ using Mingle.Engine;
 
 namespace Mingle.Client.Services;
 
-/// <summary>«Ալիաս» on one phone: the group splits into teams, then the phone goes to whoever explains.</summary>
+/// <summary>
+/// «Ալիաս» on one phone: the group splits into teams, then the phone goes to whoever explains; on your forehead everyone
+/// plays alone, in the order they were named.
+/// </summary>
 public sealed class AliasSession(PlayedCards played)
 {
     private AliasSettings settings = new();
-    private ImmutableArray<Card> pool = [];
     private ImmutableArray<Player> players = [];
 
     public bool Ready => !players.IsEmpty;
+    public AliasWay Way => settings.Way;
+    /// <summary>The chosen decks: on your forehead a turn's theme is one of them.</summary>
+    public ImmutableArray<Deck> Decks { get; private set; } = [];
     public List<List<Player>> Teams { get; private set; } = [];
     /// <summary>None while the teams are being picked.</summary>
     public AliasGame? Game { get; private set; }
@@ -21,8 +26,9 @@ public sealed class AliasSession(PlayedCards played)
     public void Start(ImmutableArray<Player> everyone, IEnumerable<Deck> decks, AliasSettings choice)
     {
         (players, settings, Game) = (everyone, choice, null);
-        pool = [.. decks.SelectMany(d => d.Cards)];
-        Shuffle(2);
+        Decks = [.. decks];
+        if (Way == AliasWay.Teams) Shuffle(2);
+        else Begin();
     }
 
     public void Shuffle(int teams) =>
@@ -38,10 +44,14 @@ public sealed class AliasSession(PlayedCards played)
 
     public void Begin()
     {
-        var game = Game = new AliasGame(Teams, pool, settings, Random.Shared.Next(), played.Freshness);
+        var game = Game = new AliasGame(Way == AliasWay.Teams ? Teams : players.Select(p => new[] { p }), Decks.SelectMany(d => d.Cards), settings, Random.Shared.Next(), played.Freshness);
         played.Track(() => game.PlayedCardIds);
     }
 
     /// <summary>Another game: the same teams, which can still be changed.</summary>
-    public void Again() => Game = null;
+    public void Again()
+    {
+        Game = null;
+        if (Way != AliasWay.Teams) Begin();
+    }
 }

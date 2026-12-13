@@ -1650,4 +1650,24 @@
   <data name="Friend_Streak" xml:space="preserve"><value>Дней подряд</value></data>
   <data name="Friend_StreakBest" xml:space="preserve"><value>Рекорд дней</value></data>
   <data name="Never_PairLine" xml:space="preserve"><value>Ответь тайно и угадай, делал ли это другой. Очко за каждую верную догадку</value></data>
+  <data name="Tile_alias_couple" xml:space="preserve"><value>Один угадывает слово, другой объясняет или показывает</value></data>
+  <data name="Alias_Play" xml:space="preserve"><value>Как играть</value></data>
+  <data name="Alias_InTeams" xml:space="preserve"><value>Командами</value></data>
+  <data name="Alias_Forehead" xml:space="preserve"><value>Телефон на лбу</value></data>
+  <data name="Alias_Others" xml:space="preserve"><value>Что делают остальные</value></data>
+  <data name="Alias_Way_Explain" xml:space="preserve"><value>Объясняют</value></data>
+  <data name="Alias_Way_Act" xml:space="preserve"><value>Показывают</value></data>
+  <data name="Alias_Way_Mix" xml:space="preserve"><value>И то, и другое</value></data>
+  <data name="Alias_Turns" xml:space="preserve"><value>Сколько раз каждый</value></data>
+  <data name="Alias_ForeheadLine" xml:space="preserve"><value>Для 2 и больше, на одном телефоне: приложи телефон ко лбу и угадывай слово, а остальные помогают. {0} секунд на ход, побеждает тот, кто угадал больше слов</value></data>
+  <data name="Alias_Guesses" xml:space="preserve"><value>Угадывает</value></data>
+  <data name="Alias_Theme" xml:space="preserve"><value>Выбери тему</value></data>
+  <data name="Alias_HowTilt" xml:space="preserve"><value>Телефон ко лбу, экраном к остальным. Угадал слово? Наклони телефон вниз. Пропускаешь? Наклони вверх</value></data>
+  <data name="Alias_RuleExplain" xml:space="preserve"><value>Остальные объясняют, не называя слово</value></data>
+  <data name="Alias_RuleAct" xml:space="preserve"><value>Остальные показывают молча</value></data>
+  <data name="Alias_RuleMix" xml:space="preserve"><value>Для каждого слова на экране написано: объяснять или показывать</value></data>
+  <data name="Alias_Hold" xml:space="preserve"><value>Телефон ко лбу!</value></data>
+  <data name="Alias_DoExplain" xml:space="preserve"><value>🗣️ Объясните</value></data>
+  <data name="Alias_DoAct" xml:space="preserve"><value>🎭 Покажите молча</value></data>
+  <data name="Alias_ReviewTilt" xml:space="preserve"><value>Отметилось не так? Нажмите на слово</value></data>
 </root>

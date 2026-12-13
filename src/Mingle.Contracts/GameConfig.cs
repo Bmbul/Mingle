@@ -110,6 +110,8 @@ public sealed record GameConfig
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     /// <summary>Alias: points to win.</summary>
     public CountChoice AliasTargets { get; set; } = new([20, 30, 50], 30);
+    /// <summary>Alias on your forehead: turns for each player.</summary>
+    public CountChoice AliasTurns { get; set; } = new([1, 2, 3], 2);
     /// <summary>Mafia: seconds for a speech.</summary>
     public CountChoice MafiaSpeech { get; set; } = new([30, 45, 60], 30);
 
@@ -205,6 +207,7 @@ public sealed record GameConfig
             .. Range("Spy: seconds for the last guess", Spy.LastGuessSeconds, 10, 120),
             .. Range("Spy: first round with a twist", Spy.TwistFrom, 1, 10),
             .. Choice("Alias points to win", AliasTargets, 5, 200),
+            .. Choice("Alias on your forehead: turns each", AliasTurns, 1, 10),
             .. Range("Alias: seconds per turn", Alias.Seconds, 15, 300),
             .. Range("Alias: points a skipped word costs", Alias.SkipCost, 0, 5),
             .. Choice("Mafia: seconds for a speech", MafiaSpeech, 10, 300),

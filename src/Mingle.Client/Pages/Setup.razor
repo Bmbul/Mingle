@@ -32,6 +32,17 @@
 </header>
 
 <main class="main setup">
+    @* First, as it decides how many players are needed; two people have no teams. *@
+    @if (aliasGame && !Couple)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Alias_Play"]</h2>
+        <div class="seg" role="group" aria-label="@T["Alias_Play"]">
+            <button class="@(Forehead ? "" : "on")" aria-pressed="@(Forehead ? "false" : "true")" @onclick="() => PickAliasWay(AliasWay.Teams)">@T["Alias_InTeams"]</button>
+            <button class="@(Forehead ? "on" : "")" aria-pressed="@(Forehead ? "true" : "false")" @onclick="() => PickAliasWay(AliasWay.Mix)">@T["Alias_Forehead"]</button>
+        </div>
+    </section>
+    }
     @* Changing the game of a room you are already in: everyone is there, so no names. *@
     @if (!ForRoom)
     {
@@ -369,13 +380,25 @@
     }
     @if (aliasGame)
     {
+    @if (Forehead)
+    {
     <section class="stack">
-        <h2 class="label">@T["Alias_Target"]</h2>
+        <h2 class="label">@T["Alias_Others"]</h2>
         <div class="chips">
-            @foreach (var count in cfg.AliasTargets.Options)
+            @foreach (var w in (AliasWay[])[AliasWay.Explain, AliasWay.Act, AliasWay.Mix])
             {
-                var c = count;
-                <button class="chip @(aliasTarget == c ? "on" : "")" aria-pressed="@(aliasTarget == c ? "true" : "false")" @onclick="() => aliasTarget = c">@c</button>
+                <button class="chip @(aliasWay == w ? "on" : "")" aria-pressed="@(aliasWay == w ? "true" : "false")" @onclick="() => aliasWay = w">@T[$"Alias_Way_{w}"]</button>
+            }
+        </div>
+    </section>
+    }
+    <section class="stack">
+        <h2 class="label">@T[Forehead ? "Alias_Turns" : "Alias_Target"]</h2>
+        <div class="chips">
+            @foreach (var c in (Forehead ? cfg.AliasTurns : cfg.AliasTargets).Options)
+            {
+                var on = c == (Forehead ? aliasTurns : aliasTarget);
+                <button class="chip @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => { if (Forehead) aliasTurns = c; else aliasTarget = c; }">@c</button>
             }
         </div>
     </section>
@@ -690,6 +713,18 @@
     /// <summary>«Ալիաս»: teams explain words to each other against the clock.</summary>
     private bool aliasGame => game == "alias";
     private int aliasTarget = 30;
+    private int aliasTurns = 2;
+    private AliasWay aliasWay = AliasWay.Teams;
+    /// <summary>«Ալիաս» on your forehead: one guesses, everyone else helps; for two or more.</summary>
+    private bool Forehead => aliasGame && aliasWay != AliasWay.Teams;
+
+    private void PickAliasWay(AliasWay way)
+    {
+        aliasWay = way;
+        while (aliasGame && !Forehead && players.Count < AliasGame.MinPlayers) players.Add(new PlayerRow());
+        // The rows added for the teams go again when nobody's name is in them.
+        while (Forehead && players.Count > 3 && string.IsNullOrWhiteSpace(players[^1].Name)) players.RemoveAt(players.Count - 1);
+    }
     private int pieceRounds = 6;
     private int defuseBombs = 3;
     private bool auctionGame => game == "auction";
@@ -732,7 +767,7 @@
         game = which;
         // Each game has its own card counts (admin settings); keep the count when this game offers it too.
         if (!CardChoice.Options.Contains(cardCount)) cardCount = CardChoice.Default;
-        while (aliasGame && players.Count < AliasGame.MinPlayers) players.Add(new PlayerRow());
+        PickAliasWay(Couple ? AliasWay.Mix : AliasWay.Teams);
         while (spyGame && !Online && players.Count < SpyGame.MinPlayers) players.Add(new PlayerRow());
         while (mafiaGame && !Online && players.Count < MafiaGame.MinPlayers) players.Add(new PlayerRow());
         while (oddGame && !Online && players.Count < OddGame.MinPlayers) players.Add(new PlayerRow());
@@ -793,7 +828,7 @@
         (cardCount, oddRounds, matchRounds, higherTraits) = (cfg.QuestionsCards.Default, cfg.OddRounds.Default, cfg.MatchRounds.Default, cfg.HigherTraits.Default);
         (mirrorLaps, auctionLots, closestCards) = (cfg.MirrorLaps.Default, cfg.AuctionLots.Default, cfg.ClosestCards.Default);
         (mapTurns, sabotageRounds, tunnelRooms, pieceRounds, defuseBombs) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default, cfg.DefuseBombs.Default);
-        (aliasTarget, mafiaSpeech) = (cfg.AliasTargets.Default, cfg.MafiaSpeech.Default);
+        (aliasTarget, aliasTurns, mafiaSpeech) = (cfg.AliasTargets.Default, cfg.AliasTurns.Default, cfg.MafiaSpeech.Default);
 
         if (Session.LastSetup is { } last)
         {
@@ -872,6 +907,7 @@
             else if (defuseGame) parts.Add(T[Couple ? "Defuse_Line" : "Defuse_GroupLine", cfg.Defuse.Mistakes]);
             else if (spyGame) parts.Add(T["Spy_Line", cfg.Spy.Rounds, cfg.Spy.BigGroup, cfg.Spy.BigRounds]);
             else if (mafiaGame) parts.Add(T[Online ? "Mafia_OnlineLine" : "Mafia_Line"]);
+            else if (Forehead) parts.Add(T["Alias_ForeheadLine", cfg.Alias.Seconds]);
             else if (aliasGame) parts.Add(T[cfg.Alias.SkipCost > 0 ? "Alias_Line" : "Alias_LineFree", cfg.Alias.Seconds]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
@@ -909,7 +945,7 @@
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
 
-    private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame ? AliasGame.MinPlayers : Game.MinPlayers;
+    private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame && !Forehead ? AliasGame.MinPlayers : Game.MinPlayers;
 
     private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
@@ -917,7 +953,7 @@
         loading ? T["Setup_Loading"]
         : loadFailed ? T["Setup_LoadFailed"]
         : createError is not null ? createError
-        : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : mafiaGame ? T["Setup_NeedSix"] : aliasGame ? T["Setup_NeedFour"] : handoff || whoseFact || oddGame || spyGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
+        : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : mafiaGame ? T["Setup_NeedSix"] : aliasGame && !Forehead ? T["Setup_NeedFour"] : handoff || whoseFact || oddGame || spyGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
         : stories || tunnelsGame || defuseGame || mafiaGame ? ""
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
@@ -989,7 +1025,7 @@
             }
             if (aliasGame)
             {
-                AliasGames.Start(NamedPlayers, decks.Where(d => deckIds.Contains(d.Id)), cfg.Alias with { Target = aliasTarget });
+                AliasGames.Start(NamedPlayers, decks.Where(d => deckIds.Contains(d.Id)), cfg.Alias with { Target = aliasTarget, Way = aliasWay, Turns = aliasTurns });
                 Nav.NavigateTo("alias");
                 return;
             }

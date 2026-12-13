@@ -151,4 +151,43 @@ public class AliasTests
         Assert.Throws<AliasRuleException>(() => Game(each: 1));
         Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(2), [], new(), 1));
     }
+
+    [Fact]
+    public void On_your_forehead_everyone_plays_alone_and_the_most_words_win()
+    {
+        var game = new AliasGame(Teams(3, 1), Words(50), new(Way: AliasWay.Explain, Turns: 2), 1);
+        foreach (var (guessed, skipped) in new[] { (3, 2), (1, 0), (0, 4), (2, 0), (1, 0), (0, 0) })
+        {
+            Assert.Equal(AliasStage.Ready, game.Stage);
+            game.Begin(T0);
+            for (var i = 0; i < guessed; i++) game.Guessed();
+            for (var i = 0; i < skipped; i++) game.Skip();
+            Assert.False(game.Acted);
+            game.TimeUp(T0.AddSeconds(60));
+            Assert.Equal(AliasStage.Review, game.Stage); // nobody else could guess the last word
+            game.Accept();
+        }
+        Assert.Equal(AliasStage.Ended, game.Stage);
+        Assert.Equal([5, 2, 0], game.Scores); // skipping is free
+        Assert.Equal(0, Assert.Single(game.Winners));
+
+        Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(1, 1), Words(5), new(Way: AliasWay.Act), 1));
+        Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(2, 2), Words(5), new(Way: AliasWay.Act), 1));
+    }
+
+    [Fact]
+    public void A_theme_keeps_the_turn_to_its_own_words()
+    {
+        var food = new Deck("food", ImmutableDictionary<Lang, string>.Empty, Words(10));
+        var game = new AliasGame(Teams(2, 1), [.. food.Cards, .. Words(40, Lang.Ru)], new(Way: AliasWay.Mix), 1);
+        game.Begin(T0, food);
+        var acted = 0;
+        for (var i = 0; i < 25; i++) // more than the theme has: it starts over
+        {
+            Assert.Contains(game.Word!, food.Cards);
+            if (game.Acted) acted++;
+            game.Guessed();
+        }
+        Assert.InRange(acted, 1, 24);
+    }
 }
