@@ -1629,6 +1629,17 @@ form.row.narrow { max-width: 280px; }
 .chips-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 2px 20px; }
 .chips-row::-webkit-scrollbar { display: none; }
 .chips-row .chip { flex: none; white-space: nowrap; }
+.deck-tile-counts { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.like-btn { align-self: flex-start; gap: 8px; text-decoration: none; }
+.like-btn.on .ic { fill: currentColor; }
+.like-decks { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); }
+.like-decks p { margin: 0; }
+.like-deck { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.like-deck .error-inline { flex: 0 0 100%; }
+.like-deck .grow { display: flex; flex-direction: column; min-width: 0; overflow-wrap: break-word; }
+.like-deck-name { font-weight: 700; }
+.like-deck .like-btn { align-self: center; flex: none; }
+.like-count { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; }
 .deck-tile-gets { flex: none; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 800; }
 button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-align: left; cursor: pointer; }
 .share-card .btn2 { margin-top: 8px; }

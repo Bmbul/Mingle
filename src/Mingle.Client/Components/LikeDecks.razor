@@ -1,0 +1,49 @@
+@inject Text T
+@inject SharedDecksService Shared
+@inject AccountService Accounts
+@inject RoomClient Rooms
+
+@* On an end screen: the decks of other players this game was played with, to like while it is fresh. Nothing for a
+   guest, for our own decks, or for a deck already liked before. *@
+@if (decks.Count > 0)
+{
+    <section class="like-decks">
+        <p class="row-title">@T["Shared_LikeAsk"]</p>
+        @foreach (var (id, state) in decks)
+        {
+            <div class="like-deck" @key="id">
+                <span class="grow">
+                    <span class="like-deck-name">@(state.Names?.GetValueOrDefault(Text.UiLang.Code()) ?? state.Names?.Values.FirstOrDefault())</span>
+                    <span class="muted small">@state.Owner</span>
+                </span>
+                <LikeButton Compact="true" Id="@id" State="state" StateChanged="s => Changed(id, s)" />
+            </div>
+        }
+    </section>
+}
+
+@code {
+    /// <summary>The game ended in an online room; else on this phone.</summary>
+    [Parameter] public bool Online { get; set; }
+
+    private List<(string Id, SharedDeckState State)> decks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        IEnumerable<string> played = Online ? RoomDecks() : Shared.Played;
+        var ids = played.Distinct().ToList();
+        if (ids.Count == 0 || await Accounts.GetAsync() is null) return;
+        var states = await Task.WhenAll(ids.Select(Shared.StateAsync));
+        decks = [.. ids.Zip(states).Where(d => d.Second is { Shared: true, Mine: false, Liked: false }).Select(d => (d.First, d.Second!))];
+    }
+
+    private IEnumerable<string> RoomDecks() => Rooms.View is not { } room ? [] : room.Settings switch
+    {
+        { Source: DeckSource.Everyone } => room.Players.Select(p => p.DeckId).OfType<string>(),
+        // These play without decks; the settings may still name ones picked for another game.
+        { Source: DeckSource.Topics } or { Mafia: not null } or { Tunnels: not null } or { Defuse: not null } => [],
+        var s => s.DeckIds.IsDefault ? [] : s.DeckIds,
+    };
+
+    private void Changed(string id, SharedDeckState state) => decks = [.. decks.Select(d => d.Id == id ? (id, state) : d)];
+}

@@ -1,0 +1,41 @@
+@inject Text T
+@inject SharedDecksService Shared
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* Likes someone's shared deck, or takes the like back. A guest goes to sign in and comes back here. *@
+@if (Accounts.Me is null)
+{
+    <a class="chip like-btn" href="@($"account?next={Uri.EscapeDataString(Nav.ToBaseRelativePath(Nav.Uri))}")"><Icon Name="heart" Size="20" />@Label</a>
+}
+else
+{
+    <button class="chip like-btn @(State.Liked ? "on" : "")" aria-label="@Label" aria-pressed="@(State.Liked ? "true" : "false")" disabled="@busy" @onclick="Toggle"><Icon Name="heart" Size="20" />@(!Compact ? Label : State.Likes > 0 ? State.Likes : "")</button>
+}
+@if (failed)
+{
+    <span class="error-inline small" role="alert">@T["Online_ConnectFailed"]</span>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    [Parameter, EditorRequired] public SharedDeckState State { get; set; } = null!;
+    [Parameter] public EventCallback<SharedDeckState> StateChanged { get; set; }
+
+    /// <summary>Only the heart and the number, where the question is written above it.</summary>
+    [Parameter] public bool Compact { get; set; }
+
+    private bool busy, failed;
+
+    private string Label => State.Likes > 0 ? $"{T["Shared_Like"]} · {State.Likes}" : T["Shared_Like"];
+
+    private async Task Toggle()
+    {
+        if (busy) return;
+        busy = true;
+        var like = !State.Liked;
+        failed = !await Shared.LikeAsync(Id, like);
+        if (!failed) await StateChanged.InvokeAsync(State with { Liked = like, Likes = State.Likes + (like ? 1 : -1) });
+        busy = false;
+    }
+}

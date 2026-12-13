@@ -12,6 +12,14 @@ public sealed class DeckGet
     public bool Kept { get; set; }
 }
 
+/// <summary>An account that likes a shared deck. Table <c>deck_likes</c>; the row goes when they take the like back.</summary>
+public sealed class DeckLike
+{
+    public Guid DeckId { get; set; }
+    public Guid AccountId { get; set; }
+    public DateTimeOffset At { get; set; }
+}
+
 /// <summary>An account's report of a shared deck, for the admin to look at. Table <c>deck_reports</c>; one per deck and account.</summary>
 public sealed class DeckReport
 {

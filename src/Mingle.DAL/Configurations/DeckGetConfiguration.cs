@@ -15,6 +15,17 @@ internal sealed class DeckGetConfiguration : IEntityTypeConfiguration<DeckGet>
     }
 }
 
+internal sealed class DeckLikeConfiguration : IEntityTypeConfiguration<DeckLike>
+{
+    public void Configure(EntityTypeBuilder<DeckLike> like)
+    {
+        like.ToTable("deck_likes");
+        like.HasKey(l => new { l.DeckId, l.AccountId });
+        like.HasOne<Deck>().WithMany().HasForeignKey(l => l.DeckId).OnDelete(DeleteBehavior.Cascade);
+        like.HasOne<Account>().WithMany().HasForeignKey(l => l.AccountId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class DeckReportConfiguration : IEntityTypeConfiguration<DeckReport>
 {
     public void Configure(EntityTypeBuilder<DeckReport> report)

@@ -30,6 +30,20 @@
     else
     {
         <p class="muted">@T.Plural("Cards", deck.Cards.Length)@(state is { Shared: true, Mine: false, Owner: { } owner } ? $" · {owner}" : "")@(state is { Shared: true, Gets: > 0 } ? $" · {T["Shared_Gets", state.Gets]}" : "")</p>
+        @if (state is { Shared: true } liking)
+        {
+            @if (liking.Mine)
+            {
+                @if (liking.Likes > 0)
+                {
+                    <p class="like-count"><Icon Name="heart" Size="20" />@T["Shared_Likes", liking.Likes]</p>
+                }
+            }
+            else
+            {
+                <LikeButton Id="@Id" @bind-State="state" />
+            }
+        }
         @if (state is { Mine: true } mine)
         {
             @* The owner's switch: everyone can find the deck, or only people with its link. *@

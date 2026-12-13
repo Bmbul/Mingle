@@ -93,6 +93,34 @@ public class SharedDeckStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Each_account_likes_a_deck_once_and_the_most_liked_can_come_first()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new SharedDeckStore(db);
+        var (ani, arman, lia) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Lia"));
+        var (old, middle, fresh) = (await DeckAsync(db, ani), await DeckAsync(db, ani), await DeckAsync(db, ani));
+        Assert.False(await store.LikeAsync(old, arman, Now)); // not shared yet
+        foreach (var (id, i) in new[] { old, middle, fresh }.Select((d, i) => (d, i))) await store.ShareAsync(id, ani, true, Now.AddMinutes(i));
+        Assert.False(await store.LikeAsync(old, ani, Now)); // her own
+
+        Assert.True(await store.LikeAsync(old, arman, Now));
+        Assert.True(await store.LikeAsync(old, arman, Now));
+        Assert.True(await store.LikeAsync(old, lia, Now));
+        Assert.True(await store.LikeAsync(middle, lia, Now));
+        Assert.Equal([(old, 2), (middle, 1), (fresh, 0)], (await store.ListAsync(null, Lang.Hy, null, 0, best: true)).Decks.Select(d => (d.Id, d.Likes)));
+        Assert.Equal([fresh, middle, old], (await store.ListAsync(null, Lang.Hy, null, 0)).Decks.Select(d => d.Id));
+        Assert.Equal((2, true), await LikesAsync(arman));
+        Assert.Equal((2, false), await LikesAsync(null));
+
+        await store.UnlikeAsync(old, arman);
+        Assert.Equal((1, false), await LikesAsync(arman));
+        await new UserDeckStore(db).DeleteAsync(old, null, ani);
+        Assert.Equal(middle, Assert.Single(await db.DeckLikes.ToListAsync()).DeckId);
+
+        async Task<(int, bool)> LikesAsync(Guid? me) => (await store.StateAsync(old, me)) is { } s ? (s.Likes, s.Liked) : default;
+    }
+
+    [Fact]
     public async Task A_reported_deck_reaches_the_admin_who_can_hide_it_for_good()
     {
         await using var db = await postgres.NewDatabaseAsync();

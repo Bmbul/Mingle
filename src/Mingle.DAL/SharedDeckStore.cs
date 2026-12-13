@@ -7,10 +7,10 @@ namespace Mingle.DAL;
 
 /// <param name="Cards">How many of its cards have a text in the asked language.</param>
 /// <param name="Gets">How many accounts got the deck.</param>
-public sealed record SharedDeckRow(Guid Id, LocalizedText Name, short KindId, int Cards, string Owner, int Gets, bool Mine, bool Got);
+public sealed record SharedDeckRow(Guid Id, LocalizedText Name, short KindId, int Cards, string Owner, int Gets, bool Mine, bool Got, int Likes);
 
 /// <summary>One deck as its page shows it. <paramref name="Owner"/> is null when the deck has no account.</summary>
-public sealed record SharedDeckStateRow(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets);
+public sealed record SharedDeckStateRow(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets, int Likes, bool Liked, LocalizedText Name);
 
 /// <summary>A shared deck for the admin, with its open reports.</summary>
 public sealed record SharedDeckAdminRow(Guid Id, LocalizedText Name, short KindId, int Cards, string Owner, int Gets, int Reports, bool Hidden);
@@ -18,7 +18,7 @@ public sealed record SharedDeckAdminRow(Guid Id, LocalizedText Name, short KindI
 public enum ShareResult { Done, NotFound, TooFewCards }
 
 /// <summary>
-/// Decks their owners share with everyone: sharing, the public list, who got which deck, and reports. Getting a deck
+/// Decks their owners share with everyone: sharing, the public list, who got which deck, likes, and reports. Getting a deck
 /// is a link to the owner's deck, not a copy: it stays view-only and follows the owner's changes.
 /// </summary>
 public sealed class SharedDeckStore(MingleDbContext db)
@@ -29,8 +29,9 @@ public sealed class SharedDeckStore(MingleDbContext db)
     /// <summary>What everyone may see: shared, not hidden by the admin, and owned by an account.</summary>
     private IQueryable<Deck> Visible() => db.Decks.AsNoTracking().Where(d => d.SharedAt != null && !d.Hidden && d.OwnerId != null);
 
-    /// <summary>The newest shared decks readable in <paramref name="lang"/>, a page at a time; and whether there are more.</summary>
-    public async Task<(List<SharedDeckRow> Decks, bool More)> ListAsync(Guid? me, Lang lang, DeckStyle? style, int skip, CancellationToken ct = default)
+    /// <summary>The shared decks readable in <paramref name="lang"/>, a page at a time, and whether there are more: the newest first,
+    /// or the most liked when <paramref name="best"/>.</summary>
+    public async Task<(List<SharedDeckRow> Decks, bool More)> ListAsync(Guid? me, Lang lang, DeckStyle? style, int skip, bool best = false, CancellationToken ct = default)
     {
         var decks = Visible();
         if (style is { } s)
@@ -47,12 +48,13 @@ public sealed class SharedDeckStore(MingleDbContext db)
                 Owner = db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).First(),
                 Gets = db.DeckGets.Count(g => g.DeckId == d.Id),
                 Got = db.DeckGets.Any(g => g.DeckId == d.Id && g.AccountId == me && g.Kept),
+                Likes = db.DeckLikes.Count(l => l.DeckId == d.Id),
             })
             .Where(d => d.Cards > 0)
-            .OrderByDescending(d => d.SharedAt).ThenBy(d => d.Id)
+            .OrderByDescending(d => best ? d.Likes : 0).ThenByDescending(d => d.SharedAt).ThenBy(d => d.Id)
             .Skip(Math.Max(0, skip)).Take(PageSize + 1)
             .ToListAsync(ct);
-        return ([.. rows.Take(PageSize).Select(d => new SharedDeckRow(d.Id, d.Name, d.Kind, d.Cards, d.Owner, d.Gets, d.OwnerId == me, d.Got))],
+        return ([.. rows.Take(PageSize).Select(d => new SharedDeckRow(d.Id, d.Name, d.Kind, d.Cards, d.Owner, d.Gets, d.OwnerId == me, d.Got, d.Likes))],
             rows.Count > PageSize);
     }
 
@@ -63,7 +65,10 @@ public sealed class SharedDeckStore(MingleDbContext db)
                 db.DeckGets.Any(g => g.DeckId == id && g.AccountId == me && g.Kept),
                 db.DeckReports.Any(r => r.DeckId == id && r.AccountId == me),
                 db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).FirstOrDefault(),
-                db.DeckGets.Count(g => g.DeckId == id)))
+                db.DeckGets.Count(g => g.DeckId == id),
+                db.DeckLikes.Count(l => l.DeckId == id),
+                db.DeckLikes.Any(l => l.DeckId == id && l.AccountId == me),
+                d.Name))
             .FirstOrDefaultAsync(ct);
 
     /// <summary>The owner shares the deck with everyone, or stops: whoever got it keeps it either way.</summary>
@@ -96,6 +101,17 @@ public sealed class SharedDeckStore(MingleDbContext db)
     /// <summary>The decks on the account's list that others made, newest first.</summary>
     public Task<List<Guid>> GotAsync(Guid me, CancellationToken ct = default) =>
         db.DeckGets.Where(g => g.AccountId == me && g.Kept).OrderByDescending(g => g.At).Select(g => g.DeckId).ToListAsync(ct);
+
+    /// <summary>Likes a shared deck, once per account; false when it isn't shared or is their own.</summary>
+    public async Task<bool> LikeAsync(Guid id, Guid me, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (!await Visible().AnyAsync(d => d.Id == id && d.OwnerId != me, ct)) return false;
+        await db.Database.ExecuteSqlAsync($"INSERT INTO deck_likes (deck_id, account_id, at) VALUES ({id}, {me}, {now}) ON CONFLICT DO NOTHING", ct);
+        return true;
+    }
+
+    public Task UnlikeAsync(Guid id, Guid me, CancellationToken ct = default) =>
+        db.DeckLikes.Where(l => l.DeckId == id && l.AccountId == me).ExecuteDeleteAsync(ct);
 
     /// <summary>Reports a shared deck, once per account; false when it isn't shared or is their own.</summary>
     public async Task<bool> ReportAsync(Guid id, Guid me, DateTimeOffset now, CancellationToken ct = default)

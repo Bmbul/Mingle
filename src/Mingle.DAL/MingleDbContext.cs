@@ -23,6 +23,7 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options)
     public DbSet<CardPlay> CardPlays => Set<CardPlay>();
     public DbSet<GameFinish> GameFinishes => Set<GameFinish>();
     public DbSet<DeckGet> DeckGets => Set<DeckGet>();
+    public DbSet<DeckLike> DeckLikes => Set<DeckLike>();
     public DbSet<DeckReport> DeckReports => Set<DeckReport>();
     /// <summary>The keys sign-in cookies are encrypted with, kept here so a deploy does not sign everyone out.</summary>
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();

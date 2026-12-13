@@ -19,8 +19,8 @@ Ideas to work on after the admin import:
   others get it, and coins also buy profile icons and colours. Until then every deck is free. Who got which deck and
   when is kept from the start (`deck_gets`), so owners can be paid for decks taken before coins exist. To decide
   then: what happens to a bought deck its owner deletes (today it goes for everyone).
-- **Likes and ratings.** Players like decks they enjoyed; the best decks rise to the top, so new
-  players start with the best questions.
+- **Likes: there.** An account likes a shared deck once, on the deck's page or on the end screen of a game played with it; `/shared` lists the newest or the most
+  liked first.
 - **Community.** Players share good game nights and favourite decks with each other.
 
 ## Friends and invites

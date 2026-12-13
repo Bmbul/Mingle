@@ -2,7 +2,7 @@
 @inject Text T
 @inject SharedDecksService Shared
 
-@* Decks other players share with everyone, newest first, for every game or one. Tapping one opens it to look through and get. *@
+@* Decks other players share with everyone, the newest or the most liked first, for every game or one. Tapping one opens it to look through and get. *@
 
 <PageTitle>@T["Shared_Title"] · Mingle</PageTitle>
 
@@ -19,6 +19,11 @@
             var s = style;
             <button class="chip @(Shared.Game == s ? "on" : "")" aria-pressed="@(Shared.Game == s ? "true" : "false")" @onclick="() => Pick(s)">@T[$"Editor_Game_{s}"]</button>
         }
+    </div>
+
+    <div class="chips" role="group" aria-label="@T["Shared_Order"]">
+        <button class="chip @(Shared.Best ? "" : "on")" aria-pressed="@(Shared.Best ? "false" : "true")" @onclick="() => Order(false)">@T["Shared_New"]</button>
+        <button class="chip @(Shared.Best ? "on" : "")" aria-pressed="@(Shared.Best ? "true" : "false")" @onclick="() => Order(true)">@T["Shared_Best"]</button>
     </div>
 
     @if (failed)
@@ -51,10 +56,17 @@
                         @* The game is the tile's colour and icon; the name needs the room more. *@
                         <span class="deck-tile-meta">@T.Plural("Cards", deck.Cards) · @(deck.Mine ? T["Shared_Yours"] : deck.Owner)</span>
                     </span>
-                    @if (deck.Gets > 0 || deck.Got)
+                    @if (deck.Gets > 0 || deck.Got || deck.Likes > 0)
                     {
-                        <span class="deck-tile-gets" aria-label="@T["Shared_Gets", deck.Gets]">
-                            <Icon Name="@(deck.Got ? "check" : "people")" Size="18" />@deck.Gets
+                        <span class="deck-tile-counts">
+                            @if (deck.Likes > 0)
+                            {
+                                <span class="deck-tile-gets" role="img" aria-label="@T["Shared_Likes", deck.Likes]"><Icon Name="heart" Size="18" />@deck.Likes</span>
+                            }
+                            @if (deck.Gets > 0 || deck.Got)
+                            {
+                                <span class="deck-tile-gets" role="img" aria-label="@T["Shared_Gets", deck.Gets]"><Icon Name="@(deck.Got ? "check" : "people")" Size="18" />@deck.Gets</span>
+                            }
                         </span>
                     }
                 </a>
@@ -82,14 +94,20 @@
         return Load();
     }
 
+    private Task Order(bool best)
+    {
+        Shared.Best = best;
+        return Pick(Shared.Game);
+    }
+
     private Task More() => Load();
 
     private async Task Load()
     {
         loading = true;
-        var game = Shared.Game;
+        var asked = (Shared.Game, Shared.Best);
         var page = await Shared.ListAsync(Text.UiLang, decks?.Count ?? 0);
-        if (game != Shared.Game) return; // another game was picked meanwhile; its own answer fills the list
+        if (asked != (Shared.Game, Shared.Best)) return; // another game or order was picked meanwhile; its own answer fills the list
         loading = false;
         failed = page is null;
         if (page is null) return;

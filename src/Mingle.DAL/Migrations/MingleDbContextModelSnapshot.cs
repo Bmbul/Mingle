@@ -790,6 +790,29 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("deck_gets", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckLike", b =>
+                {
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deck_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.HasKey("DeckId", "AccountId")
+                        .HasName("pk_deck_likes");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_deck_likes_account_id");
+
+                    b.ToTable("deck_likes", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.DeckReport", b =>
                 {
                     b.Property<Guid>("DeckId")
@@ -1172,6 +1195,23 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_deck_gets_decks_deck_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DeckLike", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_likes_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deck_likes_decks_deck_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.DeckReport", b =>

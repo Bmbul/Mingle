@@ -8,14 +8,14 @@ namespace Mingle.Contracts;
 /// <param name="Cards">How many cards there are in the asked language.</param>
 /// <param name="Owner">The name the owner shows; never their username, which they sign in with.</param>
 /// <param name="Gets">How many players got it.</param>
-public sealed record SharedDeckInfo(string Id, Dictionary<string, string> Names, string Style, int Cards, string Owner, int Gets, bool Mine, bool Got);
+public sealed record SharedDeckInfo(string Id, Dictionary<string, string> Names, string Style, int Cards, string Owner, int Gets, bool Mine, bool Got, int Likes = 0);
 
 public sealed record SharedDeckPage(List<SharedDeckInfo> Decks, bool More);
 
 /// <param name="Shared">Everyone can find it.</param>
 /// <param name="Hidden">The admin took it off the list; only its owner is told.</param>
-/// <param name="Owner">Only for a shared deck.</param>
-public sealed record SharedDeckState(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets);
+/// <param name="Owner">Only for a shared deck, like its names.</param>
+public sealed record SharedDeckState(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets, int Likes = 0, bool Liked = false, Dictionary<string, string>? Names = null);
 
 /// <summary>Compile-time JSON for the shared decks API; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]

@@ -22,6 +22,7 @@
 @inject RecentPlayers Recent
 @inject ClosestSession ClosestGames
 @inject RecentGames Recents
+@inject SharedDecksService Shared
 
 <PageTitle>@Title · Mingle</PageTitle>
 
@@ -948,6 +949,7 @@
         if (!Online)
         {
             await Played.LoadAsync();
+            Shared.Played = stories || mafiaGame ? [] : [.. deckIds];
             Recent.Remember(players.Select(p => new RecentPlayers.Row(p.Name.Trim(), p.Lang)));
             if (stories)
             {

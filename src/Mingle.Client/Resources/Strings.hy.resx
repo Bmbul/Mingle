@@ -775,7 +775,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>Մեկ հեռախոսով բոլոր խաղերը կարելի է խաղալ առանց հաշվի, և այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։ Առցանց խաղերի համար հաշիվ է պետք։</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած և ավելացրած հավաքածուները, ձեր խաղացած քարտերն ու խաղերը, հավաքած XP-ն և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։ Եթե մտնում եք Google-ով, Google-ից ստանում ենք միայն ձեր անունը, էլ. փոստը և Google հաշվի համարը, իսկ ձեր Google-ի գաղտնաբառը երբեք չենք տեսնում։</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած, ավելացրած և հավանած հավաքածուները, ձեր խաղացած քարտերն ու խաղերը, հավաքած XP-ն և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։ Եթե մտնում եք Google-ով, Google-ից ստանում ենք միայն ձեր անունը, էլ. փոստը և Google հաշվի համարը, իսկ ձեր Google-ի գաղտնաբառը երբեք չենք տեսնում։</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
@@ -1259,6 +1259,12 @@
   <data name="Shared_Empty" xml:space="preserve"><value>Այստեղ դեռ հավաքածու չկա։ Բացիր քոնը և կիսվիր բոլորի հետ. առաջինը կլինես։</value></data>
   <data name="Shared_Yours" xml:space="preserve"><value>Քո հավաքածուն</value></data>
   <data name="Shared_Gets" xml:space="preserve"><value>վերցրել են՝ {0}</value></data>
+  <data name="Shared_Order" xml:space="preserve"><value>Հերթականությունը</value></data>
+  <data name="Shared_New" xml:space="preserve"><value>Նոր</value></data>
+  <data name="Shared_Best" xml:space="preserve"><value>Ամենասիրված</value></data>
+  <data name="Shared_Like" xml:space="preserve"><value>Հավանել</value></data>
+  <data name="Shared_Likes" xml:space="preserve"><value>հավանել են՝ {0}</value></data>
+  <data name="Shared_LikeAsk" xml:space="preserve"><value>Հավանեցի՞ր հավաքածուն</value></data>
   <data name="Shared_More" xml:space="preserve"><value>Ցույց տալ ավելին</value></data>
   <data name="Shared_OffTitle" xml:space="preserve"><value>Կիսվե՞լ բոլորի հետ</value></data>
   <data name="Shared_OffText" xml:space="preserve"><value>Բոլորը կկարողանան գտնել այս հավաքածուն և խաղալ դրանով։ Կտեսնեն նաև քո անունը։</value></data>
