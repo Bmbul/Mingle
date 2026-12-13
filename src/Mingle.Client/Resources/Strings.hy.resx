@@ -751,6 +751,11 @@
   <data name="Account_SignIn" xml:space="preserve"><value>Մուտք</value></data>
   <data name="Account_Create" xml:space="preserve"><value>Ստեղծել հաշիվ</value></data>
   <data name="Account_Email" xml:space="preserve"><value>Էլ. փոստ</value></data>
+  <data name="Account_Welcome" xml:space="preserve"><value>Մտեք ու խաղացեք ընկերների հետ</value></data>
+  <data name="Account_WelcomeSub" xml:space="preserve"><value>Ձեր Level-ը, ընկերներն ու հավաքածուները կպահվեն հաշվում։</value></data>
+  <data name="Account_ByEmail" xml:space="preserve"><value>Էլ. փոստով</value></data>
+  <data name="Account_NoneYet" xml:space="preserve"><value>Հաշիվ չունե՞ք։ Ստեղծեք</value></data>
+  <data name="Account_HaveOne" xml:space="preserve"><value>Արդեն ունե՞ք հաշիվ։ Մտեք</value></data>
   <data name="Account_UsernameHint" xml:space="preserve"><value>3-ից 24 տառ կամ թիվ․ մյուսները կտեսնեն այն։</value></data>
   <data name="Account_Login" xml:space="preserve"><value>Էլ. փոստ կամ օգտանուն</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Առնվազն 8 նիշ։</value></data>
@@ -777,9 +782,8 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>Պրոֆիլի կարգավորումներում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ վերը նշված ամեն ինչ կջնջվի դրա հետ։</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
   <data name="Google_Continue" xml:space="preserve"><value>Շարունակել Google-ով</value></data>
-  <data name="Google_Or" xml:space="preserve"><value>կամ</value></data>
-  <data name="Google_NewTitle" xml:space="preserve"><value>Մնաց ընտրել օգտանուն</value></data>
-  <data name="Google_LinkTitle" xml:space="preserve"><value>Դուք արդեն հաշիվ ունեք</value></data>
+  <data name="Google_NewTitle" xml:space="preserve"><value>Ընտրեք օգտանուն</value></data>
+  <data name="Google_LinkTitle" xml:space="preserve"><value>Արդեն հաշիվ ունեք</value></data>
   <data name="Google_LinkText" xml:space="preserve"><value>Մուտքագրեք Mingle-ի գաղտնաբառը։ Հաջորդ անգամ այն պետք չի լինի․ կմտնեք Google-ով։</value></data>
   <data name="Account_DeletePassword" xml:space="preserve"><value>Հաստատելու համար մուտքագրեք գաղտնաբառը։</value></data>
   <data name="Account_Error_google" xml:space="preserve"><value>Google-ով մուտքը չստացվեց։ Նորից փորձեք։</value></data>

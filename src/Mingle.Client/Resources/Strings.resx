@@ -751,6 +751,11 @@
   <data name="Account_SignIn" xml:space="preserve"><value>Sign in</value></data>
   <data name="Account_Create" xml:space="preserve"><value>Create account</value></data>
   <data name="Account_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Account_Welcome" xml:space="preserve"><value>Sign in and play with friends</value></data>
+  <data name="Account_WelcomeSub" xml:space="preserve"><value>Your level, friends and decks stay in your account.</value></data>
+  <data name="Account_ByEmail" xml:space="preserve"><value>Use email</value></data>
+  <data name="Account_NoneYet" xml:space="preserve"><value>No account yet? Create one</value></data>
+  <data name="Account_HaveOne" xml:space="preserve"><value>Already have an account? Sign in</value></data>
   <data name="Account_UsernameHint" xml:space="preserve"><value>3 to 24 letters or digits; others see it.</value></data>
   <data name="Account_Login" xml:space="preserve"><value>Email or username</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>At least 8 characters.</value></data>
@@ -777,7 +782,6 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>In your profile settings you can delete your account at any time; everything above is deleted with it.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Sign in</value></data>
   <data name="Google_Continue" xml:space="preserve"><value>Continue with Google</value></data>
-  <data name="Google_Or" xml:space="preserve"><value>or</value></data>
   <data name="Google_NewTitle" xml:space="preserve"><value>Now pick a username</value></data>
   <data name="Google_LinkTitle" xml:space="preserve"><value>You already have an account</value></data>
   <data name="Google_LinkText" xml:space="preserve"><value>Enter your Mingle password. Next time you won't need it: just continue with Google.</value></data>

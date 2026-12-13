@@ -13,13 +13,23 @@
 
 <PageTitle>@T["Account_Title"] · Mingle</PageTitle>
 
-<header class="top spread">
-    <h1 class="h1">@T["Account_Title"]</h1>
-    @if (Accounts.Me is not null)
-    {
-        <a class="icon" href="account/settings" aria-label="@T["Account_Settings"]"><Icon Name="gear" Size="22" /></a>
-    }
-</header>
+@if (loading || Accounts.Me is not null)
+{
+    <header class="top spread">
+        <h1 class="h1">@T["Account_Title"]</h1>
+        @if (Accounts.Me is not null)
+        {
+            <a class="icon" href="account/settings" aria-label="@T["Account_Settings"]"><Icon Name="gear" Size="22" /></a>
+        }
+    </header>
+}
+else if (byEmail || google.Email is not null)
+{
+    <header class="top">
+        <button class="icon" aria-label="@T["Common_Back"]" @onclick="Leave"><Icon Name="back" /></button>
+        <h1 class="h1">@T[google.Email is null ? signUp ? "Account_Create" : "Account_SignIn" : google.HasAccount ? "Google_LinkTitle" : "Google_NewTitle"]</h1>
+    </header>
+}
 
 <main class="main">
     @if (loading)
@@ -113,12 +123,11 @@
     else if (google.Email is { } googleEmail)
     {
         @* The first time with Google: pick a username, or link the account this email already has. *@
-        <form class="stack narrow" @onsubmit="FinishGoogle" @onsubmit:preventDefault>
-            <h2 class="h2 center">@T[google.HasAccount ? "Google_LinkTitle" : "Google_NewTitle"]</h2>
-            <p class="muted small center google-email">@googleEmail</p>
+        <form class="sign-form" @onsubmit="FinishGoogle" @onsubmit:preventDefault>
+            <p class="muted google-email">@googleEmail</p>
             @if (google.HasAccount)
             {
-                <p class="small center">@T["Google_LinkText"]</p>
+                <p>@T["Google_LinkText"]</p>
                 <label class="label" for="acc-pass">@T["Account_Password"]</label>
                 <input id="acc-pass" class="field" type="password" autocomplete="current-password" @bind="password" />
             }
@@ -130,31 +139,11 @@
             }
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[google.HasAccount ? "Account_SignIn" : "Account_Create"]</button>
-            <button class="text-btn" type="button" @onclick="LeaveGoogle">@T["Common_Back"]</button>
         </form>
     }
-    else
+    else if (byEmail)
     {
-        @if (google.On)
-        {
-            <div class="narrow stack">
-                <button class="google-btn" @onclick="ToGoogle">
-                    <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z" /><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z" /><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z" /><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z" /></svg>
-                    @T["Google_Continue"]
-                </button>
-                @if (googleFailed)
-                {
-                    <p class="error-inline center" role="status">@T["Account_Error_google"]</p>
-                }
-                <p class="or-line muted small">@T["Google_Or"]</p>
-            </div>
-        }
-        <div class="chips chips-center" role="group">
-            <button class="chip @(signUp ? "" : "on")" aria-pressed="@(signUp ? "false" : "true")" @onclick="() => Switch(false)">@T["Account_SignIn"]</button>
-            <button class="chip @(signUp ? "on" : "")" aria-pressed="@(signUp ? "true" : "false")" @onclick="() => Switch(true)">@T["Account_Create"]</button>
-        </div>
-
-        <form class="stack narrow" @onsubmit="Submit" @onsubmit:preventDefault>
+        <form class="sign-form" @onsubmit="Submit" @onsubmit:preventDefault>
             @if (signUp)
             {
                 <label class="label" for="acc-email">@T["Account_Email"]</label>
@@ -162,7 +151,10 @@
                 @FieldError("email")
                 <label class="label" for="acc-name">@T["Account_Username"]</label>
                 <input id="acc-name" class="field" autocomplete="username" maxlength="24" @bind="username" aria-invalid="@Bad("username")" aria-describedby="acc-name-hint acc-username-error" />
-                <span id="acc-name-hint" class="muted small">@T["Account_UsernameHint"]</span>
+                @if (!fieldErrors.ContainsKey("username"))
+                {
+                    <span id="acc-name-hint" class="muted small">@T["Account_UsernameHint"]</span>
+                }
                 @FieldError("username")
             }
             else
@@ -174,15 +166,51 @@
             <input id="acc-pass" class="field" type="password" autocomplete="@(signUp ? "new-password" : "current-password")" @bind="password" aria-invalid="@Bad("password")" aria-describedby="acc-password-error" />
             @if (signUp)
             {
-                <span class="muted small">@T["Account_PasswordHint"]</span>
+                @if (!fieldErrors.ContainsKey("password"))
+                {
+                    <span class="muted small">@T["Account_PasswordHint"]</span>
+                }
                 @FieldError("password")
             }
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
+            @if (signUp)
+            {
+                <p class="muted small">@T["Account_NoReset"]</p>
+            }
         </form>
-        <p class="muted small narrow center">@T["Account_NoReset"]</p>
-        @PlayedRow()
-        <a class="link-row" href="privacy">@T["Privacy_Title"]</a>
+        <button class="text-btn sign-switch" @onclick="() => Switch(!signUp)">@T[signUp ? "Account_HaveOne" : "Account_NoneYet"]</button>
+    }
+    else
+    {
+        @* The logo's two people walk in and meet: what an account is for. *@
+        <section class="welcome">
+            <h1>@T["Account_Welcome"]</h1>
+            <p>@T["Account_WelcomeSub"]</p>
+            <svg viewBox="0 -8 160 120" aria-hidden="true">
+                <mask id="meet" maskUnits="userSpaceOnUse" x="0" y="0" width="160" height="130"><path d="M80 130V74a28 28 0 0 1 56 0v56" stroke="#FFF" /></mask>
+                <g class="meet-left"><circle cx="52" cy="10" r="17.500" fill="#FF7A59" /><path d="M24 130V74a28 28 0 0 1 56 0v56" stroke="#FF7A59" /></g>
+                <g class="meet-right"><circle cx="108" cy="10" r="17.500" fill="#FFD43B" /><path d="M80 130V74a28 28 0 0 1 56 0v56" stroke="#FFD43B" /></g>
+                <path class="meet-arm" d="M24 130V74a28 28 0 0 1 56 0v56" stroke="#FFF3E8" mask="url(#meet)" />
+            </svg>
+        </section>
+        @if (googleFailed)
+        {
+            <p class="error-inline center" role="status">@T["Account_Error_google"]</p>
+        }
+        @if (google.On)
+        {
+            <button class="google-btn" @onclick="ToGoogle">
+                <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z" /><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z" /><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z" /><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z" /></svg>
+                @T["Google_Continue"]
+            </button>
+        }
+        <button class="btn2" @onclick="() => byEmail = true"><Icon Name="mail" Size="20" />@T["Account_ByEmail"]</button>
+        @if (played > 0)
+        {
+            @PlayedRow()
+        }
+        <a class="text-btn sign-switch" href="privacy">@T["Privacy_Title"]</a>
     }
 </main>
 
@@ -190,6 +218,8 @@
     private bool loading = true;
     private bool busy;
     private bool signUp;
+    // They chose email instead of Google.
+    private bool byEmail;
     private string email = "", username = "", login = "", password = "";
     // A localized line under the forms: an error (failed) or a confirmation.
     private string? message;
@@ -337,7 +367,12 @@
         await Continue();
     }
 
-    private void LeaveGoogle() => (google, username, password, message) = (new(true), "", "", null);
+    /// <summary>From the email form or Google's last step back to the two buttons.</summary>
+    private void Leave()
+    {
+        Switch(false);
+        (byEmail, google, username, password, googleFailed) = (false, google with { Email = null }, "", "", false);
+    }
 
     private static bool IsLocal(string? path) =>
         path is { Length: > 0 } && char.IsLetter(path[0]) && !path.Contains("//") && !path.Contains(':') && !path.Contains('\\');

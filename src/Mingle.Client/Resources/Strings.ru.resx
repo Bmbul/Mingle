@@ -760,6 +760,11 @@
   <data name="Account_SignIn" xml:space="preserve"><value>Войти</value></data>
   <data name="Account_Create" xml:space="preserve"><value>Создать аккаунт</value></data>
   <data name="Account_Email" xml:space="preserve"><value>Эл. почта</value></data>
+  <data name="Account_Welcome" xml:space="preserve"><value>Войдите и играйте с друзьями</value></data>
+  <data name="Account_WelcomeSub" xml:space="preserve"><value>Ваш уровень, друзья и колоды сохранятся в аккаунте.</value></data>
+  <data name="Account_ByEmail" xml:space="preserve"><value>По эл. почте</value></data>
+  <data name="Account_NoneYet" xml:space="preserve"><value>Нет аккаунта? Создайте</value></data>
+  <data name="Account_HaveOne" xml:space="preserve"><value>Уже есть аккаунт? Войдите</value></data>
   <data name="Account_UsernameHint" xml:space="preserve"><value>От 3 до 24 букв или цифр; его видят другие.</value></data>
   <data name="Account_Login" xml:space="preserve"><value>Эл. почта или имя пользователя</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Не меньше 8 символов.</value></data>
@@ -786,7 +791,6 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>В настройках профиля вы в любой момент можете удалить аккаунт; всё перечисленное выше удаляется вместе с ним.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
   <data name="Google_Continue" xml:space="preserve"><value>Продолжить с Google</value></data>
-  <data name="Google_Or" xml:space="preserve"><value>или</value></data>
   <data name="Google_NewTitle" xml:space="preserve"><value>Осталось выбрать имя пользователя</value></data>
   <data name="Google_LinkTitle" xml:space="preserve"><value>У вас уже есть аккаунт</value></data>
   <data name="Google_LinkText" xml:space="preserve"><value>Введите пароль от Mingle. В следующий раз он не понадобится: войдёте через Google.</value></data>

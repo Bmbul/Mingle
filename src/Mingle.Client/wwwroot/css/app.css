@@ -1545,11 +1545,27 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Typing forms stay narrow and centred instead of filling the line. */
 .narrow { width: 100%; max-width: 260px; margin-inline: auto; }
 form.row.narrow { max-width: 280px; }
+/* Signing in: a tile like the main page's, where the logo's two people meet, then the two ways in. */
+.welcome { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 0; border-radius: 28px; background: #A98BFA; color: #14110F; overflow: hidden; }
+.welcome h1 { margin: 0; font-size: 29px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; }
+.welcome p { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.welcome svg { display: block; align-self: center; width: min(250px, 80%); margin-top: 16px; overflow: visible; }
+.welcome path { fill: none; stroke-width: 27; }
+.meet-left { animation: meet .7s cubic-bezier(.2, .9, .3, 1.15) both; --from: -130px; }
+.meet-right { animation: meet .7s cubic-bezier(.2, .9, .3, 1.15) both; --from: 130px; }
+.meet-arm { animation: meet-arm .25s .5s both; }
+@keyframes meet { from { transform: translateX(var(--from)); } }
+@keyframes meet-arm { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .meet-left, .meet-right, .meet-arm { animation: none; } }
 /* Google's own button colours, as its rules ask. */
-.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 12px; border: 1px solid #747775; border-radius: var(--radius); background: #FFFFFF; color: #1F1F1F; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
-.google-email { margin: 0; overflow-wrap: anywhere; }
-.or-line { display: flex; align-items: center; gap: 12px; margin: 0; }
-.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 18px; border: 1px solid #747775; border-radius: var(--radius); background: #FFFFFF; color: #1F1F1F; font-size: 17px; font-weight: 700; cursor: pointer; }
+.google-btn:hover { background: #F1F1F1; }
+.google-email { overflow-wrap: anywhere; }
+.sign-form { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 340px; margin-inline: auto; }
+.sign-form p { margin: 0; }
+.sign-form .label { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text-soft); text-transform: none; letter-spacing: 0; }
+.sign-form .btn { margin-top: 14px; }
+.sign-switch { align-self: center; justify-content: center; text-align: center; }
 .qr-toggle.narrow-start { align-self: center; }
 .chips.chips-center { justify-content: center; }
 /* A friend request's buttons sit together under the name (44px: the initial and its gap). */
