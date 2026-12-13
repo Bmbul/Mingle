@@ -1621,4 +1621,5 @@
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Played together</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Days in a row</value></data>
   <data name="Friend_StreakBest" xml:space="preserve"><value>Best streak</value></data>
+  <data name="Never_PairLine" xml:space="preserve"><value>Answer in secret and guess whether the other has done it. A point for each right guess</value></data>
 </root>

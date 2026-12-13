@@ -12,7 +12,7 @@ public sealed record NeverSettings(int Rounds = 20, ImmutableArray<int> Depths =
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefaultOrEmpty ? [1, 2] : Depths;
 }
 
-/// <param name="Points">Online: a point for owning up to having done it, and one for every player rightly guessed to have done it.</param>
+/// <param name="Points">Online: one for every player rightly guessed, and, with three or more players, one for owning up to having done it.</param>
 /// <param name="Done">How many of the statements this player has done (for 🔥 and 😇 at the end).</param>
 /// <param name="Round">After a reveal: the points this statement earned; null at other times.</param>
 public sealed record NeverScore(string PlayerId, int Points, int Done, int? Round = null);
@@ -175,14 +175,15 @@ public sealed class NeverGame : IPlaysCards
             ? chosen.Contains(Other(playerId)) == has
             : null;
 
-    /// <summary>The names come out (the host online may do it before every guess is in), with someone to tell the story.</summary>
+    /// <summary>The names come out, with someone to tell the story. In a group the host may do it before every guess is in; two players both answer first.</summary>
     public void Reveal()
     {
         if (Stage is not (NeverStage.Answering or NeverStage.Guessing)) throw new NeverRuleException("Not now.");
+        if (Pair && !PairAllIn) throw new NeverRuleException("Both answer first.");
         var have = HaveIds;
         var gain = players.ToDictionary(p => p.Id, _ => 0);
-        // Owning up is worth a point too, so having done it is never a loss.
-        foreach (var id in have) { done[id]++; gain[id]++; }
+        // In a group owning up is worth a point too, so having done it is never a loss. With two only the guess counts.
+        foreach (var id in have) { done[id]++; if (!Pair) gain[id]++; }
         if (Pair)
         {
             foreach (var guesser in picks.Keys)

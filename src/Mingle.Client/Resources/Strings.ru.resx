@@ -1633,4 +1633,5 @@
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Вместе со мной</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Дней подряд</value></data>
   <data name="Friend_StreakBest" xml:space="preserve"><value>Рекорд дней</value></data>
+  <data name="Never_PairLine" xml:space="preserve"><value>Ответь тайно и угадай, делал ли это другой. Очко за каждую верную догадку</value></data>
 </root>

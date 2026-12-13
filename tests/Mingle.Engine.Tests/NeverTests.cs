@@ -107,11 +107,11 @@ public class NeverTests
         Assert.Equal(["aram"], view.RightIds.ToArray()); // Ani thought Aram had; he hadn't
         Assert.Equal("ani", view.Storyteller);
         Assert.Equal(1, view.Scores.Single(s => s.PlayerId == "aram").Points);
-        Assert.Equal(1, view.Scores.Single(s => s.PlayerId == "ani").Points); // owned up
+        Assert.Equal((0, 1), (view.Scores.Single(s => s.PlayerId == "ani").Points, view.Scores.Single(s => s.PlayerId == "ani").Done)); // with two, having done it gives no point
     }
 
     [Fact]
-    public void With_two_a_right_hasnt_scores_too_and_the_host_can_reveal_without_a_guess()
+    public void With_two_a_right_hasnt_scores_too_and_nothing_opens_until_both_have_answered_and_guessed()
     {
         var game = new NeverGame(Two, Mixed, new NeverSettings(5), seed: 4);
         game.Guess("ani", []); // "Aram hasn't", sent before her own answer
@@ -119,7 +119,9 @@ public class NeverTests
         game.Answer("aram", false);
         Assert.Equal(NeverStage.Answering, game.Stage);
 
-        game.StartGuessing(); // the host moves on: Aram's guess is missing
+        Assert.Throws<NeverRuleException>(game.StartGuessing); // Aram's guess is missing
+        Assert.Throws<NeverRuleException>(game.Next);
+        game.Guess("aram", ["ani"]);
         Assert.Equal(NeverStage.Revealed, game.Stage);
         Assert.Equal(["ani"], game.ForPlayer("aram", Lang.En).RightIds.ToArray());
         Assert.Null(game.Storyteller);

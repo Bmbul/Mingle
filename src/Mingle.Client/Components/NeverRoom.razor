@@ -97,9 +97,9 @@
         </SwipeCard>
     </main>
     <footer class="foot">
-        @if (view.Stage != NeverStage.Revealed && Room.YouAreHost && (view.Stage == NeverStage.Guessing || view.AnsweredIds.Length > 0))
+        @if (view.Stage != NeverStage.Revealed && Room.YouAreHost && !view.Pair && (view.Stage == NeverStage.Guessing || view.AnsweredIds.Length > 0))
         {
-            <button class="btn2" @onclick="Rooms.MoveNeverOn">@T[view.Stage == NeverStage.Answering && !view.Pair ? "Never_GuessNow" : "Facts_RevealNow"]</button>
+            <button class="btn2" @onclick="Rooms.MoveNeverOn">@T[view.Stage == NeverStage.Answering ? "Never_GuessNow" : "Facts_RevealNow"]</button>
         }
     </footer>
 }

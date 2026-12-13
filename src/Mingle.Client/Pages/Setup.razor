@@ -875,7 +875,7 @@
             else if (aliasGame) parts.Add(T[cfg.Alias.SkipCost > 0 ? "Alias_Line" : "Alias_LineFree", cfg.Alias.Seconds]);
             else if (auctionGame) parts.Add(T["Auction_Line"]);
             else if (closestGame) parts.Add(T["Closest_Line"]);
-            else if (neverGame) parts.Add(T[Online ? "Never_OnlineLine" : "Never_Line"]);
+            else if (neverGame) parts.Add(T[Online ? Couple ? "Never_PairLine" : "Never_OnlineLine" : "Never_Line"]);
             else if (oneTruth) parts.Add(T[Online ? "Facts_OneTruthOnlineLine" : "Facts_OneTruthLine"]);
             else if (trueOrFalse) parts.Add(T[Online ? "Facts_TrueOrFalseOnlineLine" : "Facts_TrueOrFalseLine"]);
             else if (whoseFact) parts.Add(T[Online ? "Facts_WhoseFactLine" : "Facts_WhoseFactLocalLine"]);
