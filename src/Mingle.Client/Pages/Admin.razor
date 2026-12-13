@@ -23,6 +23,7 @@
             <nav class="admin-tabs" aria-label="Admin sections">
                 <button class="chip @(tab == "decks" ? "on" : "")" aria-pressed="@(tab == "decks" ? "true" : "false")" @onclick="@(() => tab = "decks")">Decks</button>
                 <button class="chip @(tab == "shared" ? "on" : "")" aria-pressed="@(tab == "shared" ? "true" : "false")" @onclick="@(() => tab = "shared")">Shared</button>
+                <button class="chip @(tab == "daily" ? "on" : "")" aria-pressed="@(tab == "daily" ? "true" : "false")" @onclick="@(() => tab = "daily")">Daily</button>
                 <button class="chip @(tab == "games" ? "on" : "")" aria-pressed="@(tab == "games" ? "true" : "false")" @onclick="@(() => tab = "games")">Games</button>
                 <button class="chip @(tab == "access" ? "on" : "")" aria-pressed="@(tab == "access" ? "true" : "false")" @onclick="@(() => tab = "access")">Access</button>
                 <button class="chip @(tab == "bots" ? "on" : "")" aria-pressed="@(tab == "bots" ? "true" : "false")" @onclick="@(() => tab = "bots")">Bots</button>
@@ -49,6 +50,10 @@
         else if (tab == "shared")
         {
             <AdminShared />
+        }
+        else if (tab == "daily")
+        {
+            <AdminDaily />
         }
         else if (tab == "games")
         {

@@ -110,6 +110,18 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     public async Task SetHiddenAsync(string id, bool hidden) =>
         await SendAsync(new(HttpMethod.Put, $"api/admin/shared/{id}/hidden?value={(hidden ? "true" : "false")}"));
 
+    public async Task<List<AdminDailyQuestion>> DailyAsync() =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/daily")), Json.ListAdminDailyQuestion);
+
+    /// <summary>Saves a daily question; without an id it is a new one.</summary>
+    public async Task SaveDailyAsync(AdminDailyQuestion question) =>
+        await SendAsync(new(HttpMethod.Put, "api/admin/daily") { Content = JsonContent.Create(question, Json.AdminDailyQuestion) });
+
+    public async Task DeleteDailyAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/daily/{id}"));
+
+    /// <summary>Has the AI write new questions; they come back unapproved.</summary>
+    public async Task WriteDailyAsync() => await SendAsync(new(HttpMethod.Post, "api/admin/daily/write"));
+
     /// <summary>Puts bots into a room that has not started yet.</summary>
     public async Task AddBotsAsync(string code, int count) =>
         await SendAsync(new(HttpMethod.Post, $"api/admin/rooms/{Uri.EscapeDataString(code)}/bots?count={count}"));

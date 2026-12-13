@@ -23,6 +23,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddSingleton<GameConfigStore>();
 builder.Services.AddScoped<Mingle.API.XpAwards>();
+builder.Services.AddScoped<Mingle.API.PlayerProgress>();
 builder.Services.AddControllers();
 builder.Services.AddRateLimiter(o =>
 {

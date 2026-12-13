@@ -1,0 +1,24 @@
+@using Mingle.Contracts
+@inject Text T
+
+@* Days in a row, with the flame lit once today counts. *@
+<div class="streak @(Streak.Current > 0 ? "" : "none") @(Streak.Today ? "lit" : "")">
+    <Icon Name="flame" Size="28" />
+    <span class="grow stack-tight">
+        <span class="row-title">@(Streak.Current > 0 ? T.Plural("Streak_Days", Streak.Current) : T["Streak_None"])</span>
+        @if (Hint && !Streak.Today)
+        {
+            <span class="muted small">@T[Streak.Current > 0 ? "Streak_Keep" : "Streak_Start"]</span>
+        }
+    </span>
+    @if (Streak.Best > Streak.Current)
+    {
+        <span class="muted small">@T["Streak_Best", Streak.Best]</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public StreakInfo Streak { get; set; } = null!;
+    /// <summary>Say what keeps the streak: for your own.</summary>
+    [Parameter] public bool Hint { get; set; }
+}

@@ -20,6 +20,7 @@ builder.Services.AddScoped<AccountService>();
 builder.Services.AddScoped<PlayedCards>();
 builder.Services.AddScoped<XpService>();
 builder.Services.AddScoped<FriendsService>();
+builder.Services.AddScoped<DailyService>();
 builder.Services.AddScoped<SharedDecksService>();
 builder.Services.AddScoped<GameSession>();
 builder.Services.AddScoped<BlitzSession>();

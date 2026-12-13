@@ -1,0 +1,119 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* The daily questions: what the AI wrote waits here for a yes; approved ones come up one a day, in this order. English only, like the panel. *@
+
+<p class="muted">Everyone gets one approved question a day, in this order. When all have been asked, the oldest comes up again.</p>
+<div class="chips">
+    <button class="btn2 small-btn" disabled="@busy" @onclick="() => Run(Api.WriteDailyAsync)">@(busy ? "Working…" : "Write 10 with AI")</button>
+    <button class="btn2 small-btn" disabled="@busy" @onclick="() => Edit(null)">New question</button>
+</div>
+@if (error is not null)
+{
+    <p class="error-inline" role="alert">@error</p>
+}
+@if (editing is { Id: null })
+{
+    @Editor()
+}
+@if (questions is null)
+{
+    <p class="muted">Loading…</p>
+}
+else
+{
+    <p class="muted" role="status">@questions.Count(q => !q.Approved) to approve · @questions.Count(q => q.Approved && q.Used is null) ready for the next days</p>
+    <div class="stack">
+        @foreach (var question in questions)
+        {
+            var q = question;
+            @if (editing?.Id == q.Id)
+            {
+                @Editor()
+                continue;
+            }
+            <div class="admin-row" @key="q.Id">
+                <span class="grow stack-tight">
+                    <span class="row-title">@q.Text.GetValueOrDefault("hy")</span>
+                    <span class="small">@string.Join(" / ", q.Options.GetValueOrDefault("hy") ?? [])</span>
+                    <span class="muted small">@q.Text.GetValueOrDefault("en") @string.Join(" / ", q.Options.GetValueOrDefault("en") ?? [])</span>
+                    <span class="muted small">@q.Text.GetValueOrDefault("ru") @string.Join(" / ", q.Options.GetValueOrDefault("ru") ?? [])</span>
+                    @if (q.Used is { } day)
+                    {
+                        <span class="muted small">Asked on @day.ToString("yyyy-MM-dd"), @q.Answers answered</span>
+                    }
+                </span>
+                <button class="text-btn" disabled="@busy" @onclick="() => Run(() => Api.SaveDailyAsync(q with { Approved = !q.Approved }))">@(q.Approved ? "Take out" : "Approve")</button>
+                <button class="text-btn" disabled="@busy" @onclick="() => Edit(q)">Edit</button>
+                @if (q.Used is null)
+                {
+                    <button class="text-btn" disabled="@busy" @onclick="() => Delete(q)">@(sure == q.Id ? "Sure?" : "Delete")</button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private static readonly (string Code, string Name)[] Languages = [("hy", "Armenian"), ("ru", "Russian"), ("en", "English")];
+
+    private List<AdminDailyQuestion>? questions;
+    private string? error, sure;
+    private bool busy;
+
+    // The question being written or changed, its answers one a line.
+    private AdminDailyQuestion? editing;
+    private readonly Dictionary<string, string> text = [], lines = [];
+
+    protected override Task OnInitializedAsync() => Run(() => Task.CompletedTask);
+
+    private RenderFragment Editor() => @<form class="stack admin-daily" @onsubmit="Save" @onsubmit:preventDefault>
+        @foreach (var (lang, name) in Languages)
+        {
+            <label class="label" for="daily-@lang">@name</label>
+            <input id="daily-@lang" class="field" value="@text[lang]" @onchange="e => text[lang] = (string?)e.Value ?? string.Empty" />
+            <textarea class="field" rows="4" aria-label="@($"Answers in {name}, one a line")" placeholder="Answers, one a line" value="@lines[lang]" @onchange="e => lines[lang] = (string?)e.Value ?? string.Empty"></textarea>
+        }
+        <div class="chips">
+            <button class="btn small-btn" type="submit" disabled="@busy">Save and approve</button>
+            <button class="btn2 small-btn" type="button" @onclick="() => editing = null">Cancel</button>
+        </div>
+    </form>;
+
+    private void Edit(AdminDailyQuestion? question)
+    {
+        editing = question ?? new(null, [], [], false);
+        foreach (var (lang, _) in Languages)
+        {
+            text[lang] = editing.Text.GetValueOrDefault(lang) ?? "";
+            lines[lang] = string.Join('\n', editing.Options.GetValueOrDefault(lang) ?? []);
+        }
+    }
+
+    private Task Save() => Run(async () =>
+    {
+        await Api.SaveDailyAsync(new(editing!.Id, new(text),
+            lines.ToDictionary(l => l.Key, l => l.Value.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList()), Approved: true));
+        editing = null;
+    });
+
+    /// <summary>Two taps, so a stray one deletes nothing.</summary>
+    private async Task Delete(AdminDailyQuestion question)
+    {
+        if (sure != question.Id) { sure = question.Id; return; }
+        await Run(() => Api.DeleteDailyAsync(question.Id!));
+    }
+
+    private async Task Run(Func<Task> work)
+    {
+        (busy, error) = (true, null);
+        try
+        {
+            await work();
+            questions = await Api.DailyAsync();
+            sure = null;
+        }
+        catch (AdminApiException ex) { error = ex.Message; }
+        finally { busy = false; }
+    }
+}

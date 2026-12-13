@@ -1,6 +1,6 @@
 namespace Mingle.Contracts;
 
-/// <summary>What finished games give and how levels grow; the admin can change every number.</summary>
+/// <summary>What finished games and daily questions give and how levels grow; the admin can change every number.</summary>
 /// <param name="Finish">For finishing a game. This and the two below are averages: each game gives a little more or less.</param>
 /// <param name="Win">On top, for winning it (online only: on one phone the app does not know who won).</param>
 /// <param name="FirstToday">On top, for the first game of the day.</param>
@@ -8,7 +8,8 @@ namespace Mingle.Contracts;
 /// <param name="PhonePerDay">One-phone games a day that give XP: the server cannot see that they were really played.</param>
 /// <param name="LevelTwo">XP from level 1 to level 2.</param>
 /// <param name="LevelStep">How much more each next level takes than the one before.</param>
-public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 50, int Vary = 25, int PhonePerDay = 5, int LevelTwo = 100, int LevelStep = 50)
+/// <param name="Daily">For answering the daily question, an average too.</param>
+public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 50, int Vary = 25, int PhonePerDay = 5, int LevelTwo = 100, int LevelStep = 50, int Daily = 20)
 {
     /// <summary>The XP a level starts at; level 1 starts at 0.</summary>
     public int LevelStart(int level) => LevelTwo * (level - 1) + LevelStep * (level - 1) * (level - 2) / 2;

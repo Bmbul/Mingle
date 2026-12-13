@@ -674,6 +674,141 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("card_topics", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyAnswer", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<int>("Option")
+                        .HasColumnType("integer")
+                        .HasColumnName("option");
+
+                    b.Property<int>("Xp")
+                        .HasColumnType("integer")
+                        .HasColumnName("xp");
+
+                    b.HasKey("Day", "AccountId")
+                        .HasName("pk_daily_answers");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_daily_answers_account_id");
+
+                    b.ToTable("daily_answers", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyDay", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<Guid>("QuestionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("question_id");
+
+                    b.HasKey("Day")
+                        .HasName("pk_daily_days");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_daily_days_question_id");
+
+                    b.ToTable("daily_days", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Approved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("approved");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<string[]>("OptionsEn")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("options_en");
+
+                    b.PrimitiveCollection<string[]>("OptionsHy")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("options_hy");
+
+                    b.PrimitiveCollection<string[]>("OptionsRu")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("options_ru");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Text", "Mingle.DAL.Entities.DailyQuestion.Text#LocalizedText", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("En")
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("text_en");
+
+                            b1.Property<string>("Hy")
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("text_hy");
+
+                            b1.Property<string>("Ru")
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("text_ru");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_daily_questions");
+
+                    b.ToTable("daily_questions", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyReaction", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<Guid>("ToId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to_id");
+
+                    b.Property<Guid>("FromId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("from_id");
+
+                    b.Property<string>("Emoji")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("emoji");
+
+                    b.HasKey("Day", "ToId", "FromId")
+                        .HasName("pk_daily_reactions");
+
+                    b.HasIndex("FromId")
+                        .HasDatabaseName("ix_daily_reactions_from_id");
+
+                    b.ToTable("daily_reactions", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.Deck", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1150,6 +1285,50 @@ namespace Mingle.DAL.Migrations
                         .HasConstraintName("fk_card_topics_topics_topic_id");
 
                     b.Navigation("Topic");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyAnswer", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_answers_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.DailyDay", null)
+                        .WithMany()
+                        .HasForeignKey("Day")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_answers_daily_days_day");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyDay", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.DailyQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_days_daily_questions_question_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.DailyReaction", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("FromId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_reactions_accounts_from_id");
+
+                    b.HasOne("Mingle.DAL.Entities.DailyAnswer", null)
+                        .WithMany()
+                        .HasForeignKey("Day", "ToId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_reactions_daily_answers_day_to_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Deck", b =>

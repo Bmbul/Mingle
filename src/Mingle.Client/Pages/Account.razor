@@ -7,6 +7,7 @@
 @inject FriendsService FriendApi
 @inject XpService Xp
 @inject ConfigService Configs
+@inject DailyService Days
 
 @* The profile: who you are (the name others see, editable; the username, fixed), friends, your decks, and a quiet
    link to settings. A guest signs in or creates an account here. *@
@@ -62,6 +63,11 @@ else if (byEmail || google.Email is not null)
                 <div class="xp-line"><span>@T["Level", can.Level]</span><span class="muted">@T["Xp_Left", can.Config.Xp.LevelStart(can.Level + 1) - can.Xp]</span></div>
                 <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@LevelPercent%"></span></span>
             </div>
+
+            @if (progress is { } mine)
+            {
+                <StreakLine Streak="mine.Streak" />
+            }
 
             <a class="you-about" href="account/about">
                 @if (tags.Count > 0)
@@ -122,6 +128,14 @@ else if (byEmail || google.Email is not null)
                 }
             </a>
         </section>
+
+        @if (progress is { } p)
+        {
+            <section class="stack">
+                <h2 class="label">@T["Badges_Title"] <span class="you-count">@p.Badges.Count(b => b.Level > 0)/@p.Badges.Count</span></h2>
+                <BadgeGrid Badges="p.Badges" Mine="true" />
+            </section>
+        }
 
         <DeckList />
 
@@ -305,8 +319,10 @@ else if (byEmail || google.Email is not null)
         tags = [.. ProfileQuestions.All.SelectMany(q => (answers.GetValueOrDefault(q.Id) ?? []).Select(o => T[$"Profile_{q.Id}_{o}"].ToString()))];
         friends = await FriendApi.ListAsync();
         can = new Playable(await Configs.GetAsync(), await Xp.TotalAsync());
+        progress = await Days.ProgressAsync();
     }
 
+    private Progress? progress;
     private Playable can = Playable.Everything;
     /// <summary>How much of this level is done.</summary>
     private int LevelPercent => can.Config.Xp is var xp && xp.LevelStart(can.Level) is var start

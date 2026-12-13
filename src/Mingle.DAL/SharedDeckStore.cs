@@ -30,10 +30,11 @@ public sealed class SharedDeckStore(MingleDbContext db)
     private IQueryable<Deck> Visible() => db.Decks.AsNoTracking().Where(d => d.SharedAt != null && !d.Hidden && d.OwnerId != null);
 
     /// <summary>The shared decks readable in <paramref name="lang"/>, a page at a time, and whether there are more: the newest first,
-    /// or the most liked when <paramref name="best"/>.</summary>
-    public async Task<(List<SharedDeckRow> Decks, bool More)> ListAsync(Guid? me, Lang lang, DeckStyle? style, int skip, bool best = false, CancellationToken ct = default)
+    /// or the most liked when <paramref name="best"/>; only one account's with <paramref name="owner"/>.</summary>
+    public async Task<(List<SharedDeckRow> Decks, bool More)> ListAsync(Guid? me, Lang lang, DeckStyle? style, int skip, bool best = false, Guid? owner = null, CancellationToken ct = default)
     {
         var decks = Visible();
+        if (owner is not null) decks = decks.Where(d => d.OwnerId == owner);
         if (style is { } s)
         {
             var kinds = CardKinds.OfStyle(s).Select(k => Entities.CardKind.Ids[k.Id]).ToList();

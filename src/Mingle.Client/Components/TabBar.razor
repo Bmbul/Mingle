@@ -19,7 +19,7 @@
 }
 
 @code {
-    private static readonly HashSet<string> GamesPages = ["", "games"];
+    private static readonly HashSet<string> GamesPages = ["", "games", "daily"];
     private static readonly HashSet<string> ProfilePages = ["account", "decks", "friends", "account/settings", "account/about", "privacy"];
 
     /// <summary>"games", "profile", or null on pages without the bar.</summary>
@@ -28,7 +28,7 @@
         get
         {
             var path = Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
-            return GamesPages.Contains(path) ? "games" : ProfilePages.Contains(path) ? "profile" : null;
+            return GamesPages.Contains(path) ? "games" : ProfilePages.Contains(path) || path.StartsWith("friends/") ? "profile" : null;
         }
     }
 

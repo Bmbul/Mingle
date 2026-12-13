@@ -1,0 +1,55 @@
+@implements IDisposable
+@inject Text T
+@inject DailyService Days
+
+@* The question of the day on the main page: yellow while it waits for an answer, then one quiet row with the friends who answered. *@
+@if (Days.State is { Today: { } today } state)
+{
+    <a class="daily-tile @(today.Mine is null ? "" : "done")" href="daily">
+        <span class="daily-tile-head">
+            <span>@T["Daily_Title"]</span>
+            @if (state.Streak is { Current: > 0 } streak)
+            {
+                <span class="daily-tile-streak" aria-label="@T.Plural("Streak_Days", streak.Current)"><Icon Name="flame" Size="18" Stroke="2" />@streak.Current</span>
+            }
+        </span>
+        <span class="daily-tile-q">@DailyService.In(today.Text)</span>
+        @if (today.Mine is not { } mine)
+        {
+            <span class="daily-tile-go">@T["Daily_Answer"]</span>
+        }
+        else
+        {
+            <span class="daily-tile-row">
+                <span class="grow">@DailyService.In(today.Options)?.ElementAtOrDefault(mine)</span>
+                <span class="daily-faces" aria-hidden="true">
+                    @foreach (var f in today.Friends.Take(5))
+                    {
+                        <span class="daily-face" style="--face:@TeamColors.ForName(f.Username)">@(f.Name.Length > 0 ? f.Name[..1].ToUpperInvariant() : "?")</span>
+                    }
+                </span>
+                <Icon Name="forward" Size="18" />
+            </span>
+        }
+    </a>
+}
+else if (loading)
+{
+    @* Keeps its place, so what is below does not move under a finger. *@
+    <div class="daily-tile done" aria-hidden="true"></div>
+}
+
+@code {
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Days.Changed += Refresh;
+        await Days.RefreshAsync();
+        loading = false;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Days.Changed -= Refresh;
+}

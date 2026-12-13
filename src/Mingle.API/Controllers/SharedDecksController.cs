@@ -30,8 +30,8 @@ public sealed class SharedDecksController(SharedDeckStore shared, TimeProvider c
             if (!Enum.TryParse<DeckStyle>(game, out var s) || !Enum.IsDefined(s)) return BadRequest(new { error = "Unknown game." });
             style = s;
         }
-        var (decks, more) = await shared.ListAsync(AccountController.AccountId(User), l, style, skip, best, ct);
-        return Ok(new SharedDeckPage([.. decks.Select(d => new SharedDeckInfo(d.Id.ToString(), Names(d.Name), StyleOf(d.KindId), d.Cards, d.Owner, d.Gets, d.Mine, d.Got, d.Likes))], more));
+        var (decks, more) = await shared.ListAsync(AccountController.AccountId(User), l, style, skip, best, ct: ct);
+        return Ok(new SharedDeckPage([.. decks.Select(Info)], more));
     }
 
     [HttpGet("{id:guid}")]
@@ -93,6 +93,9 @@ public sealed class SharedDecksController(SharedDeckStore shared, TimeProvider c
     [EnableRateLimiting(DecksController.WritePolicy)]
     public async Task<IActionResult> Report(Guid id, CancellationToken ct) =>
         await shared.ReportAsync(id, Me, clock.GetUtcNow(), ct) ? NoContent() : NotFound();
+
+    public static SharedDeckInfo Info(SharedDeckRow d) =>
+        new(d.Id.ToString(), Names(d.Name), StyleOf(d.KindId), d.Cards, d.Owner, d.Gets, d.Mine, d.Got, d.Likes);
 
     public static Dictionary<string, string> Names(LocalizedText name) => name.Present().ToDictionary(n => n.Lang.Code(), n => n.Value);
 

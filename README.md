@@ -140,10 +140,21 @@ entry in `.claude/launch.json` runs the app on http://localhost:5250.
    `status` and `note` columns; a file without them leaves existing tags alone. Tags live on the card
    (`cards.review`, `review_note`, `reviewed_at`), so a card in two decks has one tag.
 
+6. **Daily questions** (the Daily tab). Everyone gets the same approved question each day (days start at midnight in
+   Armenia), the longest unused first, so the list repeats once all were asked. *Write 10 with AI* (`Admin/DailyPrompt.cs`,
+   the review model) adds questions that wait for your approval. One that was already asked can be edited but not deleted.
+
 API (all under `/api/admin`, header `X-Admin-Key`, rate-limited per visitor): `GET ping`, `GET decks`,
 `GET decks/{id}`, `GET template`, `GET export[?id=]`, `POST import` (form file), `POST check`,
-`POST review`, `POST publish`, `DELETE decks/{id}`, `PUT cards/{id}/tag`. Nothing but a tag is saved
-before `publish`.
+`POST review`, `POST publish`, `DELETE decks/{id}`, `PUT cards/{id}/tag`, `GET/PUT daily`, `POST daily/write`,
+`DELETE daily/{id}`. Of a deck, nothing but a tag is saved before `publish`.
+
+## Daily question, streak and badges
+
+Answers and friends' emoji are in `daily_answers` and `daily_reactions`; nobody sees others' answers before giving their own,
+and only friends see who answered what. The streak and the badges are not stored: `PlayerProgress` works them out from
+finished games, daily answers and shared decks, so games finished before they existed count too. Badge steps are in
+`PlayerProgress.Badges`; a new badge also needs its `Badge_{id}` texts and its drawing in `BadgeGrid.razor`.
 
 ## Deploying
 

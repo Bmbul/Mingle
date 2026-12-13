@@ -1795,3 +1795,98 @@ button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-ali
 .admin-games-name { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
 .admin-games-bar { height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
 .admin-games-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent); }
+
+/* The question of the day: one yellow tile; the answers turn into bars, with friends' faces on what they chose. */
+.daily { display: flex; flex-direction: column; gap: 16px; padding: 22px 16px 16px; border-radius: 28px; background: #FFD23F; color: #14110F; }
+.daily-q { margin: 0 4px; font-size: 24px; font-weight: 800; line-height: 1.25; }
+.daily-options { display: flex; flex-direction: column; gap: 8px; }
+.daily-option { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 10px 16px; overflow: hidden; isolation: isolate;
+    border: 0; border-radius: 16px; background: rgba(20, 17, 15, .1); color: inherit; font: inherit; font-weight: 700; text-align: left; }
+button.daily-option { background: #14110F; color: #FFF6DC; cursor: pointer; transition: transform .12s; }
+button.daily-option:active { transform: scale(.98); }
+.daily-option.mine::after { content: ""; position: absolute; inset: 0; border: 2px solid #14110F; border-radius: inherit; pointer-events: none; }
+.daily-fill { position: absolute; inset: 0 auto 0 0; z-index: -1; background: rgba(20, 17, 15, .16); animation: daily-fill .6s ease-out; }
+@keyframes daily-fill { from { width: 0; } }
+.daily-percent { font-weight: 800; }
+.daily-you { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #14110F; color: #FFD23F; font-size: 12px; white-space: nowrap; }
+.daily-faces { display: flex; align-items: center; }
+.daily-face { width: 26px; height: 26px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center; background: var(--face); border: 2px solid #14110F; color: #14110F; font-size: 12px; font-weight: 800; }
+.daily-more { margin-left: 12px; font-size: 13px; }
+.daily-got { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 4px; font-size: 14px; font-weight: 700; }
+.daily.past { gap: 12px; padding: 16px; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.daily.past .daily-q { font-size: 17px; }
+.daily.past .daily-option { min-height: 44px; padding: 8px 12px; background: var(--surface-2); font-size: 15px; }
+.daily.past .daily-option.mine::after { border-color: #FFD23F; }
+.daily.past .daily-fill { background: var(--border-strong); }
+.daily.past .daily-you { background: #FFD23F; color: #14110F; }
+.daily-gain { margin-right: 8px; color: var(--accent-text); font-size: 20px; font-weight: 800; white-space: nowrap; animation: daily-gain .5s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes daily-gain { from { transform: scale(0); } }
+.daily-level { margin: 0; text-align: center; font-size: 18px; font-weight: 800; }
+.daily-friends { flex: none; }
+.daily-friend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-top: 1px solid var(--border); }
+.daily-friend-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.daily-friend-who:hover { color: var(--text); }
+.daily-friend-who .friend-initial { flex: none; border: 0; font-weight: 800; }
+.react-btn, .react-row button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; }
+.react-btn { flex: none; background: var(--surface-2); filter: grayscale(1); opacity: .7; }
+.react-btn.on { filter: none; opacity: 1; }
+.react-row { flex: 0 0 100%; display: flex; justify-content: flex-end; gap: 12px; }
+.react-row button.on { background: var(--accent-soft); }
+@media (prefers-reduced-motion: reduce) { .daily-fill, .daily-gain { animation: none; } }
+
+/* Days in a row: the flame is lit once today counts. */
+.streak { display: flex; align-items: center; gap: 6px; }
+.streak > svg { flex: none; margin-left: -6px; color: var(--accent); }
+.streak.lit > svg { fill: var(--accent); }
+.streak.none > svg { color: var(--muted); }
+.streak > .small { flex: none; }
+
+/* Badges: medals in their own colours; the ones still to earn are outlines. */
+.badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; padding: 20px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.badge-medal { width: 72px; height: 76px; overflow: visible; --ink: #14110F; --face: var(--badge); transition: transform 0.15s; }
+.badge-face { fill: var(--face); }
+.badge-edge { fill: color-mix(in srgb, var(--face) 62%, #000); }
+.badge-medal .ink { fill: var(--ink); }
+.badge-medal .round { stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+.badge-medal .cut { fill: var(--face); }
+.badge-medal .line { stroke: var(--face); stroke-width: 3; }
+.badge-medal .ring { fill: none; stroke: var(--ink); stroke-width: 5; }
+.badge-medal .plus { fill: none; stroke: var(--face); stroke-width: 3.5; stroke-linecap: round; }
+.badge-stars { display: flex; gap: 2px; height: 13px; }
+.badge-stars svg { width: 13px; height: 13px; fill: var(--border-dashed); }
+.badge-stars .got { fill: var(--badge); }
+.badge-name { max-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.badge.off .badge-medal { --face: #2E2E37; --ink: #6E6E7A; }
+.badge.off .badge-name { color: var(--muted); }
+.badge.on .badge-medal { transform: scale(1.1); }
+.badge.on .badge-name { color: var(--badge); }
+.badge-about { display: flex; flex-direction: column; gap: 8px; margin: 0 4px; font-size: 14px; }
+.badge-about p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
+.badge-bar { height: 8px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.badge-bar span { display: block; height: 100%; border-radius: 999px; background: var(--badge); }
+
+/* A friend's page. */
+.friend-you { padding-bottom: 18px; }
+.friend-together { display: flex; align-items: center; gap: 9px; margin: 0 0 0 -3px; font-weight: 700; }
+.friend-together > svg { flex: none; color: var(--you); }
+.friend-today { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+a.friend-today { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; color: var(--text); text-decoration: none; }
+.face-link { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
+
+/* The question of the day on the main page: yellow while it waits, quiet once answered. */
+.daily-tile { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; border-radius: 28px; background: #FFD23F; color: #14110F; text-decoration: none; }
+.daily-tile:hover { color: #14110F; background: #FFDA5E; }
+.daily-tile-head, .daily-tile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.daily-tile-head { font-size: 14px; font-weight: 700; }
+.daily-tile-streak { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; }
+.daily-tile-q { font-size: 20px; font-weight: 800; line-height: 1.25; }
+.daily-tile-go { align-self: flex-start; padding: 9px 18px; border-radius: 999px; background: #14110F; color: #FFD23F; font-size: 15px; font-weight: 800; }
+.daily-tile.done { min-height: 112px; gap: 6px; padding: 14px 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.daily-tile.done:hover { background: var(--surface-hover); color: var(--text); }
+.daily-tile.done .daily-tile-head { color: var(--muted); }
+.daily-tile.done .daily-tile-streak { color: var(--accent-text); }
+.daily-tile.done .daily-tile-q { font-size: 16px; }
+.daily-tile-row > svg { flex: none; color: var(--muted); }
+.daily-tile-row > .grow { min-width: 0; color: #FFD23F; font-weight: 700; }
+.daily-tile-row .daily-faces { flex: none; margin-right: 4px; }

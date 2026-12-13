@@ -1,0 +1,130 @@
+@page "/friends/{Id}"
+@using Mingle.Contracts
+@using Mingle.Engine
+@inject Text T
+@inject FriendsService FriendApi
+@inject DailyService Days
+@inject ConfigService Configs
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* A friend's profile: level, streak, badges, what they answered today, the decks they share, and a button to play. Only friends can open it. *@
+
+<PageTitle>@(friend?.Name ?? T["Friends_Title"]) · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="@(From == "daily" ? "daily" : "friends")" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@(friend?.Name ?? T["Friends_Title"])</h1>
+</header>
+
+<main class="main">
+    @if (friend is null)
+    {
+        <p class="muted center">@T[loading ? "Online_Connecting" : "Friend_Missing"]</p>
+    }
+    else
+    {
+        <section class="you friend-you" style="--you:@TeamColors.ForName(friend.Username)">
+            <div class="profile-head">
+                <span class="profile-initial">@friend.Name[..1].ToUpperInvariant()</span>
+                <span class="grow profile-names">
+                    <span class="you-name">@friend.Name</span>
+                    <span class="muted small">@@@friend.Username</span>
+                </span>
+            </div>
+            <div>
+                <div class="xp-line"><span>@T["Level", level]</span><span class="muted">@friend.Xp XP</span></div>
+                <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@percent%"></span></span>
+            </div>
+            <StreakLine Streak="friend.Streak" />
+            @if (friend.Together > 0)
+            {
+                <p class="friend-together"><Icon Name="people" Size="22" />@T.Plural("Friend_Together", friend.Together)</p>
+            }
+        </section>
+
+        <button class="btn" @onclick="Play"><Icon Name="play" Size="20" />@T["Friend_Play"]</button>
+
+        @if (TodayAnswer is { } answer)
+        {
+            <section class="friend-today">
+                <span class="muted small">@answer.Question</span>
+                <span class="row-title">@answer.Option</span>
+            </section>
+        }
+        else if (Days.Waiting)
+        {
+            <a class="friend-today" href="daily">
+                <span class="row-title">@T["Friend_AnswerFirst"]</span>
+                <Icon Name="forward" Size="18" />
+            </a>
+        }
+
+        @if (friend.Badges.Count > 0)
+        {
+            <section class="stack">
+                <h2 class="h2">@T["Badges_Title"]</h2>
+                <BadgeGrid Badges="friend.Badges" />
+            </section>
+        }
+
+        @if (friend.Decks.Count > 0)
+        {
+            <section class="stack">
+                <h2 class="h2">@T["Friend_Decks"]</h2>
+                <div class="recent-row">
+                    @foreach (var deck in friend.Decks)
+                    {
+                        var game = GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Style));
+                        <a class="recent-tile" @key="deck.Id" style="--tile:@game.Color" href="d/@deck.Id?from=friends/@friend.Id">
+                            <Icon Name="@game.Icon" Size="22" />
+                            <span class="recent-tile-text">
+                                <span class="recent-tile-name deck">@SharedDecksService.NameOf(deck)</span>
+                                <span class="recent-tile-mode">@T[game.NameKey]</span>
+                            </span>
+                        </a>
+                    }
+                </div>
+            </section>
+        }
+    }
+</main>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    /// <summary>"daily" when opened from the daily question, so Back returns there.</summary>
+    [SupplyParameterFromQuery] public string? From { get; set; }
+
+    private bool loading = true;
+    private FriendProfile? friend;
+    private int level = 1, percent;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Accounts.GetAsync() is null && Accounts.Known)
+        {
+            Nav.NavigateTo("account?next=friends", replace: true);
+            return;
+        }
+        friend = await FriendApi.ProfileAsync(Id);
+        loading = false;
+        if (friend is null) return;
+        var rules = (await Configs.GetAsync()).Xp;
+        level = rules.LevelAt(friend.Xp);
+        percent = 100 * (friend.Xp - rules.LevelStart(level)) / (rules.LevelStart(level + 1) - rules.LevelStart(level));
+        await Days.RefreshAsync();
+    }
+
+    /// <summary>What they chose today; null until I have answered too.</summary>
+    private (string Question, string Option)? TodayAnswer =>
+        Days.State?.Today is { } today && today.Friends.FirstOrDefault(f => f.Id == friend!.Id) is { } answer
+        && today.Options.GetValueOrDefault(Text.UiLang.Code())?.ElementAtOrDefault(answer.Option) is { } option
+            ? (today.Text.GetValueOrDefault(Text.UiLang.Code()) ?? "", option) : null;
+
+    /// <summary>Choose a game for two; the room invites them by itself once it is open.</summary>
+    private void Play()
+    {
+        FriendApi.InviteNext = friend;
+        Nav.NavigateTo("games?who=couple&online=true");
+    }
+}

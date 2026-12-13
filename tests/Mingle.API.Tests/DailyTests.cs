@@ -1,0 +1,75 @@
+using System.Net;
+using System.Net.Http.Json;
+using Mingle.API.Admin;
+using Mingle.Contracts;
+
+namespace Mingle.API.Tests;
+
+/// <summary>The daily question and friends' profiles through the API, on a real database (needs Docker).</summary>
+public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<GoogleSignInTests.App>
+{
+    private HttpClient Guest() => app.CreateClient(new() { BaseAddress = new("https://localhost") });
+
+    private async Task<(HttpClient Phone, string Id)> PlayerAsync(string name)
+    {
+        var phone = Guest();
+        var response = await phone.PostAsJsonAsync("/api/account/register", new RegisterRequest($"{name}@test.dev", name, "long enough"));
+        response.EnsureSuccessStatusCode();
+        return (phone, name);
+    }
+
+    [Fact]
+    public async Task Friends_see_each_others_answers_and_profiles_and_nobody_else_does()
+    {
+        var guest = Guest();
+        var question = (await guest.GetFromJsonAsync<DailyState>("/api/daily"))!;
+        Assert.NotNull(question.Today);
+        Assert.Null(question.Streak);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PostAsJsonAsync("/api/daily/answer", new DailyAnswerBody(question.Today.Day, 0))).StatusCode);
+
+        var (ani, _) = await PlayerAsync("DailyAni");
+        var (arman, _) = await PlayerAsync("DailyArman");
+        var (stranger, _) = await PlayerAsync("DailyVahe");
+        await ani.PostAsJsonAsync("/api/friends/requests", new FriendRequestBody("DailyArman", null));
+        await arman.PostAsJsonAsync("/api/friends/requests", new FriendRequestBody("DailyAni", null));
+        var friend = Assert.Single((await ani.GetFromJsonAsync<FriendsOverview>("/api/friends"))!.Friends);
+
+        async Task<HttpResponseMessage> Answer(HttpClient who, int option, int days = 0) =>
+            await who.PostAsJsonAsync("/api/daily/answer", new DailyAnswerBody(question.Today.Day.AddDays(days), option));
+        Assert.Equal(HttpStatusCode.BadRequest, (await Answer(arman, 9)).StatusCode);
+        Assert.Null((await (await Answer(arman, 1, days: -1)).Content.ReadFromJsonAsync<DailyState>())!.Today!.Mine); // yesterday's screen
+        var his = (await (await Answer(arman, 1)).Content.ReadFromJsonAsync<DailyState>())!;
+        Assert.InRange(his.Gain!.Xp, 15, 25);
+        Assert.Equal((new StreakInfo(1, 1, true), his.Gain.Xp), (his.Streak!, his.Gain.Total));
+        Assert.Null((await (await Answer(arman, 0)).Content.ReadFromJsonAsync<DailyState>())!.Gain); // once a day
+
+        var before = (await ani.GetFromJsonAsync<DailyState>("/api/daily"))!.Today!;
+        Assert.Empty(before.Counts); // nothing of the others before her own answer
+        Assert.Empty(before.Friends);
+        var hers = (await (await Answer(ani, 0)).Content.ReadFromJsonAsync<DailyState>())!.Today!;
+        Assert.Equal((1, 1), (hers.Counts[0], hers.Counts[1]));
+        Assert.Equal((friend.Id, 1), (Assert.Single(hers.Friends).Id, hers.Friends[0].Option));
+
+        async Task<HttpStatusCode> React(HttpClient who, string emoji) =>
+            (await who.PutAsJsonAsync("/api/daily/reaction", new DailyReactionBody(question.Today.Day, friend.Id, emoji))).StatusCode;
+        Assert.Equal(HttpStatusCode.NoContent, await React(ani, "🔥"));
+        Assert.Equal(HttpStatusCode.BadRequest, await React(ani, "spam"));
+        Assert.Equal(HttpStatusCode.NotFound, await React(stranger, "🔥"));
+
+        var profile = (await ani.GetFromJsonAsync<FriendProfile>($"/api/friends/{friend.Id}?lang=hy"))!;
+        Assert.Equal(("DailyArman", his.Gain.Total, 1, 0), (profile.Username, profile.Xp, profile.Streak.Current, profile.Together));
+        Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/friends/{friend.Id}")).StatusCode);
+        Assert.Equal(9, (await ani.GetFromJsonAsync<Progress>("/api/xp/progress"))!.Badges.Count);
+    }
+
+    [Fact]
+    public void Broken_questions_from_the_ai_are_left_out()
+    {
+        const string good = """{"hy":"Սուրճ, թե՞ թեյ","ru":"Кофе или чай?","en":"Coffee or tea?","hy_options":["Սուրճ","Թեյ"],"ru_options":["Кофе","Чай"],"en_options":["Coffee","Tea"]}""";
+        var uneven = good.Replace("\"Кофе\",\"Чай\"", "\"Кофе\"");
+        var empty = good.Replace("Coffee or tea?", " ");
+        var question = Assert.Single(DailyPrompt.Parse($$"""{"questions":[{{uneven}},{{good}},{{empty}}]}"""));
+        Assert.False(question.Approved);
+        Assert.Equal(["Սուրճ", "Թեյ"], question.OptionsHy);
+    }
+}

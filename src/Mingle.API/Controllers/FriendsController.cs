@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
 using Mingle.DAL;
+using Mingle.Engine;
 
 namespace Mingle.API.Controllers;
 
@@ -27,6 +28,19 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
         var lists = await friends.ListAsync(Me, ct);
         static FriendInfo Info(FriendRow r) => new(r.Id.ToString(), r.Username, r.Name);
         return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)]);
+    }
+
+    /// <summary>A friend's profile; 404 for anyone else, so only friends see each other's.</summary>
+    /// <param name="lang">Their shared decks with cards in this language.</param>
+    [HttpGet("{id:guid}")]
+    public async Task<IActionResult> Profile(Guid id, [FromQuery] string? lang, [FromServices] PlayerProgress progress, [FromServices] ProgressStore counts,
+        [FromServices] XpAwards xp, [FromServices] SharedDeckStore shared, CancellationToken ct)
+    {
+        if (!await friends.AreFriendsAsync(Me, id, ct) || await friends.AccountAsync(id, ct) is not { } who) return NotFound();
+        var theirs = await progress.GetAsync(id, ct);
+        var decks = Langs.TryParse(lang, out var l) ? (await shared.ListAsync(Me, l, null, 0, owner: id, ct: ct)).Decks : [];
+        return Ok(new FriendProfile(id.ToString(), who.Username, who.Name, (await xp.TotalsAsync([id], ct)).GetValueOrDefault(id), theirs.Streak,
+            [.. theirs.Badges.Where(b => b.Level > 0)], await counts.TogetherAsync(Me, id, ct), [.. decks.Select(SharedDecksController.Info)]));
     }
 
     /// <summary>Asks someone to be friends, by exact username or by id; when they had asked first, you are friends.</summary>

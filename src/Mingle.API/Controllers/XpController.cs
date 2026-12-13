@@ -15,6 +15,10 @@ public sealed class XpController(XpAwards xp) : ControllerBase
     [HttpGet]
     public async Task<XpState> Get(CancellationToken ct) => new((await xp.TotalsAsync([Me], ct)).GetValueOrDefault(Me));
 
+    /// <summary>My day streak and badges, earned or not.</summary>
+    [HttpGet("progress")]
+    public Task<Progress> Progress([FromServices] PlayerProgress progress, CancellationToken ct) => progress.GetAsync(Me, ct);
+
     [HttpPost]
     public async Task<ActionResult<XpGain>> Finished(FinishedGame body)
     {

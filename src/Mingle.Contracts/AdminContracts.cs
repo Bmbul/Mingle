@@ -121,6 +121,13 @@ public sealed record AdminSharedDeck(string Id, Dictionary<string, string> Names
 /// <summary>How often a game was finished: in online rooms, on one phone, by how many accounts, and when last.</summary>
 public sealed record AdminGameCount(string Game, int Online, int Phone, int Players, DateTimeOffset Last);
 
+/// <summary>A daily question in three languages (by code), with the answers to choose from.</summary>
+/// <param name="Id">Null for a new one.</param>
+/// <param name="Approved">Only approved ones come up.</param>
+/// <param name="Used">The last day it was asked; null when it never was.</param>
+public sealed record AdminDailyQuestion(string? Id, Dictionary<string, string> Text, Dictionary<string, List<string>> Options, bool Approved,
+    DateOnly? Used = null, int Answers = 0);
+
 public sealed record AdminPublished(string Id);
 
 /// <summary>The AI review of a deck, card by card in the deck's order.</summary>
@@ -139,5 +146,6 @@ public sealed class AdminReviewResult
 [JsonSerializable(typeof(AdminCardTag))]
 [JsonSerializable(typeof(List<AdminSharedDeck>))]
 [JsonSerializable(typeof(List<AdminGameCount>))]
+[JsonSerializable(typeof(List<AdminDailyQuestion>))]
 [JsonSerializable(typeof(GameConfig))]
 public sealed partial class AdminJsonContext : JsonSerializerContext;

@@ -783,7 +783,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>On one phone you can play every game without an account, and then we keep nothing about you: names you type for a game stay in the game. Online games need an account.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account: if you forget your password, an email service (Resend) delivers the link to choose a new one. If you share a deck with everyone, they also see your name. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, your daily answers and the emoji you leave on friends' answers, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account: if you forget your password, an email service (Resend) delivers the link to choose a new one. If you share a deck with everyone, they also see your name. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>
@@ -1576,4 +1576,48 @@
   <data name="Defuse_AtLeast" xml:space="preserve"><value>{0} or more</value></data>
   <data name="Defuse_Fewer" xml:space="preserve"><value>fewer than {0}</value></data>
   <data name="Defuse_Features" xml:space="preserve"><value>with a crown|with antennae|with a curl|with one eye|with crosses for eyes|with three eyes|with a smile|with its tongue out|with a zigzag mouth</value></data>
+  <data name="Daily_Title" xml:space="preserve"><value>Question of the day</value></data>
+  <data name="Daily_You" xml:space="preserve"><value>you</value></data>
+  <data name="Daily_Got" xml:space="preserve"><value>On your answer:</value></data>
+  <data name="Daily_React" xml:space="preserve"><value>React</value></data>
+  <data name="Daily_None" xml:space="preserve"><value>No question today. Check back tomorrow.</value></data>
+  <data name="Daily_Guest" xml:space="preserve"><value>Sign in to answer and see what your friends chose.</value></data>
+  <data name="Daily_Before" xml:space="preserve"><value>Answer to see what your friends chose.</value></data>
+  <data name="Daily_FriendsLater" xml:space="preserve"><value>Your friends haven't answered yet.</value></data>
+  <data name="Daily_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
+  <data name="Streak_None" xml:space="preserve"><value>No day streak yet</value></data>
+  <data name="Streak_Start" xml:space="preserve"><value>Answer the question or play a game to start one</value></data>
+  <data name="Streak_Keep" xml:space="preserve"><value>Answer the question or play a game to keep it</value></data>
+  <data name="Streak_Best" xml:space="preserve"><value>best: {0}</value></data>
+  <data name="Badges_Title" xml:space="preserve"><value>Badges</value></data>
+  <data name="Badge_first" xml:space="preserve"><value>First game</value></data>
+  <data name="Badge_first_how" xml:space="preserve"><value>Finish a first game</value></data>
+  <data name="Badge_streak" xml:space="preserve"><value>On fire</value></data>
+  <data name="Badge_streak_how" xml:space="preserve"><value>Play or answer the daily question {0} days in a row</value></data>
+  <data name="Badge_veteran" xml:space="preserve"><value>Game lover</value></data>
+  <data name="Badge_veteran_how" xml:space="preserve"><value>Finish {0} games</value></data>
+  <data name="Badge_explorer" xml:space="preserve"><value>Explorer</value></data>
+  <data name="Badge_explorer_how" xml:space="preserve"><value>Play {0} different games</value></data>
+  <data name="Badge_company" xml:space="preserve"><value>Good company</value></data>
+  <data name="Badge_company_how" xml:space="preserve"><value>Play online with {0} different people</value></data>
+  <data name="Badge_owl" xml:space="preserve"><value>Night owl</value></data>
+  <data name="Badge_owl_how" xml:space="preserve"><value>Finish this many games after midnight: {0}</value></data>
+  <data name="Badge_maker" xml:space="preserve"><value>Deck maker</value></data>
+  <data name="Badge_maker_how" xml:space="preserve"><value>Share this many of your own decks with everyone: {0}</value></data>
+  <data name="Badge_loved" xml:space="preserve"><value>Loved</value></data>
+  <data name="Badge_loved_how" xml:space="preserve"><value>Get {0} likes on your decks</value></data>
+  <data name="Friend_Missing" xml:space="preserve"><value>Only friends can see this page. If you are friends, check your connection.</value></data>
+  <data name="Friend_Play" xml:space="preserve"><value>Invite to a game</value></data>
+  <data name="Friend_AnswerFirst" xml:space="preserve"><value>Answer today's question to see what they chose</value></data>
+  <data name="Friend_Decks" xml:space="preserve"><value>Their decks</value></data>
+  <data name="Friends_InvitedName" xml:space="preserve"><value>Invitation sent: {0}</value></data>
+  <data name="Privacy_FriendsTitle" xml:space="preserve"><value>What friends see</value></data>
+  <data name="Privacy_Friends" xml:space="preserve"><value>Your friends see your name, level, day streak, badges, your answer to the daily question, how many games you played together and the decks you share with everyone. They do not see your "About you" answers. Everyone else only sees how many people chose each answer to the daily question, without names.</value></data>
+  <data name="Streak_Days_One" xml:space="preserve"><value>{0} day in a row</value></data>
+  <data name="Streak_Days_Other" xml:space="preserve"><value>{0} days in a row</value></data>
+  <data name="Friend_Together_One" xml:space="preserve"><value>{0} game together</value></data>
+  <data name="Friend_Together_Other" xml:space="preserve"><value>{0} games together</value></data>
+  <data name="Daily_Answer" xml:space="preserve"><value>Answer</value></data>
+  <data name="Badge_pair" xml:space="preserve"><value>Inseparable</value></data>
+  <data name="Badge_pair_how" xml:space="preserve"><value>Play {0} games online with the same person</value></data>
 </root>

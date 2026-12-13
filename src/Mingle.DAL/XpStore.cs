@@ -3,7 +3,7 @@ using Mingle.DAL.Entities;
 
 namespace Mingle.DAL;
 
-/// <summary>An account's XP, and the games it finished since a given moment.</summary>
+/// <summary>An account's XP (from games and daily questions), and the games it finished since a given moment.</summary>
 public sealed record XpRow(int Total, int Games, int PhoneGames)
 {
     public static readonly XpRow None = new(0, 0, 0);
@@ -12,7 +12,7 @@ public sealed record XpRow(int Total, int Games, int PhoneGames)
 /// <summary>How often a game was finished. An online game counts once, however many players were in it.</summary>
 public sealed record GameCount(string Game, int Online, int Phone, int Players, DateTimeOffset Last);
 
-/// <summary>The games accounts finished and the XP they gave.</summary>
+/// <summary>The games accounts finished, and all the XP they have.</summary>
 public interface IXpStore
 {
     /// <summary>Each account's XP, counting its games since <paramref name="since"/>; an account without any is left out.</summary>
@@ -26,10 +26,20 @@ public interface IXpStore
 
 public sealed class XpStore(MingleDbContext db) : IXpStore
 {
-    public Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default) =>
-        db.GameFinishes.AsNoTracking().Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
+    public async Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default)
+    {
+        var rows = await db.GameFinishes.AsNoTracking().Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
             .Select(g => new { g.Key, Row = new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since), g.Count(f => f.At >= since && !f.Online)) })
             .ToDictionaryAsync(x => x.Key, x => x.Row, ct);
+        var daily = await db.DailyAnswers.Where(a => accounts.Contains(a.AccountId)).GroupBy(a => a.AccountId)
+            .Select(g => new { g.Key, Xp = g.Sum(a => a.Xp) }).ToListAsync(ct);
+        foreach (var d in daily)
+        {
+            var games = rows.GetValueOrDefault(d.Key) ?? XpRow.None;
+            rows[d.Key] = games with { Total = games.Total + d.Xp };
+        }
+        return rows;
+    }
 
     public Task AddAsync(IEnumerable<GameFinish> finishes, CancellationToken ct = default)
     {

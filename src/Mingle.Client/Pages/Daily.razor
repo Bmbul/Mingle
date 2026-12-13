@@ -1,0 +1,111 @@
+@page "/daily"
+@using Mingle.Contracts
+@implements IDisposable
+@inject Text T
+@inject DailyService Days
+@inject FriendsService FriendApi
+@inject ConfigService Configs
+@inject NavigationManager Nav
+
+@* The question of the day, the streak it keeps, and what friends answered today and yesterday. *@
+
+<PageTitle>@T["Daily_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1 grow">@T["Daily_Title"]</h1>
+    @if (gain is { } g)
+    {
+        <span class="daily-gain" role="status">+@g.Xp XP</span>
+    }
+</header>
+
+<main class="main">
+    @if (Days.State is not { } state)
+    {
+        <p class="muted center">@T[loading ? "Online_Connecting" : "Online_ConnectFailed"]</p>
+        @if (!loading)
+        {
+            <button class="btn2" @onclick="Load">@T["Shared_Retry"]</button>
+        }
+    }
+    else
+    {
+        @if (state.Streak is { } streak)
+        {
+            <StreakLine Streak="streak" Hint="true" />
+        }
+        @if (state.Today is not { } today)
+        {
+            <p class="muted center">@T["Daily_None"]</p>
+        }
+        else
+        {
+            <DailyCard Day="today" OnAnswer="Answer" Busy="busy" />
+            @if (failed)
+            {
+                <p class="error-inline center" role="alert">@T["Online_ConnectFailed"]</p>
+            }
+            @if (newLevel is { } level)
+            {
+                <p class="daily-level" role="status">🎉 @T["Xp_NewLevel", level]</p>
+            }
+            @if (today.Mine is null)
+            {
+                <p class="muted small center">@T[state.Streak is null ? "Daily_Guest" : "Daily_Before"]</p>
+            }
+            else if (today.Friends.Count == 0 && hasFriends)
+            {
+                <p class="muted small center">@T["Daily_FriendsLater"]</p>
+            }
+        }
+        @if (state.Yesterday is { } yesterday)
+        {
+            <h2 class="label">@T["Daily_Yesterday"]</h2>
+            <DailyCard Day="yesterday" Past="true" />
+        }
+    }
+</main>
+
+@code {
+    private bool loading = true, busy, failed;
+    private XpGain? gain;
+    private int? newLevel;
+    private bool hasFriends;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Days.Changed += Refresh;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        var state = await Days.LoadAsync();
+        loading = false;
+        StateHasChanged();
+        if (state is { Streak: not null, Today.Friends.Count: 0 }) hasFriends = (await FriendApi.ListAsync())?.Friends.Count > 0;
+    }
+
+    private async Task Answer(int option)
+    {
+        if (busy || Days.State is not { Today: { } today }) return;
+        if (Days.State.Streak is null)
+        {
+            Nav.NavigateTo("account?next=daily");
+            return;
+        }
+        busy = true;
+        var state = await Days.AnswerAsync(today.Day, option);
+        (busy, failed) = (false, state is null);
+        if (state?.Gain is not { } g) return;
+        gain = g;
+        var rules = (await Configs.GetAsync()).Xp;
+        newLevel = rules.LevelAt(g.Total) is var level && level > rules.LevelAt(g.Total - g.Xp) ? level : null;
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Days.Changed -= Refresh;
+}

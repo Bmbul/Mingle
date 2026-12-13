@@ -56,8 +56,11 @@
                 {
                     var id = f.Id;
                     <div class="face @(confirmRemove == id ? "sure" : "")" @key="id">
-                        <span class="face-pic" style="--face:@TeamColors.ForName(f.Username)">@Initial(f.Name)</span>
-                        <span class="face-name">@f.Name</span>
+                        @* Editing, a tap must not leave the page. *@
+                        <a class="face-link" href="@(editing ? null : $"friends/{id}")">
+                            <span class="face-pic" style="--face:@TeamColors.ForName(f.Username)">@Initial(f.Name)</span>
+                            <span class="face-name">@f.Name</span>
+                        </a>
                         @if (editing)
                         {
                             @if (confirmRemove == id)

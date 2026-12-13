@@ -10,7 +10,7 @@
 <PageTitle>@(deck?.NameFor(Text.UiLang) ?? "Mingle") · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", _ => "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", { } f when f.StartsWith("friends/") => f, _ => "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     @if (deck is not null)
     {
         <DeckBadge Style="deck.Style" />
@@ -99,7 +99,7 @@
 @code {
     [Parameter] public string Id { get; set; } = "";
 
-    /// <summary>"shared" or "home" when opened from the shared list or the main page, so Back returns there.</summary>
+    /// <summary>"shared", "home" or "friends/{id}" when opened from the shared list, the main page or a friend, so Back returns there.</summary>
     [SupplyParameterFromQuery] public string? From { get; set; }
 
     private Deck? deck;

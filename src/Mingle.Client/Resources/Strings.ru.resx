@@ -792,7 +792,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта: если вы забудете пароль, ссылку для нового доставит почтовый сервис Resend. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP, ответы на вопросы дня, эмодзи, которые вы оставили друзьям, и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта: если вы забудете пароль, ссылку для нового доставит почтовый сервис Resend. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
@@ -1587,4 +1587,50 @@
   <data name="Defuse_AtLeast" xml:space="preserve"><value>{0} или больше</value></data>
   <data name="Defuse_Fewer" xml:space="preserve"><value>меньше {0}</value></data>
   <data name="Defuse_Features" xml:space="preserve"><value>с короной|с антеннами|с завитком|с одним глазом|с глазами-крестиками|с тремя глазами|с улыбкой|с высунутым языком|с кривым ртом</value></data>
+  <data name="Daily_Title" xml:space="preserve"><value>Вопрос дня</value></data>
+  <data name="Daily_You" xml:space="preserve"><value>ты</value></data>
+  <data name="Daily_Got" xml:space="preserve"><value>На твой ответ:</value></data>
+  <data name="Daily_React" xml:space="preserve"><value>Отреагировать</value></data>
+  <data name="Daily_None" xml:space="preserve"><value>Сегодня вопроса нет. Загляни завтра.</value></data>
+  <data name="Daily_Guest" xml:space="preserve"><value>Войди, чтобы ответить и увидеть ответы друзей.</value></data>
+  <data name="Daily_Before" xml:space="preserve"><value>Ответь и увидишь, что выбрали друзья.</value></data>
+  <data name="Daily_FriendsLater" xml:space="preserve"><value>Друзья пока не ответили.</value></data>
+  <data name="Daily_Yesterday" xml:space="preserve"><value>Вчера</value></data>
+  <data name="Streak_None" xml:space="preserve"><value>Серии дней пока нет</value></data>
+  <data name="Streak_Start" xml:space="preserve"><value>Ответь на вопрос или сыграй, и она начнётся</value></data>
+  <data name="Streak_Keep" xml:space="preserve"><value>Ответь на вопрос или сыграй, чтобы не прервать</value></data>
+  <data name="Streak_Best" xml:space="preserve"><value>рекорд: {0}</value></data>
+  <data name="Badges_Title" xml:space="preserve"><value>Значки</value></data>
+  <data name="Badge_first" xml:space="preserve"><value>Первая игра</value></data>
+  <data name="Badge_first_how" xml:space="preserve"><value>Закончить первую игру</value></data>
+  <data name="Badge_streak" xml:space="preserve"><value>Без остановки</value></data>
+  <data name="Badge_streak_how" xml:space="preserve"><value>Играть или отвечать на вопрос дня столько дней подряд: {0}</value></data>
+  <data name="Badge_veteran" xml:space="preserve"><value>Игроман</value></data>
+  <data name="Badge_veteran_how" xml:space="preserve"><value>Закончить столько игр: {0}</value></data>
+  <data name="Badge_explorer" xml:space="preserve"><value>Знаток игр</value></data>
+  <data name="Badge_explorer_how" xml:space="preserve"><value>Сыграть в столько разных игр: {0}</value></data>
+  <data name="Badge_company" xml:space="preserve"><value>Душа компании</value></data>
+  <data name="Badge_company_how" xml:space="preserve"><value>Сыграть онлайн со столькими разными людьми: {0}</value></data>
+  <data name="Badge_owl" xml:space="preserve"><value>Сова</value></data>
+  <data name="Badge_owl_how" xml:space="preserve"><value>Закончить столько игр после полуночи: {0}</value></data>
+  <data name="Badge_maker" xml:space="preserve"><value>Автор</value></data>
+  <data name="Badge_maker_how" xml:space="preserve"><value>Поделиться со всеми своими колодами: {0}</value></data>
+  <data name="Badge_loved" xml:space="preserve"><value>Любимец</value></data>
+  <data name="Badge_loved_how" xml:space="preserve"><value>Получить столько лайков за свои колоды: {0}</value></data>
+  <data name="Friend_Missing" xml:space="preserve"><value>Эту страницу видят только друзья. Если вы друзья, проверь соединение.</value></data>
+  <data name="Friend_Play" xml:space="preserve"><value>Позвать в игру</value></data>
+  <data name="Friend_AnswerFirst" xml:space="preserve"><value>Ответь на вопрос дня и увидишь его ответ</value></data>
+  <data name="Friend_Decks" xml:space="preserve"><value>Колоды</value></data>
+  <data name="Friends_InvitedName" xml:space="preserve"><value>Приглашение отправлено: {0}</value></data>
+  <data name="Privacy_FriendsTitle" xml:space="preserve"><value>Что видят друзья</value></data>
+  <data name="Privacy_Friends" xml:space="preserve"><value>Друзья видят ваше имя, уровень, серию дней, значки, ответ на вопрос дня, сколько игр вы сыграли вместе и колоды, которыми вы поделились со всеми. Ответы «Обо мне» они не видят. Остальные видят только, сколько людей выбрали каждый ответ на вопрос дня, без имён.</value></data>
+  <data name="Streak_Days_One" xml:space="preserve"><value>{0} день подряд</value></data>
+  <data name="Streak_Days_Few" xml:space="preserve"><value>{0} дня подряд</value></data>
+  <data name="Streak_Days_Many" xml:space="preserve"><value>{0} дней подряд</value></data>
+  <data name="Friend_Together_One" xml:space="preserve"><value>Вместе: {0} игра</value></data>
+  <data name="Friend_Together_Few" xml:space="preserve"><value>Вместе: {0} игры</value></data>
+  <data name="Friend_Together_Many" xml:space="preserve"><value>Вместе: {0} игр</value></data>
+  <data name="Daily_Answer" xml:space="preserve"><value>Ответить</value></data>
+  <data name="Badge_pair" xml:space="preserve"><value>Неразлучные</value></data>
+  <data name="Badge_pair_how" xml:space="preserve"><value>Сыграть онлайн с одним и тем же человеком столько игр: {0}</value></data>
 </root>

@@ -8,10 +8,7 @@ namespace Mingle.API;
 /// <summary>Gives accounts XP for the games they finish.</summary>
 public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvider clock)
 {
-    // Days start at midnight in Armenia, where the players are.
-    private static readonly TimeSpan Armenia = TimeSpan.FromHours(4);
-
-    private DateTimeOffset Today() => new DateTimeOffset(clock.GetUtcNow().ToOffset(Armenia).Date, Armenia).ToUniversalTime();
+    private DateTimeOffset Today() => MingleDay.Start(MingleDay.Of(clock.GetUtcNow()));
 
     public async Task<Dictionary<Guid, int>> TotalsAsync(IReadOnlyCollection<Guid> accounts, CancellationToken ct = default) =>
         (await store.GetAsync(accounts, Today(), ct)).ToDictionary(x => x.Key, x => x.Value.Total);

@@ -156,6 +156,7 @@ public sealed record GameConfig
             .. Range("XP for finishing a game", Xp.Finish, 1, 1000),
             .. Range("XP for winning", Xp.Win, 0, 1000),
             .. Range("XP for the first game of the day", Xp.FirstToday, 0, 1000),
+            .. Range("XP for the daily question", Xp.Daily, 0, 1000),
             .. Range("XP: how much it varies", Xp.Vary, 0, 50),
             .. Range("One-phone games a day with XP", Xp.PhonePerDay, 0, 100),
             .. Range("XP for level 2", Xp.LevelTwo, 10, 10000),

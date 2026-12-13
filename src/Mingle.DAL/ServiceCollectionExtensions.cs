@@ -19,6 +19,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CardPlayStore>();
         services.AddScoped<IXpStore, XpStore>();
         services.AddScoped<ProfileStore>();
+        services.AddScoped<DailyStore>();
+        services.AddScoped<ProgressStore>();
         return services;
     }
 

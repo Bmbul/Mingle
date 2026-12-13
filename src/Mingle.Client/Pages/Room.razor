@@ -473,6 +473,12 @@ else if (room.Summary is { } summary)
         catch (Exception) { seated = false; }
 
         if (!seated) Nav.NavigateTo($"join/{Code}", replace: true);
+        else if (Friends.InviteNext is { } friend && Rooms.View is { Stage: RoomStage.Lobby, YouAreHost: true })
+        {
+            Friends.InviteNext = null;
+            await Invite(Code, friend.Id);
+            if (invited.Contains(friend.Id)) inviteNote = T["Friends_InvitedName", friend.Name];
+        }
 
         try { decks = await Content.GetDecksAsync(); }
         catch (ContentUnavailableException) { decks = []; }

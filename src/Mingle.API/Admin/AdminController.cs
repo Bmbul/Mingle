@@ -117,6 +117,45 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     public async Task<IActionResult> Hide(Guid id, [FromQuery] bool value, [FromServices] SharedDeckStore shared, CancellationToken ct) =>
         await shared.SetHiddenAsync(id, value, ct) ? NoContent() : NotFound();
 
+    /// <summary>The daily questions: the ones to approve first, then in the order they come up.</summary>
+    [HttpGet("daily")]
+    public async Task<List<AdminDailyQuestion>> Daily([FromServices] DailyStore daily, CancellationToken ct) =>
+        [.. (await daily.AllAsync(ct)).Select(DailyPrompt.ToAdmin)];
+
+    /// <summary>Saves a daily question: a new one, or changed texts or approval of an old one.</summary>
+    [HttpPut("daily")]
+    public async Task<IActionResult> SaveDaily(AdminDailyQuestion body, [FromServices] DailyStore daily, CancellationToken ct)
+    {
+        if (DailyPrompt.Problem(body) is { } problem) return BadRequest(new { error = problem });
+        var question = DailyPrompt.ToEntity(body);
+        if (body.Id is null) await daily.AddAsync([question], ct);
+        else if (!await daily.SaveAsync(question, ct))
+            return BadRequest(new { error = "This question is gone, or it was already asked and its number of answers cannot change." });
+        return NoContent();
+    }
+
+    [HttpDelete("daily/{id:guid}")]
+    public async Task<IActionResult> DeleteDaily(Guid id, [FromServices] DailyStore daily, CancellationToken ct) =>
+        await daily.DeleteAsync(id, ct) ? NoContent() : BadRequest(new { error = "A question that was already asked stays." });
+
+    /// <summary>Has the AI write new daily questions; they wait for approval.</summary>
+    [HttpPost("daily/write")]
+    public async Task<IActionResult> WriteDaily([FromServices] DailyStore daily, CancellationToken ct)
+    {
+        if (!reviewer.IsAvailable) return StatusCode(StatusCodes.Status503ServiceUnavailable, new { error = "The AI is off: the server has no Anthropic API key." });
+        try
+        {
+            var used = (await daily.AllAsync(ct)).Select(q => q.Question.Text.En ?? "");
+            var questions = DailyPrompt.Parse(await reviewer.AskAsync(DailyPrompt.System, DailyPrompt.User(used), DailyPrompt.Schema(), "daily questions", ct));
+            await daily.AddAsync(questions, ct);
+            return NoContent();
+        }
+        catch (Exception ex) when (ex is CardWriterException or System.Text.Json.JsonException or KeyNotFoundException)
+        {
+            return StatusCode(StatusCodes.Status502BadGateway, new { error = ex is CardWriterException ? ex.Message : "The AI's answer could not be read. Try again." });
+        }
+    }
+
     /// <summary>Puts bots into a room that waits for players, to test games without gathering people.</summary>
     [HttpPost("rooms/{code}/bots")]
     public async Task<IActionResult> AddBots(string code, [FromQuery] int count, [FromServices] Rooms.RoomRegistry rooms, [FromServices] Rooms.RoomBroadcaster broadcaster)

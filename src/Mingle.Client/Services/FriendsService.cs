@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Mingle.Contracts;
+using Mingle.Engine;
 
 namespace Mingle.Client.Services;
 
@@ -13,6 +14,20 @@ public sealed class FriendsService(HttpClient http)
     {
         try { return await http.GetFromJsonAsync("api/friends", Json.FriendsOverview); }
         catch (HttpRequestException) { return null; }
+    }
+
+    /// <summary>The friend to invite to the next room I open (from "Play" on their profile); the room's lobby sends it.</summary>
+    public FriendProfile? InviteNext { get; set; }
+
+    /// <summary>A friend's profile; null when we are not friends or offline.</summary>
+    public async Task<FriendProfile?> ProfileAsync(string id)
+    {
+        try
+        {
+            using var response = await http.GetAsync($"api/friends/{Uri.EscapeDataString(id)}?lang={Text.UiLang.Code()}");
+            return response.IsSuccessStatusCode ? await response.Content.ReadFromJsonAsync(DailyJsonContext.Default.FriendProfile) : null;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
     }
 
     /// <summary>Asks someone to be friends; answers <c>sent</c>, <c>friends</c>, <c>already</c>, <c>self</c>, <c>not-found</c> or <c>offline</c>.</summary>

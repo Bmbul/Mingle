@@ -4,6 +4,7 @@
 @inject XpService Xp
 @inject RecentGames Recents
 @inject SharedDecksService Shared
+@inject FriendsService Friends
 @inject NavigationManager Nav
 
 <PageTitle>Mingle</PageTitle>
@@ -39,6 +40,8 @@
             </span>
         </a>
     </div>
+
+    <DailyTile />
 
     <JoinCard />
 
@@ -96,6 +99,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Friends.InviteNext = null; // back at the start: that game was not opened
         var playable = Xp.GetAsync(); // asked now, so the games screen has the settings
         await ShowRecent(await Xp.SavedAsync() ?? Playable.Everything);
         StateHasChanged(); // the page doesn't wait for the server

@@ -102,6 +102,8 @@
                 c => c.Xp.Win, (c, v) => c with { Xp = c.Xp with { Win = v } }),
             new Number("xpFirst", "Extra for the first game of the day", "Days start at midnight in Armenia.",
                 c => c.Xp.FirstToday, (c, v) => c with { Xp = c.Xp with { FirstToday = v } }),
+            new Number("xpDaily", "XP for answering the daily question", "An average too.",
+                c => c.Xp.Daily, (c, v) => c with { Xp = c.Xp with { Daily = v } }),
             new Number("xpVary", "How much XP varies, in percent", "25 means 50 XP can be anything from 38 to 62. 0 gives the same every time.",
                 c => c.Xp.Vary, (c, v) => c with { Xp = c.Xp with { Vary = v } }),
             new Number("xpPhone", "One-phone games a day that give XP", "The server cannot check that these were really played.",

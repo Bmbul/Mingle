@@ -16,6 +16,10 @@ public interface IDeckReviewer
 {
     bool IsAvailable { get; }
     Task<AdminReviewResult> ReviewAsync(AdminDeck deck, CancellationToken ct);
+
+    /// <summary>One answer of the review model as JSON in the given shape.</summary>
+    /// <param name="what">For the log and the error.</param>
+    Task<string> AskAsync(string system, string message, Dictionary<string, JsonElement> schema, string what, CancellationToken ct);
 }
 
 public sealed class NoDeckReviewer : IDeckReviewer
@@ -23,6 +27,8 @@ public sealed class NoDeckReviewer : IDeckReviewer
     public bool IsAvailable => false;
     public Task<AdminReviewResult> ReviewAsync(AdminDeck deck, CancellationToken ct) =>
         throw new CardWriterException("AI review is off: the server has no Anthropic API key.");
+    public Task<string> AskAsync(string system, string message, Dictionary<string, JsonElement> schema, string what, CancellationToken ct) =>
+        throw new CardWriterException("The AI is off: the server has no Anthropic API key.");
 }
 
 /// <summary>
@@ -50,7 +56,11 @@ public sealed class ClaudeDeckReviewer(AnthropicClient client, IOptions<AiOption
         return result;
     }
 
-    private async Task<List<(int Index, AdminReview Review)>> ReviewPartAsync(AdminDeck deck, List<AdminCard> cards, int first, CancellationToken ct)
+    private async Task<List<(int Index, AdminReview Review)>> ReviewPartAsync(AdminDeck deck, List<AdminCard> cards, int first, CancellationToken ct) =>
+        ReviewPrompt.Parse(await AskAsync(ReviewPrompt.System, ReviewPrompt.UserMessage(deck, cards, first), ReviewPrompt.Schema(),
+            $"review of {cards.Count} cards of '{deck.Sheet}'", ct), cards, first);
+
+    public async Task<string> AskAsync(string system, string message, Dictionary<string, JsonElement> schema, string what, CancellationToken ct)
     {
         var settings = options.Value;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -60,7 +70,7 @@ public sealed class ClaudeDeckReviewer(AnthropicClient client, IOptions<AiOption
         {
             Model = settings.ReviewModel,
             MaxTokens = 64000,
-            System = ReviewPrompt.System,
+            System = system,
             OutputConfig = new BetaOutputConfig
             {
                 Effort = settings.ReviewEffort.ToLowerInvariant() switch
@@ -69,9 +79,9 @@ public sealed class ClaudeDeckReviewer(AnthropicClient client, IOptions<AiOption
                     "high" => Effort.High,
                     _ => Effort.Medium,
                 },
-                Format = new BetaJsonOutputFormat { Schema = ReviewPrompt.Schema() },
+                Format = new BetaJsonOutputFormat { Schema = schema },
             },
-            Messages = [new BetaUserMessageParam { Content = ReviewPrompt.UserMessage(deck, cards, first) }],
+            Messages = [new BetaUserMessageParam { Content = message }],
             Betas = [AnthropicBeta.ServerSideFallback2026_07_01],
             Fallbacks = new Default(),
         };
@@ -97,16 +107,16 @@ public sealed class ClaudeDeckReviewer(AnthropicClient client, IOptions<AiOption
         }
         catch (Exception ex) when (ex is AnthropicApiException or HttpRequestException or OperationCanceledException or IOException)
         {
-            log.LogWarning(ex, "Reviewing deck '{Sheet}' failed after {Seconds:0}s", deck.Sheet, (DateTimeOffset.UtcNow - started).TotalSeconds);
-            throw new CardWriterException("The AI review did not finish. Try again in a minute.", ex);
+            log.LogWarning(ex, "AI {What} failed after {Seconds:0}s", what, (DateTimeOffset.UtcNow - started).TotalSeconds);
+            throw new CardWriterException("The AI did not finish. Try again in a minute.", ex);
         }
 
-        log.LogInformation("Reviewed {Count} cards of '{Sheet}' in {Seconds:0}s with {Model} ({Stop}): {Input} input and {Output} output tokens",
-            cards.Count, deck.Sheet, (DateTimeOffset.UtcNow - started).TotalSeconds, settings.ReviewModel, stopReason, inputTokens, outputTokens);
+        log.LogInformation("AI {What} took {Seconds:0}s with {Model} ({Stop}): {Input} input and {Output} output tokens",
+            what, (DateTimeOffset.UtcNow - started).TotalSeconds, settings.ReviewModel, stopReason, inputTokens, outputTokens);
         if (stopReason is not null && stopReason.Contains("refusal", StringComparison.OrdinalIgnoreCase))
-            throw new CardWriterException("The AI declined to review these cards.");
+            throw new CardWriterException("The AI declined to answer.");
 
-        return ReviewPrompt.Parse(json.ToString(), cards, first);
+        return json.ToString();
     }
 }
 
