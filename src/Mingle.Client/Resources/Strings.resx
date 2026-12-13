@@ -760,6 +760,14 @@
   <data name="Account_Login" xml:space="preserve"><value>Email or username</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>At least 8 characters.</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Keep your password safe: resetting a forgotten password by email is not ready yet.</value></data>
+  <data name="Reset_Forgot" xml:space="preserve"><value>Forgot your password?</value></data>
+  <data name="Reset_Title" xml:space="preserve"><value>New password</value></data>
+  <data name="Reset_Hint" xml:space="preserve"><value>We'll email you a link to choose a new password.</value></data>
+  <data name="Reset_Send" xml:space="preserve"><value>Send the link</value></data>
+  <data name="Reset_Sent" xml:space="preserve"><value>If there is such an account, the email is on its way.</value></data>
+  <data name="Reset_SentHint" xml:space="preserve"><value>Check the spam folder too. The link works for 1 hour.</value></data>
+  <data name="Reset_New" xml:space="preserve"><value>New password</value></data>
+  <data name="Reset_BadLink" xml:space="preserve"><value>This link no longer works. Ask for a new one on the sign-in page: “Forgot your password?”</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Your account is deleted.</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>That email does not look right.</value></data>
   <data name="Account_Error_bad-username" xml:space="preserve"><value>Use 3 to 24 letters, digits, dots, dashes or underscores, without spaces.</value></data>
@@ -775,7 +783,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>On one phone you can play every game without an account, and then we keep nothing about you: names you type for a game stay in the game. Online games need an account.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account. If you share a deck with everyone, they also see your name. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account: if you forget your password, an email service (Resend) delivers the link to choose a new one. If you share a deck with everyone, they also see your name. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>

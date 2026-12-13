@@ -7,6 +7,7 @@ using Mingle.API;
 using Mingle.API.Admin;
 using Mingle.API.Controllers;
 using Mingle.API.Ai;
+using Mingle.API.Email;
 using Mingle.API.Hubs;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
@@ -78,6 +79,13 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = StatusCodes.Status401Unauthorized; return Task.CompletedTask; };
     o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = StatusCodes.Status403Forbidden; return Task.CompletedTask; };
 });
+// "Forgot your password?" by email. Without the email service the button does not show.
+builder.Services.Configure<DataProtectionTokenProviderOptions>(o => o.TokenLifespan = TimeSpan.FromHours(ResetMail.LinkHours));
+if (builder.Configuration.GetSection(EmailOptions.Section).Get<EmailOptions>() is { Host.Length: > 0, Password.Length: > 0 } email)
+    builder.Services.AddSingleton<IMailer>(new SmtpMailer(email));
+else if (builder.Configuration.GetValue("Email:ToConsole", false))
+    builder.Services.AddSingleton<IMailer, ConsoleMailer>();
+
 // "Sign out on all phones" changes the account's stamp; other phones notice within a minute.
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 

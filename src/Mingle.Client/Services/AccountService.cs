@@ -48,6 +48,17 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
     public Task<string?> LoginAsync(string login, string password) =>
         SignInAsync("api/account/login", JsonContent.Create(new LoginRequest(login, password), Json.LoginRequest));
 
+    /// <summary>Asks for an email with a link to choose a new password; returns an error code when it could not be sent.</summary>
+    public async Task<string?> ForgotAsync(string login, string lang)
+    {
+        using var response = await http.PostAsync("api/account/forgot", JsonContent.Create(new ForgotRequest(login, lang), Json.ForgotRequest));
+        return response.IsSuccessStatusCode ? null : await ErrorAsync(response);
+    }
+
+    /// <summary>The new password, with the account and token from the emailed link; also signs in.</summary>
+    public Task<string?> ResetAsync(string id, string token, string password) =>
+        SignInAsync("api/account/reset", JsonContent.Create(new ResetRequest(id, token, password), Json.ResetRequest));
+
     /// <summary>Whether Google can be used here, and who came back from its page without an account yet.</summary>
     public async Task<GoogleState> GoogleAsync()
     {

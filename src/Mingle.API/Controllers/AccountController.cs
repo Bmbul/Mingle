@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
@@ -6,15 +7,18 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.WebUtilities;
+using Mingle.API.Email;
 using Mingle.Contracts;
 using Mingle.DAL;
 using Mingle.DAL.Entities;
+using Mingle.Engine;
 
 namespace Mingle.API.Controllers;
 
 /// <summary>
 /// Accounts: sign up with email, username and password, or with Google; sign in with either; stay signed in on this phone (a
-/// secure cookie). The email is stored for confirming it and resetting a forgotten password later; nothing is sent yet.
+/// secure cookie). A forgotten password is replaced through a link sent to the account's email.
 /// </summary>
 [ApiController]
 [Route("api/account")]
@@ -58,8 +62,7 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     [EnableRateLimiting(Policy)]
     public async Task<IActionResult> Login(LoginRequest body)
     {
-        var login = body.Login?.Trim() ?? "";
-        var account = login.Contains('@') ? await users.FindByEmailAsync(login) : await users.FindByNameAsync(login);
+        var account = await FindAsync(body.Login);
         if (account is null) return Refuse(AccountErrors.WrongLogin);
         var result = await signIn.CheckPasswordSignInAsync(account, body.Password ?? "", lockoutOnFailure: true);
         if (result.IsLockedOut) return Refuse(AccountErrors.Locked);
@@ -68,16 +71,67 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         return Ok(Info(account));
     }
 
+    private async Task<Account?> FindAsync(string? login)
+    {
+        login = login?.Trim() ?? "";
+        return login.Contains('@') ? await users.FindByEmailAsync(login) : await users.FindByNameAsync(login);
+    }
+
+    /// <summary>At most a few emails to one person, whoever asks for them.</summary>
+    private static readonly PartitionedRateLimiter<Guid> ResetMails = PartitionedRateLimiter.Create<Guid, Guid>(account =>
+        RateLimitPartition.GetFixedWindowLimiter(account, _ => new FixedWindowRateLimiterOptions { PermitLimit = 3, Window = TimeSpan.FromHours(1) }));
+
+    /// <summary>Emails a link to choose a new password. The answer is the same when there is no such account.</summary>
+    [HttpPost("forgot")]
+    [EnableRateLimiting(Policy)]
+    public async Task<IActionResult> Forgot(ForgotRequest body, [FromServices] IConfiguration config, CancellationToken ct)
+    {
+        if (HttpContext.RequestServices.GetService<IMailer>() is not { } mailer) return NotFound();
+        if (await FindAsync(body.Login) is not { Email: { } email } account || !ResetMails.AttemptAcquire(account.Id).IsAcquired) return NoContent();
+        var token = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(await users.GeneratePasswordResetTokenAsync(account)));
+        // The address is ours from the settings, never the request's Host, which a stranger can choose. After # nothing reaches server logs.
+        var link = $"{config["Site"]}/account/reset#{account.Id:N}.{token}";
+        try
+        {
+            await mailer.SendAsync(ResetMail.Write(email, account.UserName ?? "", link, Langs.TryParse(body.Lang, out var lang) ? lang : Lang.Hy), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "The password reset email was not sent.");
+            return StatusCode(StatusCodes.Status503ServiceUnavailable);
+        }
+        return NoContent();
+    }
+
+    /// <summary>The new password from the emailed link: works once, signs in here and signs out every other phone.</summary>
+    [HttpPost("reset")]
+    [EnableRateLimiting(Policy)]
+    public async Task<IActionResult> Reset(ResetRequest body)
+    {
+        if (!AccountRules.IsPassword(body.Password ?? "")) return Refuse(AccountErrors.WeakPassword);
+        if (!Guid.TryParse(body.Id, out var id) || await users.FindByIdAsync(id.ToString()) is not { } account) return Refuse(AccountErrors.BadLink);
+        string token;
+        try { token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(body.Token ?? "")); }
+        catch (FormatException) { return Refuse(AccountErrors.BadLink); }
+        if (!(await users.ResetPasswordAsync(account, token, body.Password!)).Succeeded) return Refuse(AccountErrors.BadLink);
+        await users.ResetAccessFailedCountAsync(account);
+        await users.SetLockoutEndDateAsync(account, null);
+        await signIn.SignInAsync(account, isPersistent: true);
+        log.LogInformation("Password reset.");
+        return Ok(Info(account));
+    }
+
     /// <summary>Whether Google sign-in is set up and, right after Google's page, who came back and has no linked account yet.</summary>
     [HttpGet("google/state")]
     public async Task<IActionResult> Google([FromServices] IAuthenticationSchemeProvider schemes)
     {
-        if (await schemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is null) return Ok(new GoogleState(false));
+        var canReset = HttpContext.RequestServices.GetService<IMailer>() is not null;
+        if (await schemes.GetSchemeAsync(GoogleDefaults.AuthenticationScheme) is null) return Ok(new GoogleState(false, CanReset: canReset));
         if (await signIn.GetExternalLoginInfoAsync() is not { } google || google.Principal.FindFirstValue(ClaimTypes.Email) is not { } email)
-            return Ok(new GoogleState(true));
+            return Ok(new GoogleState(true, CanReset: canReset));
         return await users.FindByEmailAsync(email) is not null
-            ? Ok(new GoogleState(true, email, HasAccount: true))
-            : Ok(new GoogleState(true, email, await SuggestUsernameAsync(google.Principal)));
+            ? Ok(new GoogleState(true, email, HasAccount: true, CanReset: canReset))
+            : Ok(new GoogleState(true, email, await SuggestUsernameAsync(google.Principal), CanReset: canReset));
     }
 
     /// <summary>Off to Google's page. <paramref name="next"/> is the app's page to open afterwards.</summary>

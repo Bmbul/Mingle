@@ -23,6 +23,13 @@
         }
     </header>
 }
+else if (forgot)
+{
+    <header class="top">
+        <button class="icon" aria-label="@T["Common_Back"]" @onclick="() => Forgot(false)"><Icon Name="back" /></button>
+        <h1 class="h1">@T["Reset_Title"]</h1>
+    </header>
+}
 else if (byEmail || google.Email is not null)
 {
     <header class="top">
@@ -120,6 +127,24 @@ else if (byEmail || google.Email is not null)
 
         @PlayedRow()
     }
+    else if (forgot)
+    {
+        <form class="sign-form" @onsubmit="SendReset" @onsubmit:preventDefault>
+            @if (sent)
+            {
+                <p role="status">@T["Reset_Sent"]</p>
+                <p class="muted small">@T["Reset_SentHint"]</p>
+            }
+            else
+            {
+                <label class="label" for="acc-login">@T["Account_Login"]</label>
+                <input id="acc-login" class="field" autocomplete="username" @bind="login" />
+                <span class="muted small">@T["Reset_Hint"]</span>
+                @Message()
+                <button class="btn" type="submit" disabled="@busy">@T["Reset_Send"]</button>
+            }
+        </form>
+    }
     else if (google.Email is { } googleEmail)
     {
         @* The first time with Google: pick a username, or link the account this email already has. *@
@@ -140,6 +165,10 @@ else if (byEmail || google.Email is not null)
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[google.HasAccount ? "Account_SignIn" : "Account_Create"]</button>
         </form>
+        @if (google is { HasAccount: true, CanReset: true })
+        {
+            <button class="text-btn sign-switch" @onclick="() => Forgot(true, googleEmail)">@T["Reset_Forgot"]</button>
+        }
     }
     else if (byEmail)
     {
@@ -174,11 +203,15 @@ else if (byEmail || google.Email is not null)
             }
             @Message()
             <button class="btn" type="submit" disabled="@busy">@T[signUp ? "Account_Create" : "Account_SignIn"]</button>
-            @if (signUp)
+            @if (signUp && !google.CanReset)
             {
                 <p class="muted small">@T["Account_NoReset"]</p>
             }
         </form>
+        @if (!signUp && google.CanReset)
+        {
+            <button class="text-btn sign-switch" @onclick="() => Forgot(true, login)">@T["Reset_Forgot"]</button>
+        }
         <button class="text-btn sign-switch" @onclick="() => Switch(!signUp)">@T[signUp ? "Account_HaveOne" : "Account_NoneYet"]</button>
     }
     else
@@ -220,6 +253,8 @@ else if (byEmail || google.Email is not null)
     private bool signUp;
     // They chose email instead of Google.
     private bool byEmail;
+    // "Forgot your password?", and whether the email with the link is on its way.
+    private bool forgot, sent;
     private string email = "", username = "", login = "", password = "";
     // A localized line under the forms: an error (failed) or a confirmation.
     private string? message;
@@ -365,6 +400,19 @@ else if (byEmail || google.Email is not null)
         await Run(() => Accounts.FinishGoogleAsync(username, password), () => null);
         password = "";
         await Continue();
+    }
+
+    /// <summary>Opens or closes "Forgot your password?", with the email or username typed so far.</summary>
+    private void Forgot(bool open, string typed = "")
+    {
+        (forgot, sent, message) = (open, false, null);
+        if (typed != "") login = typed;
+    }
+
+    private async Task SendReset()
+    {
+        if (busy || string.IsNullOrWhiteSpace(login)) return;
+        await Run(() => Accounts.ForgotAsync(login, Text.UiLang.Code()), () => { sent = true; return null; });
     }
 
     /// <summary>From the email form or Google's last step back to the two buttons.</summary>

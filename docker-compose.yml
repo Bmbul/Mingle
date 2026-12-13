@@ -32,6 +32,9 @@ services:
       # Optional: "Continue with Google". Export both before `docker compose up`.
       Google__ClientId: "${GOOGLE_CLIENT_ID:-}"
       Google__ClientSecret: "${GOOGLE_CLIENT_SECRET:-}"
+      # "Forgot your password?" locally: the email is written to this container's log (docker compose logs app).
+      Email__ToConsole: "true"
+      Site: "http://localhost:8080"
     ports:
       - "8080:8080"
     depends_on:

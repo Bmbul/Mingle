@@ -769,6 +769,14 @@
   <data name="Account_Login" xml:space="preserve"><value>Эл. почта или имя пользователя</value></data>
   <data name="Account_PasswordHint" xml:space="preserve"><value>Не меньше 8 символов.</value></data>
   <data name="Account_NoReset" xml:space="preserve"><value>Берегите пароль: восстановление забытого пароля по почте пока не готово.</value></data>
+  <data name="Reset_Forgot" xml:space="preserve"><value>Забыли пароль?</value></data>
+  <data name="Reset_Title" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="Reset_Hint" xml:space="preserve"><value>Отправим на почту ссылку, чтобы выбрать новый пароль.</value></data>
+  <data name="Reset_Send" xml:space="preserve"><value>Отправить ссылку</value></data>
+  <data name="Reset_Sent" xml:space="preserve"><value>Если такой аккаунт есть, письмо уже в пути.</value></data>
+  <data name="Reset_SentHint" xml:space="preserve"><value>Проверьте и папку «Спам». Ссылка работает 1 час.</value></data>
+  <data name="Reset_New" xml:space="preserve"><value>Новый пароль</value></data>
+  <data name="Reset_BadLink" xml:space="preserve"><value>Эта ссылка больше не работает. Запросите новую на странице входа: «Забыли пароль?»</value></data>
   <data name="Account_Deleted" xml:space="preserve"><value>Ваш аккаунт удалён.</value></data>
   <data name="Account_Error_bad-email" xml:space="preserve"><value>Похоже, адрес почты неверный.</value></data>
   <data name="Account_Error_bad-username" xml:space="preserve"><value>Используйте от 3 до 24 букв, цифр, точек, дефисов или подчёркиваний, без пробелов.</value></data>
@@ -784,7 +792,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта: если вы забудете пароль, ссылку для нового доставит почтовый сервис Resend. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>

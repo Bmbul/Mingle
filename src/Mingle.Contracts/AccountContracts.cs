@@ -11,7 +11,8 @@ public sealed record AccountInfo(string Id, string Username, string Email, strin
 /// <param name="Email">Who just came back from Google and still has to finish; null for nobody.</param>
 /// <param name="Username">A suggestion for their new account.</param>
 /// <param name="HasAccount">The email already has an account: its password links the two.</param>
-public sealed record GoogleState(bool On, string? Email = null, string? Username = null, bool HasAccount = false);
+/// <param name="CanReset">This server can send email, so a forgotten password can be replaced.</param>
+public sealed record GoogleState(bool On, string? Email = null, string? Username = null, bool HasAccount = false, bool CanReset = false);
 
 /// <summary>The last step with Google: a username for a new account, or the password of the one to link.</summary>
 public sealed record GoogleFinish(string? Username, string? Password);
@@ -20,6 +21,14 @@ public sealed record RegisterRequest(string Email, string Username, string Passw
 
 /// <param name="Login">The email or the username.</param>
 public sealed record LoginRequest(string Login, string Password);
+
+/// <summary>Asks for an email with a link to choose a new password.</summary>
+/// <param name="Login">The email or the username.</param>
+/// <param name="Lang">The language to write the email in.</param>
+public sealed record ForgotRequest(string Login, string Lang);
+
+/// <summary>A new password, with the account and the token from the emailed link.</summary>
+public sealed record ResetRequest(string Id, string Token, string Password);
 
 /// <summary>The name others see; the username cannot change.</summary>
 public sealed record NameRequest(string Name);
@@ -46,6 +55,7 @@ public static class AccountErrors
     public const string WrongPassword = "wrong-password";
     public const string Locked = "locked";
     public const string GoogleExpired = "google";
+    public const string BadLink = "bad-link";
 }
 
 /// <summary>The sign-up rules, the same on the phone (to show every problem at once) and on the server.</summary>
@@ -62,13 +72,15 @@ public static class AccountRules
         email.Length is > 3 and <= 254 && email.IndexOf('@') is > 0 && email.IndexOf('@') == email.LastIndexOf('@')
         && email.LastIndexOf('.') > email.IndexOf('@') + 1 && !email.Contains(' ') && !email.EndsWith('.');
 
+    public static bool IsPassword(string password) => password.Length >= MinPassword && !string.IsNullOrWhiteSpace(password);
+
     /// <summary>Every problem with a sign-up, as <see cref="AccountErrors"/> codes, in the order of the form.</summary>
     public static List<string> SignUpProblems(string email, string username, string password)
     {
         var problems = new List<string>();
         if (!IsEmail(email.Trim())) problems.Add(AccountErrors.BadEmail);
         if (!IsUsername(username.Trim())) problems.Add(AccountErrors.BadUsername);
-        if (password.Length < MinPassword || string.IsNullOrWhiteSpace(password)) problems.Add(AccountErrors.WeakPassword);
+        if (!IsPassword(password)) problems.Add(AccountErrors.WeakPassword);
         return problems;
     }
 }
@@ -81,6 +93,8 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(AccountInfo))]
 [JsonSerializable(typeof(RegisterRequest))]
 [JsonSerializable(typeof(LoginRequest))]
+[JsonSerializable(typeof(ForgotRequest))]
+[JsonSerializable(typeof(ResetRequest))]
 [JsonSerializable(typeof(NameRequest))]
 [JsonSerializable(typeof(DeleteAccountRequest))]
 [JsonSerializable(typeof(List<DeckClaim>))]

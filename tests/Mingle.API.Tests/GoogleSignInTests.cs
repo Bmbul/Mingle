@@ -14,7 +14,7 @@ namespace Mingle.API.Tests;
 /// <summary>Signing in with Google from the button to the account, on a real database (needs Docker). Only Google itself is played by <see cref="FakeGoogle"/>.</summary>
 public sealed class GoogleSignInTests(GoogleSignInTests.App app) : IClassFixture<GoogleSignInTests.App>
 {
-    public sealed class App : WebApplicationFactory<Program>, IAsyncLifetime
+    public class App : WebApplicationFactory<Program>, IAsyncLifetime
     {
         private readonly PostgreSqlContainer db = new PostgreSqlBuilder("postgres:17-alpine").Build();
 
@@ -30,6 +30,7 @@ public sealed class GoogleSignInTests(GoogleSignInTests.App app) : IClassFixture
         {
             builder.UseSetting("ConnectionStrings:Mingle", db.GetConnectionString());
             builder.UseSetting("Ai:ApiKey", "");
+            builder.UseSetting("Email:Host", "");
             builder.UseSetting("Google:ClientId", "test-id");
             builder.UseSetting("Google:ClientSecret", "test-secret");
             builder.ConfigureServices(s => s.PostConfigure<GoogleOptions>(GoogleDefaults.AuthenticationScheme,

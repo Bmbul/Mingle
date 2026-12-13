@@ -207,3 +207,14 @@ One-time setup:
    ```
    Locally: `dotnet user-secrets set "Google:ClientId" …` and `"Google:ClientSecret" …`, or `GOOGLE_CLIENT_ID` and
    `GOOGLE_CLIENT_SECRET` for Docker. Without the keys the button does not show.
+9. Turn on "Forgot your password?", which emails a link. Any SMTP provider works; we use **Resend** (free: 3,000 emails a
+   month, 100 a day). Create an account, add the domain `playmingle.app` (region Ireland), copy the DNS records it
+   shows to Porkbun, and once it says *Verified* make an API key with *Sending access* only. Then:
+   ```bash
+   az containerapp secret set --name mingle-app --resource-group mingle-rg --secrets "email-password=<Resend API key>"
+   az containerapp update --name mingle-app --resource-group mingle-rg \
+     --set-env-vars "Email__Host=smtp.resend.com" "Email__User=resend" "Email__Password=secretref:email-password"
+   ```
+   The sender is `noreply@playmingle.app` (`Email__From` changes it) and links point to `Site` in `appsettings.json`.
+   Without these settings the button does not show. Under Docker locally nothing is sent: the email is written to the
+   app's log (`docker compose logs app`).
