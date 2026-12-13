@@ -1619,18 +1619,18 @@
   <data name="Badge_loved_how" xml:space="preserve"><value>Получить столько лайков за свои колоды: {0}</value></data>
   <data name="Friend_Missing" xml:space="preserve"><value>Эту страницу видят только друзья. Если вы друзья, проверь соединение.</value></data>
   <data name="Friend_Play" xml:space="preserve"><value>Позвать в игру</value></data>
-  <data name="Friend_AnswerFirst" xml:space="preserve"><value>Ответь на вопрос дня и увидишь его ответ</value></data>
   <data name="Friend_Decks" xml:space="preserve"><value>Колоды</value></data>
   <data name="Friends_InvitedName" xml:space="preserve"><value>Приглашение отправлено: {0}</value></data>
   <data name="Privacy_FriendsTitle" xml:space="preserve"><value>Что видят друзья</value></data>
-  <data name="Privacy_Friends" xml:space="preserve"><value>Друзья видят ваше имя, уровень, серию дней, значки, ответ на вопрос дня, сколько игр вы сыграли вместе и колоды, которыми вы поделились со всеми. Ответы «Обо мне» они не видят. Остальные видят только, сколько людей выбрали каждый ответ на вопрос дня, без имён.</value></data>
+  <data name="Privacy_Friends" xml:space="preserve"><value>Друзья видят ваше имя, уровень, серию дней, значки, ответ на вопрос дня, сколько игр вы сыграли всего и вместе с ними и колоды, которыми вы поделились со всеми. Ответы «Обо мне» они не видят. Остальные видят только, сколько людей выбрали каждый ответ на вопрос дня, без имён.</value></data>
   <data name="Streak_Days_One" xml:space="preserve"><value>{0} день подряд</value></data>
   <data name="Streak_Days_Few" xml:space="preserve"><value>{0} дня подряд</value></data>
   <data name="Streak_Days_Many" xml:space="preserve"><value>{0} дней подряд</value></data>
-  <data name="Friend_Together_One" xml:space="preserve"><value>Вместе: {0} игра</value></data>
-  <data name="Friend_Together_Few" xml:space="preserve"><value>Вместе: {0} игры</value></data>
-  <data name="Friend_Together_Many" xml:space="preserve"><value>Вместе: {0} игр</value></data>
   <data name="Daily_Answer" xml:space="preserve"><value>Ответить</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Неразлучные</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Сыграть онлайн с одним и тем же человеком столько игр: {0}</value></data>
+  <data name="Friend_Games" xml:space="preserve"><value>Сыграно игр</value></data>
+  <data name="Friend_GamesTogether" xml:space="preserve"><value>Вместе со мной</value></data>
+  <data name="Friend_Streak" xml:space="preserve"><value>Дней подряд</value></data>
+  <data name="Friend_StreakBest" xml:space="preserve"><value>Рекорд дней</value></data>
 </root>

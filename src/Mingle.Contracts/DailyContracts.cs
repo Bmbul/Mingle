@@ -18,10 +18,11 @@ public sealed record BadgeInfo(string Id, int Level, int Have, int Next, int Rea
 public sealed record Progress(StreakInfo Streak, List<BadgeInfo> Badges);
 
 /// <summary>A friend as their profile shows them, for friends only. What they told about themselves is not here.</summary>
-/// <param name="Badges">Only the ones they have.</param>
+/// <param name="Games">Games they finished.</param>
+/// <param name="Badges">All of them; how far along the missing ones are is not told.</param>
 /// <param name="Together">Online games we both finished.</param>
 /// <param name="Decks">Decks they share with everyone.</param>
-public sealed record FriendProfile(string Id, string Username, string Name, int Xp, StreakInfo Streak, List<BadgeInfo> Badges, int Together, List<SharedDeckInfo> Decks);
+public sealed record FriendProfile(string Id, string Username, string Name, int Xp, int Games, StreakInfo Streak, List<BadgeInfo> Badges, int Together, List<SharedDeckInfo> Decks);
 
 /// <summary>A friend's answer to a daily question.</summary>
 /// <param name="Reaction">The emoji I left on it, if any.</param>

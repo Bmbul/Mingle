@@ -39,8 +39,8 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
         if (!await friends.AreFriendsAsync(Me, id, ct) || await friends.AccountAsync(id, ct) is not { } who) return NotFound();
         var theirs = await progress.GetAsync(id, ct);
         var decks = Langs.TryParse(lang, out var l) ? (await shared.ListAsync(Me, l, null, 0, owner: id, ct: ct)).Decks : [];
-        return Ok(new FriendProfile(id.ToString(), who.Username, who.Name, (await xp.TotalsAsync([id], ct)).GetValueOrDefault(id), theirs.Streak,
-            [.. theirs.Badges.Where(b => b.Level > 0)], await counts.TogetherAsync(Me, id, ct), [.. decks.Select(SharedDecksController.Info)]));
+        return Ok(new FriendProfile(id.ToString(), who.Username, who.Name, (await xp.TotalsAsync([id], ct)).GetValueOrDefault(id), theirs.Badges.First(b => b.Id == "first").Have, theirs.Streak,
+            [.. theirs.Badges.Select(b => b with { Have = b.Reached })], await counts.TogetherAsync(Me, id, ct), [.. decks.Select(SharedDecksController.Info)]));
     }
 
     /// <summary>Asks someone to be friends, by exact username or by id; when they had asked first, you are friends.</summary>

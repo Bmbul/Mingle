@@ -24,9 +24,6 @@ public sealed class DailyService
     /// <summary>The state changed: an answer, or a newer one from the server.</summary>
     public event Action? Changed;
 
-    /// <summary>Signed in, and today's question has no answer yet.</summary>
-    public bool Waiting => State is { Streak: not null, Today.Mine: null };
-
     /// <summary>Asks the server; with no connection the last known state stays.</summary>
     public async Task<DailyState?> LoadAsync()
     {

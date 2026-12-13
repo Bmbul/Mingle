@@ -36,11 +36,12 @@
                 <div class="xp-line"><span>@T["Level", level]</span><span class="muted">@friend.Xp XP</span></div>
                 <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@percent%"></span></span>
             </div>
-            <StreakLine Streak="friend.Streak" />
-            @if (friend.Together > 0)
-            {
-                <p class="friend-together"><Icon Name="people" Size="22" />@T.Plural("Friend_Together", friend.Together)</p>
-            }
+            <dl class="friend-stats">
+                <div><dt>@T["Friend_Games"]</dt><dd>@friend.Games</dd></div>
+                <div><dt>@T["Friend_GamesTogether"]</dt><dd>@friend.Together</dd></div>
+                <div><dt>@T["Friend_Streak"]</dt><dd>@friend.Streak.Current <Icon Name="flame" Size="22" Stroke="2" /></dd></div>
+                <div><dt>@T["Friend_StreakBest"]</dt><dd>@friend.Streak.Best</dd></div>
+            </dl>
         </section>
 
         <button class="btn" @onclick="Play"><Icon Name="play" Size="20" />@T["Friend_Play"]</button>
@@ -52,21 +53,11 @@
                 <span class="row-title">@answer.Option</span>
             </section>
         }
-        else if (Days.Waiting)
-        {
-            <a class="friend-today" href="daily">
-                <span class="row-title">@T["Friend_AnswerFirst"]</span>
-                <Icon Name="forward" Size="18" />
-            </a>
-        }
 
-        @if (friend.Badges.Count > 0)
-        {
-            <section class="stack">
-                <h2 class="h2">@T["Badges_Title"]</h2>
-                <BadgeGrid Badges="friend.Badges" />
-            </section>
-        }
+        <section class="stack">
+            <h2 class="h2">@T["Badges_Title"] <span class="you-count">@friend.Badges.Count(b => b.Level > 0)/@friend.Badges.Count</span></h2>
+            <BadgeGrid Badges="friend.Badges" />
+        </section>
 
         @if (friend.Decks.Count > 0)
         {
