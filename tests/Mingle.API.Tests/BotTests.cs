@@ -125,6 +125,24 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
+    public void A_couple_room_takes_one_bot()
+    {
+        var room = new Room("ABCD", new ManualClock());
+        var ani = room.Join("Ani", Lang.Hy, "c").Id;
+        room.UpdateSettings(ani, SettingsFor("have") with { Couple = true });
+        Assert.Throws<RoomException>(() => room.AddBots(2));
+        room.AddBots(1);
+        Assert.Throws<RoomException>(() => room.AddBots(1));
+        Assert.Equal(2, room.ViewFor(ani).Players.Length);
+
+        // Three came for a group game, then the host picked one for a couple.
+        room.UpdateSettings(ani, SettingsFor("have"));
+        room.AddBots(1);
+        room.UpdateSettings(ani, SettingsFor("have") with { Couple = true });
+        Assert.Equal("The room is full.", Assert.Throws<RoomException>(() => room.AddBots(1)).Message);
+    }
+
+    [Fact]
     public void Bots_fill_free_seats_but_are_never_the_host_and_do_not_keep_a_room_open()
     {
         var room = new Room("ABCD", new ManualClock());

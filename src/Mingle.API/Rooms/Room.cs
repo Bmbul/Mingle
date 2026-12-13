@@ -117,9 +117,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         lock (gate)
         {
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
-            var free = this.config.MaxPlayers - members.Count;
+            var free = Math.Max(0, (settings.Couple ? 2 : this.config.MaxPlayers) - members.Count);
             if (count < 1) throw new RoomException("Add at least one bot.");
-            if (count > free) throw new RoomException(free == 0 ? "The room is full." : $"The room has room for {free} more.");
+            if (count > free) throw new RoomException(free == 0 ? "The room is full." : settings.Couple ? "This room is for a couple: add only 1 bot." : $"The room has room for {free} more.");
             var lang = members.FirstOrDefault(m => m.Id == hostId)?.Lang ?? Lang.Hy;
             for (var n = 1; count > 0; n++)
             {
