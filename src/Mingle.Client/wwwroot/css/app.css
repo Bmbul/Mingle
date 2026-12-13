@@ -1313,17 +1313,16 @@ a.lobby-suggestion { text-decoration: underline; }
     font-size: 24px; font-weight: 800; background: var(--accent); color: var(--on-accent); flex: none; }
 .profile-names { display: flex; flex-direction: column; gap: 2px; }
 
-/* The bottom bar: Games and Profile, like folder tabs. The bar is a darker strip with a line along its top; the
-   selected tab is the page's own colour and covers that line, so it reads as part of the page above it. */
-.tab-bar { position: sticky; bottom: 0; z-index: 2; padding: 0;
-    background: var(--surface); border-top: 1px solid var(--border); }
+/* The bottom bar: two medals on the page's own colour, the open half coloured; the page fades out above it. */
+.tab-bar { position: sticky; bottom: 0; z-index: 2; background: var(--bg); }
+.tab-bar::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
 .tab-strip { display: grid; grid-template-columns: 1fr 1fr; }
-.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px;
-    margin-top: -1px; padding-bottom: env(safe-area-inset-bottom); color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700;
-    transition: background 0.15s, color 0.15s; }
-.tab-icon { display: inline-flex; }
-.tab.on { background: var(--bg); color: var(--text); font-weight: 800; }
-.tab.on .tab-icon { color: var(--accent); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 calc(8px + env(safe-area-inset-bottom));
+    color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 700; }
+.tab .badge-medal { width: 48px; height: 51px; }
+.tab:not(.on) .badge-medal { --face: #2E2E37; --ink: #8A8996; }
+.tab:active .badge-medal { transform: scale(0.92); }
+.tab.on { color: var(--text); font-weight: 800; }
 /* Settings: one list of equal rows (buttons look like the links); deleting the account in red. */
 button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: pointer; }
 /* Profile: "Start over" stays one short line beside the count; the second tap is red. */

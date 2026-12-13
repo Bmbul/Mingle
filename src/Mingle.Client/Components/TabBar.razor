@@ -9,16 +9,27 @@
     <nav class="tab-bar" aria-label="@T["Tab_Label"]">
         <div class="tab-strip">
         <a class="tab @(tab == "games" ? "on" : "")" href="" aria-current="@(tab == "games" ? "page" : null)">
-            <span class="tab-icon"><Icon Name="play" Size="22" /></span><span>@T["Tab_Games"]</span>
+            <svg class="badge-medal" viewBox="0 0 72 76" style="--badge:#FF7A59" aria-hidden="true">
+                <path class="badge-edge" d="@GamesShape" transform="translate(0 4)" /><path class="badge-face" d="@GamesShape" />
+                <path class="ink round" d="M30 24v22l19-11z" />
+            </svg>
+            <span>@T["Tab_Games"]</span>
         </a>
         <a class="tab @(tab == "profile" ? "on" : "")" href="account" aria-current="@(tab == "profile" ? "page" : null)">
-            <span class="tab-icon"><Icon Name="user" Size="22" /></span><span>@T["Account_Title"]</span>
+            <svg class="badge-medal" viewBox="0 0 72 76" style="--badge:#FFD23F" aria-hidden="true">
+                <path class="badge-edge" d="@ProfileShape" transform="translate(0 4)" /><path class="badge-face" d="@ProfileShape" />
+                <path class="ink" d="M36 34a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 51c0-9 6-13 16-13s16 4 16 13z" />
+            </svg>
+            <span>@T["Account_Title"]</span>
         </a>
         </div>
     </nav>
 }
 
 @code {
+    // Medals like the badges: coloured for the open half, grey for the other.
+    private static readonly string GamesShape = BadgeGrid.Shape(8, 2.2), ProfileShape = BadgeGrid.Shape(4, 2.4);
+
     private static readonly HashSet<string> GamesPages = ["", "games", "daily"];
     private static readonly HashSet<string> ProfilePages = ["account", "decks", "friends", "account/settings", "account/about", "privacy"];
 
