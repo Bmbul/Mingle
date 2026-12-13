@@ -754,7 +754,7 @@
   <data name="Account_SignOut" xml:space="preserve"><value>Выйти</value></data>
   <data name="Account_SignOutAll" xml:space="preserve"><value>Выйти на всех телефонах</value></data>
   <data name="Account_Delete" xml:space="preserve"><value>Удалить мой аккаунт</value></data>
-  <data name="Account_DeleteWarning" xml:space="preserve"><value>Это удалит ваш аккаунт и колоды в нём. Отменить нельзя. Введите пароль для подтверждения.</value></data>
+  <data name="Account_DeleteWarning" xml:space="preserve"><value>Это удалит ваш аккаунт и колоды в нём. Отменить нельзя.</value></data>
   <data name="Account_Password" xml:space="preserve"><value>Пароль</value></data>
   <data name="Account_DeleteForever" xml:space="preserve"><value>Удалить навсегда</value></data>
   <data name="Account_SignIn" xml:space="preserve"><value>Войти</value></data>
@@ -779,12 +779,19 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные и добавленные вами колоды, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), созданные и добавленные вами колоды, сыгранные карточки и игры, набранный XP и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
   <data name="Privacy_Delete" xml:space="preserve"><value>В настройках профиля вы в любой момент можете удалить аккаунт; всё перечисленное выше удаляется вместе с ним.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
+  <data name="Google_Continue" xml:space="preserve"><value>Продолжить с Google</value></data>
+  <data name="Google_Or" xml:space="preserve"><value>или</value></data>
+  <data name="Google_NewTitle" xml:space="preserve"><value>Осталось выбрать имя пользователя</value></data>
+  <data name="Google_LinkTitle" xml:space="preserve"><value>У вас уже есть аккаунт</value></data>
+  <data name="Google_LinkText" xml:space="preserve"><value>Введите пароль от Mingle. В следующий раз он не понадобится: войдёте через Google.</value></data>
+  <data name="Account_DeletePassword" xml:space="preserve"><value>Введите пароль для подтверждения.</value></data>
+  <data name="Account_Error_google" xml:space="preserve"><value>Войти через Google не получилось. Попробуйте ещё раз.</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Друзья</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Заявки в друзья</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>

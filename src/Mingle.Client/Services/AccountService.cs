@@ -48,6 +48,17 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
     public Task<string?> LoginAsync(string login, string password) =>
         SignInAsync("api/account/login", JsonContent.Create(new LoginRequest(login, password), Json.LoginRequest));
 
+    /// <summary>Whether Google can be used here, and who came back from its page without an account yet.</summary>
+    public async Task<GoogleState> GoogleAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/account/google/state", Json.GoogleState) ?? new(false); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return new(false); }
+    }
+
+    /// <summary>The last step the first time: a username for a new account, or the password of the one with this email.</summary>
+    public Task<string?> FinishGoogleAsync(string username, string password) =>
+        SignInAsync("api/account/google/finish", JsonContent.Create(new GoogleFinish(username, password), Json.GoogleFinish));
+
     public async Task LogoutAsync(bool everywhere = false)
     {
         try { using var _ = await http.PostAsync(everywhere ? "api/account/logout-all" : "api/account/logout", null); }
@@ -108,7 +119,7 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
     }
 
     /// <summary>The decks this phone made move into the account; the account's decks come to this phone.</summary>
-    private async Task SyncDecksAsync()
+    public async Task SyncDecksAsync()
     {
         try
         {

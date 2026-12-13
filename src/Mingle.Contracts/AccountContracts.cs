@@ -4,7 +4,17 @@ using System.Text.Json.Serialization;
 namespace Mingle.Contracts;
 
 /// <summary>The signed-in player: the fixed username they sign in with, and the name others see.</summary>
-public sealed record AccountInfo(string Id, string Username, string Email, string Name);
+/// <param name="HasPassword">False for an account made with Google.</param>
+public sealed record AccountInfo(string Id, string Username, string Email, string Name, bool HasPassword);
+
+/// <param name="On">This server can sign in with Google.</param>
+/// <param name="Email">Who just came back from Google and still has to finish; null for nobody.</param>
+/// <param name="Username">A suggestion for their new account.</param>
+/// <param name="HasAccount">The email already has an account: its password links the two.</param>
+public sealed record GoogleState(bool On, string? Email = null, string? Username = null, bool HasAccount = false);
+
+/// <summary>The last step with Google: a username for a new account, or the password of the one to link.</summary>
+public sealed record GoogleFinish(string? Username, string? Password);
 
 public sealed record RegisterRequest(string Email, string Username, string Password);
 
@@ -14,7 +24,7 @@ public sealed record LoginRequest(string Login, string Password);
 /// <summary>The name others see; the username cannot change.</summary>
 public sealed record NameRequest(string Name);
 
-/// <summary>Deleting the account asks for the password once more.</summary>
+/// <summary>Deleting the account asks for the password once more; empty when the account has none.</summary>
 public sealed record DeleteAccountRequest(string Password);
 
 /// <summary>A deck this phone made, with its edit key, to move into the account.</summary>
@@ -35,6 +45,7 @@ public static class AccountErrors
     public const string WrongLogin = "wrong-login";
     public const string WrongPassword = "wrong-password";
     public const string Locked = "locked";
+    public const string GoogleExpired = "google";
 }
 
 /// <summary>The sign-up rules, the same on the phone (to show every problem at once) and on the server.</summary>
@@ -74,6 +85,8 @@ public sealed record AccountError(string Error);
 [JsonSerializable(typeof(DeleteAccountRequest))]
 [JsonSerializable(typeof(List<DeckClaim>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(GoogleState))]
+[JsonSerializable(typeof(GoogleFinish))]
 [JsonSerializable(typeof(AccountError))]
 [JsonSerializable(typeof(List<PlayedCard>))]
 [JsonSerializable(typeof(XpState))]

@@ -1545,6 +1545,11 @@ h1[tabindex="-1"]:focus { outline: none; }
 /* Typing forms stay narrow and centred instead of filling the line. */
 .narrow { width: 100%; max-width: 260px; margin-inline: auto; }
 form.row.narrow { max-width: 280px; }
+/* Google's own button colours, as its rules ask. */
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 12px; border: 1px solid #747775; border-radius: var(--radius); background: #FFFFFF; color: #1F1F1F; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.google-email { margin: 0; overflow-wrap: anywhere; }
+.or-line { display: flex; align-items: center; gap: 12px; margin: 0; }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
 .qr-toggle.narrow-start { align-self: center; }
 .chips.chips-center { justify-content: center; }
 /* A friend request's buttons sit together under the name (44px: the initial and its gap). */

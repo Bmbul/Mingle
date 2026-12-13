@@ -29,6 +29,9 @@ services:
       ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
       # Optional: the admin panel (/admin). Export ADMIN_PASSWORD in your shell before `docker compose up`.
       Admin__Password: "${ADMIN_PASSWORD:-}"
+      # Optional: "Continue with Google". Export both before `docker compose up`.
+      Google__ClientId: "${GOOGLE_CLIENT_ID:-}"
+      Google__ClientSecret: "${GOOGLE_CLIENT_SECRET:-}"
     ports:
       - "8080:8080"
     depends_on:

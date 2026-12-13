@@ -49,9 +49,12 @@
         @if (confirmDelete)
         {
             <section class="stack">
-                <p class="small">@T["Account_DeleteWarning"]</p>
+                <p class="small">@T["Account_DeleteWarning"] @(me.HasPassword ? T["Account_DeletePassword"] : "")</p>
                 <form class="stack" @onsubmit="Delete" @onsubmit:preventDefault>
-                    <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_Password"]" aria-label="@T["Account_Password"]" @bind="deletePassword" />
+                    @if (me.HasPassword)
+                    {
+                        <input class="field" type="password" autocomplete="current-password" placeholder="@T["Account_Password"]" aria-label="@T["Account_Password"]" @bind="deletePassword" />
+                    }
                     <div class="row gap">
                         <button class="btn2 grow" type="button" @onclick="() => confirmDelete = false">@T["Play_KeepPlaying"]</button>
                         <button class="btn grow danger" type="submit" disabled="@busy">@T["Account_DeleteForever"]</button>

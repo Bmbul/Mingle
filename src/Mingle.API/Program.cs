@@ -33,7 +33,25 @@ builder.Services.AddRateLimiter(o =>
 // Accounts (.NET Identity): email, username and password; signed in with a cookie for months on that phone.
 // The cookie keys live in the database, so a deploy or a restart does not sign everyone out.
 builder.Services.AddDataProtection().PersistKeysToDbContext<MingleDbContext>().SetApplicationName("Mingle");
-builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme).AddIdentityCookies();
+var authentication = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
+authentication.AddIdentityCookies();
+// "Continue with Google". Without the keys the button does not show.
+if (builder.Configuration["Google:ClientId"] is { Length: > 0 } googleId && builder.Configuration["Google:ClientSecret"] is { Length: > 0 } googleSecret)
+{
+    authentication.AddGoogle(o =>
+    {
+        (o.ClientId, o.ClientSecret) = (googleId, googleSecret);
+        o.SignInScheme = IdentityConstants.ExternalScheme;
+        o.CorrelationCookie.SameSite = SameSiteMode.Lax; // the default (None) needs HTTPS, which local runs do not have
+        o.Events.OnRemoteFailure = c =>
+        {
+            // They said no on Google's page, or the answer came too late.
+            c.Response.Redirect(AccountController.AfterGoogle("failed", c.Properties?.Items.TryGetValue("next", out var next) == true ? next : null));
+            c.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
+}
 builder.Services.AddAuthorization();
 builder.Services.AddIdentityCore<Account>(o =>
     {

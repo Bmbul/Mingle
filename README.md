@@ -197,3 +197,13 @@ One-time setup:
    az containerapp secret show --name mingle-app --resource-group mingle-rg --secret-name admin-password --query value -o tsv
    ```
    The last command prints the password once, to keep in your password manager.
+8. Turn on "Continue with Google". In Google Cloud Console → Google Auth Platform, publish the app (External, only the
+   basic name and email scopes) and create a **Web application** client with these redirect addresses:
+   `https://playmingle.app/signin-google`, `https://www.playmingle.app/signin-google`, `http://localhost:8080/signin-google`.
+   ```bash
+   az containerapp secret set --name mingle-app --resource-group mingle-rg --secrets "google-secret=<client secret>"
+   az containerapp update --name mingle-app --resource-group mingle-rg \
+     --set-env-vars "Google__ClientId=<client id>" "Google__ClientSecret=secretref:google-secret"
+   ```
+   Locally: `dotnet user-secrets set "Google:ClientId" …` and `"Google:ClientSecret" …`, or `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET` for Docker. Without the keys the button does not show.
