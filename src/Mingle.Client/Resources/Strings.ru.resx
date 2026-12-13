@@ -1491,7 +1491,23 @@
   <data name="Mafia_VoteDone" xml:space="preserve"><value>Закончить голосование</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Кто есть кто</value></data>
   <data name="Defuse_Game" xml:space="preserve"><value>Режь провод</value></data>
-  <data name="Tile_defuse" xml:space="preserve"><value>Один видит бомбу, другой — инструкцию</value></data>
+  <data name="Tile_defuse_couple" xml:space="preserve"><value>Один видит бомбу, другой — инструкцию</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>У каждого кусочек бомбы: говорите и обезвредьте её вместе</value></data>
+  <data name="Defuse_GroupLine" xml:space="preserve"><value>Для троих и больше, в одной комнате или по звонку: у каждого свой кусочек бомбы и инструкция к чужому. Спрашивайте вслух, что у кого, и обезвредьте бомбу вместе. После каждой ошибки часы идут быстрее, а после {0} ошибок бомба взрывается. Вчетвером и больше можно разделиться на две команды и соревноваться</value></data>
+  <data name="Defuse_GroupTitle" xml:space="preserve"><value>У каждого свой кусочек</value></data>
+  <data name="Defuse_GroupText" xml:space="preserve"><value>У тебя кусочек бомбы и инструкция к чужому. Спрашивайте друг друга, что у кого</value></data>
+  <data name="Defuse_RaceText" xml:space="preserve"><value>Раунд выигрывает команда, которая первой обезвредит свою бомбу</value></data>
+  <data name="Defuse_WhoReads" xml:space="preserve"><value>Спроси: у кого инструкция к этому?</value></data>
+  <data name="Defuse_WhoHolds" xml:space="preserve"><value>Спроси: у кого это на бомбе?</value></data>
+  <data name="Defuse_Solved" xml:space="preserve"><value>Обезврежено</value></data>
+  <data name="Defuse_MineDone" xml:space="preserve"><value>Твоя часть готова</value></data>
+  <data name="Defuse_HelpOthers" xml:space="preserve"><value>Помоги остальным</value></data>
+  <data name="Defuse_Won_Safe" xml:space="preserve"><value>Вы обезвредили первыми!</value></data>
+  <data name="Defuse_Won_Boom" xml:space="preserve"><value>Бомба соперников взорвалась. Раунд ваш</value></data>
+  <data name="Defuse_Lost_Safe" xml:space="preserve"><value>Другая команда успела раньше</value></data>
+  <data name="Defuse_Lost_Boom" xml:space="preserve"><value>Ваша бомба взорвалась</value></data>
+  <data name="Defuse_BothBoom" xml:space="preserve"><value>Обе бомбы взорвались</value></data>
+  <data name="Lobby_AtMost" xml:space="preserve"><value>В эту игру играют не больше {0} человек.</value></data>
   <data name="Defuse_Line" xml:space="preserve"><value>Для двоих, в одной комнате или по звонку: один телефон — бомба, на другом инструкция. Говорите друг с другом и обезвредьте бомбу, пока есть время. После каждой ошибки часы идут быстрее, а после {0} ошибок бомба взрывается. К следующей бомбе вы меняетесь ролями</value></data>
   <data name="Defuse_Bombs" xml:space="preserve"><value>Сколько бомб?</value></data>
   <data name="Defuse_BombOf" xml:space="preserve"><value>Бомба {0}/{1}</value></data>

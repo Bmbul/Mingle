@@ -1480,7 +1480,23 @@
   <data name="Mafia_VoteDone" xml:space="preserve"><value>Ավարտել քվեարկությունը</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Ով ով է</value></data>
   <data name="Defuse_Game" xml:space="preserve"><value>Կտրիր լարը</value></data>
-  <data name="Tile_defuse" xml:space="preserve"><value>Մեկդ ռումբն է տեսնում, մյուսը՝ հրահանգը</value></data>
+  <data name="Tile_defuse_couple" xml:space="preserve"><value>Մեկդ ռումբն է տեսնում, մյուսը՝ հրահանգը</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>Ամեն մեկի մոտ ռումբի մի կտոր է․ խոսեք ու միասին անջատեք</value></data>
+  <data name="Defuse_GroupLine" xml:space="preserve"><value>3 և ավելի հոգու համար, նույն սենյակում կամ զանգով․ ամեն մեկի մոտ ռումբի մի կտորն է ու մեկ ուրիշի կտորի հրահանգը։ Բարձրաձայն հարցրեք, թե ինչն ում մոտ է, ու միասին անջատեք ռումբը։ Ամեն սխալից ժամացույցն արագանում է, իսկ {0} սխալից ռումբը պայթում է։ 4 հոգուց սկսած կարող եք բաժանվել երկու թիմի ու մրցել</value></data>
+  <data name="Defuse_GroupTitle" xml:space="preserve"><value>Ամեն մեկի մոտ մի կտոր կա</value></data>
+  <data name="Defuse_GroupText" xml:space="preserve"><value>Քեզ մոտ ռումբի մի կտոր է ու հրահանգ՝ ուրիշի կտորի համար։ Հարցրեք իրար, թե ինչն ում մոտ է</value></data>
+  <data name="Defuse_RaceText" xml:space="preserve"><value>Փուլում հաղթում է այն թիմը, որն առաջինն անջատի իր ռումբը</value></data>
+  <data name="Defuse_WhoReads" xml:space="preserve"><value>Հարցրու՝ ո՞ւմ մոտ է սրա հրահանգը</value></data>
+  <data name="Defuse_WhoHolds" xml:space="preserve"><value>Հարցրու՝ ո՞ւմ ռումբի վրա կա սա</value></data>
+  <data name="Defuse_Solved" xml:space="preserve"><value>Անջատված է</value></data>
+  <data name="Defuse_MineDone" xml:space="preserve"><value>Քո մասը պատրաստ է</value></data>
+  <data name="Defuse_HelpOthers" xml:space="preserve"><value>Օգնիր մյուսներին</value></data>
+  <data name="Defuse_Won_Safe" xml:space="preserve"><value>Դուք առաջինն անջատեցիք</value></data>
+  <data name="Defuse_Won_Boom" xml:space="preserve"><value>Մյուս թիմի ռումբը պայթեց, փուլը ձերն է</value></data>
+  <data name="Defuse_Lost_Safe" xml:space="preserve"><value>Մյուս թիմն ավելի արագ էր</value></data>
+  <data name="Defuse_Lost_Boom" xml:space="preserve"><value>Ձեր ռումբը պայթեց</value></data>
+  <data name="Defuse_BothBoom" xml:space="preserve"><value>Երկու ռումբն էլ պայթեցին</value></data>
+  <data name="Lobby_AtMost" xml:space="preserve"><value>Այս խաղը մինչև {0} հոգու համար է։</value></data>
   <data name="Defuse_Line" xml:space="preserve"><value>Երկուսի համար, նույն սենյակում կամ զանգով․ մեկի հեռախոսը ռումբն է, մյուսինը՝ հրահանգը։ Խոսեք իրար հետ ու անջատեք ռումբը, քանի ժամանակ կա։ Ամեն սխալից ժամացույցն արագանում է, իսկ {0} սխալից ռումբը պայթում է։ Հաջորդ ռումբի ժամանակ փոխվում եք դերերով</value></data>
   <data name="Defuse_Bombs" xml:space="preserve"><value>Քանի՞ ռումբ</value></data>
   <data name="Defuse_BombOf" xml:space="preserve"><value>Ռումբ {0}/{1}</value></data>

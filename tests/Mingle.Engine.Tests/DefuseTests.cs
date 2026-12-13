@@ -11,16 +11,17 @@ public class DefuseTests
 
     private static (string Holder, string Reader) Sides(DefuseGame g)
     {
-        var holder = g.ForPlayer("a", Start).HolderId;
+        var holder = g.ForPlayer("a", Start).HolderId!;
         return (holder, holder == "a" ? "b" : "a");
     }
 
     private static void BeginBomb(DefuseGame g, DateTimeOffset now) { g.Ready("a", now); g.Ready("b", now); }
 
     /// <summary>Solves a puzzle the way two people do: from what the bomb shows and what the instructions say, and nothing else.</summary>
-    private static DateTimeOffset Solve(DefuseGame g, int index, DateTimeOffset now)
+    private static DateTimeOffset Solve(DefuseGame g, int index, DateTimeOffset now, params string[] team)
     {
-        var (holder, reader) = Sides(g);
+        string With(DefuseSide side) => Assert.Single(team.Length > 0 ? team : ["a", "b"], id => g.ForPlayer(id, now).Puzzles[index].Side == side);
+        var (holder, reader) = (With(DefuseSide.Bomb), With(DefuseSide.Manual));
         DefusePuzzle Bomb() => g.ForPlayer(holder, now).Puzzles[index];
         var bomb = Bomb();
         var (shown, manual) = (bomb.Shown, g.ForPlayer(reader, now).Puzzles[index].Manual);
@@ -221,4 +222,119 @@ public class DefuseTests
 
     [Fact]
     public void Needs_two_players() => Assert.Throws<DefuseRuleException>(() => new DefuseGame([Two[0]], new(), 1));
+
+    private static string[] Ids(int count) => [.. Enumerable.Range(0, count).Select(i => ((char)('a' + i)).ToString())];
+
+    /// <summary>A group in <paramref name="teams"/> teams, with the first bomb begun.</summary>
+    private static DefuseGame Group(int players, int teams, int seed, DefuseSettings? settings = null)
+    {
+        var g = new DefuseGame(Ids(players).Select(id => new Player(id, id, Lang.En)), settings ?? new(), seed);
+        if (g.Stage == DefuseStage.Teams) { g.Shuffle(teams); g.Begin(); }
+        foreach (var id in Ids(players)) g.Ready(id, Start);
+        return g;
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(8)]
+    public void In_a_group_everyone_has_a_piece_and_the_instructions_for_someone_elses(int players)
+    {
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var (g, now, ids) = (Group(players, 1, seed, new(TeamMax: 8)), Start, Ids(players));
+            for (var bomb = 1; bomb <= 3; bomb++)
+            {
+                if (bomb > 1) foreach (var id in ids) g.Ready(id, now);
+                var views = ids.Select(id => g.ForPlayer(id, now)).ToArray();
+                var count = views[0].Puzzles.Length;
+                Assert.Equal(players + bomb - 1, count);
+                foreach (var v in views)
+                {
+                    Assert.Null(v.HolderId);
+                    Assert.Contains(v.Puzzles, p => p.Side == DefuseSide.Bomb);
+                    Assert.Contains(v.Puzzles, p => p.Side == DefuseSide.Manual);
+                    Assert.All(v.Puzzles, p => Assert.True(p.Side == DefuseSide.Bomb || p.Shown.IsEmpty));
+                    Assert.All(v.Puzzles, p => Assert.True(p.Side == DefuseSide.Manual || p.Manual.IsEmpty && p.Rules.IsEmpty));
+                }
+                for (var i = 0; i < count; i++) now = Solve(g, i, now, ids);
+                Assert.True(g.ForPlayer("a", now).Played[^1].Defused);
+            }
+            Assert.Equal(DefuseStage.Ended, g.Stage);
+        }
+    }
+
+    [Fact]
+    public void Two_teams_get_the_same_kinds_but_not_the_same_puzzles_and_the_first_to_defuse_takes_the_bomb()
+    {
+        var g = Group(5, 2, 3);
+        var teams = g.ForPlayer("a", Start).Teams;
+        Assert.Equal([3, 2], teams.Select(t => t.PlayerIds.Length));
+        var views = teams.Select(t => g.ForPlayer(t.PlayerIds[0], Start)).ToArray();
+        Assert.Equal(views[0].Puzzles.Select(p => p.Kind), views[1].Puzzles.Select(p => p.Kind));
+        ImmutableArray<int> Shown(int team) => [.. Enumerable.Range(0, 3).SelectMany(i => teams[team].PlayerIds.SelectMany(id => g.ForPlayer(id, Start).Puzzles[i].Shown))];
+        Assert.NotEqual(Shown(0), Shown(1));
+
+        // A mistake costs only the team that made it.
+        var (slower, i) = teams[0].PlayerIds.Select(id => (id, g.ForPlayer(id, Start).Puzzles.ToList().FindIndex(p => p.Side == DefuseSide.Bomb && p.Kind != DefuseKind.Maze))).First(x => x.Item2 >= 0);
+        g.Press(slower, i, 9999, Start);
+        Assert.Equal(1, g.ForPlayer(slower, Start).Mistakes);
+        Assert.Equal(0, g.ForPlayer(teams[1].PlayerIds[0], Start).Mistakes);
+
+        var now = Start;
+        for (var p = 0; p < 3; p++) now = Solve(g, p, now, [.. teams[1].PlayerIds]);
+        var view = g.ForPlayer(slower, now);
+        Assert.Equal((DefuseStage.Ready, 1), (view.Stage, view.Played[^1].Winner));
+        Assert.Equal([0, 1], view.Teams.Select(t => t.Points));
+        Assert.Equal(1, Assert.Single(view.WinnerTeams));
+    }
+
+    [Fact]
+    public void A_bomb_that_blows_up_goes_to_the_other_team_and_to_nobody_when_both_do()
+    {
+        var g = Group(4, 2, 1);
+        var team = g.ForPlayer("a", Start).Teams[0].PlayerIds;
+        var (who, i) = team.Select(id => (id, g.ForPlayer(id, Start).Puzzles.ToList().FindIndex(p => p.Side == DefuseSide.Bomb && p.Kind != DefuseKind.Maze))).First(x => x.Item2 >= 0);
+        for (var s = 0; s < 3; s++) g.Press(who, i, 9999, Start.AddSeconds(s));
+        Assert.Equal((false, 1), (g.ForPlayer("a", Start).Played[^1].Defused, g.ForPlayer("a", Start).Played[^1].Winner));
+
+        foreach (var id in Ids(4)) g.Ready(id, Start);
+        g.TimeUp(Start.AddHours(1));
+        Assert.Null(g.ForPlayer("a", Start).Played[^1].Winner);
+        Assert.Equal([0, 1], g.ForPlayer("a", Start).Teams.Select(t => t.Points));
+    }
+
+    [Fact]
+    public void Who_leaves_hands_the_pieces_over_and_the_bomb_can_still_be_defused()
+    {
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var g = Group(4, 1, seed);
+            g.Leave("b", Start);
+            g.Leave("d", Start);
+            var now = Start;
+            for (var i = 0; i < 4; i++) now = Solve(g, i, now, "a", "c");
+            Assert.True(Assert.Single(g.ForPlayer("a", now).Played).Defused);
+
+            g.Ready("a", now);
+            g.Ready("b", now); // back again
+            g.Ready("c", now);
+            Assert.Equal(DefuseStage.Defusing, g.Stage);
+            Assert.Contains(g.ForPlayer("b", now).Puzzles, p => p.Side == DefuseSide.Bomb);
+
+            g.Leave("a", now);
+            g.Leave("b", now);
+            Assert.Equal(DefuseStage.Ended, g.Stage); // nobody left to talk to
+        }
+    }
+
+    [Fact]
+    public void A_big_group_has_to_be_two_teams_and_too_many_cannot_play()
+    {
+        var g = new DefuseGame(Ids(7).Select(id => new Player(id, id, Lang.En)), new(), 1);
+        Assert.Equal(2, g.ForPlayer("a", Start).Teams.Length);
+        Assert.Throws<DefuseRuleException>(() => g.Shuffle(1));
+        Assert.Throws<DefuseRuleException>(() => new DefuseGame(Ids(13).Select(id => new Player(id, id, Lang.En)), new(), 1));
+    }
 }

@@ -2,7 +2,10 @@ using System.Collections.Immutable;
 
 namespace Mingle.Engine;
 
-public enum DefuseStage { Ready, Defusing, Ended }
+public enum DefuseStage { Ready, Defusing, Ended, Teams }
+
+/// <summary>What a player has of a puzzle: the bomb's half, the instructions, or neither.</summary>
+public enum DefuseSide { None, Bomb, Manual }
 
 /// <summary>
 /// The puzzles on a bomb. What <see cref="DefusePuzzle.Shown"/> (the bomb's side) and <see cref="DefusePuzzle.Manual"/>
@@ -53,29 +56,36 @@ public sealed record WireRule(WireIf If, int Color, int Count, int Cut)
     };
 }
 
-/// <param name="Bombs">How many bombs a game has; the two swap phones after each.</param>
+/// <param name="Bombs">How many bombs a game has; two players swap phones after each.</param>
 /// <param name="Seconds">Time for the first bomb, which has <see cref="DefuseGame.FirstPuzzles"/> puzzles.</param>
 /// <param name="MoreSeconds">On top of that for every further puzzle on a bomb; a hard one adds <see cref="DefuseGame.HardSeconds"/> too.</param>
 /// <param name="Mistakes">The mistake that blows the bomb up.</param>
-public sealed record DefuseSettings(int Bombs = 3, int Seconds = 180, int MoreSeconds = 40, int Mistakes = 3);
+/// <param name="GroupSeconds">Three or more players: time for the first bomb, which has at least a puzzle for each on a team.</param>
+/// <param name="TeamMax">The most players on one bomb; more have to be two teams.</param>
+public sealed record DefuseSettings(int Bombs = 3, int Seconds = 180, int MoreSeconds = 40, int Mistakes = 3, int GroupSeconds = 180, int TeamMax = 6);
 
-/// <summary>One puzzle as one player sees it; the other side's half is empty.</summary>
+/// <summary>One puzzle as one player sees it; the halves the player does not have are empty.</summary>
 /// <param name="Done">How many presses of a longer answer are in.</param>
 /// <param name="Place">Maze: the cell we are in, for the bomb's side.</param>
 public sealed record DefusePuzzle(DefuseKind Kind, bool Solved, ImmutableArray<int> Shown, ImmutableArray<int> Manual,
-    ImmutableArray<WireRule> Rules, int Done, int Place);
+    ImmutableArray<WireRule> Rules, int Done, int Place, DefuseSide Side = DefuseSide.None);
 
-public sealed record DefusedBomb(bool Defused, int SecondsLeft, int Mistakes);
+/// <summary>How a bomb ended. With two teams: the bomb that decided it, defused by the winner or blown up on the other team.</summary>
+/// <param name="Winner">Two teams: who took the bomb; null when both blew up at once.</param>
+public sealed record DefusedBomb(bool Defused, int SecondsLeft, int Mistakes, int? Winner = null);
 
 /// <param name="Bomb">The bomb being defused, or the one about to start, from 1.</param>
-/// <param name="HolderId">Who has the bomb; the other one has the instructions.</param>
+/// <param name="HolderId">Two players: who has the bomb; the other one has the instructions. Null in a group.</param>
 /// <param name="SecondsLeft">On the bomb's clock when this view was made.</param>
 /// <param name="Speed">How fast that clock runs: 1, and faster after every mistake.</param>
+/// <param name="PlayerIds">Those still in the game.</param>
+/// <param name="Teams">One team, or two that race; a team's points are the bombs it took.</param>
+/// <param name="Solved">How many puzzles each team has solved.</param>
 public sealed record DefuseView(
     DefuseStage Stage,
     int Bomb,
     int Bombs,
-    string HolderId,
+    string? HolderId,
     int Mistakes,
     int MaxMistakes,
     double SecondsLeft,
@@ -83,19 +93,26 @@ public sealed record DefuseView(
     ImmutableArray<string> PlayerIds,
     ImmutableArray<string> ReadyIds,
     ImmutableArray<DefusePuzzle> Puzzles,
-    ImmutableArray<DefusedBomb> Played);
+    ImmutableArray<DefusedBomb> Played,
+    ImmutableArray<MapTeam> Teams,
+    int? MyTeam,
+    ImmutableArray<int> Solved,
+    ImmutableArray<int> WinnerTeams);
 
 public sealed class DefuseRuleException(string message) : Exception(message);
 
 /// <summary>
-/// «Կտրիր լարը» (Defuse), for two: one phone is a bomb with puzzles on it, the other has the instructions, and the two
-/// talk each other through it before the clock runs out. A mistake speeds the clock up, the last allowed one blows the
-/// bomb up. The puzzles and their instructions are made up every time. The two swap phones after every bomb, and win or
-/// lose together. Not thread-safe: a room calls it under its lock.
+/// «Կտրիր լարը» (Defuse). For two: one phone is a bomb with puzzles on it, the other has the instructions, and the two
+/// talk each other through it before the clock runs out; they swap phones after every bomb. In a group every phone has
+/// its own piece of the bomb and the instructions for someone else's, and nobody is told whose. A mistake speeds the
+/// clock up, the last allowed one blows the bomb up. The puzzles and their instructions are made up every time. One
+/// team wins or loses together; two teams race on the same kinds of puzzles, each with its own version, so there is
+/// nothing to overhear: who defuses first takes the bomb, and so does who is left when the other blows up.
+/// Not thread-safe: a room calls it under its lock.
 /// </summary>
 public sealed class DefuseGame : IPlaysCards
 {
-    public const int Players = 2;
+    public const int MinPlayers = 2, TwoTeamsFrom = 4;
     public const int FirstPuzzles = 3, MostPuzzles = 5;
     public const int WireColors = 5, LampColors = 4;
     /// <summary>A face is hair * 9 + eyes * 3 + mouth, three of each.</summary>
@@ -121,6 +138,24 @@ public sealed class DefuseGame : IPlaysCards
         public int Done { get; set; }
         public int Place { get; set; }
         public bool Solved { get; set; }
+        public string Holder { get; set; } = "";
+        public string Reader { get; set; } = "";
+    }
+
+    private sealed class Team(int index, List<string> ids)
+    {
+        public int Index { get; } = index;
+        public List<string> Ids { get; } = ids;
+        public List<Puzzle> Puzzles { get; set; } = [];
+        public int Mistakes { get; set; }
+        public double Left { get; set; }
+        public DateTimeOffset Since { get; set; }
+        /// <summary>When each player last slipped.</summary>
+        public Dictionary<string, DateTimeOffset> Slips { get; } = [];
+        public int Wins { get; set; }
+
+        public double Speed => 1 + Mistakes * FasterPerMistake;
+        public double LeftAt(DateTimeOffset now) => Math.Max(0, Left - (now - Since).TotalSeconds * Speed);
     }
 
     private readonly ImmutableArray<Player> players;
@@ -130,45 +165,109 @@ public sealed class DefuseGame : IPlaysCards
     private readonly HashSet<string> ready = [];
     private readonly List<DefusedBomb> played = [];
     private readonly int first;
-    private List<Puzzle> puzzles = [];
-    private int mistakes;
-    private double left;
-    private DateTimeOffset since, lastMistake;
+    private ImmutableArray<Team> teams;
 
-    public DefuseStage Stage { get; private set; } = DefuseStage.Ready;
+    public DefuseStage Stage { get; private set; }
     public int Bomb { get; private set; } = 1;
 
     public DefuseGame(IEnumerable<Player> players, DefuseSettings settings, int seed)
     {
         this.players = [.. players];
-        if (this.players.Length != Players) throw new DefuseRuleException("This game is for two players.");
+        if (this.players.Length < MinPlayers) throw new DefuseRuleException($"At least {MinPlayers} players are needed.");
+        if (this.players.Length > settings.TeamMax * 2) throw new DefuseRuleException($"At most {settings.TeamMax * 2} players.");
         if (settings.Bombs is < 1 or > 10) throw new DefuseRuleException("1 to 10 bombs.");
         this.settings = settings;
         random = new Random(seed);
-        first = random.Next(Players);
+        first = random.Next(this.players.Length);
+        Split(MinTeams(this.players.Length, settings));
+        Stage = this.players.Length < TwoTeamsFrom ? DefuseStage.Ready : DefuseStage.Teams;
     }
+
+    /// <summary>Too many for one bomb have to be two teams.</summary>
+    public static int MinTeams(int players, DefuseSettings settings) => players > settings.TeamMax && players >= TwoTeamsFrom ? 2 : 1;
 
     public IEnumerable<string> PlayedCardIds => [];
 
-    private string HolderId => players[(first + Bomb - 1) % Players].Id;
-    private double Speed => 1 + mistakes * FasterPerMistake;
+    private bool Pair => players.Length == 2;
+    private string HolderId => players[(first + Bomb - 1) % 2].Id;
+    private IEnumerable<string> Present => teams.SelectMany(t => t.Ids);
 
-    private double LeftAt(DateTimeOffset now) => Math.Max(0, left - (now - since).TotalSeconds * Speed);
+    /// <summary>Before the start: everyone on one bomb, or at random into two even teams.</summary>
+    public void Shuffle(int count)
+    {
+        if (Stage != DefuseStage.Teams) throw new DefuseRuleException("The teams are set.");
+        if (count < MinTeams(players.Length, settings) || count > 2) throw new DefuseRuleException("One team or two, and not too many on one bomb.");
+        Split(count);
+    }
 
-    /// <summary>I know which side I am on; once both are ready the clock starts.</summary>
+    private void Split(int count) => teams = [.. Engine.Teams.Split(players.Select(p => p.Id), count, random).Select((ids, i) => new Team(i, ids))];
+
+    public void Begin()
+    {
+        if (Stage != DefuseStage.Teams) throw new DefuseRuleException("The game has started.");
+        Stage = DefuseStage.Ready;
+    }
+
+    /// <summary>I know what to do; once everyone is ready the clock starts. Someone who had left is back in with this.</summary>
     public void Ready(string playerId, DateTimeOffset now)
     {
         RequirePlayer(playerId);
         if (Stage != DefuseStage.Ready) return;
+        if (!Present.Contains(playerId)) teams.MinBy(t => t.Ids.Count)!.Ids.Add(playerId);
         ready.Add(playerId);
-        if (ready.Count < Players) return;
+        StartWhenReady(now);
+    }
+
+    private void StartWhenReady(DateTimeOffset now)
+    {
+        if (!Present.All(ready.Contains)) return;
         ready.Clear();
-        var count = Math.Min(MostPuzzles, FirstPuzzles + Bomb - 1);
-        puzzles = [.. NextKinds(count).Select(Make)];
-        mistakes = 0;
-        left = settings.Seconds + (count - FirstPuzzles) * settings.MoreSeconds + puzzles.Count(p => IsHard(p.Kind)) * HardSeconds;
-        (since, lastMistake) = (now, default);
+        // At least a puzzle each in a group, the same number for both teams.
+        var more = Math.Min(MostPuzzles - FirstPuzzles, Bomb - 1);
+        var kinds = NextKinds(Math.Max(FirstPuzzles, Pair ? 0 : teams.Max(t => t.Ids.Count)) + more).ToList();
+        foreach (var team in teams)
+        {
+            team.Puzzles = [.. kinds.Select(Make)];
+            Deal(team);
+            team.Mistakes = 0;
+            team.Slips.Clear();
+            team.Left = (Pair ? settings.Seconds : settings.GroupSeconds) + more * settings.MoreSeconds + kinds.Count(IsHard) * HardSeconds;
+            team.Since = now;
+        }
         Stage = DefuseStage.Defusing;
+    }
+
+    /// <summary>Who has which half: in a group the pieces go round the team, each with its instructions on another phone.</summary>
+    private void Deal(Team team)
+    {
+        var order = team.Ids.OrderBy(_ => random.Next()).ToList();
+        var shift = 0;
+        for (var i = 0; i < team.Puzzles.Count; i++)
+        {
+            if (i % order.Count == 0) shift = random.Next(1, order.Count);
+            var p = team.Puzzles[i];
+            (p.Holder, p.Reader) = Pair ? (HolderId, players.First(x => x.Id != HolderId).Id) : (order[i % order.Count], order[(i + shift) % order.Count]);
+        }
+    }
+
+    /// <summary>
+    /// A player left for good: in a group the pieces on that phone go to teammates, who need to be two at least; else
+    /// the game is over. Two players stay as they are: the other one waits, or ends the game.
+    /// </summary>
+    public void Leave(string playerId, DateTimeOffset now)
+    {
+        if (Pair || Stage == DefuseStage.Ended || teams.FirstOrDefault(t => t.Ids.Contains(playerId)) is not { } team) return;
+        team.Ids.Remove(playerId);
+        ready.Remove(playerId);
+        if (team.Ids.Count < MinPlayers) { End(); return; }
+        string Other(string not, Func<Puzzle, string> job) =>
+            team.Ids.Where(id => id != not).MinBy(id => team.Puzzles.Count(p => !p.Solved && job(p) == id))!;
+        foreach (var p in team.Puzzles)
+        {
+            if (p.Holder == playerId) p.Holder = Other(p.Reader, x => x.Holder);
+            else if (p.Reader == playerId) p.Reader = Other(p.Holder, x => x.Reader);
+        }
+        if (Stage == DefuseStage.Ready) StartWhenReady(now);
     }
 
     /// <summary>One press on a puzzle; see <see cref="DefuseKind"/> for what <paramref name="value"/> is.</summary>
@@ -176,11 +275,12 @@ public sealed class DefuseGame : IPlaysCards
     {
         RequirePlayer(playerId);
         // A tap that crossed the end of the bomb, or a second tap on the way: nothing to do.
-        if (Stage != DefuseStage.Defusing || puzzle < 0 || puzzle >= puzzles.Count || puzzles[puzzle].Solved) return;
-        if (LeftAt(now) <= 0) { Finish(false, now); return; }
-        if (now - lastMistake < Grace) return;
-        var p = puzzles[puzzle];
-        if (playerId != HolderId) throw new DefuseRuleException("The bomb is on the other phone.");
+        if (Stage != DefuseStage.Defusing || teams.FirstOrDefault(t => t.Ids.Contains(playerId)) is not { } team) return;
+        if (puzzle < 0 || puzzle >= team.Puzzles.Count || team.Puzzles[puzzle].Solved) return;
+        if (team.LeftAt(now) <= 0) { Finish(team, false, now); return; }
+        if (team.Slips.TryGetValue(playerId, out var slip) && now - slip < Grace) return;
+        var p = team.Puzzles[puzzle];
+        if (playerId != p.Holder) throw new DefuseRuleException("This piece is on another phone.");
 
         bool right;
         switch (p.Kind)
@@ -193,7 +293,7 @@ public sealed class DefuseGame : IPlaysCards
                 break;
             case DefuseKind.Button:
                 // The phone says what its clock showed; ours only checks that it is about right.
-                right = p.Solved = value % 10 == p.Answer[0] && Math.Abs(value - LeftAt(now)) < 4;
+                right = p.Solved = value % 10 == p.Answer[0] && Math.Abs(value - team.LeftAt(now)) < 4;
                 break;
             case DefuseKind.Scales:
                 int Weight(IEnumerable<int> fruits) => fruits.Sum(f => p.Manual[f]);
@@ -208,26 +308,29 @@ public sealed class DefuseGame : IPlaysCards
 
         if (!right)
         {
-            left = LeftAt(now);
-            (since, lastMistake) = (now, now);
-            mistakes++;
+            team.Left = team.LeftAt(now);
+            team.Since = team.Slips[playerId] = now;
+            team.Mistakes++;
         }
-        if (mistakes >= settings.Mistakes) Finish(false, now);
-        else if (puzzles.All(x => x.Solved)) Finish(true, now);
+        if (team.Mistakes >= settings.Mistakes) Finish(team, false, now);
+        else if (team.Puzzles.All(x => x.Solved)) Finish(team, true, now);
     }
 
     /// <summary>A phone's clock is at zero. Too early by ours does nothing.</summary>
     public void TimeUp(DateTimeOffset now)
     {
-        if (Stage == DefuseStage.Defusing && LeftAt(now) <= 0) Finish(false, now);
+        if (Stage == DefuseStage.Defusing && teams.FirstOrDefault(t => t.LeftAt(now) <= 0) is { } team) Finish(team, false, now);
     }
 
     public void End() => Stage = DefuseStage.Ended;
 
-    private void Finish(bool defused, DateTimeOffset now)
+    /// <summary>The bomb is over for both teams as soon as it is for one.</summary>
+    private void Finish(Team team, bool defused, DateTimeOffset now)
     {
-        played.Add(new(defused, (int)Math.Ceiling(LeftAt(now)), mistakes));
-        puzzles = [];
+        var winner = defused ? team : teams.FirstOrDefault(t => t != team && t.LeftAt(now) > 0);
+        if (winner is not null) winner.Wins++;
+        played.Add(new(defused, (int)Math.Ceiling(team.LeftAt(now)), team.Mistakes, teams.Length > 1 ? winner?.Index : null));
+        foreach (var t in teams) t.Puzzles = [];
         if (Bomb >= settings.Bombs) { Stage = DefuseStage.Ended; return; }
         Bomb++;
         Stage = DefuseStage.Ready;
@@ -497,21 +600,31 @@ public sealed class DefuseGame : IPlaysCards
 
     public DefuseView ForPlayer(string playerId, DateTimeOffset now)
     {
-        var holder = playerId == HolderId;
+        var team = teams.FirstOrDefault(t => t.Ids.Contains(playerId));
+        var best = teams.Max(t => t.Wins);
+        DefusePuzzle For(Puzzle p)
+        {
+            var side = playerId == p.Holder ? DefuseSide.Bomb : playerId == p.Reader ? DefuseSide.Manual : DefuseSide.None;
+            var (bomb, manual) = (side == DefuseSide.Bomb, side == DefuseSide.Manual);
+            return new(p.Kind, p.Solved, bomb ? Visible(p) : [], manual ? p.Manual : [], manual ? p.Rules : [], p.Done, bomb ? p.Place : 0, side);
+        }
         return new(
             Stage,
             Bomb,
             settings.Bombs,
-            HolderId,
-            mistakes,
+            Pair ? HolderId : null,
+            team?.Mistakes ?? 0,
             settings.Mistakes,
-            Stage == DefuseStage.Defusing ? LeftAt(now) : 0,
-            Speed,
-            [.. players.Select(p => p.Id)],
+            Stage == DefuseStage.Defusing && team is not null ? team.LeftAt(now) : 0,
+            team?.Speed ?? 1,
+            [.. Present],
             [.. ready],
-            [.. puzzles.Select(p => new DefusePuzzle(p.Kind, p.Solved, holder ? Visible(p) : [], holder ? [] : p.Manual, holder ? [] : p.Rules,
-                p.Done, holder ? p.Place : 0))],
-            [.. played]);
+            [.. (team?.Puzzles ?? []).Select(For)],
+            [.. played],
+            [.. teams.Select(t => new MapTeam(t.Index, [.. t.Ids], t.Wins))],
+            team?.Index,
+            [.. teams.Select(t => t.Puzzles.Count(p => p.Solved))],
+            [.. teams.Where(t => t.Wins == best && best > 0).Select(t => t.Index)]);
     }
 
     /// <summary>Only the round under way in Memory: the earlier ones are for remembering.</summary>

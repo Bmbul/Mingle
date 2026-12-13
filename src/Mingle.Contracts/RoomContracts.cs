@@ -317,6 +317,10 @@ public interface IGameHub
     Task NextPieces();
 
     // «Կտրիր լարը» (Defuse).
+    /// <summary>Host, in a group before the start: everyone on one bomb (1), or split again into two teams (2).</summary>
+    Task ShuffleDefuse(int teams);
+    /// <summary>Host: the teams are set, go on.</summary>
+    Task BeginDefuse();
     /// <summary>I know whether I have the bomb or the instructions.</summary>
     Task ReadyDefuse();
     /// <summary>One press on a puzzle; <see cref="DefuseKind"/> says what the value is.</summary>

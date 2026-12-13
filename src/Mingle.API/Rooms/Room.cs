@@ -247,6 +247,11 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 mafia.Leave(playerId, clock.GetUtcNow());
                 if (mafia.Stage == MafiaStage.Ended) Stage = RoomStage.Ended;
             }
+            if (Stage == RoomStage.Playing && defuse is not null)
+            {
+                defuse.Leave(playerId, clock.GetUtcNow());
+                if (defuse.Stage == DefuseStage.Ended) Stage = RoomStage.Ended;
+            }
             if (hostId == playerId)
                 // With only bots left the seat keeps the room, so it still has a host when they come back.
                 hostId = (members.FirstOrDefault(m => m.Connections.Count > 0 && m.Id != playerId) ?? members.FirstOrDefault(m => !m.Bot && m.Id != playerId)
@@ -851,8 +856,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         ActOn<PieceGame, PieceRuleException>(playerId, () => pieces, move, g => g.Stage == PieceStage.Ended, hostOnly);
 
     /// <summary>One move in «Կտրիր լարը»; the end of the last bomb ends the room's game.</summary>
-    public void ActOnDefuse(string playerId, Action<DefuseGame> move) =>
-        ActOn<DefuseGame, DefuseRuleException>(playerId, () => defuse, move, g => g.Stage == DefuseStage.Ended, false);
+    public void ActOnDefuse(string playerId, Action<DefuseGame> move, bool hostOnly = false) =>
+        ActOn<DefuseGame, DefuseRuleException>(playerId, () => defuse, move, g => g.Stage == DefuseStage.Ended, hostOnly);
 
     /// <summary>One move in «Լրտես»; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnSpy(string playerId, Action<SpyGame> move, bool hostOnly = false) =>

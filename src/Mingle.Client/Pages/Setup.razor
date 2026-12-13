@@ -869,7 +869,7 @@
             else if (sabotageGame) parts.Add(T["Sabotage_Line"]);
             else if (tunnelsGame) parts.Add(T["Tunnels_Line"]);
             else if (piecesGame) parts.Add(T["Pieces_Line"]);
-            else if (defuseGame) parts.Add(T["Defuse_Line", cfg.Defuse.Mistakes]);
+            else if (defuseGame) parts.Add(T[Couple ? "Defuse_Line" : "Defuse_GroupLine", cfg.Defuse.Mistakes]);
             else if (spyGame) parts.Add(T["Spy_Line", cfg.Spy.Rounds, cfg.Spy.BigGroup, cfg.Spy.BigRounds]);
             else if (mafiaGame) parts.Add(T[Online ? "Mafia_OnlineLine" : "Mafia_Line"]);
             else if (aliasGame) parts.Add(T[cfg.Alias.SkipCost > 0 ? "Alias_Line" : "Alias_LineFree", cfg.Alias.Seconds]);

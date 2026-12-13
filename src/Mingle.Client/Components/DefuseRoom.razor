@@ -4,22 +4,30 @@
 @inject RoomClient Rooms
 @inject IJSRuntime JS
 
-@* «Կտրիր լարը» in an online room for two: this phone is either the bomb or its instructions. *@
+@* «Կտրիր լարը» in an online room. For two, this phone is either the bomb or its instructions; in a group it has a piece
+   of the bomb and the instructions for someone else's. *@
 @{
     var view = Game;
-    var holder = view.HolderId == Room.YouId;
+    var group = view.HolderId is null;
+    var race = view.Teams.Length > 1;
 }
 
-@if (view.Stage == DefuseStage.Ended)
+@if (view.Stage == DefuseStage.Teams)
+{
+    <TeamPicker Room="Room" Teams="view.Teams" Least="DefuseGame.MinTeams(view.PlayerIds.Length, Room.Settings.Defuse ?? new())" Most="2" OnShuffle="Rooms.ShuffleDefuse" OnBegin="Rooms.BeginDefuse" />
+}
+else if (view.Stage == DefuseStage.Ended)
 {
     <main class="main">
-        <EndHero Game="defuse" Title="@(T["Defuse_Final", view.Played.Count(b => b.Defused), view.Bombs])" />
+        <EndHero Game="defuse" Title="@(!race ? T["Defuse_Final", view.Played.Count(b => b.Defused), view.Bombs]
+            : view.WinnerTeams.Length == 1 ? T["Map_Wins", T[$"Map_Team{view.WinnerTeams[0]}"]] : T["Map_Draw"])" />
+        @if (race) { @Score }
         @for (var i = 0; i < view.Played.Length; i++)
         {
             var bomb = view.Played[i];
             <div class="card defuse-played">
                 <span class="h2">@(bomb.Defused ? "✅" : "💥") @T["Defuse_BombNo", i + 1]</span>
-                <span class="muted">@(bomb.Defused ? T["Defuse_TimeLeft", Clock(bomb.SecondsLeft)] : T["Defuse_Boom"])</span>
+                <span class="muted">@(race ? bomb.Winner is { } won ? T[$"Map_Short{won}"] : T["Map_Draw"] : bomb.Defused ? T["Defuse_TimeLeft", Clock(bomb.SecondsLeft)] : T["Defuse_Boom"])</span>
             </div>
         }
     </main>
@@ -50,23 +58,39 @@ else
         <main class="main defuse-ready">
             @if (view.Played.LastOrDefault() is { } last)
             {
-                <p class="defuse-last @(last.Defused ? "good" : "bad")" role="status">
-                    @(last.Defused ? "✅ " + T["Defuse_Safe"] : "💥 " + T["Defuse_Boom"])
+                <p class="defuse-last @((race ? last.Winner == view.MyTeam : last.Defused) ? "good" : "bad")" role="status">
+                    @(!last.Defused ? "💥 " : race && last.Winner != view.MyTeam ? "⏱️ " : "✅ ")@T[!race ? last.Defused ? "Defuse_Safe" : "Defuse_Boom"
+                        : last.Winner is null ? "Defuse_BothBoom" : $"Defuse_{(last.Winner == view.MyTeam ? "Won" : "Lost")}_{(last.Defused ? "Safe" : "Boom")}"]
                     @if (last.Defused)
                     {
                         <span>@T["Defuse_TimeLeft", Clock(last.SecondsLeft)]</span>
                     }
                 </p>
             }
-            <span class="defuse-role" aria-hidden="true">@(holder ? "💣" : "📖")</span>
-            <h1 class="h1 center">@T[holder ? "Defuse_HasBomb" : "Defuse_HasManual"]</h1>
-            <p class="center">@T[holder ? "Defuse_HasBombText" : "Defuse_HasManualText"]</p>
+            @if (race) { @Score }
+            @if (group)
+            {
+                <span class="defuse-role" aria-hidden="true">🧩</span>
+                <h1 class="h1 center">@T["Defuse_GroupTitle"]</h1>
+                <p class="center">@T["Defuse_GroupText"]</p>
+                @if (race)
+                {
+                    <p class="center">@T["Defuse_RaceText"]</p>
+                }
+            }
+            else
+            {
+                var holder = view.HolderId == Room.YouId;
+                <span class="defuse-role" aria-hidden="true">@(holder ? "💣" : "📖")</span>
+                <h1 class="h1 center">@T[holder ? "Defuse_HasBomb" : "Defuse_HasManual"]</h1>
+                <p class="center">@T[holder ? "Defuse_HasBombText" : "Defuse_HasManualText"]</p>
+            }
             <p class="muted center">@T["Defuse_Hide"]</p>
         </main>
         <footer class="foot">
             @if (waiting)
             {
-                <p class="muted center" role="status">@T["Defuse_WaitReady", NameOf(view.PlayerIds.First(id => id != Room.YouId))]</p>
+                <p class="muted center" role="status">@T["Defuse_WaitReady", string.Join(", ", view.PlayerIds.Except(view.ReadyIds).Select(NameOf))]</p>
             }
             else
             {
@@ -77,6 +101,7 @@ else
     else if (view.Puzzles.Length > 0)
     {
         var p = view.Puzzles[at];
+        var holder = p.Side == DefuseSide.Bomb;
         <main class="main defuse @(wrong ? "wrong" : "")">
             <div class="defuse-clock @(SecondsLeft <= 30 ? "low" : "")">
                 <span aria-live="off">@Clock(SecondsLeft)</span>
@@ -87,24 +112,48 @@ else
                     }
                 </span>
             </div>
+            @if (group)
+            {
+                <div class="defuse-race">
+                    @foreach (var team in view.Teams)
+                    {
+                        <span style="--c:@(race ? TeamColors.Of(team.Index) : "#3DDC97")">@(race ? T[$"Map_Short{team.Index}"] : T["Defuse_Solved"])@Progress(view.Solved[team.Index], view.Puzzles.Length)</span>
+                    }
+                </div>
+            }
             <div class="defuse-tabs" role="tablist">
                 @for (var i = 0; i < view.Puzzles.Length; i++)
                 {
+                    if (view.Puzzles[i].Side == DefuseSide.None) continue;
                     var tab = i;
                     var solved = view.Puzzles[i].Solved;
-                    <button type="button" role="tab" class="defuse-tab @(at == tab ? "on" : "") @(solved ? "done" : "")" aria-selected="@(at == tab ? "true" : "false")"
+                    <button type="button" role="tab" class="defuse-tab @(at == tab ? "on" : "") @(solved ? "done" : group && view.Puzzles[i].Side == DefuseSide.Manual ? "paper" : "")" aria-selected="@(at == tab ? "true" : "false")"
                             aria-label="@T[$"Defuse_{view.Puzzles[i].Kind}"]" disabled="@solved" @onclick="() => Open(tab)">@(solved ? "✓" : Sign(view.Puzzles[i].Kind))</button>
                 }
             </div>
+            @if (!Mine(p))
+            {
+                <section class="defuse-case" role="status">
+                    <h1 class="h2">@T["Defuse_MineDone"]</h1>
+                    <p>@T["Defuse_HelpOthers"]</p>
+                </section>
+            }
+            else
+            {
             <section class="defuse-case @(holder ? "" : "paper")">
                 <h1 class="h2">@T[$"Defuse_{p.Kind}"]</h1>
                 <p class="defuse-hint">@T[$"Defuse_{p.Kind}_{(holder ? "Bomb" : "Manual")}"]</p>
                 @if (holder) { @BombSide(p) }
                 else { @ManualSide(p) }
             </section>
-            @if (!holder)
+            @if (group)
+            {
+                <p class="muted center">@T[holder ? "Defuse_WhoReads" : "Defuse_WhoHolds"]</p>
+            }
+            else if (!holder)
             {
                 <p class="muted center">@T["Defuse_OtherTaps"]</p>
+            }
             }
             <p class="defuse-wrong" role="status">@(wrong ? T["Defuse_Wrong"] : "")</p>
         </main>
@@ -138,6 +187,9 @@ else
 
     private int SecondsLeft => (int)Math.Ceiling(Math.Max(0, Game.SecondsLeft - (DateTime.UtcNow - since).TotalSeconds * Game.Speed));
 
+    /// <summary>On this phone and still to do.</summary>
+    private static bool Mine(DefusePuzzle p) => p.Side != DefuseSide.None && !p.Solved;
+
     private static string Clock(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
 
     private static string Sign(DefuseKind kind) => kind switch
@@ -161,12 +213,12 @@ else
             (at, wrong) = (0, false);
             Clear();
         }
-        // This one is done: both phones move on to the same next one.
-        if (now.Puzzles.Length > 0 && now.Puzzles[at].Solved) Open(Math.Max(0, now.Puzzles.ToList().FindIndex(p => !p.Solved)));
+        // This one is done: on to the next one this phone has, the same on both phones of a pair.
+        if (now.Puzzles.Length > 0 && !Mine(now.Puzzles[at])) Open(Math.Max(0, now.Puzzles.ToList().FindIndex(Mine)));
         await KeepAwake(now.Stage != DefuseStage.Ended);
         if (before is null) return;
         var slipped = now.Stage == DefuseStage.Defusing && now.Mistakes > before.Mistakes && before.Stage == now.Stage;
-        if (slipped) (wrong, wrongUntil, typed) = (true, DateTime.UtcNow.AddSeconds(2), "");
+        if (slipped) (wrong, wrongUntil) = (true, DateTime.UtcNow.AddSeconds(2));
         if (slipped || now.Played.Length > before.Played.Length && !now.Played[^1].Defused) await JS.InvokeVoidAsync("mingle.buzz");
     }
 
@@ -210,7 +262,7 @@ else
         if (sending) return;
         sending = true;
         try { await Rooms.PressDefuse(at, value); }
-        finally { sending = false; }
+        finally { (sending, typed) = (false, ""); }
     }
 
     private async Task LetGo()
@@ -245,6 +297,17 @@ else
     private string[] WordList => T["Defuse_WordList"].Split('|');
 
     private RenderFragment Lamp(int color) => @<span class="defuse-lamp c@(color)" role="img" aria-label="@Color(color)">@ColorSigns[color]</span>;
+
+    /// <summary>Two teams: the bombs each has taken.</summary>
+    private RenderFragment Score => __builder =>
+    {
+        <div class="defuse-score">
+            @foreach (var team in Game.Teams)
+            {
+                <span style="--c:@TeamColors.Of(team.Index)">@T[$"Map_Short{team.Index}"]<b>@team.Points</b></span>
+            }
+        </div>
+    };
 
     private RenderFragment Progress(int done, int of) => __builder =>
     {

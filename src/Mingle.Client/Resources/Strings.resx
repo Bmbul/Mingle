@@ -1480,7 +1480,23 @@
   <data name="Mafia_VoteDone" xml:space="preserve"><value>End the vote</value></data>
   <data name="Mafia_WhoIsWho" xml:space="preserve"><value>Who is who</value></data>
   <data name="Defuse_Game" xml:space="preserve"><value>Cut the wire</value></data>
-  <data name="Tile_defuse" xml:space="preserve"><value>One sees the bomb, the other the instructions</value></data>
+  <data name="Tile_defuse_couple" xml:space="preserve"><value>One sees the bomb, the other the instructions</value></data>
+  <data name="Tile_defuse" xml:space="preserve"><value>Everyone has a piece of the bomb: talk and defuse it together</value></data>
+  <data name="Defuse_GroupLine" xml:space="preserve"><value>For 3 or more, in the same room or on a call: everyone has a piece of the bomb and the instructions for someone else's. Ask out loud who has what and defuse the bomb together. Every mistake speeds up the clock, and {0} mistakes blow the bomb up. From 4 players you can split into two teams and race</value></data>
+  <data name="Defuse_GroupTitle" xml:space="preserve"><value>Everyone has a piece</value></data>
+  <data name="Defuse_GroupText" xml:space="preserve"><value>You have a piece of the bomb, and the instructions for someone else's. Ask each other who has what</value></data>
+  <data name="Defuse_RaceText" xml:space="preserve"><value>The first team to defuse its bomb wins the round</value></data>
+  <data name="Defuse_WhoReads" xml:space="preserve"><value>Ask: who has the instructions for this?</value></data>
+  <data name="Defuse_WhoHolds" xml:space="preserve"><value>Ask: who has this on their bomb?</value></data>
+  <data name="Defuse_Solved" xml:space="preserve"><value>Defused</value></data>
+  <data name="Defuse_MineDone" xml:space="preserve"><value>Your part is done</value></data>
+  <data name="Defuse_HelpOthers" xml:space="preserve"><value>Help the others finish</value></data>
+  <data name="Defuse_Won_Safe" xml:space="preserve"><value>You defused it first!</value></data>
+  <data name="Defuse_Won_Boom" xml:space="preserve"><value>The other team's bomb exploded. You win the round</value></data>
+  <data name="Defuse_Lost_Safe" xml:space="preserve"><value>The other team was faster</value></data>
+  <data name="Defuse_Lost_Boom" xml:space="preserve"><value>Your bomb exploded</value></data>
+  <data name="Defuse_BothBoom" xml:space="preserve"><value>Both bombs exploded</value></data>
+  <data name="Lobby_AtMost" xml:space="preserve"><value>This game is for up to {0} players.</value></data>
   <data name="Defuse_Line" xml:space="preserve"><value>For two, in the same room or on a call: one phone is the bomb, the other has the instructions. Talk to each other and defuse it in time. Every mistake speeds up the clock, and {0} mistakes blow the bomb up. You swap roles for the next bomb</value></data>
   <data name="Defuse_Bombs" xml:space="preserve"><value>How many bombs?</value></data>
   <data name="Defuse_BombOf" xml:space="preserve"><value>Bomb {0}/{1}</value></data>

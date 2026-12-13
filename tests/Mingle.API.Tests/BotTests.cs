@@ -61,7 +61,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
             if (v.Tunnels is { } t) room.ActOnTunnels(me, g => { if (t.Stage == TunnelStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Spy is { } y) room.ActOnSpy(me, g => { if (y.Stage == SpyStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Mafia is not null) room.ActOnMafia(me, g => g.TimeUp(room.Now));
-            if (v.Defuse is not null) room.ActOnDefuse(me, g => g.TimeUp(room.Now));
+            if (v.Defuse is not null) room.ActOnDefuse(me, g => { if (g.Stage == DefuseStage.Teams) g.Begin(); else g.TimeUp(room.Now); });
         }
         catch (RoomException) { }
     }
@@ -88,6 +88,8 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     [InlineData("spy", 8)]
     [InlineData("mafia", 10)]
     [InlineData("defuse", 2)]
+    [InlineData("defuse", 5)]
+    [InlineData("defuse", 9)]
     [InlineData("auction", 4)]
     [InlineData("match", 4)]
     public void One_person_and_bots_play_every_game_to_the_end(string game, int players)

@@ -32,8 +32,9 @@ public static class Winners
             { Map: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Sabotage: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Pieces: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
-            // The two win together: every bomb defused.
-            { Defuse: { } g } => g.Played.All(b => b.Defused),
+            { Defuse: { Teams.Length: > 1 } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
+            // One team wins together: every bomb defused, and none left over because someone went home.
+            { Defuse: { } g } => g.Played.Length == g.Bombs && g.Played.All(b => b.Defused),
             { Tunnels: { TraitorsWon: { } won } g } => won == g.Traitors.Contains(me),
             { Spy: { Outcome: { } outcome } g } => (outcome != SpyOutcome.Found) == g.Spies.Contains(me),
             { Mafia: { TownWon: { } won } g } => g.Seats.FirstOrDefault(s => s.Id == me)?.Role is { } role && won == (role is MafiaRole.Citizen or MafiaRole.Sheriff),

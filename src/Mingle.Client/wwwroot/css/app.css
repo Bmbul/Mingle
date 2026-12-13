@@ -1704,6 +1704,14 @@ button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-ali
 .defuse-tab { flex: 1 1 0; min-width: 0; min-height: 48px; border-radius: 14px; background: var(--surface); border: 2px solid var(--border-strong); color: var(--text); font-size: 22px; cursor: pointer; }
 .defuse-tab.on { border-color: var(--accent); background: var(--accent-tint); }
 .defuse-tab.done { background: #3DDC97; border-color: #3DDC97; color: #0E2A1D; font-weight: 800; opacity: 1; }
+.defuse-tab.paper { background: #FFF3D1; border-color: #FFF3D1; }
+.defuse-tab.paper.on { border-color: var(--accent); }
+.defuse-race, .defuse-score { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 14px; font-weight: 700; }
+.defuse-race span, .defuse-score span { display: flex; align-items: center; gap: 8px; color: var(--c); }
+.defuse-race .defuse-progress i.on { background: var(--c); }
+.defuse-race .defuse-progress { flex-wrap: wrap; gap: 5px; }
+.defuse-score { font-size: 18px; }
+.defuse-score b { font-size: 28px; }
 .defuse-case { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #24242C; border: 2px solid #3D3D4A; }
 .defuse-case.paper { background: #FFF3D1; border-color: #FFF3D1; color: #2A2113; }
 .defuse-case h1, .defuse-case p { margin: 0; }

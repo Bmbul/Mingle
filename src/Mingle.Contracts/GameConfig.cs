@@ -195,6 +195,8 @@ public sealed record GameConfig
             .. Range("Defuse: seconds for the first bomb", Defuse.Seconds, 30, 900),
             .. Range("Defuse: seconds for every further puzzle", Defuse.MoreSeconds, 0, 300),
             .. Range("Defuse: the mistake that blows it up", Defuse.Mistakes, 1, 5),
+            .. Range("Defuse: seconds for a group's first bomb", Defuse.GroupSeconds, 30, 900),
+            .. Range("Defuse: most players on one bomb", Defuse.TeamMax, 3, 8),
             .. Range("Spy: rounds", Spy.Rounds, 1, 10),
             .. Range("Spy: players for two spies", Spy.BigGroup, 5, 20),
             .. Range("Spy: rounds with two spies", Spy.BigRounds, 1, 10),

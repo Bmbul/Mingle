@@ -131,8 +131,8 @@ public static class BotMoves
             { Mafia: { } v } => MafiaMove(room, v, me, random, Slowly, Pick),
 
             { Defuse: { Stage: DefuseStage.Ready } v } when !v.ReadyIds.Contains(me) => () => room.ActOnDefuse(me, g => g.Ready(me, room.Now)),
-            { Defuse: { Stage: DefuseStage.Defusing } v } when v.HolderId == me && Slowly() =>
-                () => room.ActOnDefuse(me, g => g.Press(me, Pick(Enumerable.Range(0, v.Puzzles.Length).Where(i => !v.Puzzles[i].Solved)), random.Next(4), room.Now)),
+            { Defuse: { Stage: DefuseStage.Defusing } v } when v.Puzzles.Any(p => p is { Side: DefuseSide.Bomb, Solved: false }) && Slowly() =>
+                () => room.ActOnDefuse(me, g => g.Press(me, Pick(Enumerable.Range(0, v.Puzzles.Length).Where(i => v.Puzzles[i] is { Side: DefuseSide.Bomb, Solved: false })), random.Next(4), room.Now)),
 
             _ => null,
         };
