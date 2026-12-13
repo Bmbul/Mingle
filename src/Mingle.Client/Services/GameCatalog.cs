@@ -41,7 +41,7 @@ public static class GameCatalog
         new("whosefact", "Facts_WhoseFact", "people", Violet, "3+", Phone: true, Online: true),
         new("trueorfalse", "Facts_TrueOrFalse", "check", Sky, "2+", Phone: true, Online: true),
         new("stories", "Setup_Stories", "book", Violet, "2+", Phone: true, Online: false),
-        new("match", "Match_Game", "layers", Sky, "2+", Phone: false, Online: true),
+        new("match", "Match_Game", "layers", Sky, "3+", Phone: false, Online: true),
         new("mirror", "Mirror_Game", "scale", Violet, "2+", Phone: false, Online: true),
         new("auction", "Auction_Game", "coin", Coral, "2+", Phone: false, Online: true),
         new("higher", "Higher_Game", "updown", Yellow, "2+", Phone: false, Online: true),
