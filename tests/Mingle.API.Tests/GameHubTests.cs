@@ -281,7 +281,9 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
 
         var now = await arman.WaitFor(v => v.Closest!.Round == 2);
         Assert.Equal(ClosestStage.Guessing, now.Closest!.Stage);
-        Assert.Equal(2, ani.Latest!.Closest!.Round);
+        // Asked of the room itself: a phone may get its last view a moment after its own call has returned.
+        var room = app.Services.GetRequiredService<Mingle.API.Rooms.RoomRegistry>().Find(created.RoomCode)!;
+        Assert.Equal(2, room.ViewFor(created.PlayerId).Closest!.Round);
     }
 
     [Fact]
