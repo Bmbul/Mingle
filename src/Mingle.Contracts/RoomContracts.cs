@@ -56,7 +56,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -80,6 +80,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Spy is not null ? "spy"
         : Mafia is not null ? "mafia"
         : Defuse is not null ? "defuse"
+        : Have is not null ? "have"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -129,7 +130,8 @@ public sealed record RoomView(
     SpyView? Spy = null,
     MafiaView? Mafia = null,
     XpGain? Xp = null,
-    DefuseView? Defuse = null)
+    DefuseView? Defuse = null,
+    HaveView? Have = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -327,6 +329,20 @@ public interface IGameHub
     Task PressDefuse(int puzzle, int value);
     /// <summary>My clock says time is up; the server checks its own.</summary>
     Task TimeUpDefuse();
+
+    // «Ի՞նչ ունեմ» (What do I have?).
+    /// <summary>My secret thing: a place on the board, one of my offer.</summary>
+    Task ChooseHave(int word);
+    /// <summary>My turn: whom I am asking, out loud.</summary>
+    Task AskHave(string targetId);
+    /// <summary>I was asked.</summary>
+    Task AnswerHave(HaveAnswer answer);
+    /// <summary>My turn: what I think they have.</summary>
+    Task GuessHave(string targetId, int word);
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpHave();
+    /// <summary>Host: the next board, or the end.</summary>
+    Task NextHave();
 
     // «Լրտես» (Spy).
     /// <summary>I have read my card.</summary>

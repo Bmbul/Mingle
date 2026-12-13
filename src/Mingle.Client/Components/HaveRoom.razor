@@ -1,0 +1,267 @@
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Ի՞նչ ունեմ» in an online room. The questions are asked out loud; the phone keeps the board, whose turn it is and the
+   answers. What I cross out stays on this phone, for each player apart: a "no" from Ani says nothing about Gevorg. *@
+@{
+    var view = Game;
+    var me = Room.YouId;
+    var pair = view.Scores.Length == 2;
+}
+
+@if (view.Stage == HaveStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="have" Title="@(Best(view) is { Count: > 0 and <= 3 } best ? string.Join(" + ", best) : T["Map_Draw"])" />
+        @Standings
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Have_BoardOf", view.Board, view.Boards]</span>
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    @if (view.Stage == HaveStage.Choosing)
+    {
+        <main class="main">
+            <p class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</p>
+            <h1 class="h1 center">@T["Have_Choose"]</h1>
+            <p class="muted center">@T["Have_ChooseHint"]</p>
+            <div class="stack-tight">
+                @foreach (var word in view.Offer)
+                {
+                    var on = view.MyWord == word;
+                    <button class="btn2 have-offer @(on ? "on" : "")" aria-pressed="@(on ? "true" : "false")" @onclick="() => Rooms.ChooseHave(word)">@view.Words[word]</button>
+                }
+            </div>
+        </main>
+        @if (view.MyWord is not null)
+        {
+            <footer class="foot center"><WaitingFor Names="Room.Players.Where(p => view.Scores.Any(s => s.PlayerId == p.Id) && !view.ChosenIds.Contains(p.Id)).Select(p => p.Name)" /></footer>
+        }
+    }
+    else if (view.Stage == HaveStage.Result)
+    {
+        <main class="main">
+            @News
+            <section class="stack-tight">
+                @foreach (var thing in view.Things)
+                {
+                    <div class="score-line have-thing">
+                        <span class="grow">@NameOf(thing.PlayerId)<br /><b>@view.Words[thing.Word]</b></span>
+                        <span class="muted small">@(thing.FinderId is { } finder ? T["Have_FoundBy", NameOf(finder)] : T["Have_NotFound"])</span>
+                    </div>
+                }
+            </section>
+            @Standings
+        </main>
+        <footer class="foot">
+            @if (Room.YouAreHost)
+            {
+                <button class="btn" @onclick="Rooms.NextHave">@T[view.Board < view.Boards ? "Have_NextBoard" : "Have_Finish"]</button>
+            }
+            else
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+        </footer>
+    }
+    else
+    {
+        var myTurn = view.AskerId == me;
+        var askedMe = view.TargetId == me;
+        <main class="main have">
+            <section class="have-status @(myTurn || askedMe ? "mine" : "")" role="status">
+                <span class="map-timer @(SecondsLeft <= 5 ? "low" : "")" aria-live="off">@SecondsLeft</span>
+                <div class="grow">
+                    @News
+                    <p class="have-now">@(guessing ? about is null ? T["Have_WhoseThing"] : T["Have_TapThing", NameOf(about)]
+                        : askedMe ? T["Have_AsksYou", NameOf(view.AskerId!)]
+                        : myTurn ? view.TargetId is { } asked ? T["Have_AskThem", NameOf(asked)] : T["Have_WhomAsk"]
+                        : view.TargetId is { } other ? T["Have_AsksThem", NameOf(view.AskerId!), NameOf(other)] : T["Have_Asks", NameOf(view.AskerId!)])</p>
+                </div>
+            </section>
+            @* Whose marks the board shows; asking and guessing are about them too. *@
+            <div class="chips have-people">
+                @if (!pair)
+                {
+                    @foreach (var score in view.Scores.Where(s => s.PlayerId != me))
+                    {
+                        var id = score.PlayerId;
+                        var open = view.Hidden.Contains(id);
+                        <button class="chip @(about == id ? "on" : "")" disabled="@(!open)" aria-pressed="@(about == id ? "true" : "false")" @onclick="() => about = id">@(!open ? "✓" : view.TargetId == id ? "💬" : "🤫") @NameOf(id)</button>
+                    }
+                }
+                <button class="chip" aria-expanded="@(showMine ? "true" : "false")" @onclick="() => showMine = !showMine"><Icon Name="@(showMine ? "secret" : "eye")" Size="16" /> @(showMine && view.MyWord is { } mine ? view.Words[mine] : T["Have_Mine"])</button>
+            </div>
+            <div class="have-board @(guessing ? "guessing" : "")">
+                @for (var i = 0; i < view.Words.Length; i++)
+                {
+                    var word = i;
+                    var off = IsOff(word);
+                    var picked = guessing && guess == word;
+                    <button class="have-word @(off ? "off" : "") @(picked ? "on" : "")" aria-pressed="@((guessing ? picked : off) ? "true" : "false")" style="--longest:@view.Words[word].Split(' ').Max(w => w.Length)" @onclick="() => Tap(word)">@view.Words[word]</button>
+                }
+            </div>
+        </main>
+        <footer class="foot">
+            @if (askedMe)
+            {
+                <div class="row gap">
+                    <button class="btn2 grow have-answer" @onclick="() => Rooms.AnswerHave(HaveAnswer.Yes)">@T["Have_Yes"]</button>
+                    <button class="btn2 grow have-answer" @onclick="() => Rooms.AnswerHave(HaveAnswer.SortOf)">@T["Have_SortOf"]</button>
+                    <button class="btn2 grow have-answer" @onclick="() => Rooms.AnswerHave(HaveAnswer.No)">@T["Have_No"]</button>
+                </div>
+            }
+            else if (myTurn && guessing)
+            {
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => (guessing, guess) = (false, null)">@T["Have_Back"]</button>
+                    <button class="btn grow" disabled="@(guess is null || about is null)" @onclick="SayIt">@T["Have_SayIt"]</button>
+                </div>
+            }
+            else if (myTurn)
+            {
+                @if (about is not null && about != view.TargetId)
+                {
+                    <button class="btn" @onclick="() => Rooms.AskHave(about)">@T["Have_AskButton", NameOf(about)]</button>
+                }
+                <button class="btn2" @onclick="() => (guessing, guess) = (true, null)">@T["Have_IKnow"]</button>
+            }
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public HaveView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private bool confirmEnd;
+    private bool showMine;
+    /// <summary>I am saying what somebody has: a tap on the board picks the thing instead of crossing it out.</summary>
+    private bool guessing;
+    private int? guess;
+    /// <summary>Whose thing I am looking for now.</summary>
+    private string? about;
+    /// <summary>Crossed out by hand. shortcut: lost when the page is reloaded; keep it on the server if players miss it.</summary>
+    private readonly HashSet<(string PlayerId, int Word)> crossed = [];
+    private string? step;
+    private int board;
+    private DateTime endsAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        if (board != Game.Board)
+        {
+            board = Game.Board;
+            crossed.Clear();
+            (about, showMine) = (null, false);
+        }
+        // Found meanwhile.
+        if (about is not null && !Game.Hidden.Contains(about)) about = null;
+        // The news is in it as the same player can have two turns in a row.
+        var now = $"{Game.Board}/{Game.Stage}/{Game.AskerId}/{Game.News}/{Game.Scores.Sum(s => s.Points)}";
+        var turned = now != step || Game.SecondsLeft > SecondsLeft + 2;
+        step = now;
+        if (turned)
+        {
+            (guessing, guess) = (false, null);
+            if (Game.SecondsLeft is { } left) endsAt = DateTime.UtcNow.AddSeconds(left);
+            // Somebody answered: now is when people cross things out for them, also after the next turn has begun.
+            if (Game.News is { Answer: not null } news && Game.Hidden.Contains(news.TargetId) && news.TargetId != Room.YouId) about = news.TargetId;
+        }
+        about ??= Game.Hidden.FirstOrDefault(id => id != Room.YouId);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.SecondsLeft is null) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every few seconds in case it was early.
+        if (SecondsLeft == 0 && DateTime.UtcNow - lastTimeUp > TimeSpan.FromSeconds(2))
+        {
+            lastTimeUp = DateTime.UtcNow;
+            await Rooms.TimeUpHave();
+        }
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    /// <summary>The found ones are nobody else's. Mine is marked only while it is shown: a neighbour can see this board.</summary>
+    private bool IsOff(int word) => showMine && word == Game.MyWord || Game.Things.Any(t => t.Word == word) || about is not null && crossed.Contains((about, word));
+
+    private void Tap(int word)
+    {
+        if (guessing) guess = word;
+        else if (about is not null && !crossed.Remove((about, word))) crossed.Add((about, word));
+    }
+
+    private async Task SayIt()
+    {
+        if (guess is not { } word || about is null) return;
+        await Rooms.GuessHave(about, word);
+    }
+
+    private string NameOf(string? id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+
+    private List<string> Best(HaveView view) =>
+        view.Scores.Max(s => s.Points) is > 0 and var top ? [.. view.Scores.Where(s => s.Points == top).Select(s => NameOf(s.PlayerId))] : [];
+
+    /// <summary>The last answer or guess.</summary>
+    private RenderFragment News => @<text>
+        @if (Game.News is { } news)
+        {
+            <p class="have-news @(news.Answer is { } a ? a.ToString().ToLowerInvariant() : news.Right ? "yes" : "no")">@(news.Answer is { } answer
+                ? T["Have_Answered", NameOf(news.TargetId), T[$"Have_{answer}"]]
+                : T[news.Right ? "Have_Right" : "Have_Wrong", NameOf(news.AskerId), NameOf(news.TargetId), Game.Words[news.Word!.Value]])</p>
+        }
+    </text>;
+
+    private RenderFragment Standings => @<section class="stack-tight scoreboard">
+        <h2 class="label">@T["Facts_Scores"]</h2>
+        @foreach (var s in Game.Scores.OrderByDescending(s => s.Points))
+        {
+            var rank = Game.Scores.Count(x => x.Points > s.Points) + 1;
+            <div class="score-line @(rank == 1 && s.Points > 0 ? "lead" : "")">
+                <ScoreBar Points="@s.Points" Max="@Game.Scores.Max(x => x.Points)" />
+                <span class="rank" aria-hidden="true">@rank</span>
+                <span class="grow">@NameOf(s.PlayerId)</span>
+                @if (Game.Stage == HaveStage.Result && s.Round > 0)
+                {
+                    <span class="score-round up">+@s.Round</span>
+                }
+                <span class="score-points">@s.Points</span>
+            </div>
+        }
+    </section>;
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+}

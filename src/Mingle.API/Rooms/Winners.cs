@@ -28,6 +28,7 @@ public static class Winners
             { Mirror: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
             { Closest: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
             { Higher: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
+            { Have: { } g } => Top(g.Scores.Select(s => (s.PlayerId, s.Points))),
             { CodeGame: { } g } => g.WinnerIds.Contains(me),
             { Map: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Sabotage: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),

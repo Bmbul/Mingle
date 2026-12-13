@@ -1658,4 +1658,34 @@
   <data name="Alias_DoExplain" xml:space="preserve"><value>🗣️ Explain</value></data>
   <data name="Alias_DoAct" xml:space="preserve"><value>🎭 Act it out, no talking</value></data>
   <data name="Alias_ReviewTilt" xml:space="preserve"><value>Marked the wrong way? Tap the word</value></data>
+  <data name="Have_Game" xml:space="preserve"><value>What do I have?</value></data>
+  <data name="Tile_have" xml:space="preserve"><value>Ask, get honest answers and find out who has what</value></data>
+  <data name="Have_Line" xml:space="preserve"><value>Everyone secretly chooses one thing from the list. Take turns asking each other anything out loud, and answer honestly: yes, no or sort of. Say what somebody has and get a point. The last one still hidden gets 2</value></data>
+  <data name="Have_PairLine" xml:space="preserve"><value>Each of you secretly chooses one thing from the list. Take turns asking anything out loud, and answer honestly: yes, no or sort of. Whoever finds the other's thing first wins</value></data>
+  <data name="Have_Boards" xml:space="preserve"><value>How many rounds?</value></data>
+  <data name="Have_BoardOf" xml:space="preserve"><value>Round {0}/{1}</value></data>
+  <data name="Have_Choose" xml:space="preserve"><value>Choose what you have</value></data>
+  <data name="Have_ChooseHint" xml:space="preserve"><value>Keep your screen to yourself</value></data>
+  <data name="Have_WhomAsk" xml:space="preserve"><value>Your turn. Whom will you ask?</value></data>
+  <data name="Have_AskThem" xml:space="preserve"><value>Your turn. Ask {0} anything, out loud</value></data>
+  <data name="Have_AsksYou" xml:space="preserve"><value>{0} is asking you. Answer honestly</value></data>
+  <data name="Have_Asks" xml:space="preserve"><value>{0} is choosing whom to ask</value></data>
+  <data name="Have_AsksThem" xml:space="preserve"><value>{0} is asking {1}</value></data>
+  <data name="Have_Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Have_No" xml:space="preserve"><value>No</value></data>
+  <data name="Have_SortOf" xml:space="preserve"><value>Sort of</value></data>
+  <data name="Have_IKnow" xml:space="preserve"><value>I know what they have!</value></data>
+  <data name="Have_WhoseThing" xml:space="preserve"><value>Whose thing?</value></data>
+  <data name="Have_TapThing" xml:space="preserve"><value>What does {0} have? Tap it</value></data>
+  <data name="Have_SayIt" xml:space="preserve"><value>That's it!</value></data>
+  <data name="Have_Back" xml:space="preserve"><value>Back to asking</value></data>
+  <data name="Have_Mine" xml:space="preserve"><value>What I have</value></data>
+  <data name="Have_Right" xml:space="preserve"><value>✅ {1}: {2}. Found by {0}</value></data>
+  <data name="Have_Wrong" xml:space="preserve"><value>❌ {1}: not {2}. {0} guessed wrong</value></data>
+  <data name="Have_FoundBy" xml:space="preserve"><value>found by {0}</value></data>
+  <data name="Have_NotFound" xml:space="preserve"><value>nobody found it</value></data>
+  <data name="Have_NextBoard" xml:space="preserve"><value>Next round</value></data>
+  <data name="Have_Finish" xml:space="preserve"><value>See who won</value></data>
+  <data name="Have_Answered" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Have_AskButton" xml:space="preserve"><value>Ask {0}</value></data>
 </root>

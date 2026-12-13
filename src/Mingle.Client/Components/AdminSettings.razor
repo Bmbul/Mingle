@@ -177,6 +177,14 @@
                 c => c.Pieces.Seconds, (c, v) => c with { Pieces = c.Pieces with { Seconds = v } }),
             new Number("pieceAny", "Last seconds when anyone can answer", "Before that only the captain answers.",
                 c => c.Pieces.AnyoneSeconds, (c, v) => c with { Pieces = c.Pieces with { AnyoneSeconds = v } })]),
+        ("What do I have?", [
+            new Choice("have", "Number of boards", c => c.HaveBoards, (c, v) => c with { HaveBoards = v }),
+            new Number("haveWords", "Things on a board", "They come from Spy's decks. More when there are more players than things.",
+                c => c.Have.Words, (c, v) => c with { Have = c.Have with { Words = v } }),
+            new Number("haveTurn", "Seconds per turn", "To ask and get the answer, or to say what somebody has.",
+                c => c.Have.TurnSeconds, (c, v) => c with { Have = c.Have with { TurnSeconds = v } }),
+            new Number("haveChoose", "Seconds to choose a thing", "After that the game chooses for you.",
+                c => c.Have.ChooseSeconds, (c, v) => c with { Have = c.Have with { ChooseSeconds = v } })]),
         ("Defuse the bomb", [
             new Choice("defuse", "Number of bombs", c => c.DefuseBombs, (c, v) => c with { DefuseBombs = v }),
             new Number("defuseSec", "Two players: seconds for the first bomb", "It has 3 puzzles. The second bomb has 4, the next ones 5.",

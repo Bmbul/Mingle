@@ -285,7 +285,7 @@
         <p class="muted small">@HowToPlayLine</p>
     }
 
-    @if (!PicksInLobby && !stories && !tunnelsGame && !defuseGame && !mafiaGame)
+    @if (!PicksInLobby && !stories && !tunnelsGame && !defuseGame && !haveGame && !mafiaGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_Decks"]</h2>
@@ -412,6 +412,19 @@
             {
                 var c = count;
                 <button class="chip @(defuseBombs == c ? "on" : "")" aria-pressed="@(defuseBombs == c ? "true" : "false")" @onclick="() => defuseBombs = c">@c</button>
+            }
+        </div>
+    </section>
+    }
+    @if (haveGame)
+    {
+    <section class="stack">
+        <h2 class="label">@T["Have_Boards"]</h2>
+        <div class="chips">
+            @foreach (var count in cfg.HaveBoards.Options)
+            {
+                var c = count;
+                <button class="chip @(haveBoards == c ? "on" : "")" aria-pressed="@(haveBoards == c ? "true" : "false")" @onclick="() => haveBoards = c">@c</button>
             }
         </div>
     </section>
@@ -549,7 +562,7 @@
     </section>
     }
 
-    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame && !piecesGame && !defuseGame && !spyGame && !mafiaGame && !aliasGame)
+    @if (!PicksInLobby && !blitz && !Facts && !oddGame && !matchGame && !mirrorGame && !auctionGame && !closestGame && !higherGame && !pickGame && !codeGame && !mapGame && !sabotageGame && !tunnelsGame && !piecesGame && !defuseGame && !haveGame && !spyGame && !mafiaGame && !aliasGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_CardCount"]</h2>
@@ -704,6 +717,8 @@
     private bool piecesGame => game == "pieces";
     /// <summary>«Կտրիր լարը»: one phone is the bomb, the other the instructions; no decks to pick.</summary>
     private bool defuseGame => game == "defuse";
+    /// <summary>«Ի՞նչ ունեմ»: find out what everyone has by asking; its words are Spy's decks, all of them.</summary>
+    private bool haveGame => game == "have";
     /// <summary>«Լրտես»: one or two do not know the place everyone talks about; no cards.</summary>
     private bool spyGame => game == "spy";
     private bool spyTwists = true;
@@ -727,6 +742,7 @@
     }
     private int pieceRounds = 6;
     private int defuseBombs = 3;
+    private int haveBoards = 3;
     private bool auctionGame => game == "auction";
     private bool closestGame => game == "closest";
     private int closestCards = 20;
@@ -756,7 +772,7 @@
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
            ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
-           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("pieces", "puzzle", "Pieces_Game"), ("defuse", "timer", "Defuse_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("pieces", "puzzle", "Pieces_Game"), ("defuse", "timer", "Defuse_Game"), ("have", "eye", "Have_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -827,7 +843,7 @@
         if (Chosen is { } asked && !can.Game(asked.Id)) { Nav.NavigateTo(BackTo, replace: true); return; }
         (cardCount, oddRounds, matchRounds, higherTraits) = (cfg.QuestionsCards.Default, cfg.OddRounds.Default, cfg.MatchRounds.Default, cfg.HigherTraits.Default);
         (mirrorLaps, auctionLots, closestCards) = (cfg.MirrorLaps.Default, cfg.AuctionLots.Default, cfg.ClosestCards.Default);
-        (mapTurns, sabotageRounds, tunnelRooms, pieceRounds, defuseBombs) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default, cfg.DefuseBombs.Default);
+        (mapTurns, sabotageRounds, tunnelRooms, pieceRounds, defuseBombs, haveBoards) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default, cfg.DefuseBombs.Default, cfg.HaveBoards.Default);
         (aliasTarget, aliasTurns, mafiaSpeech) = (cfg.AliasTargets.Default, cfg.AliasTurns.Default, cfg.MafiaSpeech.Default);
 
         if (Session.LastSetup is { } last)
@@ -905,6 +921,7 @@
             else if (tunnelsGame) parts.Add(T["Tunnels_Line"]);
             else if (piecesGame) parts.Add(T["Pieces_Line"]);
             else if (defuseGame) parts.Add(T[Couple ? "Defuse_Line" : "Defuse_GroupLine", cfg.Defuse.Mistakes]);
+            else if (haveGame) parts.Add(T[Couple ? "Have_PairLine" : "Have_Line"]);
             else if (spyGame) parts.Add(T["Spy_Line", cfg.Spy.Rounds, cfg.Spy.BigGroup, cfg.Spy.BigRounds]);
             else if (mafiaGame) parts.Add(T[Online ? "Mafia_OnlineLine" : "Mafia_Line"]);
             else if (Forehead) parts.Add(T["Alias_ForeheadLine", cfg.Alias.Seconds]);
@@ -947,14 +964,14 @@
 
     private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame && !Forehead ? AliasGame.MinPlayers : Game.MinPlayers;
 
-    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
+    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || haveGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
     private string Summary =>
         loading ? T["Setup_Loading"]
         : loadFailed ? T["Setup_LoadFailed"]
         : createError is not null ? createError
         : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : mafiaGame ? T["Setup_NeedSix"] : aliasGame && !Forehead ? T["Setup_NeedFour"] : handoff || whoseFact || oddGame || spyGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
-        : stories || tunnelsGame || defuseGame || mafiaGame ? ""
+        : stories || tunnelsGame || defuseGame || haveGame || mafiaGame ? ""
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
         : MatchingCards == 0 ? T["Setup_NoCards"]
@@ -1073,7 +1090,7 @@
                 sabotageGame ? new SabotageSettings(sabotageRounds) : null,
                 tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple,
                 piecesGame ? new PieceSettings(pieceRounds) : null, spyGame ? new SpySettings(WithTwists: spyTwists) : null,
-                mafiaGame ? new MafiaSettings(mafiaSpeech) : null, defuseGame ? new DefuseSettings(defuseBombs) : null);
+                mafiaGame ? new MafiaSettings(mafiaSpeech) : null, defuseGame ? new DefuseSettings(defuseBombs) : null, haveGame ? new HaveSettings(haveBoards) : null);
             if (ForRoom)
             {
                 await Rooms.RejoinSaved(RoomCode!); // the phone may have reloaded this page

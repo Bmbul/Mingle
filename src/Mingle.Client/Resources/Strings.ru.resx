@@ -1670,4 +1670,34 @@
   <data name="Alias_DoExplain" xml:space="preserve"><value>🗣️ Объясните</value></data>
   <data name="Alias_DoAct" xml:space="preserve"><value>🎭 Покажите молча</value></data>
   <data name="Alias_ReviewTilt" xml:space="preserve"><value>Отметилось не так? Нажмите на слово</value></data>
+  <data name="Have_Game" xml:space="preserve"><value>Что у меня есть?</value></data>
+  <data name="Tile_have" xml:space="preserve"><value>Спрашивай, получай честные ответы и узнай, у кого что</value></data>
+  <data name="Have_Line" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте друг друга вслух о чём угодно и отвечайте честно: да, нет или вроде того. Угадай, что у кого есть, и получи очко. Последний, кого не разгадали, получает 2</value></data>
+  <data name="Have_PairLine" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте вслух о чём угодно и отвечайте честно: да, нет или вроде того. Кто первым угадает вещь другого, тот и выиграл</value></data>
+  <data name="Have_Boards" xml:space="preserve"><value>Сколько раундов?</value></data>
+  <data name="Have_BoardOf" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
+  <data name="Have_Choose" xml:space="preserve"><value>Выбери, что у тебя есть</value></data>
+  <data name="Have_ChooseHint" xml:space="preserve"><value>Никому не показывай экран</value></data>
+  <data name="Have_WhomAsk" xml:space="preserve"><value>Твой ход. Кого спросишь?</value></data>
+  <data name="Have_AskThem" xml:space="preserve"><value>Твой ход, спроси о чём угодно. Отвечает {0}</value></data>
+  <data name="Have_AsksYou" xml:space="preserve"><value>{0} спрашивает тебя. Отвечай честно</value></data>
+  <data name="Have_Asks" xml:space="preserve"><value>{0} выбирает, кого спросить</value></data>
+  <data name="Have_AsksThem" xml:space="preserve"><value>{0} спрашивает. Отвечает {1}</value></data>
+  <data name="Have_Yes" xml:space="preserve"><value>Да</value></data>
+  <data name="Have_No" xml:space="preserve"><value>Нет</value></data>
+  <data name="Have_SortOf" xml:space="preserve"><value>Вроде того</value></data>
+  <data name="Have_IKnow" xml:space="preserve"><value>Я знаю, что это!</value></data>
+  <data name="Have_WhoseThing" xml:space="preserve"><value>Чья вещь?</value></data>
+  <data name="Have_TapThing" xml:space="preserve"><value>{0}: что это? Нажми на слово</value></data>
+  <data name="Have_SayIt" xml:space="preserve"><value>Это оно!</value></data>
+  <data name="Have_Back" xml:space="preserve"><value>Лучше спрошу</value></data>
+  <data name="Have_Mine" xml:space="preserve"><value>Моя вещь</value></data>
+  <data name="Have_Right" xml:space="preserve"><value>✅ {1}: {2}. Угадывает {0}</value></data>
+  <data name="Have_Wrong" xml:space="preserve"><value>❌ {1}: не {2}. Ошибается {0}</value></data>
+  <data name="Have_FoundBy" xml:space="preserve"><value>угадывает {0}</value></data>
+  <data name="Have_NotFound" xml:space="preserve"><value>никто не угадал</value></data>
+  <data name="Have_NextBoard" xml:space="preserve"><value>Следующий раунд</value></data>
+  <data name="Have_Finish" xml:space="preserve"><value>Узнать победителя</value></data>
+  <data name="Have_Answered" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Have_AskButton" xml:space="preserve"><value>Спросить: {0}</value></data>
 </root>

@@ -130,6 +130,12 @@ public static class BotMoves
 
             { Mafia: { } v } => MafiaMove(room, v, me, random, Slowly, Pick),
 
+            { Have: { Stage: HaveStage.Choosing, MyWord: null } v } => () => room.ActOnHave(me, g => g.Choose(me, Pick(v.Offer), room.Now)),
+            { Have: { Stage: HaveStage.Asking } v } when v.TargetId == me && Slowly() => () => room.ActOnHave(me, g => g.Answer(me, Pick(Enum.GetValues<HaveAnswer>()), room.Now)),
+            { Have: { Stage: HaveStage.Asking } v } when v.AskerId == me && Slowly() => random.Next(3) == 0
+                ? () => room.ActOnHave(me, g => g.Guess(me, Pick(v.Hidden.Where(id => id != me)), random.Next(v.Words.Length), room.Now))
+                : v.TargetId is null ? () => room.ActOnHave(me, g => g.Ask(me, Pick(v.Hidden.Where(id => id != me)))) : null,
+
             { Defuse: { Stage: DefuseStage.Ready } v } when !v.ReadyIds.Contains(me) => () => room.ActOnDefuse(me, g => g.Ready(me, room.Now)),
             { Defuse: { Stage: DefuseStage.Defusing } v } when v.Puzzles.Any(p => p is { Side: DefuseSide.Bomb, Solved: false }) && Slowly() =>
                 () => room.ActOnDefuse(me, g => g.Press(me, Pick(Enumerable.Range(0, v.Puzzles.Length).Where(i => v.Puzzles[i] is { Side: DefuseSide.Bomb, Solved: false })), random.Next(4), room.Now)),

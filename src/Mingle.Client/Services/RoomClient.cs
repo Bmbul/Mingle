@@ -200,6 +200,12 @@ public sealed class RoomClient : IAsyncDisposable
     public Task ReadyDefuse() => Send(nameof(IGameHub.ReadyDefuse));
     public Task PressDefuse(int puzzle, int value) => Send(nameof(IGameHub.PressDefuse), puzzle, value);
     public Task TimeUpDefuse() => Send(nameof(IGameHub.TimeUpDefuse));
+    public Task ChooseHave(int word) => Send(nameof(IGameHub.ChooseHave), word);
+    public Task AskHave(string targetId) => Send(nameof(IGameHub.AskHave), targetId);
+    public Task AnswerHave(HaveAnswer answer) => Send(nameof(IGameHub.AnswerHave), answer);
+    public Task GuessHave(string targetId, int word) => Send(nameof(IGameHub.GuessHave), targetId, word);
+    public Task TimeUpHave() => Send(nameof(IGameHub.TimeUpHave));
+    public Task NextHave() => Send(nameof(IGameHub.NextHave));
     public Task ChoosePick(ImmutableArray<string> cardIds) => Send(nameof(IGameHub.ChoosePick), cardIds);
     public Task VotePick(string cardId) => Send(nameof(IGameHub.VotePick), cardId);
     public Task BidAuction(int amount) => Send(nameof(IGameHub.BidAuction), amount);

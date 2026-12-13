@@ -336,6 +336,13 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task PressDefuse(int puzzle, int value) => Change((room, me) => room.ActOnDefuse(me, g => g.Press(me, puzzle, value, room.Now)));
     public Task TimeUpDefuse() => Change((room, me) => room.ActOnDefuse(me, g => g.TimeUp(room.Now)));
 
+    public Task ChooseHave(int word) => Change((room, me) => room.ActOnHave(me, g => g.Choose(me, word, room.Now)));
+    public Task AskHave(string targetId) => Change((room, me) => room.ActOnHave(me, g => g.Ask(me, targetId)));
+    public Task AnswerHave(HaveAnswer answer) => Change((room, me) => room.ActOnHave(me, g => g.Answer(me, answer, room.Now)));
+    public Task GuessHave(string targetId, int word) => Change((room, me) => room.ActOnHave(me, g => g.Guess(me, targetId, word, room.Now)));
+    public Task TimeUpHave() => Change((room, me) => room.ActOnHave(me, g => g.TimeUp(room.Now)));
+    public Task NextHave() => Change((room, me) => room.ActOnHave(me, g => { if (g.Stage == HaveStage.Result) g.Next(room.Now); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));
