@@ -99,6 +99,8 @@ else
     builder.Services.AddSingleton<IDeckReviewer, NoDeckReviewer>();
 }
 builder.Services.AddHostedService<RoomCleanupService>();
+builder.Services.AddScoped<RoomBroadcaster>();
+builder.Services.AddHostedService<BotService>();
 // Behind Azure Container Apps the app sees plain HTTP; the proxy's headers say the visitor used HTTPS.
 builder.Services.Configure<ForwardedHeadersOptions>(o =>
 {

@@ -80,9 +80,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         get { lock (gate) return settings.Source; }
     }
 
+    /// <summary>Bots don't count: they must not keep a room open.</summary>
     public bool AnyoneConnected
     {
-        get { lock (gate) return members.Any(m => m.Connected); }
+        get { lock (gate) return members.Any(m => m.Connections.Count > 0); }
     }
 
     /// <param name="accountId">The signed-in account, if any: an account already in the room gets its own seat back
@@ -106,6 +107,47 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             hostId ??= member.Id;
             Touch();
             return member;
+        }
+    }
+
+    /// <summary>Seats that play by themselves, for testing; they speak the language of the people in the room.</summary>
+    public void AddBots(int count)
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
+            var free = this.config.MaxPlayers - members.Count;
+            if (count < 1) throw new RoomException("Add at least one bot.");
+            if (count > free) throw new RoomException(free == 0 ? "The room is full." : $"The room has room for {free} more.");
+            var lang = members.FirstOrDefault(m => m.Id == hostId)?.Lang ?? Lang.Hy;
+            for (var n = 1; count > 0; n++)
+            {
+                if (members.Any(m => m.Name == $"Bot {n}")) continue;
+                var bot = new RoomMember(Guid.NewGuid().ToString("N")[..12], $"Bot {n}", lang, RoomCodes.NewToken()) { Bot = true };
+                if (!topicPool.IsEmpty) bot.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
+                members.Add(bot);
+                count--;
+            }
+            Touch();
+        }
+    }
+
+    /// <summary>One go round the bots: each may make a move, now and then, so they don't all answer at once. True when
+    /// something changed. They wait while nobody is there to play with.</summary>
+    public bool PlayBots(Random random)
+    {
+        lock (gate)
+        {
+            var bots = members.Where(m => m.Bot).ToList();
+            if (bots.Count == 0 || !AnyoneConnected) return false;
+            var ids = bots.Select(b => b.Id).ToHashSet();
+            var moved = false;
+            foreach (var bot in bots.Where(_ => random.Next(3) == 0))
+            {
+                try { moved |= BotMoves.Move(this, BuildView(bot), ids, random); }
+                catch (RoomException) { } // a random pick the rules refuse: another one next time
+            }
+            return moved;
         }
     }
 
@@ -206,7 +248,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 if (mafia.Stage == MafiaStage.Ended) Stage = RoomStage.Ended;
             }
             if (hostId == playerId)
-                hostId = (members.FirstOrDefault(m => m.Connected && m.Id != playerId) ?? members.FirstOrDefault(m => m.Id != playerId))?.Id;
+                // With only bots left the seat keeps the room, so it still has a host when they come back.
+                hostId = (members.FirstOrDefault(m => m.Connections.Count > 0 && m.Id != playerId) ?? members.FirstOrDefault(m => !m.Bot && m.Id != playerId)
+                    ?? members.FirstOrDefault(m => m.Id == playerId))?.Id;
             Touch();
         }
     }
@@ -380,7 +424,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
             // Suggestions were for this choice; the next lobby starts fresh.
             foreach (var m in members) m.Suggestion = null;
-            if (shown.Count > 0) fresh = (fresh ?? CardFreshness.None).With(shown, members.Count(m => !m.Left && m.AccountId is null));
+            if (shown.Count > 0) fresh = (fresh ?? CardFreshness.None).With(shown, members.Count(m => !m.Left && !m.Bot && m.AccountId is null));
             if (settings.Facts is { } factSettings)
             {
                 StartFacts(factSettings, decks, seed, fresh);
@@ -908,7 +952,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             RequireHost(playerId);
             if (Stage != RoomStage.Ended) throw new RoomException("The game is not over yet.");
             members.RemoveAll(m => m.Left);
-            if (hostId is not null && members.All(m => m.Id != hostId)) hostId = members.FirstOrDefault()?.Id;
+            if (hostId is not null && members.All(m => m.Id != hostId)) hostId = members.FirstOrDefault(m => !m.Bot)?.Id;
             game = null;
             facts = null;
             guess = null;

@@ -12,6 +12,8 @@ public sealed class RoomRegistry(TimeProvider clock, Admin.GameConfigStore? conf
 
     public int Count => rooms.Count;
 
+    public IEnumerable<Room> All => rooms.Select(r => r.Value);
+
     public Room Create()
     {
         while (true)

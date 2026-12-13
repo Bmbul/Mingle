@@ -1,0 +1,37 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* Players that play by themselves, put into a waiting room to test a game alone; English only, like the panel. *@
+
+<form class="stack admin-signin" @onsubmit="Add" @onsubmit:preventDefault>
+    <p class="muted">Bots join a room that has not started yet. They pick at random and play by themselves; the host can remove them in the room.</p>
+    <label class="label" for="bot-room">Room code</label>
+    <input id="bot-room" class="field" autocomplete="off" autocapitalize="characters" @bind="code" @bind:event="oninput" />
+    <label class="label" for="bot-count">How many bots</label>
+    <input id="bot-count" class="field" type="number" inputmode="numeric" min="1" max="30" @bind="count" />
+    <button class="btn" type="submit" disabled="@(busy || string.IsNullOrWhiteSpace(code))">Add bots</button>
+    @if (error is not null)
+    {
+        <p class="error-inline" role="alert">@error</p>
+    }
+    <p class="muted" role="status">@done</p>
+</form>
+
+@code {
+    private string code = "";
+    private int count = 3;
+    private bool busy;
+    private string? error, done;
+
+    private async Task Add()
+    {
+        (busy, error, done) = (true, null, null);
+        try
+        {
+            await Api.AddBotsAsync(code.Trim(), count);
+            done = $"Added {count} to room {code.Trim().ToUpperInvariant()}.";
+        }
+        catch (AdminApiException ex) { error = ex.Message; }
+        finally { busy = false; }
+    }
+}

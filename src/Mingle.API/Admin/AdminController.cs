@@ -117,6 +117,23 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     public async Task<IActionResult> Hide(Guid id, [FromQuery] bool value, [FromServices] SharedDeckStore shared, CancellationToken ct) =>
         await shared.SetHiddenAsync(id, value, ct) ? NoContent() : NotFound();
 
+    /// <summary>Puts bots into a room that waits for players, to test games without gathering people.</summary>
+    [HttpPost("rooms/{code}/bots")]
+    public async Task<IActionResult> AddBots(string code, [FromQuery] int count, [FromServices] Rooms.RoomRegistry rooms, [FromServices] Rooms.RoomBroadcaster broadcaster)
+    {
+        if (rooms.Find(code) is not { } room) return NotFound(new { error = "No open room has this code." });
+        try
+        {
+            room.AddBots(count);
+        }
+        catch (Rooms.RoomException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        await broadcaster.SendAsync(room);
+        return NoContent();
+    }
+
     [HttpGet("template")]
     public async Task<IActionResult> Template(CancellationToken ct) =>
         File(DeckExcel.Template(await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, "mingle-deck-template.xlsx");

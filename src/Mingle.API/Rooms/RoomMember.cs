@@ -13,7 +13,10 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
     /// <summary>Open connections (a player may have the room open in more than one tab).</summary>
     public HashSet<string> Connections { get; } = [];
 
-    public bool Connected => Connections.Count > 0;
+    /// <summary>Plays by itself, for testing (added from the admin panel).</summary>
+    public bool Bot { get; init; }
+
+    public bool Connected => Bot || Connections.Count > 0;
 
     /// <summary>The signed-in account in this seat (from the sign-in cookie, never from the client); null for a guest.</summary>
     public Guid? AccountId { get; init; }

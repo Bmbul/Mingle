@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, XpAwards xp, ProfileStore profiles, TimeProvider clock, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, XpAwards xp, ProfileStore profiles, RoomBroadcaster broadcaster, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -170,32 +170,6 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             return [];
         }
     }
-
-    /// <summary>A game that has just ended goes into its players' history, and gives XP to those who finished it.</summary>
-    private async Task RecordGame(Room room)
-    {
-        if (room.TakePlayedGame() is not { } played || played.Accounts.Count == 0) return;
-        try
-        {
-            await cardPlays.RecordAsync(played.Accounts, played.CardIds, clock.GetUtcNow(), CancellationToken.None);
-        }
-        catch (Exception ex)
-        {
-            log.LogWarning(ex, "Could not record the played cards.");
-        }
-        if (played.Finished.Count == 0) return;
-        try
-        {
-            room.SetGains(await xp.GiveAsync(room.Settings.GameId(), online: true, played.Finished, CancellationToken.None));
-        }
-        catch (Exception ex)
-        {
-            log.LogWarning(ex, "Could not give XP.");
-            return;
-        }
-        await SendViews(room);
-    }
-
 
     /// <summary>
     /// Everyone sees "writing your cards" while the AI works. If it cannot (no key, error, daily
@@ -438,13 +412,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         Context.Items[PlayerKey] = playerId;
     }
 
-    private async Task Broadcast(Room room)
-    {
-        await SendViews(room);
-        await RecordGame(room);
-    }
-
-    private Task SendViews(Room room) => Task.WhenAll(room.ViewsForEveryone().Select(v => Clients.Client(v.ConnectionId).RoomUpdated(v.View)));
+    private Task Broadcast(Room room) => broadcaster.SendAsync(room);
 
     // Room rules become HubExceptions, whose message reaches the player; anything else stays hidden.
     private static T Guard<T>(Func<T> action)

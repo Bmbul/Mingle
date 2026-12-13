@@ -110,6 +110,10 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     public async Task SetHiddenAsync(string id, bool hidden) =>
         await SendAsync(new(HttpMethod.Put, $"api/admin/shared/{id}/hidden?value={(hidden ? "true" : "false")}"));
 
+    /// <summary>Puts bots into a room that has not started yet.</summary>
+    public async Task AddBotsAsync(string code, int count) =>
+        await SendAsync(new(HttpMethod.Post, $"api/admin/rooms/{Uri.EscapeDataString(code)}/bots?count={count}"));
+
     public async Task<GameConfig> GetConfigAsync() =>
         await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/config")), Json.GameConfig);
 
