@@ -1927,7 +1927,8 @@ button.daily-option:active { transform: scale(.98); }
 .streak > .small { flex: none; }
 
 /* Badges: medals in their own colours; the ones still to earn are outlines. */
-.badges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 6px; padding: 20px 8px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); }
+/* The middle column is as wide as its longest name («Պարտաճանաչ»), so no word is cut in two on a small phone. */
+.badges { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px 4px; padding: 20px 6px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); }
 .badge { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
 .badge-medal { width: 72px; height: 76px; overflow: visible; --ink: #14110F; --face: var(--badge); transition: transform 0.15s; }
 .badge-face { fill: var(--face); }
@@ -1941,7 +1942,7 @@ button.daily-option:active { transform: scale(.98); }
 .badge-stars { display: flex; gap: 2px; height: 13px; }
 .badge-stars svg { width: 13px; height: 13px; fill: var(--border-dashed); }
 .badge-stars .got { fill: var(--badge); }
-.badge-name { max-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.badge-name { max-width: 100%; font-size: 13px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: break-word; }
 .badge.off .badge-medal { --face: var(--medal-off); --ink: var(--medal-off-ink); }
 .badge.off .badge-name { color: var(--muted); }
 .badge.on .badge-medal { transform: scale(1.1); }

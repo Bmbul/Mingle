@@ -1608,7 +1608,7 @@
   <data name="Badges_Title" xml:space="preserve"><value>Նվաճումներ</value></data>
   <data name="Badge_first" xml:space="preserve"><value>Առաջին խաղ</value></data>
   <data name="Badge_first_how" xml:space="preserve"><value>Ավարտել առաջին խաղը</value></data>
-  <data name="Badge_streak" xml:space="preserve"><value>Անկանգ</value></data>
+  <data name="Badge_streak" xml:space="preserve"><value>Պարտաճանաչ</value></data>
   <data name="Badge_streak_how" xml:space="preserve"><value>{0} օր անընդմեջ խաղալ կամ պատասխանել օրվա հարցին</value></data>
   <data name="Badge_veteran" xml:space="preserve"><value>Խաղամոլ</value></data>
   <data name="Badge_veteran_how" xml:space="preserve"><value>Ավարտել {0} խաղ</value></data>
