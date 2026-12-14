@@ -86,6 +86,9 @@ public sealed record GameConfig
     /// <summary>What finished games give, and the levels.</summary>
     public XpSettings Xp { get; set; } = new();
 
+    /// <summary>The weekly prize: on how many days of a week a player finishes a game to choose a deck.</summary>
+    public int PrizeDays { get; set; } = 3;
+
     // Per game: the counts the setup screen offers.
     public CountChoice QuestionsCards { get; set; } = new([10, 20, 30], 20);
     public CountChoice GuessCards { get; set; } = new([10, 20, 30], 20);
@@ -166,6 +169,7 @@ public sealed record GameConfig
             .. Range("One-phone games a day with XP", Xp.PhonePerDay, 0, 100),
             .. Range("XP for level 2", Xp.LevelTwo, 10, 10000),
             .. Range("XP: extra for each next level", Xp.LevelStep, 0, 10000),
+            .. Range("Days for the weekly prize", PrizeDays, 1, 7),
             .. Range("Players per room", MaxPlayers, 2, 20),
             .. Range("Cards the AI writes", TopicCards, 5, 60),
             .. Range("Topics offered", TopicOffer, 3, 20),

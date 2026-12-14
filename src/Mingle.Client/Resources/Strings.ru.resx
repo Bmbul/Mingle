@@ -1704,4 +1704,19 @@
   <data name="Friends_AddAsk" xml:space="preserve"><value>Добавить в друзья?</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Светлая тема</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Тёмная тема</value></data>
+  <data name="Prize_Title" xml:space="preserve"><value>Приз недели</value></data>
+  <data name="Prize_Ready" xml:space="preserve"><value>Твой приз готов</value></data>
+  <data name="Prize_Pick" xml:space="preserve"><value>Выбрать</value></data>
+  <data name="Prize_Progress" xml:space="preserve"><value>На этой неделе дней с игрой: {0} из {1}</value></data>
+  <data name="Prize_Counts" xml:space="preserve"><value>День засчитывается, если закончить хотя бы одну игру. Каждый понедельник счёт начинается заново.</value></data>
+  <data name="Prize_Guest" xml:space="preserve"><value>Войди, чтобы дни засчитывались.</value></data>
+  <data name="Prize_Yours" xml:space="preserve"><value>Теперь твоя!</value></data>
+  <data name="Prize_Play" xml:space="preserve"><value>Играть</value></data>
+  <data name="Prize_Next" xml:space="preserve"><value>Новые призы: {0}</value></data>
+  <data name="Prize_How_One" xml:space="preserve"><value>Играй {0} день на неделе и выбери новую колоду</value></data>
+  <data name="Prize_How_Few" xml:space="preserve"><value>Играй {0} дня на неделе и выбери новую колоду</value></data>
+  <data name="Prize_How_Many" xml:space="preserve"><value>Играй {0} дней на неделе и выбери новую колоду</value></data>
+  <data name="Prize_OnlyOne" xml:space="preserve"><value>Выбери один. Второй останется закрытым.</value></data>
+  <data name="Prize_Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Prize_Room" xml:space="preserve"><value>В онлайн-игре она открыта всей твоей комнате.</value></data>
 </root>

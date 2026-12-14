@@ -1692,4 +1692,18 @@
   <data name="Friends_AddAsk" xml:space="preserve"><value>Ընկերանա՞նք</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Բաց ֆոն</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Մուգ ֆոն</value></data>
+  <data name="Prize_Title" xml:space="preserve"><value>Շաբաթվա նվերը</value></data>
+  <data name="Prize_Ready" xml:space="preserve"><value>Նվերդ պատրաստ է</value></data>
+  <data name="Prize_Pick" xml:space="preserve"><value>Ընտրել</value></data>
+  <data name="Prize_Progress" xml:space="preserve"><value>Այս շաբաթ խաղացած օրեր՝ {0}/{1}</value></data>
+  <data name="Prize_Counts" xml:space="preserve"><value>Օրը հաշվվում է, եթե գոնե մեկ խաղ ավարտես։ Ամեն երկուշաբթի հաշիվը սկսվում է նորից։</value></data>
+  <data name="Prize_Guest" xml:space="preserve"><value>Մուտք գործիր, որ խաղացած օրերդ հաշվվեն։</value></data>
+  <data name="Prize_Yours" xml:space="preserve"><value>Քոնն է</value></data>
+  <data name="Prize_Play" xml:space="preserve"><value>Խաղալ</value></data>
+  <data name="Prize_Next" xml:space="preserve"><value>Նոր նվերները՝ {0}</value></data>
+  <data name="Prize_How_One" xml:space="preserve"><value>Շաբաթը {0} օր խաղա ու ընտրիր նոր հավաքածու</value></data>
+  <data name="Prize_How_Other" xml:space="preserve"><value>Շաբաթը {0} օր խաղա ու ընտրիր նոր հավաքածու</value></data>
+  <data name="Prize_OnlyOne" xml:space="preserve"><value>Ընտրիր մեկը։ Մյուսը կմնա փակ։</value></data>
+  <data name="Prize_Open" xml:space="preserve"><value>Բացել</value></data>
+  <data name="Prize_Room" xml:space="preserve"><value>Առցանց խաղալիս այն բաց է ամբողջ սենյակի համար։</value></data>
 </root>

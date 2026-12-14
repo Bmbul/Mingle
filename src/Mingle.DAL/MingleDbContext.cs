@@ -26,6 +26,8 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options)
     public DbSet<DailyDay> DailyDays => Set<DailyDay>();
     public DbSet<DailyAnswer> DailyAnswers => Set<DailyAnswer>();
     public DbSet<DailyReaction> DailyReactions => Set<DailyReaction>();
+    public DbSet<PrizePair> PrizePairs => Set<PrizePair>();
+    public DbSet<PrizeChoice> PrizeChoices => Set<PrizeChoice>();
     public DbSet<DeckGet> DeckGets => Set<DeckGet>();
     public DbSet<DeckLike> DeckLikes => Set<DeckLike>();
     public DbSet<DeckReport> DeckReports => Set<DeckReport>();

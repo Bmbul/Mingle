@@ -45,7 +45,7 @@ public class UserDeckStoreTests(PostgresFixture postgres)
         Assert.Equal(["First?", "Would you rather…"], deck.Cards.Select(c => c.Texts[Lang.En].Text).ToArray());
         Assert.Equal(["Tea", "Coffee"], deck.Cards[1].Texts[Lang.En].Options.ToArray());
         Assert.True(key.Length >= 40);
-        Assert.DoesNotContain(await new DbDeckSource(db).GetDecksAsync(), d => d.Id == id.ToString());
+        Assert.DoesNotContain(await new DbDeckSource(db).GetDecksAsync([]), d => d.Id == id.ToString());
         Assert.Equal(CardSource.User, (await db.Cards.SingleAsync(c => c.Id == Guid.Parse(deck.Cards[0].Id))).Source);
     }
 
@@ -61,7 +61,7 @@ public class UserDeckStoreTests(PostgresFixture postgres)
         Assert.Equal(DeckChange.WrongKey, await store.DeleteAsync(id, "guess"));
         Assert.Equal(DeckChange.NotFound, await store.SaveAsync(Guid.NewGuid(), key, Deck("Other")));
 
-        var starter = (await new DbDeckSource(db).GetDecksAsync())[0];
+        var starter = (await new DbDeckSource(db).GetDecksAsync([]))[0];
         Assert.Equal(DeckChange.WrongKey, await store.SaveAsync(Guid.Parse(starter.Id), key, Deck("Hacked")));
     }
 
@@ -70,7 +70,7 @@ public class UserDeckStoreTests(PostgresFixture postgres)
     {
         await using var db = await SeededAsync();
         var store = new UserDeckStore(db);
-        var starter = (await new DbDeckSource(db).GetDecksAsync())[0];
+        var starter = (await new DbDeckSource(db).GetDecksAsync([]))[0];
         var kept = starter.Cards[0];
         var changed = starter.Cards[1];
 
@@ -102,7 +102,7 @@ public class UserDeckStoreTests(PostgresFixture postgres)
     {
         await using var db = await SeededAsync();
         var store = new UserDeckStore(db);
-        var starterCard = (await new DbDeckSource(db).GetDecksAsync())[0].Cards[0];
+        var starterCard = (await new DbDeckSource(db).GetDecksAsync([]))[0].Cards[0];
         var cardsBefore = await db.Cards.CountAsync();
 
         var (id, key) = await store.CreateAsync(Deck("Mine", Open("x", "First?"), starterCard));

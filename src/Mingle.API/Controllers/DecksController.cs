@@ -34,10 +34,10 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(10) }));
     }
 
-    /// <summary>The starter decks, without the hidden ones. Locked ones are sent, for the app to show with a lock.</summary>
+    /// <summary>The starter decks, without the hidden ones and the weekly prizes this account has not won. Locked ones are sent, for the app to show with a lock.</summary>
     [HttpGet]
     public async Task<IActionResult> GetStarter(CancellationToken ct) =>
-        Content(DeckJson.WriteMany((await starterDecks.GetDecksAsync(ct)).Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)), Json);
+        Content(DeckJson.WriteMany((await starterDecks.GetDecksAsync(AccountController.AccountId(User) is { } me ? [me] : [], ct)).Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)), Json);
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct) =>

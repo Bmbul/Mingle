@@ -609,6 +609,9 @@
     /// <summary>Who is playing, from the home screen: "couple" or "group" (none when opened from an older link).</summary>
     [SupplyParameterFromQuery(Name = "who")] public string? Who { get; set; }
 
+    /// <summary>A deck to start with: the weekly prize that was just won.</summary>
+    [SupplyParameterFromQuery(Name = "deck")] public string? PickedDeck { get; set; }
+
     private bool Couple => GameCatalog.IsCouple(Who);
     private bool Group => Who == "group";
 
@@ -878,6 +881,7 @@
                 : (await Accounts.GetAsync())?.Name ?? "";
 
         await account;
+        if (PickedDeck is { } picked && can.Deck(picked) && decks.Any(d => d.Id == picked)) deckIds = [picked];
         if (Chosen is { } chosen) PickMode(chosen.Id);
         else if (!can.Game(game) && GameChoices.FirstOrDefault(g => can.Game(g.Id)).Id is { } first) PickMode(first);
     }

@@ -13,8 +13,19 @@ namespace Mingle.Client.Services;
 /// Loads decks from the server: the starter decks plus the decks saved on this device. The last good
 /// copy of each is kept in the browser, so pass-and-play still works offline.
 /// </summary>
-public sealed class ContentService(HttpClient http, IJSRuntime js, DeviceDeckStore deviceDecks)
+public sealed class ContentService
 {
+    private readonly HttpClient http;
+    private readonly IJSRuntime js;
+    private readonly DeviceDeckStore deviceDecks;
+
+    public ContentService(HttpClient http, IJSRuntime js, DeviceDeckStore deviceDecks, AccountService accounts)
+    {
+        (this.http, this.js, this.deviceDecks) = (http, js, deviceDecks);
+        // Another account has won other weekly prizes.
+        accounts.Changed += () => _ = RefreshStarterAsync(null);
+    }
+
     private ImmutableArray<Deck>? starter;
     private readonly Dictionary<string, Deck> userDecks = [];
 
@@ -71,7 +82,10 @@ public sealed class ContentService(HttpClient http, IJSRuntime js, DeviceDeckSto
         return loaded;
     }
 
-    private async Task RefreshStarterAsync(string saved)
+    /// <summary>Asks the server for the starter decks again: a prize was just won.</summary>
+    public Task RefreshStarterAsync() => RefreshStarterAsync(null);
+
+    private async Task RefreshStarterAsync(string? saved)
     {
         try
         {

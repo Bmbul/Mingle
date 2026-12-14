@@ -1101,6 +1101,71 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("stories", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.PrizeChoice", b =>
+                {
+                    b.Property<Guid>("PairId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pair_id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("DeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deck_id");
+
+                    b.HasKey("PairId", "AccountId")
+                        .HasName("pk_prize_choices");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_prize_choices_account_id");
+
+                    b.HasIndex("DeckId")
+                        .HasDatabaseName("ix_prize_choices_deck_id");
+
+                    b.ToTable("prize_choices", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.PrizePair", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("FirstDeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("first_deck_id");
+
+                    b.Property<Guid>("SecondDeckId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("second_deck_id");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date")
+                        .HasColumnName("starts_on");
+
+                    b.HasKey("Id")
+                        .HasName("pk_prize_pairs");
+
+                    b.HasIndex("FirstDeckId")
+                        .HasDatabaseName("ix_prize_pairs_first_deck_id");
+
+                    b.HasIndex("SecondDeckId")
+                        .HasDatabaseName("ix_prize_pairs_second_deck_id");
+
+                    b.HasIndex("StartsOn")
+                        .IsUnique()
+                        .HasDatabaseName("ix_prize_pairs_starts_on");
+
+                    b.ToTable("prize_pairs", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1435,6 +1500,47 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_game_finishes_accounts_account_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.PrizeChoice", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_prize_choices_accounts_account_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("DeckId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prize_choices_decks_deck_id");
+
+                    b.HasOne("Mingle.DAL.Entities.PrizePair", null)
+                        .WithMany()
+                        .HasForeignKey("PairId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prize_choices_prize_pairs_pair_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.PrizePair", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("FirstDeckId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prize_pairs_decks_first_deck_id");
+
+                    b.HasOne("Mingle.DAL.Entities.Deck", null)
+                        .WithMany()
+                        .HasForeignKey("SecondDeckId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_prize_pairs_decks_second_deck_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>

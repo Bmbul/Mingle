@@ -42,6 +42,11 @@
             }
         }
     </section>
+    @* The first game of a day is the one that counts for the weekly prize. *@
+    @if (g.FirstToday > 0)
+    {
+        <PrizeTile Here="true" />
+    }
 }
 else if (gain is not null)
 {

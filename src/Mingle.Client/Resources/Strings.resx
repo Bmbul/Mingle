@@ -1692,4 +1692,18 @@
   <data name="Friends_AddAsk" xml:space="preserve"><value>Add as friends?</value></data>
   <data name="Theme_Light" xml:space="preserve"><value>Light theme</value></data>
   <data name="Theme_Dark" xml:space="preserve"><value>Dark theme</value></data>
+  <data name="Prize_Title" xml:space="preserve"><value>Weekly prize</value></data>
+  <data name="Prize_Ready" xml:space="preserve"><value>Your prize is ready</value></data>
+  <data name="Prize_Pick" xml:space="preserve"><value>Choose it</value></data>
+  <data name="Prize_Progress" xml:space="preserve"><value>{0} of {1} days played this week</value></data>
+  <data name="Prize_Counts" xml:space="preserve"><value>A day counts once you finish a game. Every Monday the count starts again.</value></data>
+  <data name="Prize_Guest" xml:space="preserve"><value>Sign in so your days count.</value></data>
+  <data name="Prize_Yours" xml:space="preserve"><value>It's yours!</value></data>
+  <data name="Prize_Play" xml:space="preserve"><value>Play</value></data>
+  <data name="Prize_Next" xml:space="preserve"><value>New prizes on {0}</value></data>
+  <data name="Prize_How_One" xml:space="preserve"><value>Finish a game on {0} day this week and choose a new deck</value></data>
+  <data name="Prize_How_Other" xml:space="preserve"><value>Finish a game on {0} days this week and choose a new deck</value></data>
+  <data name="Prize_OnlyOne" xml:space="preserve"><value>Choose one. The other one stays closed.</value></data>
+  <data name="Prize_Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Prize_Room" xml:space="preserve"><value>Online, it opens for everyone in your room.</value></data>
 </root>

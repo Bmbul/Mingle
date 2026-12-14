@@ -1,0 +1,107 @@
+@inject Text T
+@inject PrizeService Prizes
+
+@* The weekly prize, full screen: two gift boxes to choose from. The chosen one shakes, loses its lid and the cards jump out.
+   Before there are enough days the boxes stand still and the screen says how many are left. *@
+@if (Prizes.State is { } prize)
+{
+    var won = opening ? null : prize.Decks.FirstOrDefault(d => d.Id == prize.Chosen);
+    <div class="prize-stage" role="dialog" aria-modal="true" aria-labelledby="prize-title">
+        <header>
+            <button class="icon" aria-label="@T["End_Close"]" disabled="@opening" @onclick="OnClose"><Icon Name="close" Size="28" /></button>
+            <h2 id="prize-title" role="status">@T[won is not null ? "Prize_Yours" : prize.Ready || opening ? "Prize_Ready" : "Prize_Title"]</h2>
+            @if (won is null)
+            {
+                <p class="muted">@(prize.Ready || opening ? T["Prize_OnlyOne"] : T.Plural("Prize_How", prize.Need))</p>
+            }
+            @if (won is null && !prize.Ready && !opening && prize.Days is not null)
+            {
+                <PrizeDays Prize="prize" />
+            }
+        </header>
+
+        <div class="prize-middle">
+            @if (won is not null)
+            {
+                <span class="prize-burst" aria-hidden="true">@for (var i = 0; i < 18; i++) { <span style="--i:@i;background:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"></span> }</span>
+            }
+            @foreach (var deck in prize.Decks.Where(d => won is null || d.Id == won.Id))
+            {
+                <button type="button" class="prize-box @Look(deck, prize, won)" style="--tile:@Game(deck).Color" @key="deck.Id" aria-label="@(won is null ? T[Game(deck).NameKey] : Name(deck))"
+                        disabled="@(opening || !prize.Ready)" aria-pressed="@(picked == deck.Id ? "true" : "false")" @onclick="() => Tap(deck.Id)">
+                    <span class="gift">
+                        <span class="gift-cards"><span></span><span></span><span>@Name(deck)</span></span>
+                        <span class="gift-body">@T[Game(deck).NameKey]</span>
+                        <span class="gift-lid"><svg viewBox="0 0 80 34" aria-hidden="true"><path d="M40 31C32 4 4 0 4 15c0 11 20 16 36 16zM40 31C48 4 76 0 76 15c0 11-20 16-36 16z" /></svg></span>
+                    </span>
+                </button>
+            }
+        </div>
+
+        <footer>
+            @if (failed)
+            {
+                <p role="alert">@T["Online_ConnectFailed"]</p>
+            }
+            @if (won is not null)
+            {
+                <p class="muted">@T["Prize_Room"]@if (prize.Next is { } next) { <br />@T["Prize_Next", next.ToString("dd.MM")] }</p>
+                <a class="btn" href="@($"setup?game={Game(won).Id}&deck={won.Id}{(Game(won).Phone ? "" : "&online=true")}")">@T["Prize_Play"]</a>
+            }
+            else if (prize.Ready || opening)
+            {
+                <button class="btn" disabled="@(opening || picked is null)" @onclick="OpenBox">@T["Prize_Open"]</button>
+            }
+            else if (prize.Days is null)
+            {
+                <p class="muted">@T["Prize_Guest"]</p>
+                <a class="btn" href="account">@T["Account_SignInOrCreate"]</a>
+            }
+            else
+            {
+                <p class="muted">@T["Prize_Counts"]</p>
+            }
+        </footer>
+    </div>
+}
+
+@code {
+    /// <summary>How long the box shakes before it opens, at least.</summary>
+    private const int ShakeMs = 1100;
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool opening, failed;
+    /// <summary>Tapped, not opened yet: a choice cannot be undone, so it takes two taps.</summary>
+    private string? picked;
+
+    private string Look(PrizeDeck deck, PrizeState prize, PrizeDeck? won) =>
+        won is not null ? "open" : opening ? deck.Id == picked ? "shaking" : "gone" : !prize.Ready ? "shut" : picked is null ? "" : deck.Id == picked ? "on" : "off";
+
+    private static GameInfo Game(PrizeDeck deck) => GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Style));
+
+    /// <summary>Most decks have their game in the name; the others need it said. A line never starts with the «՝» after a «…».</summary>
+    private string Name(PrizeDeck deck)
+    {
+        var name = (DailyService.In(deck.Names) ?? "").Replace("…", "…\u2060");
+        string play = T[Game(deck).NameKey];
+        return name.StartsWith(play.TrimEnd('…'), StringComparison.CurrentCultureIgnoreCase) ? name : $"{play}: {name}";
+    }
+
+    /// <summary>The second tap on the same box opens it, like the button.</summary>
+    private Task Tap(string deck)
+    {
+        if (picked == deck) return OpenBox();
+        picked = deck;
+        return Task.CompletedTask;
+    }
+
+    private async Task OpenBox()
+    {
+        if (opening || picked is not { } deck) return;
+        (opening, failed) = (true, false);
+        var saved = Prizes.ChooseAsync(deck);
+        await Task.WhenAll(saved, Task.Delay(ShakeMs));
+        (opening, failed) = (false, !saved.Result);
+    }
+}

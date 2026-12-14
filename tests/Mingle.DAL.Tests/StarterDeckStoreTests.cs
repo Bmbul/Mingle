@@ -25,12 +25,12 @@ public class StarterDeckStoreTests(PostgresFixture postgres)
     {
         await using var db = await postgres.NewDatabaseAsync();
         var store = new StarterDeckStore(db);
-        var before = (await new DbDeckSource(db).GetDecksAsync()).Length;
+        var before = (await new DbDeckSource(db).GetDecksAsync([])).Length;
 
         var id = await store.PublishAsync(null, Deck("Admin deck", Open("new-0", "Best trip?", "Լավագույն ճամփորդությո՞ւնը։", "travel"), Choice("new-1", "Tea", "Coffee")));
         db.ChangeTracker.Clear();
 
-        var decks = await new DbDeckSource(db).GetDecksAsync();
+        var decks = await new DbDeckSource(db).GetDecksAsync([]);
         Assert.Equal(before + 1, decks.Length);
         var deck = decks.Single(d => d.Id == id.ToString());
         Assert.Equal("Admin deck", deck.NameFor(Lang.En));
@@ -124,7 +124,7 @@ public class StarterDeckStoreTests(PostgresFixture postgres)
         Assert.False(await store.SetTagAsync(Guid.NewGuid(), new CardTag(CardReview.Good, null)));
         db.ChangeTracker.Clear();
 
-        var played = (await new DbDeckSource(db).GetDecksAsync()).Single(d => d.Id == id.ToString());
+        var played = (await new DbDeckSource(db).GetDecksAsync([])).Single(d => d.Id == id.ToString());
         Assert.Equal(["Keep?"], played.Cards.Select(c => c.Texts[Lang.En].Text).ToArray());
         Assert.Empty((await new UserDeckStore(db).GetAsync(userDeckId))!.Cards);
         Assert.Equal(2, (await store.GetAllAsync()).Single(d => d.Id == id.ToString()).Cards.Length);
@@ -134,7 +134,7 @@ public class StarterDeckStoreTests(PostgresFixture postgres)
         // Untagging brings the card back.
         Assert.True(await store.SetTagAsync(Guid.Parse(cards[1].Id), new CardTag(null, null)));
         db.ChangeTracker.Clear();
-        Assert.Equal(2, (await new DbDeckSource(db).GetDecksAsync()).Single(d => d.Id == id.ToString()).Cards.Length);
+        Assert.Equal(2, (await new DbDeckSource(db).GetDecksAsync([])).Single(d => d.Id == id.ToString()).Cards.Length);
         Assert.Null((await db.Cards.SingleAsync(c => c.Id == Guid.Parse(cards[1].Id))).ReviewedAt);
     }
 

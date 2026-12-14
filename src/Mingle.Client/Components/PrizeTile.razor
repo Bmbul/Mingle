@@ -1,0 +1,58 @@
+@inject Text T
+@inject PrizeService Prizes
+
+@* The weekly prize: a quiet row that counts the days, green once a deck can be chosen, gone when it is chosen.
+   A ready prize opens by itself once when the app is opened; after that the row is there to come back to it. *@
+@if (Prizes.State is { Chosen: null } prize)
+{
+    if (Here)
+    {
+        <div class="prize-tile @(prize.Ready ? "ready" : "")" role="status">@Inside(prize)</div>
+    }
+    else
+    {
+        <button type="button" class="prize-tile @(prize.Ready ? "ready" : "")" @onclick="() => open = true">@Inside(prize)</button>
+    }
+}
+@if (open)
+{
+    <PrizeBoxes OnClose="() => open = false" />
+}
+
+@code {
+    /// <summary>On an end screen: only tells, so a tap does not leave the game.</summary>
+    [Parameter] public bool Here { get; set; }
+
+    private bool open;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Prizes.LoadAsync();
+        if (Here || Prizes.State is not { Ready: true } prize || Prizes.Opened == prize.PairId) return;
+        Prizes.Opened = prize.PairId;
+        open = true;
+    }
+
+    private RenderFragment Inside(PrizeState prize) => @<text>
+        <span class="prize-tile-icon"><Icon Name="gift" Size="26" /></span>
+        <span class="grow stack-tight">
+            <span class="prize-tile-title">@T[prize.Ready ? "Prize_Ready" : "Prize_Title"]</span>
+            @if (!prize.Ready)
+            {
+                <span class="prize-tile-how">@T.Plural("Prize_How", prize.Need)</span>
+                @if (prize.Days is not null)
+                {
+                    <PrizeDays Prize="prize" />
+                }
+            }
+        </span>
+        @if (prize.Ready && !Here)
+        {
+            <span class="daily-tile-go">@T["Prize_Pick"]</span>
+        }
+        else if (!Here)
+        {
+            <Icon Name="forward" Size="18" />
+        }
+    </text>;
+}

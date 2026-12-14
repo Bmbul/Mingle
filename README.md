@@ -147,7 +147,7 @@ entry in `.claude/launch.json` runs the app on http://localhost:5250.
 API (all under `/api/admin`, header `X-Admin-Key`, rate-limited per visitor): `GET ping`, `GET decks`,
 `GET decks/{id}`, `GET template`, `GET export[?id=]`, `POST import` (form file), `POST check`,
 `POST review`, `POST publish`, `DELETE decks/{id}`, `PUT cards/{id}/tag`, `GET/PUT daily`, `POST daily/write`,
-`DELETE daily/{id}`. Of a deck, nothing but a tag is saved before `publish`.
+`DELETE daily/{id}`, `GET/POST prizes`, `DELETE prizes/{id}`. Of a deck, nothing but a tag is saved before `publish`.
 
 ## Daily question, streak and badges
 
@@ -155,6 +155,13 @@ Answers and friends' emoji are in `daily_answers` and `daily_reactions`; nobody 
 and only friends see who answered what. The streak and the badges are not stored: `PlayerProgress` works them out from
 finished games, daily answers and shared decks, so games finished before they existed count too. Badge steps are in
 `PlayerProgress.Badges`; a new badge also needs its `Badge_{id}` texts and its drawing in `BadgeGrid.razor`.
+
+## Weekly prize
+
+A pair of new starter decks (`prize_pairs`) can be won from its Monday until the next pair starts: finish a game on enough
+days of one week (Monday to Sunday, Armenian time; `GameConfig.PrizeDays`) and choose one (`prize_choices`). A prize that was
+earned waits. While a deck is in a pair the server gives it only to accounts that won it, and to rooms with one of them.
+Plan pairs in the admin panel (Prizes): import two decks, then add them as a pair.
 
 ## Deploying
 

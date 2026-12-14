@@ -1,0 +1,13 @@
+@inject Text T
+
+@* One dot a day to play; the played ones are filled. *@
+<span class="prize-days" role="img" aria-label="@T["Prize_Progress", Prize.Days ?? 0, Prize.Need]">
+    @for (var i = 0; i < Prize.Need; i++)
+    {
+        <span class="@(i < Prize.Days ? "on" : "")">@if (i < Prize.Days) { <Icon Name="check" Size="14" Stroke="3" /> }</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public PrizeState Prize { get; set; } = null!;
+}

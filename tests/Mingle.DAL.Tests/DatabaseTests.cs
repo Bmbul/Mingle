@@ -88,7 +88,9 @@ public class DatabaseTests(PostgresFixture postgres)
     {
         await using var db = await postgres.NewDatabaseAsync();
 
-        var stored = await new DbDeckSource(db).GetDecksAsync();
+        await db.PrizeChoices.ExecuteDeleteAsync();
+        await db.PrizePairs.ExecuteDeleteAsync(); // the prize decks are there only for their winners
+        var stored = await new DbDeckSource(db).GetDecksAsync([]);
 
         foreach (var expected in Content.Decks)
         {

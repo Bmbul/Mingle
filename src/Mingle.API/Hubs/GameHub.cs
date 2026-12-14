@@ -127,7 +127,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             await StartTopicsGame(room, me);
             return;
         }
-        var available = await decks.GetDecksAsync(Context.ConnectionAborted);
+        var available = await decks.GetDecksAsync(room.AccountIds(), Context.ConnectionAborted);
         // Decks made in the editor are not in the starter list; load the ones this room uses by id.
         var userDeckIds = room.WantedDeckIds()
             .Where(id => available.All(d => d.Id != id))
@@ -199,7 +199,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             catch (CardWriterException ex)
             {
                 if (writer.IsAvailable) log.LogWarning("Using library cards: {Reason}", ex.Message);
-                cards = TopicDeal.FromLibrary((await decks.GetDecksAsync(CancellationToken.None)).Where(d => config.Current.Deck(d.Id).State == Access.Open), [.. picked.Select(t => t.Code)], languages, seed, config.Current.TopicCards, depths: depths);
+                cards = TopicDeal.FromLibrary((await decks.GetDecksAsync([], CancellationToken.None)).Where(d => config.Current.Deck(d.Id).State == Access.Open), [.. picked.Select(t => t.Code)], languages, seed, config.Current.TopicCards, depths: depths);
                 fromLibrary = true;
             }
             Guard(() => room.FinishWriting(cards, fromLibrary, seed));

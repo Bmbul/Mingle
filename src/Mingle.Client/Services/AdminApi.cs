@@ -122,6 +122,15 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
     /// <summary>Has the AI write new questions; they come back unapproved.</summary>
     public async Task WriteDailyAsync() => await SendAsync(new(HttpMethod.Post, "api/admin/daily/write"));
 
+    public async Task<List<AdminPrize>> PrizesAsync() =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/prizes")), Json.ListAdminPrize);
+
+    public async Task AddPrizeAsync(AdminPrize prize) =>
+        await SendAsync(new(HttpMethod.Post, "api/admin/prizes") { Content = JsonContent.Create(prize, Json.AdminPrize) });
+
+    /// <summary>Only a pair that has not started.</summary>
+    public async Task DeletePrizeAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/prizes/{id}"));
+
     /// <summary>Puts bots into a room that has not started yet.</summary>
     public async Task AddBotsAsync(string code, int count) =>
         await SendAsync(new(HttpMethod.Post, $"api/admin/rooms/{Uri.EscapeDataString(code)}/bots?count={count}"));

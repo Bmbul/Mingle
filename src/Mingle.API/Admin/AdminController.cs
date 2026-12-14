@@ -117,6 +117,26 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     public async Task<IActionResult> Hide(Guid id, [FromQuery] bool value, [FromServices] SharedDeckStore shared, CancellationToken ct) =>
         await shared.SetHiddenAsync(id, value, ct) ? NoContent() : NotFound();
 
+    /// <summary>The weekly prizes: pairs of decks, the newest first.</summary>
+    [HttpGet("prizes")]
+    public async Task<List<AdminPrize>> Prizes([FromServices] PrizeStore prizes, CancellationToken ct) =>
+        [.. (await prizes.AllAsync(ct)).Select(r => new AdminPrize(r.Pair.Id.ToString(), r.Pair.StartsOn, r.Pair.FirstDeckId.ToString(), r.Pair.SecondDeckId.ToString(), r.First, r.Second))];
+
+    /// <summary>Plans a pair from a Monday, this week's at the earliest. Its decks leave the games of everyone who has not won them.</summary>
+    [HttpPost("prizes")]
+    public async Task<IActionResult> AddPrize(AdminPrize body, [FromServices] PrizeStore prizes, [FromServices] TimeProvider clock, CancellationToken ct)
+    {
+        if (!Guid.TryParse(body.FirstId, out var first) || !Guid.TryParse(body.SecondId, out var second)) return BadRequest(new { error = "Pick two decks." });
+        if (body.StartsOn.DayOfWeek != DayOfWeek.Monday || body.StartsOn < PrizeRules.Monday(MingleDay.Of(clock.GetUtcNow())))
+            return BadRequest(new { error = "A pair starts on a Monday, this week's or a later one." });
+        var problem = await prizes.AddAsync(new() { StartsOn = body.StartsOn, FirstDeckId = first, SecondDeckId = second }, ct);
+        return problem is null ? NoContent() : BadRequest(new { error = problem });
+    }
+
+    [HttpDelete("prizes/{id:guid}")]
+    public async Task<IActionResult> DeletePrize(Guid id, [FromServices] PrizeStore prizes, [FromServices] TimeProvider clock, CancellationToken ct) =>
+        await prizes.DeleteAsync(id, MingleDay.Of(clock.GetUtcNow()), ct) ? NoContent() : BadRequest(new { error = "A pair that has started stays." });
+
     /// <summary>The daily questions: the ones to approve first, then in the order they come up.</summary>
     [HttpGet("daily")]
     public async Task<List<AdminDailyQuestion>> Daily([FromServices] DailyStore daily, CancellationToken ct) =>
@@ -250,8 +270,9 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     }
 
     [HttpDelete("decks/{id:guid}")]
-    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    public async Task<IActionResult> Delete(Guid id, [FromServices] PrizeStore prizes, CancellationToken ct)
     {
+        if (await prizes.IsPrizeAsync(id, ct)) return BadRequest(new { error = "This deck is a weekly prize; it stays." });
         if (!await store.DeleteAsync(id, ct)) return NotFound();
         log.LogInformation("Removed starter deck {Id}", id);
         return NoContent();

@@ -1,0 +1,95 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* The weekly prizes: which two decks can be won from which Monday. English only, like the panel. *@
+
+<p class="muted">Players who finish a game on enough days of a week (Settings, "Days to play") choose one deck of the pair. A pair is there from its Monday until the next pair starts; a new one about every two weeks works well.</p>
+<p class="muted small">A prize deck is hidden from everyone who has not won it, from the moment you add it here. Import the new decks first, then add them as a pair.</p>
+@if (error is not null)
+{
+    <p class="error-inline" role="alert">@error</p>
+}
+@if (prizes is null || decks is null)
+{
+    <p class="muted">Loading…</p>
+}
+else
+{
+    <form class="stack" @onsubmit="Add" @onsubmit:preventDefault>
+        <label class="label" for="prize-week">Starts on</label>
+        <select id="prize-week" class="field" @bind="week">
+            @foreach (var monday in Weeks)
+            {
+                <option value="@monday.ToString("yyyy-MM-dd")">@monday.ToString("yyyy-MM-dd")</option>
+            }
+        </select>
+        <label class="label" for="prize-first">Decks</label>
+        <select id="prize-first" class="field" @bind="first">@Choices</select>
+        <select class="field" aria-label="Second deck" @bind="second">@Choices</select>
+        <button class="btn small-btn" type="submit" disabled="@(busy || first.Length == 0 || second.Length == 0)">Add pair</button>
+    </form>
+    <div class="stack">
+        @foreach (var prize in prizes)
+        {
+            <div class="admin-row" @key="prize.Id">
+                <span class="grow stack-tight">
+                    <span class="row-title">From @prize.StartsOn.ToString("yyyy-MM-dd")</span>
+                    <span class="small">@Name(prize.FirstId) · chosen by @prize.First</span>
+                    <span class="small">@Name(prize.SecondId) · chosen by @prize.Second</span>
+                </span>
+                @if (prize.StartsOn > Today)
+                {
+                    <button class="text-btn" disabled="@busy" @onclick="() => Delete(prize)">@(sure == prize.Id ? "Sure? Both open to everyone" : "Delete")</button>
+                }
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<AdminPrize>? prizes;
+    private List<AdminDeckSummary>? decks;
+    private string? error, sure;
+    private string week = "", first = "", second = "";
+    private bool busy;
+
+    private static DateOnly Today => DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(4)).Date); // Armenia
+
+    /// <summary>The Mondays without a pair, this week's first.</summary>
+    private IEnumerable<DateOnly> Weeks => Enumerable.Range(0, 12).Select(i => PrizeRules.Monday(Today).AddDays(7 * i)).Where(m => prizes!.All(p => p.StartsOn != m));
+
+    private RenderFragment Choices => @<text>
+        <option value="">Pick a deck</option>
+        @foreach (var deck in decks!.Where(d => prizes!.All(p => p.FirstId != d.Id && p.SecondId != d.Id)).OrderBy(d => d.Game).ThenBy(d => Name(d.Id)))
+        {
+            <option value="@deck.Id">@Name(deck.Id) (@deck.Cards cards)</option>
+        }
+    </text>;
+
+    protected override Task OnInitializedAsync() => Run(async () => decks = await Api.ListAsync());
+
+    private string Name(string id) => decks?.FirstOrDefault(d => d.Id == id) is { } d ? d.Names.GetValueOrDefault("en") ?? d.Names.Values.FirstOrDefault() ?? id : id;
+
+    private Task Add() => Run(() => Api.AddPrizeAsync(new(null, DateOnly.ParseExact(week, "yyyy-MM-dd"), first, second)));
+
+    /// <summary>Two taps, so a stray one deletes nothing.</summary>
+    private async Task Delete(AdminPrize prize)
+    {
+        if (sure != prize.Id) { sure = prize.Id; return; }
+        await Run(() => Api.DeletePrizeAsync(prize.Id!));
+    }
+
+    private async Task Run(Func<Task> work)
+    {
+        (busy, error) = (true, null);
+        try
+        {
+            await work();
+            prizes = await Api.PrizesAsync();
+            (first, second, sure) = ("", "", null);
+            week = Weeks.First().ToString("yyyy-MM-dd");
+        }
+        catch (AdminApiException ex) { error = ex.Message; }
+        finally { busy = false; }
+    }
+}

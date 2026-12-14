@@ -25,7 +25,7 @@ internal sealed class TestDecks : IDeckSource
 
     public static readonly ImmutableArray<Deck> All = [Deck, Numbers];
 
-    public Task<ImmutableArray<Deck>> GetDecksAsync(CancellationToken ct = default) => Task.FromResult(All);
+    public Task<ImmutableArray<Deck>> GetDecksAsync(IReadOnlyCollection<Guid> players, CancellationToken ct = default) => Task.FromResult(All);
 }
 
 /// <summary>A few topics, so "Our topics" rooms need no database.</summary>

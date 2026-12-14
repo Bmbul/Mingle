@@ -31,7 +31,7 @@ public sealed class UserDeckStore(MingleDbContext db)
         return (deck.Id, key);
     }
 
-    /// <summary>Any deck by id (user or starter), as the game uses it.</summary>
+    /// <summary>Any deck by id (user or starter, but no weekly prize: those come only with <see cref="IDeckSource"/>), as the game uses it.</summary>
     public async Task<GameDeck?> GetAsync(Guid id, CancellationToken ct = default) =>
         (await GetManyAsync([id], ct)).FirstOrDefault();
 
@@ -39,7 +39,7 @@ public sealed class UserDeckStore(MingleDbContext db)
     {
         var wanted = ids.Distinct().ToList();
         if (wanted.Count == 0) return [];
-        var decks = await LoadDecks().AsNoTracking().Where(d => wanted.Contains(d.Id)).ToListAsync(ct);
+        var decks = await LoadDecks().AsNoTracking().Where(d => wanted.Contains(d.Id) && !db.PrizePairs.Any(p => p.FirstDeckId == d.Id || p.SecondDeckId == d.Id)).ToListAsync(ct);
         return [.. decks.Select(DeckMapping.ToGame)];
     }
 

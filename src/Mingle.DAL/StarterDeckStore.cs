@@ -37,6 +37,13 @@ public sealed class StarterDeckStore(MingleDbContext db)
         return [.. decks.Select(d => DeckMapping.ToGame(d, withRemoved: true))];
     }
 
+    /// <summary>These starter decks as players get them, in this order; one that is gone is left out.</summary>
+    public async Task<ImmutableArray<GameDeck>> GetAsync(IReadOnlyList<Guid> ids, CancellationToken ct = default)
+    {
+        var decks = await LoadDecks().AsNoTracking().Where(d => ids.Contains(d.Id) && d.EditKeyHash == null).ToListAsync(ct);
+        return [.. ids.Select(id => decks.FirstOrDefault(d => d.Id == id)).OfType<Deck>().Select(DeckMapping.ToGame)];
+    }
+
     /// <summary>The codes of every topic a card may be tagged with.</summary>
     public async Task<ImmutableHashSet<string>> GetTopicCodesAsync(CancellationToken ct = default) =>
         (await db.Topics.AsNoTracking().Select(t => t.Code).ToListAsync(ct)).ToImmutableHashSet(StringComparer.Ordinal);
