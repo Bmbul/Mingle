@@ -2,7 +2,7 @@
 @inject Text T
 @inject DailyService Days
 
-@* The question of the day on the main page: yellow while it waits for an answer, then one quiet row with the friends who answered. *@
+@* The question of the day on the main page: yellow while it waits for an answer, then quiet, with the friends who answered. The same small size both ways. *@
 @if (Days.State is { Today: { } today } state)
 {
     <a class="daily-tile @(today.Mine is null ? "" : "done")" href="daily">
@@ -16,7 +16,10 @@
         <span class="daily-tile-q">@DailyService.In(today.Text)</span>
         @if (today.Mine is not { } mine)
         {
-            <span class="daily-tile-go">@T["Daily_Answer"]</span>
+            <span class="daily-tile-row daily-tile-go">@T["Daily_Answer"]
+                @if (state.Week is { } week) { <span class="daily-tile-xp">+@week.Xp[week.Day - 1] XP</span> }
+                else { <Icon Name="forward" Size="18" Stroke="2.5" /> }
+            </span>
         }
         else
         {

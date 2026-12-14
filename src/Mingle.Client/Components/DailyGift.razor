@@ -1,0 +1,40 @@
+@inject Text T
+
+@* The seventh day's reward, full screen: one gift box that shakes and opens by itself, like the weekly prize. *@
+<div class="prize-stage" role="dialog" aria-modal="true" aria-labelledby="daily-gift-title">
+    <header>
+        <button class="icon" aria-label="@T["End_Close"]" @onclick="OnClose"><Icon Name="close" Size="28" /></button>
+        <h2 id="daily-gift-title">@T["Week_Gift"]</h2>
+    </header>
+    <div class="prize-middle">
+        @if (opened)
+        {
+            <span class="prize-burst" aria-hidden="true">@for (var i = 0; i < 18; i++) { <span style="--i:@i;background:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"></span> }</span>
+        }
+        <div class="prize-box @(opened ? "open" : "shaking")" style="--tile:#FFD23F">
+            <span class="gift">
+                <span class="gift-cards" aria-hidden="true"><span></span><span></span><span class="gift-xp">+@Xp XP</span></span>
+                <span class="gift-body">@T["Week_Day", 7]</span>
+                <span class="gift-lid"><svg viewBox="0 0 80 34" aria-hidden="true"><path d="M40 31C32 4 4 0 4 15c0 11 20 16 36 16zM40 31C48 4 76 0 76 15c0 11-20 16-36 16z" /></svg></span>
+            </span>
+        </div>
+        <span class="visually-hidden" role="status">@(opened ? $"+{Xp} XP" : "")</span>
+    </div>
+    <footer>
+        <p class="muted">@T["Week_Again"]</p>
+        <button class="btn" @onclick="OnClose">@T["Week_Ok"]</button>
+    </footer>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Xp { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool opened;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(1100);
+        opened = true;
+    }
+}

@@ -35,6 +35,18 @@ public sealed class PlayerProgress(ProgressStore store, TimeProvider clock)
         return new(alive ? run : 0, best, last == today);
     }
 
+    /// <summary>Where an account is in the seven growing rewards for answering the daily question; a missed day is forgiven like in the streak.</summary>
+    /// <param name="answered">The days it answered on.</param>
+    public static RewardWeek Week(IEnumerable<DateOnly> answered, DateOnly today, Guid account, XpSettings xp)
+    {
+        var streak = Streak(answered, today);
+        var before = streak.Today ? streak.Current - 1 : streak.Current;
+        // The whole week a little more or less, so a later day never gives less than an earlier one.
+        // Seeded: the same every time it is asked, so what the screen promised is what is given.
+        var percent = xp.Roll(100, new Random(account.GetHashCode() ^ (before / DailyRules.RewardDays)));
+        return new(before % DailyRules.RewardDays + 1, [.. Enumerable.Range(1, DailyRules.RewardDays).Select(day => xp.DailyOn(day) * percent / 100)]);
+    }
+
     private static bool Continues(DateOnly last, DateOnly? forgiven, DateOnly day) =>
         day == last.AddDays(1) || (day == last.AddDays(2) && (forgiven is not { } f || last.AddDays(1) >= f.AddDays(7)));
 

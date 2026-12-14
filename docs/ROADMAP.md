@@ -28,7 +28,7 @@ Ideas to work on after the admin import:
 Reasons to come back every day, built in this order:
 
 1. **There.** A daily question, the same for everyone (a card on the main page), with friends' answers and emoji; a day streak kept by
-   answering or finishing a game, with one missed day a week forgiven; a friend's profile with level, streak, badges and
+   answering or finishing a game, with one missed day a week forgiven; XP for answering that grows over seven days; a friend's profile with level, streak, badges and
    shared decks.
 2. **Weekly prize: there.** Play on 3 days of a week (at least one finished game) and choose 1 of 2 new decks. A new pair
    about every two weeks, planned in the admin panel (Prizes); the first is the New Year pair from 14 December 2026.

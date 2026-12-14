@@ -1599,8 +1599,6 @@
   <data name="Daily_FriendsLater" xml:space="preserve"><value>Your friends haven't answered yet.</value></data>
   <data name="Daily_Yesterday" xml:space="preserve"><value>Yesterday</value></data>
   <data name="Streak_None" xml:space="preserve"><value>No day streak yet</value></data>
-  <data name="Streak_Start" xml:space="preserve"><value>Answer the question or play a game to start one</value></data>
-  <data name="Streak_Keep" xml:space="preserve"><value>Answer the question or play a game to keep it</value></data>
   <data name="Streak_Best" xml:space="preserve"><value>best: {0}</value></data>
   <data name="Badges_Title" xml:space="preserve"><value>Badges</value></data>
   <data name="Badge_first" xml:space="preserve"><value>First game</value></data>
@@ -1627,6 +1625,12 @@
   <data name="Privacy_Friends" xml:space="preserve"><value>Your friends see your name, level, day streak, badges, your answer to the daily question, how many games you played in all and together, and the decks you share with everyone. They do not see your "About you" answers. Everyone else only sees how many people chose each answer to the daily question, without names.</value></data>
   <data name="Streak_Days_One" xml:space="preserve"><value>{0} day in a row</value></data>
   <data name="Streak_Days_Other" xml:space="preserve"><value>{0} days in a row</value></data>
+  <data name="Week_How" xml:space="preserve"><value>Answer every day and the reward grows</value></data>
+  <data name="Week_Tomorrow" xml:space="preserve"><value>Tomorrow you get {0} XP</value></data>
+  <data name="Week_Again" xml:space="preserve"><value>Tomorrow we start again from day one</value></data>
+  <data name="Week_Day" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Week_Gift" xml:space="preserve"><value>Your day 7 gift</value></data>
+  <data name="Week_Ok" xml:space="preserve"><value>Great</value></data>
   <data name="Daily_Answer" xml:space="preserve"><value>Answer</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Inseparable</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Play {0} games online with the same person</value></data>
@@ -1691,7 +1695,6 @@
   <data name="Theme_Dark" xml:space="preserve"><value>Dark theme</value></data>
   <data name="Prize_Title" xml:space="preserve"><value>Weekly prize</value></data>
   <data name="Prize_Ready" xml:space="preserve"><value>Your prize is ready</value></data>
-  <data name="Prize_Pick" xml:space="preserve"><value>Choose it</value></data>
   <data name="Prize_Progress" xml:space="preserve"><value>{0} of {1} days played this week</value></data>
   <data name="Prize_Counts" xml:space="preserve"><value>A day counts once you finish a game. Every Monday the count starts again.</value></data>
   <data name="Prize_Guest" xml:space="preserve"><value>Sign in so your days count.</value></data>

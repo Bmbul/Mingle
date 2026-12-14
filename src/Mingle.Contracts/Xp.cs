@@ -8,8 +8,10 @@ namespace Mingle.Contracts;
 /// <param name="PhonePerDay">One-phone games a day that give XP: the server cannot see that they were really played.</param>
 /// <param name="LevelTwo">XP from level 1 to level 2.</param>
 /// <param name="LevelStep">How much more each next level takes than the one before.</param>
-/// <param name="Daily">For answering the daily question, an average too.</param>
-public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 50, int Vary = 25, int PhonePerDay = 5, int LevelTwo = 100, int LevelStep = 50, int Daily = 20)
+/// <param name="Daily">For answering the daily question, an average too: the first of seven days in a row.</param>
+/// <param name="DailyStep">How much more each next of those days gives.</param>
+/// <param name="DailyLast">For the seventh day; then they start again.</param>
+public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 50, int Vary = 25, int PhonePerDay = 5, int LevelTwo = 100, int LevelStep = 50, int Daily = 20, int DailyStep = 10, int DailyLast = 150)
 {
     /// <summary>The XP a level starts at; level 1 starts at 0.</summary>
     public int LevelStart(int level) => LevelTwo * (level - 1) + LevelStep * (level - 1) * (level - 2) / 2;
@@ -20,6 +22,9 @@ public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 
         while (LevelStart(level + 1) <= xp) level++;
         return level;
     }
+
+    /// <summary>The average for answering the daily question on a day, 1 to <see cref="DailyRules.RewardDays"/>.</summary>
+    public int DailyOn(int day) => day == DailyRules.RewardDays ? DailyLast : Daily + DailyStep * (day - 1);
 
     /// <summary>A part of the XP, a little more or less than its average, so games do not all give the same.</summary>
     public int Roll(int average, Random random)

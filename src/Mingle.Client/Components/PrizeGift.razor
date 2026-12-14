@@ -1,0 +1,40 @@
+@inject Text T
+@inject PrizeService Prizes
+
+@* The weekly prize on the main page: a small gift at the end of the daily question, with a mark for each day played.
+   It wiggles and glows once a box can be opened, and is gone when it has been. A ready prize also opens by itself, once
+   when the app is opened. *@
+@if (Prizes.State is { Chosen: null } prize)
+{
+    <button type="button" class="prize-gift @(prize.Ready ? "ready" : "")" @onclick="() => open = true"
+            aria-label="@Label(prize)">
+        <Icon Name="gift" Size="26" />
+        @if (prize is { Ready: false, Days: { } played })
+        {
+            <span class="prize-marks">@for (var i = 0; i < prize.Need; i++) { <span class="@(i < played ? "on" : "")"></span> }</span>
+        }
+    </button>
+}
+@if (open)
+{
+    <PrizeBoxes OnClose="() => open = false" />
+}
+
+@code {
+    private bool open;
+
+    private string Label(PrizeState prize) => prize switch
+    {
+        { Ready: true } => T["Prize_Ready"],
+        { Days: { } days } => $"{T["Prize_Title"]}. {T["Prize_Progress", days, prize.Need]}",
+        _ => T["Prize_Title"],
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Prizes.LoadAsync();
+        if (Prizes.State is not { Ready: true } prize || Prizes.Opened == prize.PairId) return;
+        Prizes.Opened = prize.PairId;
+        open = true;
+    }
+}

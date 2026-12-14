@@ -38,11 +38,17 @@ public sealed record ReactionInfo(string Name, string Emoji);
 public sealed record DailyDay(DateOnly Day, Dictionary<string, string> Text, Dictionary<string, List<string>> Options,
     int? Mine, List<int> Counts, List<FriendAnswer> Friends, List<ReactionInfo> Reactions);
 
+/// <summary>What answering gives on seven days in a row.</summary>
+/// <param name="Day">Which of them today is, from 1.</param>
+/// <param name="Xp">What each of them gives me: known ahead, so the screen can tell.</param>
+public sealed record RewardWeek(int Day, List<int> Xp);
+
 /// <param name="Today">Null when the admin has no questions ready.</param>
 /// <param name="Yesterday">Only when I answered it.</param>
 /// <param name="Streak">Null for a guest.</param>
 /// <param name="Gain">What answering just now gave.</param>
-public sealed record DailyState(DailyDay? Today, DailyDay? Yesterday = null, StreakInfo? Streak = null, XpGain? Gain = null);
+/// <param name="Week">Null for a guest.</param>
+public sealed record DailyState(DailyDay? Today, DailyDay? Yesterday = null, StreakInfo? Streak = null, XpGain? Gain = null, RewardWeek? Week = null);
 
 /// <param name="Day">The day of the question on the screen, so an answer sent after midnight does not go to the next one.</param>
 public sealed record DailyAnswerBody(DateOnly Day, int Option);
@@ -53,7 +59,7 @@ public sealed record DailyReactionBody(DateOnly Day, string FriendId, string? Em
 public static class DailyRules
 {
     public static readonly IReadOnlyList<string> Emojis = ["❤️", "😂", "😮", "🔥", "👏"];
-    public const int MinOptions = 2, MaxOptions = 4;
+    public const int MinOptions = 2, MaxOptions = 4, RewardDays = 7;
 }
 
 /// <summary>Compile-time JSON for the daily question and profiles; the published browser app is trimmed.</summary>

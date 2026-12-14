@@ -1599,8 +1599,6 @@
   <data name="Daily_FriendsLater" xml:space="preserve"><value>Ընկերներդ դեռ չեն պատասխանել։</value></data>
   <data name="Daily_Yesterday" xml:space="preserve"><value>Երեկ</value></data>
   <data name="Streak_None" xml:space="preserve"><value>Դեռ 0 օր անընդմեջ</value></data>
-  <data name="Streak_Start" xml:space="preserve"><value>Պատասխանիր հարցին կամ խաղա, ու հաշվարկը կսկսվի</value></data>
-  <data name="Streak_Keep" xml:space="preserve"><value>Պատասխանիր հարցին կամ խաղա, որ հաշվարկը չզրոյանա</value></data>
   <data name="Streak_Best" xml:space="preserve"><value>ռեկորդը՝ {0}</value></data>
   <data name="Badges_Title" xml:space="preserve"><value>Նվաճումներ</value></data>
   <data name="Badge_first" xml:space="preserve"><value>Առաջին խաղ</value></data>
@@ -1627,6 +1625,12 @@
   <data name="Privacy_Friends" xml:space="preserve"><value>Ձեր ընկերները տեսնում են ձեր անունը, Level-ը, քանի օր եք անընդմեջ խաղում, նվաճումները, օրվա հարցի պատասխանը, քանի խաղ եք խաղացել ընդհանուր և միասին և այն հավաքածուները, որոնցով կիսվել եք բոլորի հետ։ «Իմ մասին» պատասխանները չեն տեսնում։ Մյուսները տեսնում են միայն, թե քանի հոգի է ընտրել օրվա հարցի ամեն պատասխանը՝ առանց անունների։</value></data>
   <data name="Streak_Days_One" xml:space="preserve"><value>{0} օր անընդմեջ</value></data>
   <data name="Streak_Days_Other" xml:space="preserve"><value>{0} օր անընդմեջ</value></data>
+  <data name="Week_How" xml:space="preserve"><value>Պատասխանիր ամեն օր, ու նվերը կմեծանա</value></data>
+  <data name="Week_Tomorrow" xml:space="preserve"><value>Վաղը կստանաս {0} XP</value></data>
+  <data name="Week_Again" xml:space="preserve"><value>Վաղը նորից սկսում ենք առաջին օրից</value></data>
+  <data name="Week_Day" xml:space="preserve"><value>{0}-րդ օր</value></data>
+  <data name="Week_Gift" xml:space="preserve"><value>7-րդ օրվա նվերը</value></data>
+  <data name="Week_Ok" xml:space="preserve"><value>Շատ լավ</value></data>
   <data name="Daily_Answer" xml:space="preserve"><value>Պատասխանել</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Անբաժան</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Նույն մարդու հետ առցանց խաղալ {0} խաղ</value></data>
@@ -1691,7 +1695,6 @@
   <data name="Theme_Dark" xml:space="preserve"><value>Մուգ ֆոն</value></data>
   <data name="Prize_Title" xml:space="preserve"><value>Շաբաթվա նվերը</value></data>
   <data name="Prize_Ready" xml:space="preserve"><value>Նվերդ պատրաստ է</value></data>
-  <data name="Prize_Pick" xml:space="preserve"><value>Ընտրել</value></data>
   <data name="Prize_Progress" xml:space="preserve"><value>Այս շաբաթ խաղացած օրեր՝ {0}/{1}</value></data>
   <data name="Prize_Counts" xml:space="preserve"><value>Օրը հաշվվում է, եթե գոնե մեկ խաղ ավարտես։ Ամեն երկուշաբթի հաշիվը սկսվում է նորից։</value></data>
   <data name="Prize_Guest" xml:space="preserve"><value>Մուտք գործիր, որ խաղացած օրերդ հաշվվեն։</value></data>

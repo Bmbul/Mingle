@@ -31,7 +31,8 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         if (body.Option < 0 || body.Option >= question.OptionsEn.Length) return BadRequest();
 
         var me = Me!.Value;
-        var gives = config.Current.Xp.Roll(config.Current.Xp.Daily, Random.Shared);
+        var week = await WeekAsync(me, ct);
+        var gives = week.Xp[week.Day - 1];
         var saved = await daily.AnswerAsync(body.Day, me, body.Option, gives, clock.GetUtcNow(), ct);
         var state = await StateAsync(ct);
         if (!saved) return state; // answered before, on another phone: the first one stays
@@ -54,8 +55,11 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         var today = await DayAsync(Today, choose: true, ct);
         if (Me is not { } me) return new(today);
         var yesterday = await DayAsync(Today.AddDays(-1), choose: false, ct);
-        return new(today, yesterday is { Mine: not null } ? yesterday : null, await progress.StreakAsync(me, ct));
+        return new(today, yesterday is { Mine: not null } ? yesterday : null, await progress.StreakAsync(me, ct), Week: await WeekAsync(me, ct));
     }
+
+    private async Task<RewardWeek> WeekAsync(Guid me, CancellationToken ct) =>
+        PlayerProgress.Week(await daily.DaysAsync(me, ct), Today, me, config.Current.Xp);
 
     private async Task<DailyDay?> DayAsync(DateOnly day, bool choose, CancellationToken ct)
     {

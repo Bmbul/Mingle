@@ -39,6 +39,10 @@ public sealed class DailyStore(MingleDbContext db)
             INSERT INTO daily_answers (day, account_id, option, xp, at) VALUES ({day}, {me}, {option}, {xp}, {now}) ON CONFLICT DO NOTHING
             """, ct) == 1;
 
+    /// <summary>The days an account answered on.</summary>
+    public Task<List<DateOnly>> DaysAsync(Guid me, CancellationToken ct = default) =>
+        db.DailyAnswers.Where(a => a.AccountId == me).Select(a => a.Day).ToListAsync(ct);
+
     /// <summary>Null until this account has answered that day.</summary>
     public async Task<DailyResults?> ResultsAsync(DateOnly day, Guid me, CancellationToken ct = default)
     {

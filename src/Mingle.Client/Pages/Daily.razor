@@ -33,7 +33,7 @@
     {
         @if (state.Streak is { } streak)
         {
-            <StreakLine Streak="streak" Hint="true" />
+            <StreakLine Streak="streak" />
         }
         @if (state.Today is not { } today)
         {
@@ -41,6 +41,10 @@
         }
         else
         {
+            @if (state.Week is { } week)
+            {
+                <DailyWeek Week="week" Answered="@(today.Mine is not null)" Fresh="@(gain is not null)" />
+            }
             <DailyCard Day="today" OnAnswer="Answer" Busy="busy" />
             @if (failed)
             {
@@ -66,9 +70,15 @@
         }
     }
 </main>
+@if (gift && gain is { } big)
+{
+    <DailyGift Xp="big.Xp" OnClose="() => gift = false" />
+}
 
 @code {
     private bool loading = true, busy, failed;
+    /// <summary>The seventh day was just answered: its gift is open.</summary>
+    private bool gift;
     private XpGain? gain;
     private int? newLevel;
     private bool hasFriends;
@@ -101,6 +111,7 @@
         (busy, failed) = (false, state is null);
         if (state?.Gain is not { } g) return;
         gain = g;
+        gift = state.Week?.Day == DailyRules.RewardDays;
         var rules = (await Configs.GetAsync()).Xp;
         newLevel = rules.LevelAt(g.Total) is var level && level > rules.LevelAt(g.Total - g.Xp) ? level : null;
     }

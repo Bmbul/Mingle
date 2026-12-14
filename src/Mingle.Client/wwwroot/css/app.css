@@ -1962,36 +1962,66 @@ button.daily-option:active { transform: scale(.98); }
 .friend-today { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
 .face-link { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; color: inherit; text-decoration: none; }
 
+/* The seven growing rewards for answering, on the question's page. */
+.week { display: flex; flex-direction: column; gap: 8px; }
+.week p { margin: 0; }
+.week-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 1.4fr); gap: 5px; margin: 0; padding: 0; list-style: none; }
+.week-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 58px; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-weight: 800; }
+.week-n { font-size: 16px; line-height: 20px; }
+.week-xp { font-size: 12px; line-height: 1.2; }
+.week-xp:empty { display: none; }
+.week-day:last-child { color: #A78BFA; color: color-mix(in srgb, #A78BFA, #000 var(--deep)); }
+.week-day.now { background: #FFD23F; color: #14110F; }
+.week-day.on { background: #3DDC97; color: #14110F; }
+.week-day.fresh { z-index: 1; animation: week-pop .7s cubic-bezier(.2, 1.6, .4, 1); }
+.week-day .prize-burst > span { --far: -78px; width: 8px; height: 8px; margin: -4px; }
+.week-day .prize-burst > span:nth-child(even) { --far: -54px; width: 6px; height: 6px; }
+@keyframes week-pop { from { transform: scale(.4) rotate(-12deg); } 50% { transform: scale(1.35); } }
+@media (prefers-reduced-motion: reduce) { .week-day { animation: none !important; } .week-day .prize-burst { display: none; } }
+
 /* The question of the day on the main page: yellow while it waits, quiet once answered. */
-.daily-tile { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 18px; border-radius: 28px; background: #FFD23F; color: #14110F; text-decoration: none; }
+.daily-tile { display: flex; flex-direction: column; gap: 6px; min-height: 112px; padding: 14px 16px; border-radius: 22px; border: 1px solid transparent; background: #FFD23F; color: #14110F; text-decoration: none; }
 .daily-tile:hover { color: #14110F; background: #FFDA5E; }
 .daily-tile-head, .daily-tile-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .daily-tile-head { font-size: 14px; font-weight: 700; }
 .daily-tile-streak { display: inline-flex; align-items: center; gap: 3px; font-weight: 800; }
-.daily-tile-q { font-size: 20px; font-weight: 800; line-height: 1.25; }
-.daily-tile-go { align-self: flex-start; padding: 9px 18px; border-radius: 999px; background: #14110F; color: #FFD23F; font-size: 15px; font-weight: 800; }
-.daily-tile.done { min-height: 112px; gap: 6px; padding: 14px 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.daily-tile-q { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 16px; font-weight: 800; line-height: 1.25; }
+.daily-tile-row.daily-tile-go { justify-content: flex-start; gap: 6px; font-weight: 800; }
+.daily-tile-row.daily-tile-go > svg { color: inherit; }
+.daily-tile-xp { padding: 1px 9px; border-radius: 999px; background: #14110F; color: #FFD23F; font-size: 13px; white-space: nowrap; }
+.daily-tile.done { background: var(--surface); border-color: var(--border); color: var(--text); }
 .daily-tile.done:hover { background: var(--surface-hover); color: var(--text); }
 .daily-tile.done .daily-tile-head { color: var(--muted); }
 .daily-tile.done .daily-tile-streak { color: var(--accent-text); }
-.daily-tile.done .daily-tile-q { font-size: 16px; }
 .daily-tile-row > svg { flex: none; color: var(--muted); }
 .daily-tile-row > .grow { min-width: 0; color: #FFD23F; color: color-mix(in srgb, #FFD23F, #000 var(--deep)); font-weight: 700; }
 .daily-tile-row .daily-faces { flex: none; margin-right: 4px; }
 
-/* The weekly prize: a quiet row while the days count, green when a deck can be chosen. */
-.prize-tile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); width: 100%; font: inherit; text-align: left; }
-button.prize-tile { cursor: pointer; }
-button.prize-tile:hover { background: var(--surface-hover); }
-.prize-tile > svg { flex: none; color: var(--muted); }
+/* The weekly prize on the main page: a small gift at the end of the daily question. */
+.daily-spot { position: relative; }
+.daily-spot:not(:has(*)) { display: none; }
+.prize-gift { position: absolute; top: 50%; right: 14px; margin-top: -27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 18px; background: #14110F; color: #3DDC97; cursor: pointer; }
+.daily-tile.done ~ .prize-gift { background: var(--surface-2); color: #3DDC97; color: color-mix(in srgb, #3DDC97, #000 var(--deep)); }
+.daily-tile:has(~ .prize-gift) { padding-right: 82px; }
+.daily-tile.done:has(~ .prize-gift) .daily-tile-row > svg { display: none; }
+.prize-gift:only-child { position: static; margin: 0; } /* no daily question */
+.prize-marks { display: flex; gap: 3px; width: 34px; }
+.prize-marks > span { flex: 1; height: 4px; border-radius: 2px; background: currentColor; opacity: .3; }
+.prize-marks > .on { opacity: 1; }
+.daily-spot .prize-gift.ready { background: #3DDC97; color: #14110F; animation: prize-call 2.4s ease-in-out infinite; }
+.prize-gift.ready > svg { animation: prize-wiggle 2.4s ease-in-out infinite; }
+@keyframes prize-call { 0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, .75); } 45% { box-shadow: 0 0 22px 10px rgba(61, 220, 151, .55); transform: scale(1.08); } }
+@keyframes prize-wiggle { 0%, 40%, 80%, 100% { transform: none; } 48%, 64% { transform: rotate(-14deg) scale(1.1); } 56%, 72% { transform: rotate(14deg) scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .prize-gift.ready, .prize-gift.ready > svg { animation: none !important; } .prize-gift.ready { box-shadow: 0 0 18px 6px rgba(61, 220, 151, .55); } }
+
+/* On an end screen: a row that tells how many days are left; green when a box can be opened. */
+.prize-tile { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 22px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
 .prize-tile > .grow { min-width: 0; }
 .prize-tile-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: #3DDC97; color: #14110F; }
 .prize-tile-title { font-size: 16px; font-weight: 800; }
 .prize-tile-how { color: var(--muted); font-size: 14px; line-height: 1.35; }
-.prize-tile.ready, button.prize-tile.ready:hover { background: #3DDC97; border-color: #3DDC97; color: #14110F; }
+.prize-tile.ready { background: #3DDC97; border-color: #3DDC97; color: #14110F; }
 .prize-tile.ready .prize-tile-icon { background: #14110F; color: #3DDC97; }
-.prize-tile.ready { gap: 10px; }
-.prize-tile.ready .daily-tile-go { flex: none; align-self: center; padding-inline: 12px; color: #3DDC97; }
 .prize-days { display: inline-flex; gap: 6px; margin-top: 4px; }
 .prize-days > span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 2px dashed var(--border-dashed); }
 .prize-days > .on { border: 0; background: #3DDC97; color: #14110F; }
@@ -2021,6 +2051,7 @@ button.prize-tile:hover { background: var(--surface-hover); }
 .gift-lid svg { position: absolute; bottom: calc(100% - 3px); left: 50%; width: 84px; margin-left: -42px; fill: none; stroke: var(--text); stroke-width: 5; stroke-linejoin: round; }
 .gift-cards > span { position: absolute; z-index: 1; top: 30px; left: 9%; width: 82%; height: 180px; border-radius: 20px; background: #4CC9F0; transform-origin: 50% 100%; }
 .gift-cards > :nth-child(2) { background: #A78BFA; }
+.gift-cards > .gift-xp:nth-child(3) { justify-content: center; font-size: 28px; }
 .gift-cards > :nth-child(3) { display: flex; align-items: flex-start; padding: 18px 16px; background: #fff; font-size: 21px; font-weight: 800; line-height: 1.2; }
 .shut .gift, .shut .gift-lid { animation: none; }
 .on .gift { animation: prize-shake .7s ease-in-out infinite; }

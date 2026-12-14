@@ -153,7 +153,8 @@ API (all under `/api/admin`, header `X-Admin-Key`, rate-limited per visitor): `G
 
 Answers and friends' emoji are in `daily_answers` and `daily_reactions`; nobody sees others' answers before giving their own,
 and only friends see who answered what. The streak and the badges are not stored: `PlayerProgress` works them out from
-finished games, daily answers and shared decks, so games finished before they existed count too. Badge steps are in
+finished games, daily answers and shared decks, so games finished before they existed count too. Answering gives more XP on each
+of seven days in a row, then starts again (`PlayerProgress.Week`; the numbers are in the admin settings). Badge steps are in
 `PlayerProgress.Badges`; a new badge also needs its `Badge_{id}` texts and its drawing in `BadgeGrid.razor`.
 
 ## Weekly prize

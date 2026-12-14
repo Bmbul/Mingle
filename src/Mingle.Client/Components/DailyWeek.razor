@@ -1,0 +1,32 @@
+@using Mingle.Contracts
+@inject Text T
+
+@* What answering the daily question gives on seven days in a row: the taken ones ticked, today's popping when it is taken. *@
+<section class="week">
+    <ol class="week-row">
+        @for (var i = 1; i <= Week.Xp.Count; i++)
+        {
+            var taken = i < Week.Day || (i == Week.Day && Answered);
+            <li class="week-day @(taken ? "on" : i == Week.Day ? "now" : "") @(Fresh && i == Week.Day ? "fresh" : "")">
+                @* Not on the last one: it opens a gift, and dots flying past the edge would widen the page. *@
+                @if (Fresh && i == Week.Day && i < Week.Xp.Count)
+                {
+                    <span class="prize-burst" aria-hidden="true">@for (var d = 0; d < 18; d++) { <span style="--i:@d;background:@GameCatalog.Palette[d % GameCatalog.Palette.Count]"></span> }</span>
+                }
+                <span class="visually-hidden">@T["Week_Day", i]</span>
+                @if (taken) { <Icon Name="check" Size="18" Stroke="3" /> }
+                else if (i == Week.Xp.Count) { <Icon Name="gift" Size="20" Stroke="2" /> }
+                else { <span class="week-n" aria-hidden="true">@i</span> }
+                <span class="week-xp">@(i < Week.Day ? "" : $"+{Week.Xp[i - 1]}")</span>
+            </li>
+        }
+    </ol>
+    <p class="muted small center">@(!Answered ? T["Week_How"] : Week.Day < Week.Xp.Count ? T["Week_Tomorrow", Week.Xp[Week.Day]] : T["Week_Again"])</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public RewardWeek Week { get; set; } = null!;
+    [Parameter] public bool Answered { get; set; }
+    /// <summary>Today's was taken just now, on this screen.</summary>
+    [Parameter] public bool Fresh { get; set; }
+}

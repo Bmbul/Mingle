@@ -40,6 +40,7 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         Assert.Null((await (await Answer(arman, 1, days: -1)).Content.ReadFromJsonAsync<DailyState>())!.Today!.Mine); // yesterday's screen
         var his = (await (await Answer(arman, 1)).Content.ReadFromJsonAsync<DailyState>())!;
         Assert.InRange(his.Gain!.Xp, 15, 25);
+        Assert.Equal((1, his.Gain.Xp), (his.Week!.Day, his.Week.Xp[0]));
         Assert.Equal((new StreakInfo(1, 1, true), his.Gain.Xp), (his.Streak!, his.Gain.Total));
         Assert.Null((await (await Answer(arman, 0)).Content.ReadFromJsonAsync<DailyState>())!.Gain); // once a day
 
@@ -62,6 +63,29 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         Assert.All(profile.Badges, b => Assert.Equal(b.Reached, b.Have));
         Assert.Equal(HttpStatusCode.NotFound, (await stranger.GetAsync($"/api/friends/{friend.Id}")).StatusCode);
         Assert.Equal(9, (await ani.GetFromJsonAsync<Progress>("/api/xp/progress"))!.Badges.Count);
+    }
+
+    [Theory]
+    [InlineData(new int[0], 1)]
+    [InlineData(new[] { 1 }, 2)]
+    [InlineData(new[] { 0 }, 1)] // answered today already
+    [InlineData(new[] { 0, 1, 2 }, 3)]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6 }, 7)]
+    [InlineData(new[] { 0, 1, 2, 3, 4, 5, 6 }, 7)]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7 }, 1)] // the seven start again
+    [InlineData(new[] { 2, 3 }, 3)] // one missed day is forgiven
+    [InlineData(new[] { 3, 4 }, 1)] // two are not
+    public void Seven_days_of_answers_give_more_and_more(int[] daysAgo, int day)
+    {
+        var today = new DateOnly(2026, 12, 14);
+        var (account, xp) = (Guid.NewGuid(), new XpSettings());
+        var days = daysAgo.Select(d => today.AddDays(-d)).ToList();
+        var week = PlayerProgress.Week(days, today, account, xp);
+        Assert.Equal(day, week.Day);
+        Assert.Equal(week.Xp, PlayerProgress.Week(days, today, account, xp).Xp); // the screen's promise is kept
+        Assert.Equal(week.Xp.Order(), week.Xp);
+        Assert.Equal([20, 30, 40, 50, 60, 70, 150], Enumerable.Range(1, 7).Select(xp.DailyOn));
+        Assert.All(week.Xp.Select((x, i) => (x, Average: xp.DailyOn(i + 1))), p => Assert.InRange(p.x, p.Average * 3 / 4, p.Average * 5 / 4));
     }
 
     [Fact]
