@@ -1,0 +1,35 @@
+@inject Text T
+@inject AccountService Accounts
+@inject FriendsService Friends
+@inject RoomClient Rooms
+
+@* On an online end screen: the players who are not my friends yet, to add while the fun is fresh. *@
+@if (strangers.Count > 0)
+{
+    <section class="like-decks add-friends">
+        <p class="row-title">@T["Friends_AddAsk"]</p>
+        <div class="invite-scroll">
+            @foreach (var player in strangers)
+            {
+                <AddFriend @key="player.Id" Player="player" Face="true" OnAsked="s => note = s" />
+            }
+        </div>
+        @if (note is not null)
+        {
+            <p class="small" role="status">@note</p>
+        }
+    </section>
+}
+
+@code {
+    private List<RoomPlayer> strangers = [];
+    private string? note;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Accounts.GetAsync() is null) return;
+        await Friends.LoadKnownAsync();
+        if (Friends.Known is { } known && Rooms.View is { } room)
+            strangers = [.. room.Players.Where(p => p.Id != room.YouId && p.AccountId is { } id && !known.Friends.Contains(id) && !known.Asked.Contains(id))];
+    }
+}

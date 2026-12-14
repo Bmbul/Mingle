@@ -120,6 +120,7 @@ else if (room.Stage == RoomStage.Lobby)
                 {
                     <span class="lobby-emoji" @key="@($"{player.Id}-{player.EmojiCount}")" aria-label="@player.Emoji">@player.Emoji</span>
                 }
+                <AddFriend @key="@($"add-{player.Id}")" Player="player" OnAsked="s => friendNote = s" />
                 @if (removing != player.Id)
                 {
                     <span class="lang-tag">@player.Lang.Code().ToUpperInvariant()</span>
@@ -138,6 +139,10 @@ else if (room.Stage == RoomStage.Lobby)
                     }
                 }
             </div>
+        }
+        @if (friendNote is not null)
+        {
+            <p class="small" role="status">@friendNote</p>
         }
         @if (room.Players.Length < MinPlayers(room))
         {
@@ -453,6 +458,7 @@ else if (room.Summary is { } summary)
     private List<FriendInfo>? friends;
     private readonly HashSet<string> invited = [];
     private string? inviteNote;
+    private string? friendNote;
 
     private async Task ToggleFriends()
     {
@@ -489,6 +495,7 @@ else if (room.Summary is { } summary)
         catch (ContentUnavailableException) { decks = []; }
         Content.Updated += OnDecksUpdated;
         can = await Xp.GetAsync();
+        if (Accounts.Me is not null) await Friends.LoadKnownAsync();
     }
 
     /// <summary>Newer decks came from the server after the saved copy was shown.</summary>

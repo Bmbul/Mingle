@@ -52,16 +52,22 @@ public sealed class FriendStore(MingleDbContext db)
     {
         if (other == me) return FriendRequestResult.Self;
         if (!await db.Users.AnyAsync(u => u.Id == other, ct)) return FriendRequestResult.NotFound;
+        // One at a time per pair: after a game two people often ask each other in the same second, and that is a yes.
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        var pair = BitConverter.ToInt64(me.ToByteArray()) ^ BitConverter.ToInt64(other.ToByteArray()) ^ BitConverter.ToInt64(me.ToByteArray(), 8) ^ BitConverter.ToInt64(other.ToByteArray(), 8);
+        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({pair})", ct);
         var row = await Between(me, other).FirstOrDefaultAsync(ct);
         if (row is not null)
         {
             if (row.Accepted || row.RequesterId == me) return FriendRequestResult.Already;
             row.Accepted = true; // they asked first: this is the answer
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
             return FriendRequestResult.BecameFriends;
         }
         db.Friendships.Add(new Friendship { RequesterId = me, AddresseeId = other });
         await db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
         return FriendRequestResult.Sent;
     }
 

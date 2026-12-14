@@ -1688,4 +1688,6 @@
   <data name="Have_Finish" xml:space="preserve"><value>See who won</value></data>
   <data name="Have_Answered" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Have_AskButton" xml:space="preserve"><value>Ask {0}</value></data>
+  <data name="Friends_AddOne" xml:space="preserve"><value>Add as a friend</value></data>
+  <data name="Friends_AddAsk" xml:space="preserve"><value>Add as friends?</value></data>
 </root>

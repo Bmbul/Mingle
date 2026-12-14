@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Mingle.DAL.Entities;
 
 namespace Mingle.DAL.Tests;
@@ -38,6 +39,21 @@ public class FriendStoreTests(PostgresFixture postgres)
 
         await store.RemoveAsync(ani, arman);
         Assert.False(await store.AreFriendsAsync(ani, arman));
+    }
+
+    [Fact]
+    public async Task Two_people_asking_each_other_at_the_same_moment_become_friends()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        await using var other = new MingleDbContext(new DbContextOptionsBuilder<MingleDbContext>().UseNpgsql(db.Database.GetConnectionString()).UseSnakeCaseNamingConvention().Options);
+        for (var i = 0; i < 10; i++)
+        {
+            var (ani, arman) = (await AccountAsync(db, $"Ani{i}"), await AccountAsync(db, $"Arman{i}"));
+            var results = await Task.WhenAll(new FriendStore(db).RequestAsync(ani, arman), new FriendStore(other).RequestAsync(arman, ani));
+            Assert.Equal([FriendRequestResult.Sent, FriendRequestResult.BecameFriends], results.Order());
+            var lists = await new FriendStore(db).ListAsync(ani);
+            Assert.Equal((1, 0, 0), (lists.Friends.Count, lists.Incoming.Count, lists.Outgoing.Count));
+        }
     }
 
     [Fact]

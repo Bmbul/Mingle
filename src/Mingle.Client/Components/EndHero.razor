@@ -13,6 +13,10 @@
 {
     <XpEarned Game="@Game" Of="Of" />
     <LikeDecks Online="Of is null" />
+    @if (Of is null)
+    {
+        <AddFriends />
+    }
 }
 
 @code {

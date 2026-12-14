@@ -125,6 +125,16 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
+    public void Players_can_be_asked_to_be_friends_but_not_guests_and_bots()
+    {
+        var room = new Room("ABCD", new ManualClock());
+        var (id, ani) = (Guid.NewGuid(), room.Join("Ani", Lang.Hy, "c").Id);
+        room.Join("Arman", Lang.Hy, "c2", id);
+        room.AddBots(1);
+        Assert.Equal([null, id.ToString(), null], room.ViewFor(ani).Players.Select(p => p.AccountId));
+    }
+
+    [Fact]
     public void A_couple_room_takes_one_bot()
     {
         var room = new Room("ABCD", new ManualClock());

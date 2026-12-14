@@ -1,0 +1,40 @@
+@inject Text T
+@inject FriendsService Friends
+@inject RoomClient Rooms
+
+@* Asks a player of this room to be friends, with one tap. Nothing for me, a bot, a guest or a friend. *@
+@if (Player.AccountId is { } id && Player.Id != Rooms.View?.YouId && Friends.Known is { } known && !known.Friends.Contains(id))
+{
+    var asked = known.Asked.Contains(id);
+    <button type="button" class="@(Face ? "invite-friend" : "lobby-add")" disabled="@(asked || busy)"
+            aria-label="@($"{Player.Name}: {T[asked ? "Friends_Asked" : "Friends_AddOne"]}")" @onclick="() => Ask(id)">
+        @if (Face)
+        {
+            <span class="avatar" style="--face:@TeamColors.ForName(Player.Name)">@(asked ? "✓" : Player.Name[..1].ToUpperInvariant())</span>
+            <span class="invite-name">@Player.Name</span>
+        }
+        else
+        {
+            <Icon Name="@(asked ? "check" : "plus")" Size="18" />
+        }
+    </button>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomPlayer Player { get; set; } = null!;
+    /// <summary>A face with a name under it, instead of a small round button next to the name.</summary>
+    [Parameter] public bool Face { get; set; }
+    /// <summary>What came of it, in words.</summary>
+    [Parameter] public EventCallback<string> OnAsked { get; set; }
+
+    private bool busy;
+
+    private async Task Ask(string id)
+    {
+        busy = true;
+        var result = await Friends.RequestAsync(id: id);
+        busy = false;
+        if (result is "sent" or "friends" or "already") Friends.Known?.Asked.Add(id);
+        await OnAsked.InvokeAsync($"{Player.Name}: {T[$"Friends_Result_{result}"]}");
+    }
+}

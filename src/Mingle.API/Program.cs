@@ -30,6 +30,7 @@ builder.Services.AddRateLimiter(o =>
     DecksController.AddWriteLimit(o);
     AdminController.AddLimit(o);
     AccountController.AddLimit(o);
+    FriendsController.AddLimit(o);
 });
 
 // Accounts (.NET Identity): email, username and password; signed in with a cookie for months on that phone.
@@ -123,8 +124,8 @@ builder.Services.AddSignalR()
 var app = builder.Build();
 
 app.UseForwardedHeaders();
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter(); // after sign-in: friend requests are counted per account
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())

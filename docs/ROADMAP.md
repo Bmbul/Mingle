@@ -30,10 +30,9 @@ Reasons to come back every day, built in this order:
 1. **There.** A daily question, the same for everyone (a card on the main page), with friends' answers and emoji; a day streak kept by
    answering or finishing a game, with one missed day a week forgiven; a friend's profile with level, streak, badges and
    shared decks.
-2. **Together streak.** Weeks in a row played with the same friend.
-3. **Coins and the weekly prize.** Play on 3 days of a week (at least one finished game) and choose 1 of 2 new decks; the
+2. **Coins and the weekly prize.** Play on 3 days of a week (at least one finished game) and choose 1 of 2 new decks; the
    other one goes to the shop. A new pair about every two weeks.
-4. **Shop.** Looks only: icons, colours, name styles, emojis, and a few special games. Players' decks stay free for now.
+3. **Shop.** Looks only: icons, colours, name styles, emojis, and a few special games. Players' decks stay free for now.
 
 Every locked thing has one clear way to open it, and one person who has it opens it for the whole room.
 

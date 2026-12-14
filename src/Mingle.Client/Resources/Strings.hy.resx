@@ -1688,4 +1688,6 @@
   <data name="Have_Finish" xml:space="preserve"><value>Տեսնել՝ ով հաղթեց</value></data>
   <data name="Have_Answered" xml:space="preserve"><value>{0}՝ {1}</value></data>
   <data name="Have_AskButton" xml:space="preserve"><value>Հարցնել․ {0}</value></data>
+  <data name="Friends_AddOne" xml:space="preserve"><value>Ընկերանալ</value></data>
+  <data name="Friends_AddAsk" xml:space="preserve"><value>Ընկերանա՞նք</value></data>
 </root>

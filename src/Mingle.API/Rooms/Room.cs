@@ -1061,7 +1061,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     {
         var players = members
             .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty,
-                m.Emoji, m.EmojiCount, m.Suggestion, m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null))
+                m.Emoji, m.EmojiCount, m.Suggestion, m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null, m.AccountId?.ToString()))
             .ToImmutableArray();
 
         GameView? gameView = Stage == RoomStage.Playing && game is not null ? GameViews.ForPlayer(game, viewer.Id) : null;

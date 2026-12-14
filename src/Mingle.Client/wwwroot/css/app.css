@@ -1469,7 +1469,12 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .nowrap { white-space: nowrap; }
 /* The host's ✕ in the lobby, and its "Remove?" second tap. */
 .lobby-remove { flex: none; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--border-strong); background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; }
-.chip.lobby-remove-yes { flex: none; min-height: 40px; padding: 0 10px; font-size: 13px; background: #FF5A5F; color: #fff; border-color: #FF5A5F; }
+.lobby-add { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--accent); background: transparent; color: var(--accent-text); cursor: pointer; }
+.lobby-add:disabled { border-color: var(--border-strong); color: var(--muted); cursor: default; }
+.add-friends .invite-scroll { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+.add-friends .invite-friend { color: var(--text); }
+.add-friends .avatar { border-color: transparent; }
+.chip.lobby-remove-yes { flex: none; min-height: 40px; padding: 0 10px; font-size: 13px; background: #FF5A5F; color: #14110F; border-color: #FF5A5F; }
 .center-stack { display: flex; flex-direction: column; gap: 16px; justify-content: center; }
 /* Lobby: friends inside the room code panel, in a row you scroll sideways; one tap invites. */
 .room-code-card .invite-scroll { display: flex; gap: 12px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; margin: 4px -18px 0; padding: 2px 18px 4px; scrollbar-width: none; }

@@ -16,6 +16,14 @@ public sealed class FriendsService(HttpClient http)
         catch (HttpRequestException) { return null; }
     }
 
+    /// <summary>For the "add friend" buttons in a room: my friends, and whoever I have asked. Null until loaded, and for a guest.</summary>
+    public (HashSet<string> Friends, HashSet<string> Asked)? Known { get; private set; }
+
+    public async Task LoadKnownAsync()
+    {
+        if (await ListAsync() is { } mine) Known = ([.. mine.Friends.Select(f => f.Id)], [.. mine.Outgoing.Select(f => f.Id)]);
+    }
+
     /// <summary>The friend to invite to the next room I open (from "Play" on their profile); the room's lobby sends it.</summary>
     public FriendProfile? InviteNext { get; set; }
 

@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
@@ -21,6 +22,14 @@ namespace Mingle.API.Controllers;
 public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, TimeProvider clock, IDataProtectionProvider protection) : ControllerBase
 {
     private Guid Me => AccountController.AccountId(User) ?? throw new UnauthorizedAccessException();
+
+    public const string Policy = "friends";
+
+    /// <summary>Requests per account, not per address: a whole party adds each other from one Wi-Fi.</summary>
+    public static void AddLimit(RateLimiterOptions options) =>
+        options.AddPolicy(Policy, http => RateLimitPartition.GetFixedWindowLimiter(
+            AccountController.AccountId(http.User)?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(10) }));
 
     [HttpGet]
     public async Task<FriendsOverview> List(CancellationToken ct)
@@ -45,7 +54,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
 
     /// <summary>Asks someone to be friends, by exact username or by id; when they had asked first, you are friends.</summary>
     [HttpPost("requests")]
-    [EnableRateLimiting(AccountController.Policy)]
+    [EnableRateLimiting(Policy)]
     public async Task<IActionResult> AskToBeFriends(FriendRequestBody body, CancellationToken ct)
     {
         var result = Guid.TryParse(body.Id, out var id) ? await friends.RequestAsync(Me, id, ct)
