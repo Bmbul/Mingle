@@ -46,6 +46,7 @@ public sealed class CardKind
         ["torn"] = 30,
         ["clue"] = 31,
         ["case"] = 32,
+        ["top"] = 33,
     };
 
     public static IEnumerable<CardKind> All() =>

@@ -2083,3 +2083,40 @@ button.daily-option:active { transform: scale(.98); }
     .prize-burst, .open .gift-lid { display: none; }
     .open .gift-cards > span { transform: var(--to); }
 }
+
+/* «Ասա մի բան…»: the button, the board of six answers and the mistakes. */
+.main.top-game { gap: 12px; }
+/* The checker has to see the whole board without scrolling. */
+.main.top-game.playing { gap: 8px; padding-top: 10px; padding-bottom: 12px; }
+.playing .top-question { margin: 0; font-size: 20px; }
+.top-side { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-times { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #FFD23F; color: #14110F; }
+.top-question { margin: 4px 0; font-size: 24px; line-height: 1.25; text-wrap: balance; overflow-wrap: anywhere; }
+.top-race { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 12px 0; }
+.top-race p { margin: 0; max-width: 320px; }
+.top-buzzer { width: min(62vw, 250px); aspect-ratio: 1; border-radius: 50%; border: 0; background: #FF5A5F; color: #14110F; font: inherit; font-size: 32px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 0 #A93236, 0 0 0 12px var(--surface-2); touch-action: manipulation; }
+.top-buzzer:active { transform: translateY(8px); box-shadow: 0 4px 0 #A93236, 0 0 0 12px var(--surface-2); }
+.top-buzzer:disabled { background: var(--surface-hover); color: var(--muted); box-shadow: 0 12px 0 var(--border-strong), 0 0 0 12px var(--surface-2); transform: none; cursor: default; font-size: 64px; font-variant-numeric: tabular-nums; }
+.top-game .have-status { min-height: 64px; padding: 8px 14px; }
+.top-checker { margin: 2px 0 0; }
+.top-gain { font-size: 22px; font-weight: 800; overflow-wrap: anywhere; }
+.top-board { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.top-answer { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 2px 14px 2px 6px; border-radius: 14px; border: 2px solid transparent; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; font-weight: 700; line-height: 1.15; text-align: left; }
+.top-answer .grow { min-width: 0; overflow-wrap: anywhere; }
+.top-place { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.top-points { font-weight: 800; font-variant-numeric: tabular-nums; }
+.top-answer.shut { border-color: var(--border-strong); }
+.top-answer.tap { border-color: var(--accent); cursor: pointer; touch-action: manipulation; }
+.top-answer.tap .top-points { color: var(--muted); font-weight: 500; }
+.top-answer.found { background: #FFD23F; color: #14110F; animation: top-open .45s ease-out; }
+.top-answer.found .top-place { background: rgba(20, 17, 15, .14); color: inherit; }
+.top-answer.missed { border: 2px dashed var(--border-strong); background: transparent; color: var(--muted); animation: top-open .45s ease-out; }
+.top-marks { display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
+.top-mistakes { display: flex; gap: 6px; }
+.top-mistakes span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; border: 2px solid var(--border-strong); color: transparent; font-weight: 800; font-size: 18px; line-height: 1; }
+.top-mistakes .on { background: #FF5A5F; border-color: #FF5A5F; color: #14110F; }
+.top-bank { margin-left: 4px; font-size: 22px; font-variant-numeric: tabular-nums; }
+.top-cross { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none; color: #FF5A5F; font-size: min(70vw, 340px); font-weight: 800; line-height: 1; opacity: 0; animation: top-cross .9s ease-out; }
+@keyframes top-open { from { transform: rotateX(90deg); } to { transform: none; } }
+@keyframes top-cross { 0% { opacity: 0; transform: scale(1.6); } 18%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(.9); } }
+@media (prefers-reduced-motion: reduce) { .top-answer.found, .top-answer.missed { animation: none; } @keyframes top-cross { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }

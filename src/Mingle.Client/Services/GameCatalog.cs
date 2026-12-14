@@ -54,6 +54,7 @@ public static class GameCatalog
         new("pieces", "Pieces_Game", "puzzle", Green, "2+", Phone: false, Online: true),
         new("defuse", "Defuse_Game", "timer", Coral, "2+", Phone: false, Online: true),
         new("have", "Have_Game", "eye", Pink, "2+", Phone: false, Online: true),
+        new("top", "Top_Game", "bolt", Yellow, "2+", Phone: false, Online: true),
         new("spy", "Spy_Game", "spy", Sky, "3+", Phone: true, Online: true),
         new("mafia", "Mafia_Game", "moon", Coral, "6+", Phone: true, Online: true),
         new("alias", "Alias_Game", "speaker", Yellow, "2+", Phone: true, Online: false),
@@ -85,6 +86,7 @@ public static class GameCatalog
         Mingle.Engine.DeckStyle.Alias => "alias",
         Mingle.Engine.DeckStyle.Spy => "spy",
         Mingle.Engine.DeckStyle.Pieces => "pieces",
+        Mingle.Engine.DeckStyle.Top => "top",
         _ => "questions",
     })!;
 
@@ -94,11 +96,11 @@ public static class GameCatalog
     // Who is playing comes first: a couple sees no 3+ games and the best games for two on top; a group sees the party
     // games on top. Each list is in the order its screen shows it.
     private static readonly string[] CouplePhone = ["questions", "guess", "alias", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
-    private static readonly string[] CoupleOnline = ["have", "defuse", "code", "meyou", "pick", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
+    private static readonly string[] CoupleOnline = ["top", "have", "defuse", "code", "meyou", "pick", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
         ["alias", "spy", "mafia", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
-        ["spy", "mafia", "have", "defuse", "tunnels", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+        ["top", "spy", "mafia", "have", "defuse", "tunnels", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
     /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>

@@ -32,6 +32,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         "tunnels" => Base with { Tunnels = new() },
         "pieces" => Base with { Pieces = new() },
         "have" => Base with { Have = new() },
+        "top" => Base with { Top = new() },
         "spy" => Base with { Spy = new() },
         "mafia" => Base with { Mafia = new() },
         "defuse" => Base with { Defuse = new() },
@@ -61,6 +62,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
             if (v.Pieces is { } p) room.ActOnPieces(me, g => { if (p.Stage == PieceStage.Teams) g.Begin(room.Now); else if (p.Stage == PieceStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Tunnels is { } t) room.ActOnTunnels(me, g => { if (t.Stage == TunnelStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Have is { } h) room.ActOnHave(me, g => { if (h.Stage == HaveStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
+            if (v.Top is { } q) room.ActOnTop(me, g => { if (q.Stage == TopStage.Teams) g.Begin(room.Now); else if (q.Stage == TopStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Spy is { } y) room.ActOnSpy(me, g => { if (y.Stage == SpyStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Mafia is not null) room.ActOnMafia(me, g => g.TimeUp(room.Now));
             if (v.Defuse is not null) room.ActOnDefuse(me, g => { if (g.Stage == DefuseStage.Teams) g.Begin(); else g.TimeUp(room.Now); });
@@ -87,6 +89,9 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     [InlineData("sabotage", 5)]
     [InlineData("tunnels", 6)]
     [InlineData("pieces", 6)]
+    [InlineData("top", 2)]
+    [InlineData("top", 3)]
+    [InlineData("top", 7)]
     [InlineData("spy", 8)]
     [InlineData("mafia", 10)]
     [InlineData("defuse", 2)]

@@ -343,6 +343,15 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task TimeUpHave() => Change((room, me) => room.ActOnHave(me, g => g.TimeUp(room.Now)));
     public Task NextHave() => Change((room, me) => room.ActOnHave(me, g => { if (g.Stage == HaveStage.Result) g.Next(room.Now); }, hostOnly: true));
 
+    public Task ShuffleTop() => Change((room, me) => room.ActOnTop(me, g => g.Shuffle(), hostOnly: true));
+    public Task BeginTop() => Change((room, me) => room.ActOnTop(me, g => g.Begin(room.Now), hostOnly: true));
+    // Pressing a moment after somebody else is not a mistake: their name comes up instead of an error.
+    public Task PressTop() => Change((room, me) => room.ActOnTop(me, g => { if (g.Stage == TopStage.Race) g.Press(me, room.Now); }));
+    public Task CheckTop(int? answer) => Change((room, me) => room.ActOnTop(me, g => g.Check(me, answer, room.Now)));
+    public Task UndoTop() => Change((room, me) => room.ActOnTop(me, g => g.Undo(me, room.Now)));
+    public Task TimeUpTop() => Change((room, me) => room.ActOnTop(me, g => g.TimeUp(room.Now)));
+    public Task NextTop() => Change((room, me) => room.ActOnTop(me, g => { if (g.Stage == TopStage.Result) g.Next(room.Now); }, hostOnly: true));
+
     public Task NextCode() => Change((room, me) => room.ActOnCode(me, g => { if (g.Stage == CodeStage.Results) g.Next(me); }));
 
     public Task NextMeYou() => Change((room, me) => room.ActOnMeYou(me, g => { if (g.Stage == MeYouStage.Revealed) g.Next(); }));

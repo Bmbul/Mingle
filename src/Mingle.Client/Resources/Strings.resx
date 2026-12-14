@@ -1705,4 +1705,30 @@
   <data name="Prize_OnlyOne" xml:space="preserve"><value>Choose one. The other one stays closed.</value></data>
   <data name="Prize_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Prize_Room" xml:space="preserve"><value>Online, it opens for everyone in your room.</value></data>
+  <data name="Top_Game" xml:space="preserve"><value>Name something…</value></data>
+  <data name="Tile_top" xml:space="preserve"><value>Press first and name what most people would say</value></data>
+  <data name="Top_Line" xml:space="preserve"><value>Every question has six popular answers. Whoever presses the button first answers out loud with their team, and one of the others checks. After {0} mistakes the others can steal all the points with one right answer. Three play for themselves, four or more in two teams.</value></data>
+  <data name="Top_PairLine" xml:space="preserve"><value>Every question has six popular answers. Whoever presses the button first answers out loud; the other one sees the answers and checks. After {0} mistakes the points go to the other.</value></data>
+  <data name="Top_Rounds" xml:space="preserve"><value>How many questions?</value></data>
+  <data name="Top_QuestionOf" xml:space="preserve"><value>Question {0} of {1}</value></data>
+  <data name="Top_Press" xml:space="preserve"><value>I know!</value></data>
+  <data name="Top_PressHint" xml:space="preserve"><value>Whoever presses first answers</value></data>
+  <data name="Top_OthersTurn" xml:space="preserve"><value>You have had two questions in a row. Now only {@} can press</value></data>
+  <data name="Top_YouSay" xml:space="preserve"><value>Your turn: answer out loud</value></data>
+  <data name="Top_Says" xml:space="preserve"><value>{@} is answering</value></data>
+  <data name="Top_YouCheck" xml:space="preserve"><value>Tap what {@} says</value></data>
+  <data name="Top_YouSteal" xml:space="preserve"><value>Steal the points: you have one answer</value></data>
+  <data name="Top_Steals" xml:space="preserve"><value>{@} can steal the points with one answer</value></data>
+  <data name="Top_YouCheckSteal" xml:space="preserve"><value>The last answer: tap what {@} says</value></data>
+  <data name="Top_Checker" xml:space="preserve"><value>{@} is checking</value></data>
+  <data name="Top_NotThere" xml:space="preserve"><value>✕ Not there</value></data>
+  <data name="Top_Undo" xml:space="preserve"><value>Wrong tap</value></data>
+  <data name="Top_Mistakes" xml:space="preserve"><value>Mistakes: {0} of {1}</value></data>
+  <data name="Top_Bank" xml:space="preserve"><value>At stake</value></data>
+  <data name="Top_Nobody" xml:space="preserve"><value>Nobody gets points</value></data>
+  <data name="Top_Next" xml:space="preserve"><value>Next question</value></data>
+  <data name="Editor_Game_Top" xml:space="preserve"><value>Name something…</value></data>
+  <data name="Kind_top" xml:space="preserve"><value>Question with six answers</value></data>
+  <data name="Editor_Hint_top" xml:space="preserve"><value>Name something people always lose</value></data>
+  <data name="Editor_Extra_top" xml:space="preserve"><value>Answer {0} (1 is the most popular)</value></data>
 </root>

@@ -112,6 +112,7 @@ public sealed record GameConfig
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
+    public CountChoice TopRounds { get; set; } = new([4, 6, 8], 6);
     /// <summary>Alias: points to win.</summary>
     public CountChoice AliasTargets { get; set; } = new([20, 30, 50], 30);
     /// <summary>Alias on your forehead: turns for each player.</summary>
@@ -126,6 +127,7 @@ public sealed record GameConfig
     public PieceSettings Pieces { get; set; } = new();
     public DefuseSettings Defuse { get; set; } = new();
     public HaveSettings Have { get; set; } = new();
+    public TopSettings Top { get; set; } = new(Points: new());
     public SpySettings Spy { get; set; } = new(Twists: new());
     public AliasSettings Alias { get; set; } = new();
     public MafiaSettings Mafia { get; set; } = new();
@@ -139,6 +141,7 @@ public sealed record GameConfig
         Pieces = room.Pieces is { } pieces ? Pieces with { Rounds = pieces.Rounds } : null,
         Defuse = room.Defuse is { } defuse ? Defuse with { Bombs = defuse.Bombs } : null,
         Have = room.Have is { } have ? Have with { Boards = have.Boards } : null,
+        Top = room.Top is { } top ? Top with { Rounds = top.Rounds } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
     };
@@ -212,6 +215,15 @@ public sealed record GameConfig
             .. Range("What do I have: things on a board", Have.Words, 8, 24),
             .. Range("What do I have: seconds per turn", Have.TurnSeconds, 15, 300),
             .. Range("What do I have: seconds to choose", Have.ChooseSeconds, 10, 120),
+            .. Choice("Name something: questions", TopRounds, 1, 15),
+            .. Range("Name something: seconds to read", Top.ReadSeconds, 0, 15),
+            .. Range("Name something: seconds to press", Top.RaceSeconds, 10, 120),
+            .. Range("Name something: seconds to answer", Top.AnswerSeconds, 10, 120),
+            .. Range("Name something: seconds to steal", Top.StealSeconds, 10, 180),
+            .. Range("Name something: mistakes", Top.Mistakes, 1, 5),
+            .. Range("Name something: later questions", Top.LaterTimes, 1, 5),
+            .. Range("Name something: last question", Top.LastTimes, 1, 5),
+            .. Enumerable.Range(0, CardKinds.TopAnswers.Extras).SelectMany(i => Range($"Name something: points for answer {i + 1}", (Top.Points ?? new()).Of(i), 1, 100)),
             .. Range("Spy: rounds", Spy.Rounds, 1, 10),
             .. Range("Spy: players for two spies", Spy.BigGroup, 5, 20),
             .. Range("Spy: rounds with two spies", Spy.BigRounds, 1, 10),

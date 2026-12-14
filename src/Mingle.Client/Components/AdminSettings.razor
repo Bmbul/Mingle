@@ -83,6 +83,9 @@
     /// <param name="Label">What is counted, as the setup screen asks it ("Number of cards").</param>
     private sealed record Choice(string Key, string Label, Func<GameConfig, CountChoice> Get, Func<GameConfig, CountChoice, GameConfig> Set) : Field(Key, Label);
 
+    private static TopPoints Prices(GameConfig c) => c.Top.Points ?? new();
+    private static GameConfig WithPrices(GameConfig c, TopPoints points) => c with { Top = c.Top with { Points = points } };
+
     private static readonly (string Group, Field[] Fields)[] Groups =
     [
         ("Online rooms", [
@@ -191,6 +194,34 @@
                 c => c.Have.TurnSeconds, (c, v) => c with { Have = c.Have with { TurnSeconds = v } }),
             new Number("haveChoose", "Seconds to choose a thing", "After that the game chooses for you.",
                 c => c.Have.ChooseSeconds, (c, v) => c with { Have = c.Have with { ChooseSeconds = v } })]),
+        ("Name something…", [
+            new Choice("top", "Number of questions", c => c.TopRounds, (c, v) => c with { TopRounds = v }),
+            new Number("topRead", "Seconds to read the question", "The button opens after that.",
+                c => c.Top.ReadSeconds, (c, v) => c with { Top = c.Top with { ReadSeconds = v } }),
+            new Number("topRace", "Seconds to press the button", "When nobody presses it, the answers open and nobody gets points.",
+                c => c.Top.RaceSeconds, (c, v) => c with { Top = c.Top with { RaceSeconds = v } }),
+            new Number("topAnswer", "Seconds per answer", "Saying nothing in time is a mistake.",
+                c => c.Top.AnswerSeconds, (c, v) => c with { Top = c.Top with { AnswerSeconds = v } }),
+            new Number("topSteal", "Seconds to steal", "The other side talks it over and gives one answer.",
+                c => c.Top.StealSeconds, (c, v) => c with { Top = c.Top with { StealSeconds = v } }),
+            new Number("topMistakes", "Mistakes before the steal", "With two players the points go to the other one instead.",
+                c => c.Top.Mistakes, (c, v) => c with { Top = c.Top with { Mistakes = v } }),
+            new Number("topLater", "Points times, in the second half", "2: the questions of the second half give double.",
+                c => c.Top.LaterTimes, (c, v) => c with { Top = c.Top with { LaterTimes = v } }),
+            new Number("topLast", "Points times, in the last question", "3: the last question gives triple.",
+                c => c.Top.LastTimes, (c, v) => c with { Top = c.Top with { LastTimes = v } }),
+            new Number("topP1", "Points for the most popular answer", "The first answer of a card; each next one is less popular.",
+                c => Prices(c).First, (c, v) => WithPrices(c, Prices(c) with { First = v })),
+            new Number("topP2", "Points for the second answer", "",
+                c => Prices(c).Second, (c, v) => WithPrices(c, Prices(c) with { Second = v })),
+            new Number("topP3", "Points for the third answer", "",
+                c => Prices(c).Third, (c, v) => WithPrices(c, Prices(c) with { Third = v })),
+            new Number("topP4", "Points for the fourth answer", "",
+                c => Prices(c).Fourth, (c, v) => WithPrices(c, Prices(c) with { Fourth = v })),
+            new Number("topP5", "Points for the fifth answer", "",
+                c => Prices(c).Fifth, (c, v) => WithPrices(c, Prices(c) with { Fifth = v })),
+            new Number("topP6", "Points for the sixth answer", "",
+                c => Prices(c).Sixth, (c, v) => WithPrices(c, Prices(c) with { Sixth = v }))]),
         ("Defuse the bomb", [
             new Choice("defuse", "Number of bombs", c => c.DefuseBombs, (c, v) => c with { DefuseBombs = v }),
             new Number("defuseSec", "Two players: seconds for the first bomb", "It has 3 puzzles. The second bomb has 4, the next ones 5.",

@@ -32,6 +32,7 @@ public static class Winners
             { CodeGame: { } g } => g.WinnerIds.Contains(me),
             { Map: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Sabotage: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
+            { Top: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Pieces: { } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             { Defuse: { Teams.Length: > 1 } g } => Team(g.MyTeam, g.Teams.Length, g.WinnerTeams),
             // One team wins together: every bomb defused, and none left over because someone went home.

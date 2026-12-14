@@ -1705,4 +1705,30 @@
   <data name="Prize_OnlyOne" xml:space="preserve"><value>Ընտրիր մեկը։ Մյուսը կմնա փակ։</value></data>
   <data name="Prize_Open" xml:space="preserve"><value>Բացել</value></data>
   <data name="Prize_Room" xml:space="preserve"><value>Առցանց խաղալիս այն բաց է ամբողջ սենյակի համար։</value></data>
+  <data name="Top_Game" xml:space="preserve"><value>Ասա մի բան…</value></data>
+  <data name="Tile_top" xml:space="preserve"><value>Սեղմիր առաջինը ու գտիր, թե մարդիկ ամենից շատ ինչ են պատասխանում</value></data>
+  <data name="Top_Line" xml:space="preserve"><value>Ամեն հարց վեց պատասխան ունի։ Ով առաջինը սեղմի կոճակը, իր թիմն էլ բարձրաձայն պատասխանում է, իսկ մյուսներից մեկը ստուգում է։ {0} սխալից հետո մյուսները մեկ ճիշտ պատասխանով խլում են բոլոր միավորները։ Երեքով ամեն մեկն իր համար է, չորս հոգուց՝ երկու թիմով։</value></data>
+  <data name="Top_PairLine" xml:space="preserve"><value>Ամեն հարց վեց պատասխան ունի։ Ով առաջինը սեղմի կոճակը, նա էլ բարձրաձայն պատասխանում է, իսկ մյուսը տեսնում է պատասխաններն ու ստուգում։ {0} սխալից հետո միավորները մյուսինն են։</value></data>
+  <data name="Top_Rounds" xml:space="preserve"><value>Քանի՞ հարց</value></data>
+  <data name="Top_QuestionOf" xml:space="preserve"><value>Հարց {0}/{1}</value></data>
+  <data name="Top_Press" xml:space="preserve"><value>Գիտե՛մ</value></data>
+  <data name="Top_PressHint" xml:space="preserve"><value>Ով առաջինը սեղմի, նա էլ պատասխանում է</value></data>
+  <data name="Top_OthersTurn" xml:space="preserve"><value>Դու անընդմեջ երկու հարց վերցրիր։ Հիմա միայն {@ը} կարող է սեղմել</value></data>
+  <data name="Top_YouSay" xml:space="preserve"><value>Քո հերթն է․ բարձրաձայն պատասխանիր</value></data>
+  <data name="Top_Says" xml:space="preserve"><value>{@ը} պատասխանում է</value></data>
+  <data name="Top_YouCheck" xml:space="preserve"><value>Սեղմիր այն, ինչ կասի {@ը}</value></data>
+  <data name="Top_YouSteal" xml:space="preserve"><value>Խլի՛ր միավորները․ ունես մեկ պատասխան</value></data>
+  <data name="Top_Steals" xml:space="preserve"><value>{@ը} մեկ պատասխանով կարող է խլել միավորները</value></data>
+  <data name="Top_YouCheckSteal" xml:space="preserve"><value>Վերջին պատասխանն է․ սեղմիր այն, ինչ կասի {@ը}</value></data>
+  <data name="Top_Checker" xml:space="preserve"><value>Ստուգում է {@ը}</value></data>
+  <data name="Top_NotThere" xml:space="preserve"><value>✕ Չկա</value></data>
+  <data name="Top_Undo" xml:space="preserve"><value>Սխալ սեղմեցի</value></data>
+  <data name="Top_Mistakes" xml:space="preserve"><value>Սխալներ՝ {0}/{1}</value></data>
+  <data name="Top_Bank" xml:space="preserve"><value>Խաղարկվում է</value></data>
+  <data name="Top_Nobody" xml:space="preserve"><value>Միավոր ոչ ոք չստացավ</value></data>
+  <data name="Top_Next" xml:space="preserve"><value>Հաջորդ հարցը</value></data>
+  <data name="Editor_Game_Top" xml:space="preserve"><value>Ասա մի բան…</value></data>
+  <data name="Kind_top" xml:space="preserve"><value>Հարց վեց պատասխանով</value></data>
+  <data name="Editor_Hint_top" xml:space="preserve"><value>Ասա մի բան, որ մարդիկ միշտ կորցնում են</value></data>
+  <data name="Editor_Extra_top" xml:space="preserve"><value>Պատասխան {0} (1-ը՝ ամենահաճախ տրվողը)</value></data>
 </root>

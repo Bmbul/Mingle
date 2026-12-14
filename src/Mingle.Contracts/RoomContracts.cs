@@ -57,7 +57,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -82,6 +82,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Mafia is not null ? "mafia"
         : Defuse is not null ? "defuse"
         : Have is not null ? "have"
+        : Top is not null ? "top"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -132,7 +133,8 @@ public sealed record RoomView(
     MafiaView? Mafia = null,
     XpGain? Xp = null,
     DefuseView? Defuse = null,
-    HaveView? Have = null)
+    HaveView? Have = null,
+    TopView? Top = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -344,6 +346,22 @@ public interface IGameHub
     Task TimeUpHave();
     /// <summary>Host: the next board, or the end.</summary>
     Task NextHave();
+
+    // «Ասա մի բան…» (Name something).
+    /// <summary>Host, before the start: other random teams.</summary>
+    Task ShuffleTop();
+    /// <summary>Host: the teams are set, go on.</summary>
+    Task BeginTop();
+    /// <summary>I know an answer; only the first press counts.</summary>
+    Task PressTop();
+    /// <summary>I check: the place of the answer that was said, or null when it is not on the board.</summary>
+    Task CheckTop(int? answer);
+    /// <summary>I check: my last tap was wrong.</summary>
+    Task UndoTop();
+    /// <summary>My clock says time is up; the server checks its own.</summary>
+    Task TimeUpTop();
+    /// <summary>Host, after a question: the next one, or the end.</summary>
+    Task NextTop();
 
     // «Լրտես» (Spy).
     /// <summary>I have read my card.</summary>

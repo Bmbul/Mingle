@@ -277,6 +277,10 @@ else if (room.Have is { } haveView)
 {
     <HaveRoom Room="room" Game="haveView" OnHome="LeaveRoom" />
 }
+else if (room.Top is { } topView)
+{
+    <TopRoom Room="room" Game="topView" OnHome="LeaveRoom" />
+}
 else if (room.Defuse is { } defuseView)
 {
     <DefuseRoom Room="room" Game="defuseView" OnHome="LeaveRoom" />

@@ -136,6 +136,10 @@ public static class BotMoves
                 ? () => room.ActOnHave(me, g => g.Guess(me, Pick(v.Hidden.Where(id => id != me)), random.Next(v.Words.Length), room.Now))
                 : v.TargetId is null ? () => room.ActOnHave(me, g => g.Ask(me, Pick(v.Hidden.Where(id => id != me)))) : null,
 
+            { Top: { Stage: TopStage.Race, OpensIn: 0, MayPress: true } } when Slowly() => () => room.ActOnTop(me, g => g.Press(me, room.Now)),
+            { Top: { Stage: TopStage.Answering or TopStage.Steal } v } when v.CheckerId == me && Slowly() => () => room.ActOnTop(me, g => g.Check(me,
+                random.Next(3) == 0 ? null : Pick(Enumerable.Range(0, v.Answers.Length).Where(i => !v.Answers[i].Found)), room.Now)),
+
             { Defuse: { Stage: DefuseStage.Ready } v } when !v.ReadyIds.Contains(me) => () => room.ActOnDefuse(me, g => g.Ready(me, room.Now)),
             { Defuse: { Stage: DefuseStage.Defusing } v } when v.Puzzles.Any(p => p is { Side: DefuseSide.Bomb, Solved: false }) && Slowly() =>
                 () => room.ActOnDefuse(me, g => g.Press(me, Pick(Enumerable.Range(0, v.Puzzles.Length).Where(i => v.Puzzles[i] is { Side: DefuseSide.Bomb, Solved: false })), random.Next(4), room.Now)),

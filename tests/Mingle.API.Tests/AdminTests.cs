@@ -346,10 +346,10 @@ public class AdminTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
-    public void The_spy_and_pieces_decks_can_be_exported_and_imported_again()
+    public void The_spy_pieces_and_top_decks_can_be_exported_and_imported_again()
     {
         var context = new CheckContext([], [], [], []);
-        foreach (var deck in StarterContent.Current().Decks.Where(d => d.Style is DeckStyle.Spy or DeckStyle.Pieces))
+        foreach (var deck in StarterContent.Current().Decks.Where(d => d.Style is DeckStyle.Spy or DeckStyle.Pieces or DeckStyle.Top))
         {
             var admin = DeckChecks.FromGame(deck, new Dictionary<Guid, CardTag>());
             admin.Id = null;
