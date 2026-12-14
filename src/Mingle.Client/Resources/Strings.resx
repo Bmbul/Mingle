@@ -1690,4 +1690,6 @@
   <data name="Have_AskButton" xml:space="preserve"><value>Ask {0}</value></data>
   <data name="Friends_AddOne" xml:space="preserve"><value>Add as a friend</value></data>
   <data name="Friends_AddAsk" xml:space="preserve"><value>Add as friends?</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Light theme</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Dark theme</value></data>
 </root>

@@ -47,6 +47,13 @@
                 try { localStorage.setItem('mingle.lang', code); } catch (e) { }
                 location.reload();
             },
+            // Dark unless light was chosen on this phone; set here, before anything is drawn.
+            isLight: function () { return this.getItem('mingle.theme') === 'light'; },
+            setTheme: function (light) {
+                this.setItem('mingle.theme', light ? 'light' : null);
+                document.documentElement.classList.toggle('light', light);
+                document.querySelector('meta[name="theme-color"]').content = light ? '#F4F3F7' : '#121216';
+            },
             // Last decks loaded from the server, for offline play.
             saveDecks: function (json) {
                 try { localStorage.setItem('mingle.decks', json); } catch (e) { }
@@ -110,6 +117,7 @@
             }
         };
         document.documentElement.lang = window.mingle.getLang();
+        window.mingle.setTheme(window.mingle.isLight());
     </script>
 </head>
 

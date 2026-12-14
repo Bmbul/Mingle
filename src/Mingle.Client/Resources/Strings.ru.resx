@@ -1702,4 +1702,6 @@
   <data name="Have_AskButton" xml:space="preserve"><value>Спросить: {0}</value></data>
   <data name="Friends_AddOne" xml:space="preserve"><value>Добавить в друзья</value></data>
   <data name="Friends_AddAsk" xml:space="preserve"><value>Добавить в друзья?</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Светлая тема</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Тёмная тема</value></data>
 </root>

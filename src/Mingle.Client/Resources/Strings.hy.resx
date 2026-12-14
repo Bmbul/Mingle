@@ -1690,4 +1690,6 @@
   <data name="Have_AskButton" xml:space="preserve"><value>Հարցնել․ {0}</value></data>
   <data name="Friends_AddOne" xml:space="preserve"><value>Ընկերանալ</value></data>
   <data name="Friends_AddAsk" xml:space="preserve"><value>Ընկերանա՞նք</value></data>
+  <data name="Theme_Light" xml:space="preserve"><value>Բաց ֆոն</value></data>
+  <data name="Theme_Dark" xml:space="preserve"><value>Մուգ ֆոն</value></data>
 </root>

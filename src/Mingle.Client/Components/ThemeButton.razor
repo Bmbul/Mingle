@@ -1,0 +1,15 @@
+@inject Text T
+@inject IJSRuntime JS
+
+@* Light or dark, kept on this phone. *@
+<button type="button" class="icon theme-btn" aria-label="@T[light ? "Theme_Dark" : "Theme_Light"]" title="@T[light ? "Theme_Dark" : "Theme_Light"]" @onclick="Switch">
+    <Icon Name="@(light ? "moon" : "sun")" Size="20" />
+</button>
+
+@code {
+    private bool light;
+
+    protected override async Task OnInitializedAsync() => light = await JS.InvokeAsync<bool>("mingle.isLight");
+
+    private async Task Switch() => await JS.InvokeVoidAsync("mingle.setTheme", light = !light);
+}
