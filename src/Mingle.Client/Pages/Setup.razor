@@ -21,7 +21,6 @@
 @inject IJSRuntime JS
 @inject RecentPlayers Recent
 @inject ClosestSession ClosestGames
-@inject RecentGames Recents
 @inject SharedDecksService Shared
 
 <PageTitle>@Title · Mingle</PageTitle>
@@ -1002,7 +1001,6 @@
     private async Task Start()
     {
         if (!CanStart) return;
-        await Recents.AddAsync(GameId, Online, Couple ? "couple" : Group ? "group" : null);
         if (!Online)
         {
             await Played.LoadAsync();

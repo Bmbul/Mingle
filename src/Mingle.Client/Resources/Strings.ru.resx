@@ -642,9 +642,6 @@
   <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
-  <data name="Home_Recent" xml:space="preserve"><value>Недавно играли</value></data>
-  <data name="Home_ModePhone" xml:space="preserve"><value>1 телефон</value></data>
-  <data name="Home_ModeOnline" xml:space="preserve"><value>онлайн</value></data>
   <data name="Home_Couple" xml:space="preserve"><value>Вдвоём</value></data>
   <data name="Home_CoupleSub" xml:space="preserve"><value>Только ты и он или она</value></data>
   <data name="Home_Group" xml:space="preserve"><value>Компанией</value></data>

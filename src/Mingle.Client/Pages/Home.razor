@@ -2,7 +2,6 @@
 @inject Text T
 @inject GameSession Session
 @inject XpService Xp
-@inject RecentGames Recents
 @inject SharedDecksService Shared
 @inject FriendsService Friends
 @inject NavigationManager Nav
@@ -48,26 +47,6 @@
 
     <JoinCard />
 
-    @if (recent.Count > 0)
-    {
-        <section class="stack">
-            <h2 class="h2">@T["Home_Recent"]</h2>
-            <div class="recent-row">
-                @foreach (var entry in recent)
-                {
-                    var game = GameCatalog.Find(entry.Game)!;
-                    <a class="recent-tile" style="--tile:@game.Color" href="@($"setup?game={game.Id}{(entry.Who is { } who ? $"&who={who}" : "")}{(entry.Online ? "&online=true" : "")}")">
-                        <Icon Name="@game.Icon" Size="22" />
-                        <span class="recent-tile-text">
-                            <span class="recent-tile-name">@T[game.NameKey]</span>
-                            <span class="recent-tile-mode">@T[entry.Online ? "Home_ModeOnline" : "Home_ModePhone"]</span>
-                        </span>
-                    </a>
-                }
-            </div>
-        </section>
-    }
-
     @* The newest decks players share; a plain link while there are none or the server can't be reached. *@
     @if (decks is { Count: 0 })
     {
@@ -98,21 +77,13 @@
 </main>
 
 @code {
-    private IReadOnlyList<RecentGames.Entry> recent = [];
-
     protected override async Task OnInitializedAsync()
     {
         Friends.InviteNext = null; // back at the start: that game was not opened
         var playable = Xp.GetAsync(); // asked now, so the games screen has the settings
-        await ShowRecent(await Xp.SavedAsync() ?? Playable.Everything);
-        StateHasChanged(); // the page doesn't wait for the server
-        await ShowRecent(await playable);
-        StateHasChanged();
         decks = (await Shared.ListAsync(Text.UiLang, 0, anyGame: true))?.Decks.Take(10).ToList() ?? [];
+        await playable;
     }
-
-    /// <summary>The recent games that can still be played.</summary>
-    private async Task ShowRecent(Playable can) => recent = [.. (await Recents.GetAsync()).Where(e => can.Game(e.Game))];
 
     /// <summary>Null until the server has answered.</summary>
     private List<Mingle.Contracts.SharedDeckInfo>? decks;
