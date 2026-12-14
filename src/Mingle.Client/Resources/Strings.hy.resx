@@ -1696,7 +1696,6 @@
   <data name="Prize_Title" xml:space="preserve"><value>Շաբաթվա նվերը</value></data>
   <data name="Prize_Ready" xml:space="preserve"><value>Նվերդ պատրաստ է</value></data>
   <data name="Prize_Progress" xml:space="preserve"><value>Այս շաբաթ խաղացած օրեր՝ {0}/{1}</value></data>
-  <data name="Prize_Counts" xml:space="preserve"><value>Օրը հաշվվում է, եթե գոնե մեկ խաղ ավարտես։ Ամեն երկուշաբթի հաշիվը սկսվում է նորից։</value></data>
   <data name="Prize_Guest" xml:space="preserve"><value>Մուտք գործիր, որ խաղացած օրերդ հաշվվեն։</value></data>
   <data name="Prize_Yours" xml:space="preserve"><value>Քոնն է</value></data>
   <data name="Prize_Play" xml:space="preserve"><value>Խաղալ</value></data>

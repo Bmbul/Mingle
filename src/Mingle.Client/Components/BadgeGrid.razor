@@ -50,15 +50,12 @@
                         <path class="ink" d="M36 52S19 42 19 30.500a9 9 0 0 1 17-4 9 9 0 0 1 17 4C53 42 36 52 36 52z" /> break;
                 }
             </svg>
-            @if (b.Steps > 1)
-            {
-                <span class="badge-stars" aria-hidden="true">
-                    @for (var i = 0; i < b.Steps; i++)
-                    {
-                        <svg class="@(i < b.Level ? "got" : "")" viewBox="0 0 12 12"><path d="M6 .8l1.600 3.300 3.600.5-2.600 2.500.6 3.600L6 9l-3.200 1.700.6-3.600L.8 4.600l3.600-.5z" /></svg>
-                    }
-                </span>
-            }
+            <span class="badge-stars" aria-hidden="true">
+                @for (var i = 0; i < b.Steps; i++)
+                {
+                    <svg class="@(i < b.Level ? "got" : "")" viewBox="0 0 12 12"><path d="M6 .8l1.600 3.300 3.600.5-2.600 2.500.6 3.600L6 9l-3.200 1.700.6-3.600L.8 4.600l3.600-.5z" /></svg>
+                }
+            </span>
             <span class="badge-name">@T[$"Badge_{b.Id}"]</span>
             <span class="visually-hidden">@b.Level/@b.Steps</span>
         </button>
