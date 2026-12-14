@@ -36,44 +36,26 @@
     }
     else
     {
-        <section class="stack">
+        <section class="game-grid">
             @foreach (var (entry, deck) in Shown)
             {
                 var e = entry;
                 var name = deck?.NameFor(Text.UiLang) ?? T["Decks_Missing"];
-                @* Tap opens the deck; swipe left uncovers Edit and Delete (js/swipe.js). *@
-                <div class="swipe-row reveal" @key="e.Id">
-                    <div class="swipe-actions">
-                        @if (e.CanEdit)
+                var look = deck is null ? null : GameCatalog.ForStyle(deck.Style);
+                <div class="deck-box" @key="e.Id">
+                    <a class="game-tile @(look is null ? "missing" : "")" href="d/@e.Id" style="@(look is null ? "" : $"--tile:{look.Color}")">
+                        <Icon Name="@(look?.Icon ?? "close")" Size="26" />
+                        <span class="game-tile-name">@name</span>
+                        @if (deck is not null)
                         {
-                            <button class="swipe-action edit" @onclick="@(() => Nav.NavigateTo($"decks/{e.Id}/edit"))">
-                                <Icon Name="pen" Size="18" /><span>@T["Decks_Edit"]</span>
-                            </button>
-                            <button class="swipe-action delete" @onclick="() => AskDelete(e, name)">
-                                <Icon Name="close" Size="18" /><span>@T["Decks_Delete"]</span>
-                            </button>
-                        }
-                        else
-                        {
-                            <button class="swipe-action delete" @onclick="() => RemoveFromList(e)">
-                                <Icon Name="close" Size="18" /><span>@T["Decks_Remove"]</span>
-                            </button>
-                        }
-                    </div>
-                    <a class="deck-tile swipe-content @(deck is null ? "missing" : "")" draggable="false" href="d/@e.Id"
-                       style="@(deck is null ? "" : $"--tile:{GameCatalog.ForStyle(deck.Style).Color}")">
-                        <span class="deck-tile-icon">
-                            <Icon Name="@(deck is null ? "close" : GameCatalog.ForStyle(deck.Style).Icon)" Size="24" />
-                        </span>
-                        <span class="grow">
-                            <span class="deck-tile-name">@name</span>
-                            <span class="deck-tile-meta">
-                                @* The game comes last: its name may be long, and a narrow phone cuts the end. *@
-                                @string.Join(" · ", new[] { e.CanEdit ? null : e.Owner, deck is null ? null : T.Plural("Cards", deck.Cards.Length), deck is null ? null : T[$"Editor_Game_{deck.Style}"] }.Where(s => s is not null))
+                            <span class="visually-hidden">@T[$"Editor_Game_{deck.Style}"]</span>
+                            <span class="game-tile-line">
+                                @if (!e.CanEdit && e.Owner is { } owner) { <span class="deck-box-owner">@owner</span> }
+                                @T.Plural("Cards", deck.Cards.Length)
                             </span>
-                        </span>
-                        <Icon Name="forward" Size="20" />
+                        }
                     </a>
+                    <button type="button" class="deck-box-more" aria-label="@T["Decks_More", name]" @onclick="() => chosen = (e, name)"><Icon Name="more" Size="22" /></button>
                 </div>
             }
         </section>
@@ -90,6 +72,24 @@
         </div>
     }
 </main>
+
+@if (chosen is { } deckMenu)
+{
+    <div class="sheet-backdrop" @onclick="() => chosen = null"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="deck-menu-title">
+        <h2 id="deck-menu-title" class="h2">@deckMenu.Name</h2>
+        @if (deckMenu.Entry.CanEdit)
+        {
+            <a class="btn2" href="decks/@deckMenu.Entry.Id/edit"><Icon Name="pen" Size="18" />@T["Decks_Edit"]</a>
+            <button class="btn danger" @onclick="() => { chosen = null; AskDelete(deckMenu.Entry, deckMenu.Name); }">@T["Decks_Delete"]</button>
+        }
+        else
+        {
+            <button class="btn2" @onclick="() => { chosen = null; return RemoveFromList(deckMenu.Entry); }">@T["Decks_Remove"]</button>
+        }
+        <button class="text-btn" @onclick="() => chosen = null">@T["End_Cancel"]</button>
+    </div>
+}
 
 @if (toDelete is { } doomed)
 {
@@ -111,6 +111,9 @@
 @code {
     private bool loading = true;
     private List<(DeviceDeck Entry, Deck? Deck)> rows = [];
+
+    // The deck whose "more" sheet is open.
+    private (DeviceDeck Entry, string Name)? chosen;
 
     // Deleting your own deck removes it for everyone, so it is confirmed first.
     private (DeviceDeck Entry, string Name)? toDelete;

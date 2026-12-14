@@ -1549,15 +1549,29 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
     border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .you-friends:hover { color: var(--text); }
 .you-friends-head { display: flex; align-items: center; gap: 10px; min-height: 52px; }
-.you-faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 2px 0 10px; }
+/* A strip that scrolls sideways; the last face is cut by the edge, which shows there are more. */
+.you-faces { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scrollbar-width: none; }
+.you-faces::-webkit-scrollbar { display: none; }
+.you-faces .face { flex: 0 0 62px; }
+.face-pic.deck { border-radius: 16px; }
 .you-count { color: var(--muted); font-size: 14px; font-weight: 700; }
 .you-badge { min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; background: var(--accent); color: var(--on-accent); }
 .decks-head { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
 .decks-head .label { margin: 0 auto 0 0; }
-/* A player's decks may be many, so their rows are lower than on the shared list, with a one-line name. */
-.decks-page .deck-tile { height: 60px; padding: 8px 12px; }
-.decks-page .deck-tile-icon { width: 36px; height: 36px; border-radius: 12px; }
-.decks-page .deck-tile-name { font-size: 16px; -webkit-line-clamp: 1; overflow-wrap: normal; word-break: break-all; }
+/* A player's decks: boxes like the games, each with a "more" button in its corner. */
+.deck-box { position: relative; min-width: 0; display: flex; }
+.deck-box .game-tile { flex: 1; min-width: 0; min-height: 132px; padding: 14px 12px; }
+.deck-box .game-tile.missing { background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.deck-box .game-tile-name { flex: 1; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.deck-box .game-tile-line, .deck-box-owner { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-box-owner { display: block; font-weight: 800; }
+.deck-box-more { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: #14110F; cursor: pointer; }
+.deck-box .missing + .deck-box-more { color: var(--muted); }
+/* Choosing from the players' decks, over the whole setup page. */
+.cover { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); }
+button.deck-tile { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; flex: none; }
+.deck-tile .pick-tile-check { border-color: rgba(20, 17, 15, 0.45); }
+.deck-tile .pick-tile-check.on { background: #14110F; border-color: #14110F; color: var(--tile); }
 .played-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; color: var(--muted); font-size: 14px; }
 
 /* A group of rows as one block, split by lines, instead of a box per row. */

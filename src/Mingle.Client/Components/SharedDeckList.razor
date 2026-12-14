@@ -1,0 +1,120 @@
+@inject Text T
+@inject SharedDecksService Shared
+
+@* The decks other players share, the newest or the most liked first, for every game or one. A tap opens a deck, or, while
+   choosing decks for a game (Picked is set), puts it in the game and takes it out again. *@
+<div class="chips" role="group" aria-label="@T["Shared_Order"]">
+    <button type="button" class="chip @(Shared.Best ? "" : "on")" aria-pressed="@(Shared.Best ? "false" : "true")" @onclick="() => Order(false)">@T["Shared_New"]</button>
+    <button type="button" class="chip @(Shared.Best ? "on" : "")" aria-pressed="@(Shared.Best ? "true" : "false")" @onclick="() => Order(true)">@T["Shared_Best"]</button>
+</div>
+
+@if (failed)
+{
+    <p class="error-inline" role="alert">@T["Online_ConnectFailed"]</p>
+    <button type="button" class="btn2" @onclick="Restart">@T["Shared_Retry"]</button>
+}
+else if (decks is null)
+{
+    <p class="muted center">@T["Online_Connecting"]</p>
+}
+else if (decks.Count == 0)
+{
+    <div class="empty-card">
+        <Icon Name="layers" Size="32" />
+        <p>@T["Shared_Empty"]</p>
+    </div>
+}
+else
+{
+    <section class="stack">
+        @foreach (var deck in decks)
+        {
+            var game = GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Style));
+            if (Picked is { } picked)
+            {
+                var on = picked.Contains(deck.Id);
+                <button type="button" class="deck-tile" @key="deck.Id" style="--tile:@game.Color" aria-pressed="@(on ? "true" : "false")" @onclick="() => OnPick.InvokeAsync(deck)">
+                    @Inside(deck, game)
+                    <span class="pick-tile-check @(on ? "on" : "")" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> }</span>
+                </button>
+            }
+            else
+            {
+                <a class="deck-tile" @key="deck.Id" href="d/@deck.Id?from=shared" style="--tile:@game.Color">@Inside(deck, game)</a>
+            }
+        }
+    </section>
+    @if (more)
+    {
+        <button type="button" class="btn2" disabled="@loading" @onclick="Load">@T["Shared_More"]</button>
+    }
+}
+
+@code {
+    /// <summary>Only this game's decks; null shows every game.</summary>
+    [Parameter] public DeckStyle? Game { get; set; }
+
+    /// <summary>The decks already in the game being set up; null when the list is only for looking around.</summary>
+    [Parameter] public IReadOnlySet<string>? Picked { get; set; }
+    [Parameter] public EventCallback<SharedDeckInfo> OnPick { get; set; }
+
+    private List<SharedDeckInfo>? decks;
+    private bool more, failed, loading, started;
+    private DeckStyle? shown;
+
+    protected override Task OnParametersSetAsync()
+    {
+        if (started && shown == Game) return Task.CompletedTask;
+        (started, shown) = (true, Game);
+        return Restart();
+    }
+
+    private RenderFragment Inside(SharedDeckInfo deck, GameInfo game) => @<text>
+        <span class="visually-hidden">@T[$"Editor_Game_{deck.Style}"]</span>
+        <span class="deck-tile-icon"><Icon Name="@game.Icon" Size="24" /></span>
+        <span class="grow">
+            <span class="deck-tile-name">@SharedDecksService.NameOf(deck)</span>
+            @* The game is the tile's colour and icon; the name needs the room more. *@
+            <span class="deck-tile-meta">@T.Plural("Cards", deck.Cards) · @deck.Owner</span>
+        </span>
+        @if (deck.Gets > 0 || deck.Likes > 0)
+        {
+            <span class="deck-tile-counts">
+                @if (deck.Likes > 0)
+                {
+                    <span class="deck-tile-gets" role="img" aria-label="@T["Shared_Likes", deck.Likes]"><Icon Name="heart" Size="18" />@deck.Likes</span>
+                }
+                @if (deck.Gets > 0)
+                {
+                    <span class="deck-tile-gets" role="img" aria-label="@T["Shared_Gets", deck.Gets]"><Icon Name="@(deck.Got && Picked is null ? "check" : "people")" Size="18" />@deck.Gets</span>
+                }
+            </span>
+        }
+    </text>;
+
+    private Task Order(bool best)
+    {
+        Shared.Best = best;
+        return Restart();
+    }
+
+    private Task Restart()
+    {
+        (decks, failed) = (null, false);
+        return Load();
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        var asked = (Game, Shared.Best);
+        var page = await Shared.ListAsync(Text.UiLang, Game, decks?.Count ?? 0, Shared.Best);
+        if (asked != (Game, Shared.Best)) return; // another game or order was picked meanwhile; its own answer fills the list
+        loading = false;
+        failed = page is null;
+        if (page is null) return;
+        // A deck shared since the last page shifts the next one by a row, so the overlap is skipped.
+        decks = [.. (decks ?? []).Concat(page.Decks).DistinctBy(d => d.Id)];
+        more = page.More;
+    }
+}

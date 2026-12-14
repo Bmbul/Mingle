@@ -68,7 +68,7 @@
                         <Icon Name="@game.Icon" Size="22" />
                         <span class="recent-tile-text">
                             <span class="recent-tile-name deck">@SharedDecksService.NameOf(deck)</span>
-                            <span class="recent-tile-mode">@(deck.Mine ? T["Shared_Yours"] : deck.Owner)</span>
+                            <span class="recent-tile-mode">@deck.Owner</span>
                         </span>
                     </a>
                 }
@@ -82,7 +82,7 @@
     {
         Friends.InviteNext = null; // back at the start: that game was not opened
         var playable = Xp.GetAsync(); // asked now, so the games screen has the settings
-        decks = (await Shared.ListAsync(Text.UiLang, 0, anyGame: true))?.Decks.Take(10).ToList() ?? [];
+        decks = (await Shared.ListAsync(Text.UiLang))?.Decks.Take(10).ToList() ?? [];
         await playable;
     }
 

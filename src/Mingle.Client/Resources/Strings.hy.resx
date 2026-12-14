@@ -147,6 +147,7 @@
   <data name="Decks_New" xml:space="preserve"><value>Նոր հավաքածու</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>Դեռ հավաքածու չունես։ Ստեղծիր առաջինը՝ վերևի «+»-ով։</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Փակ է կամ այլևս չկա</value></data>
+  <data name="Decks_More" xml:space="preserve"><value>«{0}»՝ այլ գործողություններ</value></data>
   <data name="Decks_Others" xml:space="preserve"><value>Ուրիշներինը</value></data>
   <data name="Decks_NoOthers" xml:space="preserve"><value>Այստեղ կլինեն ուրիշների հավաքածուները, որոնք կավելացնես։</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Խմբագրել</value></data>
@@ -1262,8 +1263,7 @@
   <data name="Shared_Game" xml:space="preserve"><value>Խաղը</value></data>
   <data name="Shared_All" xml:space="preserve"><value>Բոլորը</value></data>
   <data name="Shared_Retry" xml:space="preserve"><value>Փորձել նորից</value></data>
-  <data name="Shared_Empty" xml:space="preserve"><value>Այստեղ դեռ հավաքածու չկա։ Բացիր քոնը և կիսվիր բոլորի հետ. առաջինը կլինես։</value></data>
-  <data name="Shared_Yours" xml:space="preserve"><value>Քո հավաքածուն</value></data>
+  <data name="Shared_Empty" xml:space="preserve"><value>Այստեղ դեռ ոչ ոք հավաքածու չի դրել։</value></data>
   <data name="Shared_Gets" xml:space="preserve"><value>վերցրել են՝ {0}</value></data>
   <data name="Shared_Order" xml:space="preserve"><value>Հերթականությունը</value></data>
   <data name="Shared_New" xml:space="preserve"><value>Նոր</value></data>

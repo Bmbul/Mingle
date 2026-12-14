@@ -2,7 +2,7 @@
 @inject SharedDecksService Shared
 @inject NavigationManager Nav
 
-@* The way to the decks players share, from the main page while there are none to show, and from a game's deck list. *@
+@* The way to the decks players share, from the main page while there are none to show, and from my decks. *@
 <button type="button" class="link-row" @onclick="Open">
     <span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" />
 </button>
@@ -11,12 +11,9 @@
     /// <summary>The page to come back to.</summary>
     [Parameter, EditorRequired] public string Back { get; set; } = "";
 
-    /// <summary>Show this game's decks first.</summary>
-    [Parameter] public DeckStyle? Game { get; set; }
-
     private void Open()
     {
-        (Shared.Back, Shared.Game) = (Back, Game);
+        (Shared.Back, Shared.Game) = (Back, null);
         Nav.NavigateTo("shared");
     }
 }

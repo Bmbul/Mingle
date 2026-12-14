@@ -41,7 +41,9 @@ public class SharedDeckStoreTests(PostgresFixture postgres)
         var all = (await store.ListAsync(arman, Lang.Hy, null, 0)).Decks;
         Assert.Equal([never, questions], all.Select(d => d.Id)); // newest first, no Russian-only deck
         Assert.All(all, d => Assert.Equal(("Ani!", 5, false), (d.Owner, d.Cards, d.Mine)));
-        Assert.Equal(never, Assert.Single((await store.ListAsync(ani, Lang.Hy, DeckStyle.Never, 0)).Decks, d => d.Mine).Id);
+        Assert.Equal(never, Assert.Single((await store.ListAsync(arman, Lang.Hy, DeckStyle.Never, 0)).Decks).Id);
+        Assert.Empty((await store.ListAsync(ani, Lang.Hy, null, 0)).Decks); // her own are not among the others'
+        Assert.Equal(2, (await store.ListAsync(ani, Lang.Hy, null, 0, owner: ani)).Decks.Count(d => d.Mine));
         Assert.Equal(russian, Assert.Single((await store.ListAsync(null, Lang.Ru, null, 0)).Decks).Id);
 
         await store.ShareAsync(never, ani, false, Now);

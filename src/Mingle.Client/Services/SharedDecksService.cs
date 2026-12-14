@@ -23,10 +23,11 @@ public sealed class SharedDecksService(HttpClient http)
     public string Back { get; set; } = "";
 
     /// <summary>A page of the list; null when the server can't be reached.</summary>
-    /// <param name="anyGame">For the main page: every game, the newest first, whatever is picked on the list.</param>
-    public async Task<SharedDeckPage?> ListAsync(Lang lang, int skip, bool anyGame = false)
+    /// <param name="game">Only this game's decks; null for every game.</param>
+    /// <param name="best">The most liked first, instead of the newest.</param>
+    public async Task<SharedDeckPage?> ListAsync(Lang lang, DeckStyle? game = null, int skip = 0, bool best = false)
     {
-        try { return await http.GetFromJsonAsync($"api/shared?lang={lang.Code()}&game={(anyGame ? null : Game)}&skip={skip}&best={(Best && !anyGame ? "true" : "false")}", Json.SharedDeckPage); }
+        try { return await http.GetFromJsonAsync($"api/shared?lang={lang.Code()}&game={game}&skip={skip}&best={(best ? "true" : "false")}", Json.SharedDeckPage); }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
     }
 

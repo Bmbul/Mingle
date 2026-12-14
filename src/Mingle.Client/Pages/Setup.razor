@@ -311,7 +311,7 @@
                 </button>
             }
         </div>
-        <SharedDecksLink Back="@Nav.ToBaseRelativePath(Nav.Uri)" Game="ModeStyle" />
+        <button type="button" class="link-row" @onclick="OpenCommunity"><span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" /></button>
     </section>
 
     @if (Questions)
@@ -604,6 +604,27 @@
     }
 </footer>
 
+@if (Community)
+{
+    @* Over the setup, so nothing chosen there is lost; in the address, so the phone's own Back closes it. *@
+    <div class="cover" role="dialog" aria-modal="true" aria-labelledby="community-title">
+        <header class="top">
+            <button type="button" class="icon" aria-label="@T["Common_Back"]" @onclick="CloseCommunity"><Icon Name="back" /></button>
+            <h1 id="community-title" class="h1">@T["Shared_Title"]</h1>
+        </header>
+        <div class="main">
+            <SharedDeckList Game="ModeStyle" Picked="deckIds" OnPick="PickCommunity" />
+        </div>
+        <footer class="foot">
+            @if (communityFailed)
+            {
+                <p class="error-inline center" role="alert">@T["Online_ConnectFailed"]</p>
+            }
+            <button type="button" class="btn" @onclick="CloseCommunity">@T["Profile_Done"]</button>
+        </footer>
+    </div>
+}
+
 @if (lockedDeck is { } locking)
 {
     <LockSheet Name="@locking.NameFor(Text.UiLang)" Rule="can.Config.Deck(locking.Id)" Can="can"
@@ -625,6 +646,39 @@
 
     /// <summary>A deck to start with: the weekly prize that was just won.</summary>
     [SupplyParameterFromQuery(Name = "deck")] public string? PickedDeck { get; set; }
+
+    /// <summary>The decks other players share, open over the setup to pick from.</summary>
+    [SupplyParameterFromQuery] public bool Community { get; set; }
+    private bool communityOpened, communityFailed, picking;
+
+    private void OpenCommunity()
+    {
+        (communityOpened, communityFailed) = (true, false);
+        Nav.NavigateTo(Nav.GetUriWithQueryParameter("community", true));
+    }
+
+    private async Task CloseCommunity()
+    {
+        if (communityOpened) await JS.InvokeVoidAsync("history.back");
+        else Nav.NavigateTo(Nav.GetUriWithQueryParameter("community", (bool?)null), replace: true); // the page was reloaded here
+        communityOpened = false;
+    }
+
+    /// <summary>Puts another player's deck on this player's list and into the game, or takes it out of the game.</summary>
+    private async Task PickCommunity(Mingle.Contracts.SharedDeckInfo info)
+    {
+        if (picking || deckIds.Remove(info.Id)) return;
+        (picking, communityFailed) = (true, false);
+        var got = Accounts.Me is not null; // a guest keeps it on this phone
+        if ((!got || info.Got || await Shared.GetDeckAsync(info.Id)) && await Content.GetDeckAsync(info.Id) is { } deck)
+        {
+            await DeviceDecks.AddAsync(info.Id, null, got: got, owner: info.Owner);
+            if (decks.All(d => d.Id != deck.Id)) decks = decks.Insert(0, deck);
+            deckIds.Add(deck.Id);
+        }
+        else communityFailed = true;
+        picking = false;
+    }
 
     private bool Couple => GameCatalog.IsCouple(Who);
     private bool Group => Who == "group";

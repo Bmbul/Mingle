@@ -151,6 +151,7 @@
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
   <data name="Decks_Empty" xml:space="preserve"><value>Колод пока нет. Создай первую кнопкой «+» наверху.</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Закрыта или её больше нет</value></data>
+  <data name="Decks_More" xml:space="preserve"><value>«{0}»: другие действия</value></data>
   <data name="Decks_Others" xml:space="preserve"><value>Других игроков</value></data>
   <data name="Decks_NoOthers" xml:space="preserve"><value>Здесь будут колоды других игроков, которые ты добавишь.</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Изменить</value></data>
@@ -1273,8 +1274,7 @@
   <data name="Shared_Game" xml:space="preserve"><value>Игра</value></data>
   <data name="Shared_All" xml:space="preserve"><value>Все</value></data>
   <data name="Shared_Retry" xml:space="preserve"><value>Ещё раз</value></data>
-  <data name="Shared_Empty" xml:space="preserve"><value>Здесь пока пусто. Открой свою колоду и поделись ею со всеми.</value></data>
-  <data name="Shared_Yours" xml:space="preserve"><value>Твоя колода</value></data>
+  <data name="Shared_Empty" xml:space="preserve"><value>Здесь пока никто не поделился колодой.</value></data>
   <data name="Shared_Gets" xml:space="preserve"><value>взяли: {0}</value></data>
   <data name="Shared_Order" xml:space="preserve"><value>Порядок</value></data>
   <data name="Shared_New" xml:space="preserve"><value>Новые</value></data>

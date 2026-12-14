@@ -5,6 +5,7 @@
 @inject PlayedCards Played
 @inject FriendsService FriendApi
 @inject DeviceDeckStore DeviceDecks
+@inject ContentService Content
 @inject XpService Xp
 @inject ConfigService Configs
 @inject DailyService Days
@@ -117,7 +118,7 @@ else if (byEmail || google.Email is not null)
                 @if (friends is { Friends.Count: > 0 } f)
                 {
                     <span class="you-faces" aria-hidden="true">
-                        @foreach (var friend in f.Friends.Take(5))
+                        @foreach (var friend in f.Friends.Take(MaxFaces))
                         {
                             <span class="face">
                                 <span class="face-pic" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
@@ -138,6 +139,19 @@ else if (byEmail || google.Email is not null)
                     <span class="grow"></span>
                     <Icon Name="forward" Size="20" />
                 </span>
+                @if (deckFaces.Count > 0)
+                {
+                    <span class="you-faces" aria-hidden="true">
+                        @foreach (var deck in deckFaces)
+                        {
+                            var look = GameCatalog.ForStyle(deck.Style);
+                            <span class="face" @key="deck.Id">
+                                <span class="face-pic deck" style="--face:@look.Color"><Icon Name="@look.Icon" Size="24" /></span>
+                                <span class="face-name">@deck.NameFor(Text.UiLang)</span>
+                            </span>
+                        }
+                    </span>
+                }
             </a>
         </section>
 
@@ -325,6 +339,17 @@ else if (byEmail || google.Email is not null)
     private List<string> tags = [];
     private FriendsOverview? friends;
     private int decks;
+    // The first friends and decks, in strips that scroll sideways; the rest are on their own pages.
+    private const int MaxFaces = 15;
+    private List<Deck> deckFaces = [];
+
+    /// <summary>The decks for the strip; the page doesn't wait for them.</summary>
+    private async Task LoadDeckFaces()
+    {
+        var found = await Task.WhenAll((await DeviceDecks.ListAsync()).Take(MaxFaces).Select(d => Content.GetDeckAsync(d.Id, savedFirst: true)));
+        deckFaces = [.. found.OfType<Deck>()];
+        StateHasChanged();
+    }
 
     /// <summary>What the "you" panel shows; run on opening and again right after signing in.</summary>
     private async Task LoadMine()
@@ -334,6 +359,7 @@ else if (byEmail || google.Email is not null)
         tags = [.. ProfileQuestions.All.SelectMany(q => (answers.GetValueOrDefault(q.Id) ?? []).Select(o => T[$"Profile_{q.Id}_{o}"].ToString()))];
         friends = await FriendApi.ListAsync();
         decks = (await DeviceDecks.ListAsync()).Count;
+        _ = LoadDeckFaces();
         can = new Playable(await Configs.GetAsync(), await Xp.TotalAsync());
         progress = await Days.ProgressAsync();
     }
