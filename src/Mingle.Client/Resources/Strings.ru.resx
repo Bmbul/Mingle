@@ -147,13 +147,14 @@
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>выбирает темы…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Пишем ваши карточки…</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Готовые карточки на ваши темы.</value></data>
-  <data name="Decks_Title" xml:space="preserve"><value>Мои колоды</value></data>
+  <data name="Decks_Mine" xml:space="preserve"><value>Мои</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Новая колода</value></data>
-  <data name="Decks_Empty" xml:space="preserve"><value>Колод пока нет. Создай свою или открой ссылку на колоду от друзей.</value></data>
-  <data name="Decks_Missing" xml:space="preserve"><value>Колода больше не существует</value></data>
-  <data name="Decks_ViewOnly" xml:space="preserve"><value>только просмотр</value></data>
+  <data name="Decks_Empty" xml:space="preserve"><value>Колод пока нет. Создай первую кнопкой «+» наверху.</value></data>
+  <data name="Decks_Missing" xml:space="preserve"><value>Закрыта или её больше нет</value></data>
+  <data name="Decks_Others" xml:space="preserve"><value>Других игроков</value></data>
+  <data name="Decks_NoOthers" xml:space="preserve"><value>Здесь будут колоды других игроков, которые ты добавишь.</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Изменить</value></data>
-  <data name="Decks_NotFound" xml:space="preserve"><value>Этой колоды больше нет.</value></data>
+  <data name="Decks_NotFound" xml:space="preserve"><value>Эта колода закрыта, или её больше нет.</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Добавить в мои колоды</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Поделиться ссылкой</value></data>
   <data name="Editor_Title" xml:space="preserve"><value>Изменить колоду</value></data>
@@ -1283,7 +1284,7 @@
   <data name="Shared_LikeAsk" xml:space="preserve"><value>Понравилась колода?</value></data>
   <data name="Shared_More" xml:space="preserve"><value>Показать ещё</value></data>
   <data name="Shared_OffTitle" xml:space="preserve"><value>Поделиться со всеми?</value></data>
-  <data name="Shared_OffText" xml:space="preserve"><value>Все смогут найти эту колоду и играть с ней. Твоё имя тоже будет видно.</value></data>
+  <data name="Shared_OffText" xml:space="preserve"><value>Сейчас её видишь только ты. Если поделишься, все смогут найти её и играть, и твоё имя будет видно.</value></data>
   <data name="Shared_OnTitle" xml:space="preserve"><value>Эту колоду видят все</value></data>
   <data name="Shared_OnText" xml:space="preserve"><value>Твоё имя тоже видно. Если закроешь доступ, у тех, кто её взял, колода останется.</value></data>
   <data name="Shared_Start" xml:space="preserve"><value>Поделиться со всеми</value></data>

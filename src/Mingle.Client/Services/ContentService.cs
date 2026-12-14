@@ -107,7 +107,7 @@ public sealed class ContentService
         catch (Exception ex) when (ex is JsonException or FormatException) { return null; }
     }
 
-    /// <summary>A deck by id (from a share link or this device's list); null if it no longer exists.</summary>
+    /// <summary>A deck by id (from a share link or this device's list); null if it no longer exists or is private.</summary>
     /// <param name="savedFirst">Return this device's saved copy at once and check the server in the background.</param>
     public async Task<Deck?> GetDeckAsync(string id, bool fresh = false, bool savedFirst = false)
     {
@@ -137,7 +137,10 @@ public sealed class ContentService
     private async Task<Deck?> FetchDeckAsync(string id)
     {
         var storageKey = $"mingle.deck.{id}";
-        using var response = await http.GetAsync($"api/decks/{Uri.EscapeDataString(id)}");
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"api/decks/{Uri.EscapeDataString(id)}");
+        // A deck made on this phone before there were accounts opens with its key.
+        if ((await deviceDecks.FindAsync(id))?.EditKey is { } editKey) request.Headers.Add("X-Edit-Key", editKey);
+        using var response = await http.SendAsync(request);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             userDecks.Remove(id);

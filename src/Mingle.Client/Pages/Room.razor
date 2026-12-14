@@ -4,6 +4,7 @@
 @inject Text T
 @inject RoomClient Rooms
 @inject ContentService Content
+@inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
 @inject AccountService Accounts
 @inject FriendsService Friends
@@ -211,6 +212,7 @@ else if (room.Stage == RoomStage.Lobby)
                     <button type="button" class="pick-tile @(on ? "on" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
                             aria-pressed="@(on ? "true" : "false")" @onclick="() => Rooms.BringDeck(on ? null : deck.Id)">
                         <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
+                        @if (DeviceDecks.OwnerOf(deck.Id) is { } owner) { <span class="pick-tile-owner">@owner</span> }
                         <span class="pick-tile-bottom">
                             <span class="pick-tile-count">@T.Plural("Cards", deck.CountReadableBy(RoomLanguages(room)))</span>
                             <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> }</span>

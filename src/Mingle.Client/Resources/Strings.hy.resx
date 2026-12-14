@@ -143,13 +143,14 @@
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>ընտրում է թեմաներ…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Գրում ենք ձեր քարտերը…</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Պատրաստի քարտեր ձեր թեմաներով։</value></data>
-  <data name="Decks_Title" xml:space="preserve"><value>Իմ հավաքածուները</value></data>
+  <data name="Decks_Mine" xml:space="preserve"><value>Իմը</value></data>
   <data name="Decks_New" xml:space="preserve"><value>Նոր հավաքածու</value></data>
-  <data name="Decks_Empty" xml:space="preserve"><value>Դեռ հավաքածուներ չկան։ Ստեղծիր նորը կամ բացիր ընկերոջդ ուղարկած հղումը։</value></data>
-  <data name="Decks_Missing" xml:space="preserve"><value>Հավաքածուն այլևս գոյություն չունի</value></data>
-  <data name="Decks_ViewOnly" xml:space="preserve"><value>միայն դիտելու</value></data>
+  <data name="Decks_Empty" xml:space="preserve"><value>Դեռ հավաքածու չունես։ Ստեղծիր առաջինը՝ վերևի «+»-ով։</value></data>
+  <data name="Decks_Missing" xml:space="preserve"><value>Փակ է կամ այլևս չկա</value></data>
+  <data name="Decks_Others" xml:space="preserve"><value>Ուրիշներինը</value></data>
+  <data name="Decks_NoOthers" xml:space="preserve"><value>Այստեղ կլինեն ուրիշների հավաքածուները, որոնք կավելացնես։</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Խմբագրել</value></data>
-  <data name="Decks_NotFound" xml:space="preserve"><value>Այս հավաքածուն այլևս գոյություն չունի։</value></data>
+  <data name="Decks_NotFound" xml:space="preserve"><value>Այս հավաքածուն փակ է կամ այլևս չկա։</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Ավելացնել իմ հավաքածուներին</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Կիսվել հղումով</value></data>
   <data name="Editor_Title" xml:space="preserve"><value>Խմբագրել հավաքածուն</value></data>
@@ -1272,7 +1273,7 @@
   <data name="Shared_LikeAsk" xml:space="preserve"><value>Հավանեցի՞ր հավաքածուն</value></data>
   <data name="Shared_More" xml:space="preserve"><value>Ցույց տալ ավելին</value></data>
   <data name="Shared_OffTitle" xml:space="preserve"><value>Կիսվե՞լ բոլորի հետ</value></data>
-  <data name="Shared_OffText" xml:space="preserve"><value>Բոլորը կկարողանան գտնել այս հավաքածուն և խաղալ դրանով։ Կտեսնեն նաև քո անունը։</value></data>
+  <data name="Shared_OffText" xml:space="preserve"><value>Հիմա միայն դու ես այն տեսնում։ Եթե կիսվես, բոլորը կգտնեն հավաքածուն ու կխաղան, և կերևա քո անունը։</value></data>
   <data name="Shared_OnTitle" xml:space="preserve"><value>Բոլորը տեսնում են այս հավաքածուն</value></data>
   <data name="Shared_OnText" xml:space="preserve"><value>Քո անունը նույնպես երևում է։ Եթե դադարեցնես, վերցրածների մոտ հավաքածուն կմնա։</value></data>
   <data name="Shared_Start" xml:space="preserve"><value>Կիսվել բոլորի հետ</value></data>

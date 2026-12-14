@@ -37,10 +37,10 @@ public sealed class SharedDecksService(HttpClient http)
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
     }
 
-    /// <summary>The ids of the shared decks this account got; null when they can't be read.</summary>
-    public async Task<List<string>?> GotAsync()
+    /// <summary>The shared decks this account got, and whose they are; null when they can't be read.</summary>
+    public async Task<List<GotDeck>?> GotAsync()
     {
-        try { return await http.GetFromJsonAsync("api/shared/got", Json.ListString); }
+        try { return await http.GetFromJsonAsync("api/shared/got", Json.ListGotDeck); }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
     }
 

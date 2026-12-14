@@ -143,13 +143,14 @@
   <data name="Lobby_TopicsPicking" xml:space="preserve"><value>picking topics…</value></data>
   <data name="Writing_Title" xml:space="preserve"><value>Writing your cards…</value></data>
   <data name="Writing_Library" xml:space="preserve"><value>Ready-made cards on your topics.</value></data>
-  <data name="Decks_Title" xml:space="preserve"><value>My decks</value></data>
+  <data name="Decks_Mine" xml:space="preserve"><value>Mine</value></data>
   <data name="Decks_New" xml:space="preserve"><value>New deck</value></data>
-  <data name="Decks_Empty" xml:space="preserve"><value>No decks yet. Make one, or open a deck link a friend sent you.</value></data>
-  <data name="Decks_Missing" xml:space="preserve"><value>Deck no longer exists</value></data>
-  <data name="Decks_ViewOnly" xml:space="preserve"><value>view only</value></data>
+  <data name="Decks_Empty" xml:space="preserve"><value>No decks yet. Make your first one with the + above.</value></data>
+  <data name="Decks_Missing" xml:space="preserve"><value>Private or no longer exists</value></data>
+  <data name="Decks_Others" xml:space="preserve"><value>By others</value></data>
+  <data name="Decks_NoOthers" xml:space="preserve"><value>Decks by other players that you add will be here.</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Edit</value></data>
-  <data name="Decks_NotFound" xml:space="preserve"><value>This deck doesn't exist anymore.</value></data>
+  <data name="Decks_NotFound" xml:space="preserve"><value>This deck is private or doesn't exist anymore.</value></data>
   <data name="Decks_Add" xml:space="preserve"><value>Add to my decks</value></data>
   <data name="Decks_Share" xml:space="preserve"><value>Share deck link</value></data>
   <data name="Editor_Title" xml:space="preserve"><value>Edit deck</value></data>
@@ -1272,7 +1273,7 @@
   <data name="Shared_LikeAsk" xml:space="preserve"><value>Did you like this deck?</value></data>
   <data name="Shared_More" xml:space="preserve"><value>Show more</value></data>
   <data name="Shared_OffTitle" xml:space="preserve"><value>Share with everyone?</value></data>
-  <data name="Shared_OffText" xml:space="preserve"><value>Anyone can find this deck and play it. They will see your name too.</value></data>
+  <data name="Shared_OffText" xml:space="preserve"><value>Only you can see it now. Once you share it, anyone can find it and play it, and will see your name.</value></data>
   <data name="Shared_OnTitle" xml:space="preserve"><value>Everyone can see this deck</value></data>
   <data name="Shared_OnText" xml:space="preserve"><value>Your name is shown too. If you stop, players who already added it keep it.</value></data>
   <data name="Shared_Start" xml:space="preserve"><value>Share with everyone</value></data>

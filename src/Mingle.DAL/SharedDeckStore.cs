@@ -99,9 +99,11 @@ public sealed class SharedDeckStore(MingleDbContext db)
     public Task DropAsync(Guid id, Guid me, CancellationToken ct = default) =>
         db.DeckGets.Where(g => g.DeckId == id && g.AccountId == me).ExecuteUpdateAsync(s => s.SetProperty(g => g.Kept, false), ct);
 
-    /// <summary>The decks on the account's list that others made, newest first.</summary>
-    public Task<List<Guid>> GotAsync(Guid me, CancellationToken ct = default) =>
-        db.DeckGets.Where(g => g.AccountId == me && g.Kept).OrderByDescending(g => g.At).Select(g => g.DeckId).ToListAsync(ct);
+    /// <summary>The decks on the account's list that others made and the names of who made them, newest first.</summary>
+    public async Task<List<(Guid Id, string Owner)>> GotAsync(Guid me, CancellationToken ct = default) =>
+        [.. (await db.DeckGets.Where(g => g.AccountId == me && g.Kept).OrderByDescending(g => g.At)
+            .Select(g => new { g.DeckId, Owner = db.Decks.Where(d => d.Id == g.DeckId).SelectMany(d => db.Users.Where(u => u.Id == d.OwnerId)).Select(u => u.DisplayName).FirstOrDefault() })
+            .ToListAsync(ct)).Select(g => (g.DeckId, g.Owner ?? ""))];
 
     /// <summary>Likes a shared deck, once per account; false when it isn't shared or is their own.</summary>
     public async Task<bool> LikeAsync(Guid id, Guid me, DateTimeOffset now, CancellationToken ct = default)

@@ -22,6 +22,7 @@
 @inject RecentPlayers Recent
 @inject ClosestSession ClosestGames
 @inject SharedDecksService Shared
+@inject DeviceDeckStore DeviceDecks
 
 <PageTitle>@Title · Mingle</PageTitle>
 
@@ -302,6 +303,7 @@
                 <button type="button" class="pick-tile @(on ? "on" : locked ? "locked" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
                         aria-pressed="@(on ? "true" : "false")" @onclick="() => { if (locked) lockedDeck = deck; else Toggle(deckIds, deck.Id); }">
                     <span class="pick-tile-name">@deck.NameFor(Text.UiLang)</span>
+                    @if (DeviceDecks.OwnerOf(deck.Id) is { } owner) { <span class="pick-tile-owner">@owner</span> }
                     <span class="pick-tile-bottom">
                         <span class="pick-tile-count">@(locked ? can.Config.Deck(deck.Id).Level is > 0 and var level ? T["Level", level] : T["Locked"] : T.Plural("Cards", Readable(deck)))</span>
                         <span class="pick-tile-check" aria-hidden="true">@if (on) { <Icon Name="check" Size="16" Stroke="3" /> } else if (locked) { <Icon Name="lock" Size="14" /> }</span>

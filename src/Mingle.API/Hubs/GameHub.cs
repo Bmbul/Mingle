@@ -134,7 +134,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             .Select(id => Guid.TryParse(id, out var g) ? g : Guid.Empty)
             .Where(g => g != Guid.Empty)
             .ToList();
-        if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.GetManyAsync(userDeckIds, Context.ConnectionAborted));
+        if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.OpenAsync(userDeckIds, room.AccountIds(), ct: Context.ConnectionAborted));
         var level = await LevelAsync(room.AccountIds()); // everyone may bring a deck, so the highest level counts
         available = [.. available.Where(d => config.Current.CanPlayDeck(d.Id, level))];
         var fresh = await FreshnessAsync(room);

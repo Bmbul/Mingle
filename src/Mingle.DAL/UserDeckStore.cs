@@ -14,7 +14,7 @@ public enum DeckChange { Done, NotFound, WrongKey }
 /// <summary>
 /// Decks made in the editor. There are no accounts yet, so a deck is owned by whoever holds its
 /// edit key: it is returned once at creation, kept on that device, and only its hash is stored.
-/// Anyone with a deck's id can play it.
+/// Others open a deck only while it is shared with everyone (see <see cref="OpenAsync"/>).
 /// </summary>
 public sealed class UserDeckStore(MingleDbContext db)
 {
@@ -31,15 +31,26 @@ public sealed class UserDeckStore(MingleDbContext db)
         return (deck.Id, key);
     }
 
-    /// <summary>Any deck by id (user or starter, but no weekly prize: those come only with <see cref="IDeckSource"/>), as the game uses it.</summary>
+    /// <summary>Any deck by id, whoever asks; what a player may see comes from <see cref="OpenAsync"/>.</summary>
     public async Task<GameDeck?> GetAsync(Guid id, CancellationToken ct = default) =>
-        (await GetManyAsync([id], ct)).FirstOrDefault();
+        await LoadDecks().AsNoTracking().FirstOrDefaultAsync(d => d.Id == id, ct) is { } deck ? DeckMapping.ToGame(deck) : null;
 
-    public async Task<ImmutableArray<GameDeck>> GetManyAsync(IEnumerable<Guid> ids, CancellationToken ct = default)
+    /// <summary>
+    /// Those of the decks that <paramref name="accounts"/> may open: starter decks, decks shared with everyone, their own,
+    /// and ones they got while shared. <paramref name="editKey"/> opens a deck made before there were accounts. Weekly
+    /// prizes come only with <see cref="IDeckSource"/>.
+    /// </summary>
+    public async Task<ImmutableArray<GameDeck>> OpenAsync(IEnumerable<Guid> ids, IEnumerable<Guid> accounts, string? editKey = null, CancellationToken ct = default)
     {
         var wanted = ids.Distinct().ToList();
         if (wanted.Count == 0) return [];
-        var decks = await LoadDecks().AsNoTracking().Where(d => wanted.Contains(d.Id) && !db.PrizePairs.Any(p => p.FirstDeckId == d.Id || p.SecondDeckId == d.Id)).ToListAsync(ct);
+        var who = accounts.ToList();
+        var key = string.IsNullOrEmpty(editKey) ? null : Hash(editKey);
+        var decks = await LoadDecks().AsNoTracking()
+            .Where(d => wanted.Contains(d.Id) && !db.PrizePairs.Any(p => p.FirstDeckId == d.Id || p.SecondDeckId == d.Id))
+            .Where(d => d.EditKeyHash == null || (d.SharedAt != null && !d.Hidden) || (key != null && d.EditKeyHash == key)
+                || (d.OwnerId != null && who.Contains(d.OwnerId.Value)) || db.DeckGets.Any(g => g.DeckId == d.Id && g.Kept && who.Contains(g.AccountId)))
+            .ToListAsync(ct);
         return [.. decks.Select(DeckMapping.ToGame)];
     }
 

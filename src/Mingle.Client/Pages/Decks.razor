@@ -1,32 +1,43 @@
+@page "/decks"
 @inject Text T
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
 @inject SharedDecksService Shared
 @inject NavigationManager Nav
+@inject AccountService Accounts
 
-@* The signed-in player's decks, on their profile: make a new one, open, edit or delete their own, and remove ones
-   added from a link. *@
-<section class="stack">
-    <div class="decks-head">
-        <h2 class="label">@T["Decks_Title"]</h2>
-        <a class="btn2 small-btn decks-new" href="decks/new"><Icon Name="plus" Size="18" />@T["Decks_New"]</a>
+@* The decks on the player's list, opened from their profile: their own, to make, open, edit or delete, and behind the
+   second switch the ones other players made, which can only be taken off the list. *@
+
+<PageTitle>@T["Setup_Decks"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1 grow">@T["Setup_Decks"]</h1>
+    <a class="icon" href="decks/new" aria-label="@T["Decks_New"]"><Icon Name="plus" /></a>
+</header>
+
+<main class="main decks-page">
+    <div class="mode-switch" role="group" aria-label="@T["Setup_Decks"]">
+        <button type="button" class="@(Others ? "" : "on")" aria-pressed="@(Others ? "false" : "true")" @onclick="() => Show(false)">@T["Decks_Mine"]@Count(false)</button>
+        <button type="button" class="@(Others ? "on" : "")" aria-pressed="@(Others ? "true" : "false")" @onclick="() => Show(true)">@T["Decks_Others"]@Count(true)</button>
     </div>
 
     @if (loading)
     {
         <p class="muted center">@T["Online_Connecting"]</p>
     }
-    else if (rows.Count == 0)
+    else if (!Shown.Any())
     {
         <div class="empty-card">
             <Icon Name="layers" Size="32" />
-            <p>@T["Decks_Empty"]</p>
+            <p>@T[Others ? "Decks_NoOthers" : "Decks_Empty"]</p>
         </div>
     }
     else
     {
         <section class="stack">
-            @foreach (var (entry, deck) in rows)
+            @foreach (var (entry, deck) in Shown)
             {
                 var e = entry;
                 var name = deck?.NameFor(Text.UiLang) ?? T["Decks_Missing"];
@@ -58,7 +69,7 @@
                             <span class="deck-tile-name">@name</span>
                             <span class="deck-tile-meta">
                                 @* The game comes last: its name may be long, and a narrow phone cuts the end. *@
-                                @string.Join(" · ", new[] { deck is null ? null : T.Plural("Cards", deck.Cards.Length), e.CanEdit ? null : T["Decks_ViewOnly"], deck is null ? null : T[$"Editor_Game_{deck.Style}"] }.Where(s => s is not null))
+                                @string.Join(" · ", new[] { e.CanEdit ? null : e.Owner, deck is null ? null : T.Plural("Cards", deck.Cards.Length), deck is null ? null : T[$"Editor_Game_{deck.Style}"] }.Where(s => s is not null))
                             </span>
                         </span>
                         <Icon Name="forward" Size="20" />
@@ -67,6 +78,10 @@
             }
         </section>
     }
+    @if (Others)
+    {
+        <SharedDecksLink Back="decks?by=others" />
+    }
     @if (removed is not null)
     {
         <div class="undo-bar" role="status">
@@ -74,7 +89,7 @@
             <button class="text-btn" @onclick="UndoRemove">@T["Editor_Undo"]</button>
         </div>
     }
-</section>
+</main>
 
 @if (toDelete is { } doomed)
 {
@@ -105,8 +120,22 @@
     // Removing a shared deck only takes it off this list, so it can be undone.
     private (DeviceDeck Entry, Deck? Deck, int Index)? removed;
 
+    /// <summary>"others" for the decks other players made; in the address, so Back from a deck returns to them.</summary>
+    [SupplyParameterFromQuery] public string? By { get; set; }
+    private bool Others => By == "others";
+
+    private IEnumerable<(DeviceDeck Entry, Deck? Deck)> Shown => rows.Where(r => r.Entry.CanEdit != Others);
+    private string Count(bool others) => rows.Count(r => r.Entry.CanEdit != others) is > 0 and var n ? $" · {n}" : "";
+    private void Show(bool others) => Nav.NavigateTo(others ? "decks?by=others" : "decks", replace: true);
+
     protected override async Task OnInitializedAsync()
     {
+        if (await Accounts.GetAsync() is not null) await Accounts.SyncDecksAsync(); // with the ones made on another device
+        else if (Accounts.Known)
+        {
+            Nav.NavigateTo("account?next=decks", replace: true); // a guest signs in first
+            return;
+        }
         foreach (var entry in await DeviceDecks.ListAsync())
             rows.Add((entry, await Content.GetDeckAsync(entry.Id, savedFirst: true)));
         loading = false;
@@ -158,7 +187,7 @@
     {
         if (removed is not { } last) return;
         rows.Insert(Math.Min(last.Index, rows.Count), (last.Entry, last.Deck));
-        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey, last.Entry.Owned, last.Entry.Got);
+        await DeviceDecks.AddAsync(last.Entry.Id, last.Entry.EditKey, last.Entry.Owned, last.Entry.Got, last.Entry.Owner);
         if (last.Entry.Got) await Shared.GetDeckAsync(last.Entry.Id);
         removed = null;
     }

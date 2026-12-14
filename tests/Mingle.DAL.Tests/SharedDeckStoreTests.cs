@@ -76,7 +76,7 @@ public class SharedDeckStoreTests(PostgresFixture postgres)
 
         Assert.True(await store.GetAsync(deck, arman, Now));
         Assert.True(await store.GetAsync(deck, arman, Now));
-        Assert.Equal([deck], await store.GotAsync(arman));
+        Assert.Equal([(deck, "Ani!")], await store.GotAsync(arman));
         Assert.Equal((1, true), ((await store.StateAsync(deck, arman))!.Gets, (await store.StateAsync(deck, arman))!.Got));
 
         await store.DropAsync(deck, arman);
@@ -86,10 +86,45 @@ public class SharedDeckStoreTests(PostgresFixture postgres)
         Assert.Equal(1, (await store.StateAsync(deck, null))!.Gets); // and not twice
 
         await store.ShareAsync(deck, ani, false, Now);
-        Assert.Equal([deck], await store.GotAsync(arman));
+        Assert.Equal([(deck, "Ani!")], await store.GotAsync(arman));
 
         await new UserDeckStore(db).DeleteAsync(deck, null, ani);
         Assert.Empty(await db.DeckGets.ToListAsync());
+    }
+
+    [Fact]
+    public async Task A_deck_opens_for_others_only_while_it_is_shared()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var (store, decks) = (new SharedDeckStore(db), new UserDeckStore(db));
+        var (ani, arman, lia) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Lia"));
+        var deck = await DeckAsync(db, ani);
+        async Task<bool> Opens(params Guid[] accounts) => (await decks.OpenAsync([deck], accounts)).Length == 1;
+
+        Assert.True(await Opens(ani));
+        Assert.True(await Opens(arman, ani)); // a room she sits in
+        Assert.False(await Opens(arman));
+        Assert.False(await Opens()); // a guest with the link
+
+        await store.ShareAsync(deck, ani, true, Now);
+        Assert.True(await Opens());
+        await store.GetAsync(deck, arman, Now);
+
+        await store.ShareAsync(deck, ani, false, Now);
+        Assert.False(await Opens());
+        Assert.False(await Opens(lia));
+        Assert.True(await Opens(arman)); // he got it while it was shared
+
+        await store.ShareAsync(deck, ani, true, Now);
+        await store.SetHiddenAsync(deck, true);
+        Assert.False(await Opens(lia));
+        Assert.True(await Opens(ani));
+
+        // Made on a phone before there were accounts: the key opens it.
+        var (old, key) = await decks.CreateAsync((await decks.GetAsync(deck))!);
+        Assert.Empty(await decks.OpenAsync([old], []));
+        Assert.Empty(await decks.OpenAsync([old], [], "wrong"));
+        Assert.Single(await decks.OpenAsync([old], [], key));
     }
 
     [Fact]

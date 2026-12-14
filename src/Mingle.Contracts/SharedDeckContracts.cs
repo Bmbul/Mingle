@@ -14,12 +14,15 @@ public sealed record SharedDeckPage(List<SharedDeckInfo> Decks, bool More);
 
 /// <param name="Shared">Everyone can find it.</param>
 /// <param name="Hidden">The admin took it off the list; only its owner is told.</param>
-/// <param name="Owner">Only for a shared deck, like its names.</param>
+/// <param name="Owner">Only for a shared deck, like its names, or one I got.</param>
 public sealed record SharedDeckState(bool Shared, bool Hidden, bool Mine, bool Got, bool Reported, string? Owner, int Gets, int Likes = 0, bool Liked = false, Dictionary<string, string>? Names = null);
+
+/// <summary>Someone else's deck on my list, and the name its owner shows.</summary>
+public sealed record GotDeck(string Id, string Owner);
 
 /// <summary>Compile-time JSON for the shared decks API; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(SharedDeckPage))]
 [JsonSerializable(typeof(SharedDeckState))]
-[JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(List<GotDeck>))]
 public sealed partial class SharedDeckJsonContext : JsonSerializerContext;

@@ -97,10 +97,11 @@ admin panel's **Game settings** (stored in the `app_settings` table; defaults un
 
 Anyone can make a deck (My decks → New deck) without an account. The server returns an edit key once;
 only its SHA-256 hash is stored, and the browser keeps the key (`DeviceDeckStore`), so only that device
-can change or delete the deck. A deck's id is its share link (`/d/<id>`): anyone with it can view the
-deck, add it to their list and play it, in pass-and-play or online rooms.
+can change or delete the deck. A deck's id is its share link (`/d/<id>`). The link opens only while the
+owner shares the deck with everyone; a private deck opens for its owner, and for players who got it while
+it was shared.
 
-- `GET /api/decks`: starter decks. `GET /api/decks/{id}`: any deck.
+- `GET /api/decks`: starter decks. `GET /api/decks/{id}`: a starter or shared deck, or one of your own.
 - `POST /api/decks` (deck file JSON) returns `{ id, editKey }`; `PUT` and `DELETE /api/decks/{id}`
   need the `X-Edit-Key` header. Writes are rate-limited per visitor.
 - Editing a starter card inside your deck saves your own copy (`forked_from_id`); the starter card stays.

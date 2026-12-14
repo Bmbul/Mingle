@@ -10,8 +10,8 @@ using Mingle.Engine;
 namespace Mingle.API.Controllers;
 
 /// <summary>
-/// Decks in the deck file format. The starter list and any deck by id are public (a deck's id is
-/// its share link); changing a deck made in the editor needs the edit key returned when it was
+/// Decks in the deck file format. The starter list and shared decks are public (a deck's id is
+/// its share link), a private one opens only for its owner; changing a deck made in the editor needs the edit key returned when it was
 /// created, sent in the <c>X-Edit-Key</c> header.
 /// </summary>
 [ApiController]
@@ -40,8 +40,9 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
         Content(DeckJson.WriteMany((await starterDecks.GetDecksAsync(AccountController.AccountId(User) is { } me ? [me] : [], ct)).Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)), Json);
 
     [HttpGet("{id:guid}")]
-    public async Task<IActionResult> Get(Guid id, CancellationToken ct) =>
-        config.Current.Deck(id.ToString()).State == Mingle.Contracts.Access.Open && await userDecks.GetAsync(id, ct) is { } deck ? Content(DeckJson.Write(deck), Json) : NotFound();
+    public async Task<IActionResult> Get(Guid id, [FromHeader(Name = EditKeyHeader)] string? key, CancellationToken ct) =>
+        config.Current.Deck(id.ToString()).State == Mingle.Contracts.Access.Open
+        && await userDecks.OpenAsync([id], AccountController.AccountId(User) is { } me ? [me] : [], key, ct) is [var deck] ? Content(DeckJson.Write(deck), Json) : NotFound();
 
     /// <summary>Creates a deck for the signed-in account; the answer holds its id and the edit key (shown only this once).</summary>
     [HttpPost]

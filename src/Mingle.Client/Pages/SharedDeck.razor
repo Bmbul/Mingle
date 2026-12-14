@@ -10,7 +10,7 @@
 <PageTitle>@(deck?.NameFor(Text.UiLang) ?? "Mingle") · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", { } f when f.StartsWith("friends/") => f, _ => "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", { } f when f.StartsWith("friends/") => f, _ => state is { Mine: false } ? "decks?by=others" : "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     @if (deck is not null)
     {
         <DeckBadge Style="deck.Style" />
@@ -29,7 +29,7 @@
     }
     else
     {
-        <p class="muted">@T.Plural("Cards", deck.Cards.Length)@(state is { Shared: true, Mine: false, Owner: { } owner } ? $" · {owner}" : "")@(state is { Shared: true, Gets: > 0 } ? $" · {T["Shared_Gets", state.Gets]}" : "")</p>
+        <p class="muted">@T.Plural("Cards", deck.Cards.Length)@(state is { Mine: false, Owner: { } owner } ? $" · {owner}" : "")@(state is { Shared: true, Gets: > 0 } ? $" · {T["Shared_Gets", state.Gets]}" : "")</p>
         @if (state is { Shared: true } liking)
         {
             @if (liking.Mine)
@@ -46,7 +46,7 @@
         }
         @if (state is { Mine: true } mine)
         {
-            @* The owner's switch: everyone can find the deck, or only people with its link. *@
+            @* The owner's switch: everyone can find and open the deck, or only they can. *@
             <section class="card stack-tight share-card">
                 <span class="row-title">@T[mine.Hidden ? "Shared_HiddenTitle" : mine.Shared ? "Shared_OnTitle" : "Shared_OffTitle"]</span>
                 <span class="muted small">@T[mine.Hidden ? "Shared_HiddenText" : mine.Shared ? "Shared_OnText" : "Shared_OffText"]</span>
@@ -77,8 +77,9 @@
     }
 </main>
 
-@if (deck is not null)
+@if (deck is not null && (!saved || state is { Shared: true }))
 {
+    @* A private deck has no link to send: it opens only for its owner. *@
     <footer class="foot">
         @if (shareNote is not null)
         {
@@ -131,7 +132,7 @@
         if (got && !await Shared.GetDeckAsync(Id)) shareNote = T["Online_ConnectFailed"];
         else
         {
-            await DeviceDecks.AddAsync(Id, null, got: got);
+            await DeviceDecks.AddAsync(Id, null, got: got, owner: state?.Owner);
             (saved, shareNote) = (true, T["Shared_Added"]);
         }
         busy = false;

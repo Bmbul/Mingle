@@ -39,14 +39,14 @@ public sealed class SharedDecksController(SharedDeckStore shared, TimeProvider c
     public async Task<IActionResult> State(Guid id, CancellationToken ct)
     {
         if (await shared.StateAsync(id, AccountController.AccountId(User), ct) is not { } s) return NotFound();
-        // A deck opened by its link alone says nothing about who made it.
-        return Ok(new SharedDeckState(s.Shared, s.Hidden && s.Mine, s.Mine, s.Got, s.Reported, s.Shared ? s.Owner : null, s.Shared || s.Mine ? s.Gets : 0,
+        // Whoever got the deck still sees whose it is after the owner stops sharing it.
+        return Ok(new SharedDeckState(s.Shared, s.Hidden && s.Mine, s.Mine, s.Got, s.Reported, s.Shared || s.Got ? s.Owner : null, s.Shared || s.Mine ? s.Gets : 0,
             s.Shared || s.Mine ? s.Likes : 0, s.Liked, s.Shared ? Names(s.Name) : null));
     }
 
-    /// <summary>The ids of the shared decks this account got.</summary>
+    /// <summary>The shared decks this account got, and whose they are.</summary>
     [HttpGet("got")]
-    public async Task<List<string>> Got(CancellationToken ct) => [.. (await shared.GotAsync(Me, ct)).Select(id => id.ToString())];
+    public async Task<List<GotDeck>> Got(CancellationToken ct) => [.. (await shared.GotAsync(Me, ct)).Select(d => new GotDeck(d.Id.ToString(), d.Owner))];
 
     [HttpPut("{id:guid}")]
     [EnableRateLimiting(DecksController.WritePolicy)]
