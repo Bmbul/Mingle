@@ -220,6 +220,7 @@ public sealed record GameConfig
             .. Range("Name something: seconds to press", Top.RaceSeconds, 10, 120),
             .. Range("Name something: seconds to answer", Top.AnswerSeconds, 10, 120),
             .. Range("Name something: seconds to steal", Top.StealSeconds, 10, 180),
+            .. Range("Name something: points times, for a steal", Top.StealTimes, 1, 5),
             .. Range("Name something: mistakes", Top.Mistakes, 1, 5),
             .. Range("Name something: later questions", Top.LaterTimes, 1, 5),
             .. Range("Name something: last question", Top.LastTimes, 1, 5),

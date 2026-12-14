@@ -1721,8 +1721,8 @@
   <data name="Prize_Room" xml:space="preserve"><value>В онлайн-игре она открыта всей твоей комнате.</value></data>
   <data name="Top_Game" xml:space="preserve"><value>Назови…</value></data>
   <data name="Tile_top" xml:space="preserve"><value>Нажми первым и назови самые частые ответы</value></data>
-  <data name="Top_Line" xml:space="preserve"><value>У каждого вопроса шесть частых ответов. Кто первым нажмёт кнопку, отвечает вслух со своей командой, а кто-то из остальных проверяет. После {0} ошибок остальные могут забрать все очки одним верным ответом. Втроём каждый за себя, от четырёх человек — две команды.</value></data>
-  <data name="Top_PairLine" xml:space="preserve"><value>У каждого вопроса шесть частых ответов. Кто первым нажмёт кнопку, отвечает вслух, а другой видит ответы и проверяет. После {0} ошибок очки достаются другому.</value></data>
+  <data name="Top_Line" xml:space="preserve"><value>У каждого вопроса шесть частых ответов. Кто первым нажмёт кнопку, отвечает вслух со своей командой, а кто-то из остальных проверяет. Что нашли, то ваше. После {0} ошибок у остальных одна попытка: за верный ответ они получают очки за всё, что вы не нашли, ×{1}. Втроём каждый за себя, от четырёх человек — две команды.</value></data>
+  <data name="Top_PairLine" xml:space="preserve"><value>У каждого вопроса шесть частых ответов. Кто первым нажмёт кнопку, отвечает вслух, а другой видит ответы и проверяет. Что нашёл, то твоё, но после {0} ошибок другой получает очки за всё, что ты не нашёл, ×{1}.</value></data>
   <data name="Top_Rounds" xml:space="preserve"><value>Сколько вопросов?</value></data>
   <data name="Top_QuestionOf" xml:space="preserve"><value>Вопрос {0} из {1}</value></data>
   <data name="Top_Press" xml:space="preserve"><value>Знаю!</value></data>
@@ -1731,7 +1731,7 @@
   <data name="Top_YouSay" xml:space="preserve"><value>Твоя очередь: отвечай вслух</value></data>
   <data name="Top_Says" xml:space="preserve"><value>Отвечает {@}</value></data>
   <data name="Top_YouCheck" xml:space="preserve"><value>{@} отвечает: нажми на то, что услышишь</value></data>
-  <data name="Top_YouSteal" xml:space="preserve"><value>Забери очки: у тебя один ответ</value></data>
+  <data name="Top_YouSteal" xml:space="preserve"><value>Назови один ответ: если верно, очки твои</value></data>
   <data name="Top_Steals" xml:space="preserve"><value>{@} может забрать очки одним ответом</value></data>
   <data name="Top_YouCheckSteal" xml:space="preserve"><value>Последний ответ, говорит {@}: нажми на то, что услышишь</value></data>
   <data name="Top_Checker" xml:space="preserve"><value>Проверяет {@}</value></data>
@@ -1739,6 +1739,7 @@
   <data name="Top_Undo" xml:space="preserve"><value>Исправить</value></data>
   <data name="Top_Mistakes" xml:space="preserve"><value>Ошибки: {0} из {1}</value></data>
   <data name="Top_Bank" xml:space="preserve"><value>На кону</value></data>
+  <data name="Top_Found" xml:space="preserve"><value>Найдено</value></data>
   <data name="Top_Nobody" xml:space="preserve"><value>Очки никто не получил</value></data>
   <data name="Top_Next" xml:space="preserve"><value>Следующий вопрос</value></data>
   <data name="Editor_Game_Top" xml:space="preserve"><value>Назови…</value></data>

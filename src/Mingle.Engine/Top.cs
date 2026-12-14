@@ -11,11 +11,12 @@ public sealed record TopPoints(int First = 35, int Second = 25, int Third = 16, 
 /// <param name="ReadSeconds">To read the question before the button opens.</param>
 /// <param name="RaceSeconds">For somebody to press it.</param>
 /// <param name="LaterTimes">What the points of the second half's rounds are multiplied by; <paramref name="LastTimes"/> in the last round.</param>
+/// <param name="StealTimes">What the points still hidden are multiplied by for whoever steals them.</param>
 public sealed record TopSettings(int Rounds = 6, int ReadSeconds = 3, int RaceSeconds = 30, int AnswerSeconds = 30, int StealSeconds = 45,
-    int Mistakes = 3, int LaterTimes = 2, int LastTimes = 3, TopPoints? Points = null);
+    int Mistakes = 3, int LaterTimes = 2, int LastTimes = 3, TopPoints? Points = null, int StealTimes = 2);
 
 /// <summary>Race: whoever presses first answers. Answering: their side names answers one by one. Steal: the other side
-/// has one answer for everything on the board.</summary>
+/// has one answer for everything still hidden.</summary>
 public enum TopStage { Teams, Race, Answering, Steal, Result, Ended }
 
 /// <param name="Text">Null while it is a secret to this player.</param>
@@ -27,12 +28,12 @@ public sealed record TopNews(string SpeakerId, int? Answer, bool InTime = true);
 
 /// <summary>One player's screen. The answers not found yet are only in the checker's, until the round is over.</summary>
 /// <param name="Times">What this round's points are multiplied by; the answers' points have it in them.</param>
-/// <param name="Bank">The points on the board so far.</param>
+/// <param name="Bank">What the answering side has found so far; while the others steal, what they can win.</param>
 /// <param name="TurnTeam">Whose board it is: who pressed the button, also while the others steal.</param>
 /// <param name="SpeakerId">Who says the next answer out loud.</param>
 /// <param name="MayPress">False for somebody who has had two questions in a row, when only two play.</param>
 /// <param name="CanUndo">For the checker, who may have tapped the wrong thing.</param>
-/// <param name="GainTeam">Who took the round's points, and <paramref name="Gain"/> how many.</param>
+/// <param name="Gains">What each side got in this round; empty until it is over.</param>
 public sealed record TopView(
     TopStage Stage,
     int Round,
@@ -51,8 +52,7 @@ public sealed record TopView(
     TopNews? News,
     bool MayPress,
     bool CanUndo,
-    int? GainTeam,
-    int Gain,
+    ImmutableArray<int> Gains,
     int? SecondsLeft,
     int OpensIn,
     ImmutableArray<int> WinnerTeams);
@@ -61,9 +61,9 @@ public sealed class TopRuleException(string message) : Exception(message);
 
 /// <summary>
 /// «Ասա մի բան…» (Name something), after the TV show: a question with six popular answers nobody sees. The first to
-/// press the button answers with their side, out loud, until everything is found or the mistakes run out; then the
-/// others can steal the points with one answer. Somebody who is not answering sees the board and taps what was said.
-/// Two or three play alone, more in two teams; with two there is nobody to steal, so the points just go to the other.
+/// press the button answers with their side, out loud, until everything is found or the mistakes run out. What they
+/// found stays theirs; the others can win the points of everything still hidden with one right answer, times <see cref="TopSettings.StealTimes"/>. Somebody who is not answering sees the board and taps what was said.
+/// Two or three play alone, more in two teams; with two the other one has seen the answers, so they get those points without a guess.
 /// Not thread-safe.
 /// </summary>
 public sealed class TopGame : IPlaysCards
@@ -92,8 +92,7 @@ public sealed class TopGame : IPlaysCards
     private string? checker;
     private TopNews? news;
     private Tap? before;
-    private int? gainTeam;
-    private int gain;
+    private int[] gains = [];
     private string? lastPresser;
     private int inARow;
     private DateTimeOffset opens;
@@ -124,6 +123,8 @@ public sealed class TopGame : IPlaysCards
     private int Answers => CardKinds.TopAnswers.Extras;
     private int Times => Round == settings.Rounds ? settings.LastTimes : Round * 2 > settings.Rounds ? settings.LaterTimes : 1;
     private int PointsOf(int answer) => prices.Of(answer) * Times;
+    private int Found => found.Sum(PointsOf);
+    private int Stake => (Enumerable.Range(0, Answers).Sum(PointsOf) - Found) * settings.StealTimes;
     private bool Here(string id) => !gone.Contains(id);
     private IEnumerable<string> Others => teams.Where((_, t) => t != turn).SelectMany(t => t).Where(Here);
 
@@ -173,8 +174,8 @@ public sealed class TopGame : IPlaysCards
     {
         if (before is not { } was) throw new TopRuleException("There is nothing to take back.");
         if (playerId != checker) throw new TopRuleException("Somebody else is checking.");
-        if (gainTeam is { } team) points[team] -= gain;
-        (gainTeam, gain, before) = (null, 0, null);
+        for (var t = 0; t < gains.Length; t++) points[t] -= gains[t];
+        (gains, before) = ([], null);
         (Stage, found, mistakes, speaker, news) = (was.Stage, was.Found, was.Mistakes, was.Speaker, was.News);
         deadline = now.AddSeconds(Stage == TopStage.Steal ? settings.StealSeconds : settings.AnswerSeconds);
     }
@@ -186,7 +187,7 @@ public sealed class TopGame : IPlaysCards
         if (Stage == TopStage.Race)
         {
             inARow = 0; // the one whose question it was did not want it, so both can press again
-            Finish(null);
+            Finish();
         }
         else if (Stage is TopStage.Answering or TopStage.Steal) Said(null, now, inTime: false);
     }
@@ -213,12 +214,12 @@ public sealed class TopGame : IPlaysCards
         if (Stage is not (TopStage.Answering or TopStage.Steal)) return;
         if (!teams[turn!.Value].Any(Here))
         {
-            Finish(null);
+            Finish();
             return;
         }
         if (checker == playerId) checker = Least(Others.Where(id => id != speaker), checks);
         if (speaker == playerId) speaker = Stage == TopStage.Steal ? Thief() : NextSpeaker();
-        if (checker is null || speaker is null) Finish(OtherSide());
+        if (checker is null || speaker is null) Finish();
     }
 
     public void End() => Stage = TopStage.Ended;
@@ -232,7 +233,7 @@ public sealed class TopGame : IPlaysCards
     private void StartRound(DateTimeOffset now)
     {
         Round++;
-        (found, mistakes, turn, speaker, checker, news, before, gainTeam, gain) = ([], 0, null, null, null, null, null, null, 0);
+        (found, mistakes, turn, speaker, checker, news, before, gains) = ([], 0, null, null, null, null, null, []);
         Stage = TopStage.Race;
         opens = now.AddSeconds(settings.ReadSeconds);
         deadline = opens.AddSeconds(settings.RaceSeconds);
@@ -242,14 +243,15 @@ public sealed class TopGame : IPlaysCards
     {
         before = new(Stage, found, mistakes, speaker, news);
         news = new(speaker!, answer, inTime);
-        if (answer is { } a) found = found.Add(a);
         if (Stage == TopStage.Steal)
         {
-            Finish(answer is null ? turn : TeamOf(speaker!));
+            Finish(answer is null ? null : TeamOf(speaker!));
+            if (answer is { } stolen) found = found.Add(stolen);
             return;
         }
+        if (answer is { } a) found = found.Add(a);
         if (answer is null) mistakes++;
-        if (found.Count == Answers) Finish(turn);
+        if (found.Count == Answers) Finish();
         else if (mistakes < settings.Mistakes)
         {
             speaker = NextSpeaker();
@@ -262,20 +264,18 @@ public sealed class TopGame : IPlaysCards
             Stage = TopStage.Steal;
             deadline = now.AddSeconds(settings.StealSeconds);
         }
-        else Finish(OtherSide()); // whoever is left has seen the answers, so there is nobody to say one
+        else Finish(Others.Select(TeamOf).First()); // whoever is left has seen the answers, so they don't have to say one
     }
 
-    private void Finish(int? winner)
+    /// <summary>The round is over: what was found goes to whoever found it, and the stake to <paramref name="thieves"/>.</summary>
+    private void Finish(int? thieves = null)
     {
-        gain = found.Sum(PointsOf);
-        gainTeam = gain > 0 ? winner : null;
-        if (gainTeam is { } team) points[team] += gain;
-        else gain = 0;
+        gains = new int[teams.Count];
+        if (turn is { } side) points[side] += gains[side] = Found;
+        if (thieves is { } other) points[other] += gains[other] = Stake;
         speaker = null;
         Stage = TopStage.Result;
     }
-
-    private int? OtherSide() => Others.Select(TeamOf).FirstOrDefault();
 
     /// <summary>Who says the stolen answer: somebody who has not seen the board.</summary>
     private string? Thief() => Least(Others.Where(id => id != checker), steals);
@@ -319,7 +319,7 @@ public sealed class TopGame : IPlaysCards
             Stage == TopStage.Teams ? "" : text.Text,
             Stage == TopStage.Teams ? [] : [.. text.Options.Select((answer, i) =>
                 new TopAnswer(sees || found.Contains(i) ? answer : null, PointsOf(i), found.Contains(i)))],
-            found.Sum(PointsOf),
+            Stage == TopStage.Steal ? Stake : Found,
             mistakes,
             settings.Mistakes,
             [.. teams.Select((t, i) => new MapTeam(i, [.. t], points[i]))],
@@ -330,8 +330,7 @@ public sealed class TopGame : IPlaysCards
             news,
             MayPress(playerId),
             before is not null && playerId == checker,
-            gainTeam,
-            gain,
+            [.. gains],
             Stage is TopStage.Race or TopStage.Answering or TopStage.Steal ? Seconds(deadline - now) : null,
             Stage == TopStage.Race ? Seconds(opens - now) : 0,
             Stage == TopStage.Ended ? [.. Enumerable.Range(0, teams.Count).Where(t => points[t] == best)] : []);

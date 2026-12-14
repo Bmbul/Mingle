@@ -44,24 +44,24 @@ public class TopTests
     }
 
     [Fact]
-    public void With_two_the_points_go_to_the_other_after_three_mistakes_and_nobody_takes_three_in_a_row()
+    public void With_two_the_other_gets_twice_the_rest_after_three_mistakes_and_nobody_takes_three_in_a_row()
     {
         var game = Game(2);
         game.Press("p0", Open);
         foreach (var said in new int?[] { 0, null, null, null }) Tap(game, said);
-        Assert.Equal((TopStage.Result, 35), (game.Stage, PointsOf(game, "p1")));
+        Assert.Equal((TopStage.Result, 35, 65 * 2), (game.Stage, PointsOf(game, "p0"), PointsOf(game, "p1")));
         Assert.All(V(game).Answers, a => Assert.NotNull(a.Text)); // the whole board is open
 
         game.Next(T0);
         game.Press("p0", Open);
         for (var i = 0; i < 6; i++) Tap(game, i);
-        Assert.Equal(100, PointsOf(game, "p0"));
+        Assert.Equal(35 + 100, PointsOf(game, "p0"));
         game.Next(T0);
         Assert.Equal((false, true), (V(game).MayPress, V(game, "p1").MayPress));
         Assert.Throws<TopRuleException>(() => game.Press("p0", Open));
         // The other one lets it pass: then both can press again.
         game.TimeUp(Open.AddSeconds(30));
-        Assert.Equal((TopStage.Result, (int?)null), (game.Stage, V(game).GainTeam));
+        Assert.Equal((TopStage.Result, 0), (game.Stage, V(game).Gains.Sum()));
         game.Next(T0);
         Assert.True(V(game).MayPress);
     }
@@ -77,15 +77,19 @@ public class TopTests
         var view = V(game);
         Assert.Equal((TopStage.Steal, thief, first), (view.Stage, view.SpeakerId, view.CheckerId));
         Assert.All(V(game, thief).Answers.Skip(2), a => Assert.Null(a.Text));
+        Assert.Equal((16 + 12 + 8 + 4) * 2, view.Bank); // everything still hidden is at stake, twice
         Tap(game, 2);
-        Assert.Equal(35 + 25 + 16, PointsOf(game, thief));
-        Assert.Equal(0, PointsOf(game, "p0"));
+        Assert.Equal((35 + 25, 80), (PointsOf(game, "p0"), PointsOf(game, thief)));
+        game.Undo(first, Open); // a wrong tap: both sides' points come back
+        Assert.Equal((TopStage.Steal, 0, 0), (game.Stage, PointsOf(game, "p0"), PointsOf(game, thief)));
+        Tap(game, 5); // any hidden answer wins all of them
+        Assert.Equal((35 + 25, 80), (PointsOf(game, "p0"), PointsOf(game, thief)));
 
         game.Next(T0);
         game.Press("p0", Open);
         Assert.Equal(thief, V(game).CheckerId);
         foreach (var said in new int?[] { 0, null, null, null, null }) Tap(game, said);
-        Assert.Equal(35, PointsOf(game, "p0")); // the steal was wrong
+        Assert.Equal((60 + 35, 80, 0), (PointsOf(game, "p0"), PointsOf(game, thief), PointsOf(game, first))); // the steal was wrong
     }
 
     [Fact]
@@ -128,7 +132,7 @@ public class TopTests
         Assert.Equal((false, true), (V(game).CanUndo, Checker(game).CanUndo));
         Assert.Throws<TopRuleException>(() => game.Undo("p0", Open));
         game.Undo("p1", Open);
-        Assert.Equal((TopStage.Answering, 2, 0, "p0"), (game.Stage, V(game).Mistakes, PointsOf(game, "p1"), V(game).SpeakerId));
+        Assert.Equal((TopStage.Answering, 2, 0, "p0"), (game.Stage, V(game).Mistakes, PointsOf(game, "p0"), V(game).SpeakerId));
         Assert.Throws<TopRuleException>(() => game.Undo("p1", Open)); // one step only
         Tap(game, 1);
         Assert.Equal(60, V(game).Bank);
@@ -148,7 +152,7 @@ public class TopTests
             Tap(game, 5);
             for (var i = 1; i <= 3; i++) game.TimeUp(Open.AddSeconds(30 * i));
             Assert.False(V(game).News!.InTime);
-            Assert.Equal((TopStage.Result, 4 * times[^1]), (game.Stage, V(game).Gain));
+            Assert.Equal((TopStage.Result, (4 + 96 * 2) * times[^1]), (game.Stage, V(game).Gains.Sum()));
             game.Next(T0);
         }
         Assert.Equal([1, 1, 2, 3], times);
@@ -168,9 +172,9 @@ public class TopTests
         var checker = V(game).CheckerId!;
         game.Leave(checker, Open);
         Assert.Equal(others.Single(id => id != checker), V(game).CheckerId);
-        // The one left there has seen the board, so after the mistakes the points are just theirs.
+        // The one left there has seen the board, so after the mistakes the rest is just theirs.
         foreach (var said in new int?[] { 0, null, null, null }) Tap(game, said);
-        Assert.Equal([0, 35], Points(game));
+        Assert.Equal([35, 130], Points(game));
 
         game.Next(T0);
         game.Press(side[0], Open); // back

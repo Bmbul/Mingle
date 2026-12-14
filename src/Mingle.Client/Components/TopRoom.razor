@@ -58,7 +58,14 @@ else
                 @if (view.Stage == TopStage.Result)
                 {
                     <div class="grow center">
-                        <p class="have-now top-gain">@(view.GainTeam is { } team ? $"{SideName(team)} +{view.Gain}" : T["Top_Nobody"])</p>
+                        @foreach (var (gain, team) in view.Gains.Select((g, i) => (g, i)).Where(x => x.g > 0))
+                        {
+                            <p class="have-now top-gain">@SideName(team) +@gain</p>
+                        }
+                        @if (view.Gains.All(g => g == 0))
+                        {
+                            <p class="have-now top-gain">@T["Top_Nobody"]</p>
+                        }
                     </div>
                 }
                 else
@@ -106,7 +113,7 @@ else
                 </span>
                 @if (view.Stage != TopStage.Result)
                 {
-                    <span>@T["Top_Bank"] <b class="top-bank">@view.Bank</b></span>
+                    <span>@T[view.Stage == TopStage.Steal ? "Top_Bank" : "Top_Found"] <b class="top-bank">@view.Bank</b></span>
                 }
             </div>
         }

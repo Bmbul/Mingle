@@ -997,7 +997,7 @@
             else if (piecesGame) parts.Add(T["Pieces_Line"]);
             else if (defuseGame) parts.Add(T[Couple ? "Defuse_Line" : "Defuse_GroupLine", cfg.Defuse.Mistakes]);
             else if (haveGame) parts.Add(T[Couple ? "Have_PairLine" : "Have_Line"]);
-            else if (topGame) parts.Add(T[Couple ? "Top_PairLine" : "Top_Line", cfg.Top.Mistakes]);
+            else if (topGame) parts.Add(T[Couple ? "Top_PairLine" : "Top_Line", cfg.Top.Mistakes, cfg.Top.StealTimes]);
             else if (spyGame) parts.Add(T["Spy_Line", cfg.Spy.Rounds, cfg.Spy.BigGroup, cfg.Spy.BigRounds]);
             else if (mafiaGame) parts.Add(T[Online ? "Mafia_OnlineLine" : "Mafia_Line"]);
             else if (Forehead) parts.Add(T["Alias_ForeheadLine", cfg.Alias.Seconds]);
