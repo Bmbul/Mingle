@@ -72,10 +72,11 @@ else if (byEmail || google.Email is not null)
                 @* The same numbers a friend sees on my page. *@
                 <dl class="friend-stats">
                     <div><dt>@T["Stats_Games"]</dt><dd>@mine.Badges.First(b => b.Id == "first").Have</dd></div>
+                    <div><dt>@T["Stats_Cards"]</dt><dd>@played</dd></div>
                     <On If="f => f.Friends"><div><dt>@T["Stats_Friends"]</dt><dd>@(friends?.Friends.Count ?? 0)</dd></div></On>
                     <On If="f => f.Streak">
-                        <div><dt>@T["Stats_Streak"]</dt><dd>@mine.Streak.Current <Icon Name="flame" Size="22" Stroke="2" /></dd></div>
-                        <div><dt>@T["Stats_Best"]</dt><dd>@mine.Streak.Best</dd></div>
+                        <div><dt>@T["Friend_Streak"]</dt><dd>@mine.Streak.Current <Icon Name="flame" Size="22" Stroke="2" /></dd></div>
+                        <div><dt>@T["Friend_StreakBest"]</dt><dd>@mine.Streak.Best</dd></div>
                     </On>
                 </dl>
             }
@@ -181,7 +182,6 @@ else if (byEmail || google.Email is not null)
             </On>
         }
 
-        @PlayedRow()
     }
     else if (forgot)
     {
@@ -394,6 +394,7 @@ else if (byEmail || google.Email is not null)
     private int percent;
     private bool sure;
 
+    /// <summary>For a guest, who has no settings page; an account starts over from its settings.</summary>
     private RenderFragment PlayedRow() => @<div class="played-line">
         <span class="grow">@T["Played_Title"]: @played</span>
         @if (played > 0)

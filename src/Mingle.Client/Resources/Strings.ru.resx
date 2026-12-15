@@ -840,6 +840,7 @@
   <data name="Tab_Label" xml:space="preserve"><value>Основные разделы</value></data>
   <data name="Played_Title" xml:space="preserve"><value>Сыгранные карточки</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Played_Reset" xml:space="preserve"><value>Сбросить сыгранные карты ({0})</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Точно?</value></data>
   <data name="Code_Game" xml:space="preserve"><value>Код</value></data>
   <data name="Code_Line" xml:space="preserve"><value>Для двоих: у каждого секретный код из 4 цифр. Ответьте на вопрос друг о друге, потом угадывайте код или проверяйте цифру. Побеждает тот, кто первым взломает код другого</value></data>
@@ -1648,9 +1649,8 @@
   <data name="Badge_pair" xml:space="preserve"><value>Неразлучные</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Сыграть онлайн с одним и тем же человеком столько игр: {0}</value></data>
   <data name="Stats_Games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Stats_Cards" xml:space="preserve"><value>Карты</value></data>
   <data name="Stats_Friends" xml:space="preserve"><value>Друзья</value></data>
-  <data name="Stats_Streak" xml:space="preserve"><value>Подряд</value></data>
-  <data name="Stats_Best" xml:space="preserve"><value>Рекорд</value></data>
   <data name="Friend_Games" xml:space="preserve"><value>Сыграно игр</value></data>
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Вместе со мной</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Дней подряд</value></data>

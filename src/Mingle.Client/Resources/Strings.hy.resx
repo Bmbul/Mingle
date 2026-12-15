@@ -829,6 +829,7 @@
   <data name="Tab_Label" xml:space="preserve"><value>Հիմնական բաժիններ</value></data>
   <data name="Played_Title" xml:space="preserve"><value>Խաղացված քարտեր</value></data>
   <data name="Played_StartOver" xml:space="preserve"><value>Սկսել նորից</value></data>
+  <data name="Played_Reset" xml:space="preserve"><value>Զրոյացնել խաղացված քարտերը ({0})</value></data>
   <data name="Played_Sure" xml:space="preserve"><value>Համոզվա՞ծ եք</value></data>
   <data name="Code_Game" xml:space="preserve"><value>Կոդը</value></data>
   <data name="Code_Line" xml:space="preserve"><value>Երկուսի համար․ ամեն մեկը պահում է 4 թվանշանից գաղտնի կոդ։ Պատասխանեք իրար մասին հարցի, հետո գուշակեք կոդը կամ ստուգեք մեկ թվանշան։ Հաղթում է նա, ով առաջինը կբացի մյուսի կոդը</value></data>
@@ -1636,9 +1637,8 @@
   <data name="Badge_pair" xml:space="preserve"><value>Անբաժան</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Նույն մարդու հետ առցանց խաղալ {0} խաղ</value></data>
   <data name="Stats_Games" xml:space="preserve"><value>Խաղ</value></data>
+  <data name="Stats_Cards" xml:space="preserve"><value>Քարտ</value></data>
   <data name="Stats_Friends" xml:space="preserve"><value>Ընկեր</value></data>
-  <data name="Stats_Streak" xml:space="preserve"><value>Անընդմեջ</value></data>
-  <data name="Stats_Best" xml:space="preserve"><value>Ռեկորդ</value></data>
   <data name="Friend_Games" xml:space="preserve"><value>Խաղացած խաղ</value></data>
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Միասին խաղացած</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Օր անընդմեջ</value></data>

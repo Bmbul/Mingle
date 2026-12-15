@@ -2,6 +2,7 @@
 @inject Text T
 @inject AccountService Accounts
 @inject NavigationManager Nav
+@inject PlayedCards Played
 
 @* The account page, from the gear on the profile: the name in games (editable), the username and email (locked),
    privacy, signing out and deleting the account. *@
@@ -38,6 +39,11 @@
         @* The actions as a short, quiet menu under who you are, no boxes; deleting the account is apart, small and red. *@
         <nav class="settings-menu narrow">
             <a class="menu-row" href="privacy"><Icon Name="lock" Size="18" /><span class="grow">@T["Privacy_Title"]</span><Icon Name="forward" Size="16" /></a>
+            @if (played > 0)
+            {
+                @* Two taps, so a stray one does not wipe the history; new games then deal every card again. *@
+                <button class="menu-row" @onclick="StartOver"><Icon Name="refresh" Size="18" /><span class="grow">@(sure ? T["Played_Sure"] : T["Played_Reset", played])</span></button>
+            }
             <button class="menu-row" disabled="@busy" @onclick="() => Logout(false)"><Icon Name="door" Size="18" /><span class="grow">@T["Account_SignOut"]</span></button>
             <button class="menu-row" disabled="@busy" @onclick="() => Logout(true)"><Icon Name="phone" Size="18" /><span class="grow">@T["Account_SignOutAll"]</span></button>
         </nav>
@@ -68,6 +74,9 @@
 @code {
     private bool busy;
     private bool confirmDelete;
+    // Cards this account has played, and the first tap of starting over.
+    private int played;
+    private bool sure;
     private string deletePassword = "";
     private string name = "";
     private string? message;
@@ -77,6 +86,14 @@
     {
         if (await Accounts.GetAsync() is not { } me) { Nav.NavigateTo("account", replace: true); return; }
         name = me.Name;
+        played = await Played.CountAsync();
+    }
+
+    private async Task StartOver()
+    {
+        if (!sure) { sure = true; return; }
+        await Played.ClearAsync();
+        (played, sure) = (await Played.CountAsync(), false);
     }
 
     private async Task SaveName()
