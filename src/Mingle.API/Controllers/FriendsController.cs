@@ -32,9 +32,10 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(10) }));
 
     [HttpGet]
-    public async Task<FriendsOverview> List(CancellationToken ct)
+    public async Task<FriendsOverview> List(CancellationToken ct) => Overview(await friends.ListAsync(Me, ct));
+
+    public static FriendsOverview Overview(FriendLists lists)
     {
-        var lists = await friends.ListAsync(Me, ct);
         static FriendInfo Info(FriendRow r) => new(r.Id.ToString(), r.Username, r.Name);
         return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)]);
     }

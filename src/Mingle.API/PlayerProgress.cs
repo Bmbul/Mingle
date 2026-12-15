@@ -12,7 +12,8 @@ public sealed class PlayerProgress(ProgressStore store, TimeProvider clock)
     public async Task<Progress> GetAsync(Guid account, CancellationToken ct = default)
     {
         var streak = await StreakAsync(account, ct);
-        return new(streak, Badges(await store.CountsAsync(account, ct), streak.Best));
+        var counts = await store.CountsAsync(account, ct);
+        return new(streak, Badges(counts, streak.Best), counts.Cards);
     }
 
     /// <summary>Days in a row. A single missed day is forgiven when no other was forgiven in the seven days before it.</summary>

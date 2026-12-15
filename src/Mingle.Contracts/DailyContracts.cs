@@ -15,7 +15,8 @@ public sealed record StreakInfo(int Current, int Best, bool Today);
 public sealed record BadgeInfo(string Id, int Level, int Have, int Next, int Reached, int Steps);
 
 /// <summary>An account's streak and badges.</summary>
-public sealed record Progress(StreakInfo Streak, List<BadgeInfo> Badges);
+/// <param name="Cards">Different cards played, so the profile needn't load the whole list to count it.</param>
+public sealed record Progress(StreakInfo Streak, List<BadgeInfo> Badges, int Cards = 0);
 
 /// <summary>A friend as their profile shows them, for friends only. What they told about themselves is not here.</summary>
 /// <param name="Games">Games they finished.</param>

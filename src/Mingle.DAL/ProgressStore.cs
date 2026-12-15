@@ -7,10 +7,11 @@ namespace Mingle.DAL;
 /// <param name="People">Different accounts they finished an online game with.</param>
 /// <param name="Closest">Online games finished with the one person they played most with.</param>
 /// <param name="Likes">On all the decks they share.</param>
+/// <param name="Cards">Different cards they played.</param>
 /// <summary>A place on a leaderboard; every account has its own, starting at 1.</summary>
 public sealed record LeaderPlace(Guid Id, string Name, int Value, int Rank);
 
-public sealed record ProgressCounts(int Games, int DifferentGames, int NightGames, int People, int Closest, int SharedDecks, int Likes);
+public sealed record ProgressCounts(int Games, int DifferentGames, int NightGames, int People, int Closest, int SharedDecks, int Likes, int Cards);
 
 /// <summary>What an account has done so far, from the games it finished, its daily answers and its shared decks.</summary>
 public sealed class ProgressStore(MingleDbContext db)
@@ -33,7 +34,8 @@ public sealed class ProgressStore(MingleDbContext db)
                    (SELECT coalesce(max(n), 0)::int FROM (SELECT count(*) AS n FROM game_finishes m JOIN game_finishes o ON o.at = m.at AND o.game = m.game AND o.online
                      WHERE m.account_id = {account} AND m.online AND o.account_id <> {account} GROUP BY o.account_id) with_one) AS closest,
                    (SELECT count(*)::int FROM decks WHERE owner_id = {account} AND shared_at IS NOT NULL AND NOT hidden) AS shared_decks,
-                   (SELECT count(*)::int FROM deck_likes l JOIN decks d ON d.id = l.deck_id WHERE d.owner_id = {account}) AS likes
+                   (SELECT count(*)::int FROM deck_likes l JOIN decks d ON d.id = l.deck_id WHERE d.owner_id = {account}) AS likes,
+                   (SELECT count(*)::int FROM card_plays WHERE account_id = {account}) AS cards
             FROM game_finishes WHERE account_id = {account}
             """).SingleAsync(ct);
 

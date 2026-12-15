@@ -113,11 +113,12 @@ public class DailyStoreTests(PostgresFixture postgres)
         var daily = new DailyStore(db);
         await daily.QuestionAsync(Day.AddDays(1), choose: true);
         await daily.AnswerAsync(Day.AddDays(1), ani, 0, 20, Now);
+        await new CardPlayStore(db).RecordAsync([ani], ["c1", "c2"], Now);
 
         var store = new ProgressStore(db);
         Assert.Equal([Day.AddDays(-3), Day, Day.AddDays(1)], (await store.DaysAsync(ani)).Order());
-        Assert.Equal(new(Games: 3, DifferentGames: 3, NightGames: 1, People: 2, Closest: 2, SharedDecks: 0, Likes: 0), await store.CountsAsync(ani));
-        Assert.Equal(new(0, 0, 0, 0, 0, 0, 0), await store.CountsAsync(await AccountAsync(db, "New")));
+        Assert.Equal(new(Games: 3, DifferentGames: 3, NightGames: 1, People: 2, Closest: 2, SharedDecks: 0, Likes: 0, Cards: 2), await store.CountsAsync(ani));
+        Assert.Equal(new(0, 0, 0, 0, 0, 0, 0, 0), await store.CountsAsync(await AccountAsync(db, "New")));
         Assert.Equal((2, 1), (await store.TogetherAsync(ani, arman), await store.TogetherAsync(ani, vahe))); // one-phone games do not count
     }
 

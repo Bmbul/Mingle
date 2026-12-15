@@ -22,7 +22,13 @@ public sealed class LeadersController(ProgressStore progress, FriendStore friend
     {
         if (!config.Current.Features.Leaders || AccountController.AccountId(User) is not { } me) return NotFound();
         Guid[]? among = mine ? [me, .. (await friends.ListAsync(me, ct)).Friends.Select(f => f.Id)] : null;
+        return await RowsAsync(progress, me, week, among, Top, clock, ct);
+    }
+
+    /// <summary>A board's rows; also the profile's three of this week.</summary>
+    public static async Task<List<LeaderRow>> RowsAsync(ProgressStore progress, Guid me, bool week, Guid[]? among, int top, TimeProvider clock, CancellationToken ct)
+    {
         var since = week ? MingleDay.Start(PrizeRules.Monday(MingleDay.Of(clock.GetUtcNow()))) : (DateTimeOffset?)null;
-        return (await progress.LeadersAsync(me, since, among, Top, ct)).Select(p => new LeaderRow(p.Name, p.Value, p.Rank, p.Id == me)).ToList();
+        return [.. (await progress.LeadersAsync(me, since, among, top, ct)).Select(p => new LeaderRow(p.Name, p.Value, p.Rank, p.Id == me))];
     }
 }

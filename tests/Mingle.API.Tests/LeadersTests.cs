@@ -52,7 +52,16 @@ public sealed class LeadersTests(GoogleSignInTests.App app) : IClassFixture<Goog
         Assert.Contains(everyone, r => r.Name == "LdCara" && r.Value == 100000 && !r.Me);
         Assert.Contains(everyone, r => r.Me && r.Value == 100);
 
+        // The profile gets this week's three, my friends, XP and badges in one call.
+        var overview = (await me.GetFromJsonAsync<ProfileOverview>("/api/account/overview"))!;
+        Assert.InRange(overview.Leaders!.Count, 1, 4); // three, and me after them when lower
+        Assert.Equal(1, Assert.Single(overview.Leaders, r => r.Me).Value);
+        Assert.Equal(["LdAda", "LdBea"], overview.Friends.Friends.Select(f => f.Username).Order());
+        Assert.Equal(100, overview.Xp);
+        Assert.NotEmpty(overview.Progress.Badges);
+
         var guest = app.CreateClient(new() { BaseAddress = new("https://localhost") });
         Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync("/api/leaders")).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.GetAsync("/api/account/overview")).StatusCode);
     }
 }

@@ -98,6 +98,13 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
     }
 
     /// <summary>The "about you" answers; empty when they can't be read.</summary>
+    /// <summary>What the profile page shows, in one call; null when the server cannot be reached.</summary>
+    public async Task<ProfileOverview?> OverviewAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/account/overview", ProfileJsonContext.Default.ProfileOverview); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException) { return null; }
+    }
+
     public async Task<Dictionary<string, List<string>>> GetProfileAsync()
     {
         try { return (await http.GetFromJsonAsync("api/account/profile", ProfileJsonContext.Default.ProfileAnswers))?.Answers ?? []; }

@@ -29,7 +29,7 @@ public class PlayerProgressTests
     [Fact]
     public void Badges_have_steps_and_say_what_the_next_one_needs()
     {
-        var badges = PlayerProgress.Badges(new(Games: 60, DifferentGames: 4, NightGames: 1, People: 10, Closest: 4, SharedDecks: 0, Likes: 0), bestStreak: 100)
+        var badges = PlayerProgress.Badges(new(Games: 60, DifferentGames: 4, NightGames: 1, People: 10, Closest: 4, SharedDecks: 0, Likes: 0, Cards: 0), bestStreak: 100)
             .ToDictionary(b => b.Id);
         Assert.Equal(new("veteran", 2, 60, 200, 50, 3), badges["veteran"]);
         Assert.Equal(new("explorer", 0, 4, 5, 0, 3), badges["explorer"]);

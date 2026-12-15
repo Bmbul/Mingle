@@ -309,6 +309,24 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
 
     /// <summary>The "about you" answers.</summary>
     [Authorize]
+    /// <summary>
+    /// Everything the profile page shows in one call instead of five: the answers, friends, XP, streak and badges, and
+    /// this week's top three. One after another, since they share one database connection; each is a few milliseconds.
+    /// </summary>
+    [Authorize]
+    [HttpGet("overview")]
+    public async Task<ActionResult<ProfileOverview>> Overview([FromServices] FriendStore friends, [FromServices] XpAwards xp,
+        [FromServices] PlayerProgress progress, [FromServices] ProgressStore counts, [FromServices] Admin.GameConfigStore config, CancellationToken ct)
+    {
+        if (AccountId(User) is not { } me) return Unauthorized();
+        return new ProfileOverview(
+            await profiles.GetAsync(me, ct),
+            FriendsController.Overview(await friends.ListAsync(me, ct)),
+            (await xp.TotalsAsync([me], ct)).GetValueOrDefault(me),
+            await progress.GetAsync(me, ct),
+            config.Current.Features.Leaders ? await LeadersController.RowsAsync(counts, me, week: true, among: null, top: 3, clock, ct) : null);
+    }
+
     [HttpGet("profile")]
     public async Task<IActionResult> Profile(CancellationToken ct) =>
         AccountId(User) is { } me ? Ok(new ProfileAnswers(await profiles.GetAsync(me, ct))) : Unauthorized();
