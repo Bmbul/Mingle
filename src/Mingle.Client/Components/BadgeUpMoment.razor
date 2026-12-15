@@ -1,0 +1,33 @@
+@inject Text T
+@inject ShopService Shop
+
+@* A badge reached a new level just now: its medal pops in, the new stars light up one after another, and its coins
+   show under it. On the end screen of a game and after the daily answer. *@
+@if (Badges is { Count: > 0 })
+{
+    <On If="f => f.Badges">
+        <section class="badge-up" role="status">
+            <p class="badge-up-title">@(Badges.Count == 1 ? T["Badge_New"] : T["Badge_NewMany"])</p>
+            <BadgeGrid Badges="infos" />
+            @if (Badges.Sum(b => b.Coins) is > 0 and var coins)
+            {
+                <p class="badge-up-coins coin-amount">+@coins<Coin /></p>
+            }
+        </section>
+    </On>
+}
+
+@code {
+    [Parameter] public List<BadgeUp>? Badges { get; set; }
+
+    private List<BadgeInfo> infos = [];
+    private List<BadgeUp>? shown;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(Badges, shown)) return;
+        shown = Badges;
+        infos = [.. (Badges ?? []).Select(b => new BadgeInfo(b.Id, b.Level, b.Reached, b.Reached, b.Reached, b.Steps))];
+        Shop.Earned(Badges?.Sum(b => b.Coins) ?? 0);
+    }
+}

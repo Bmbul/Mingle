@@ -4,7 +4,7 @@ using Mingle.DAL;
 namespace Mingle.API;
 
 /// <summary>An account's day streak and badges, worked out from what it did; nothing of them is stored, so old games count too.</summary>
-public sealed class PlayerProgress(ProgressStore store, TimeProvider clock)
+public sealed class PlayerProgress(ProgressStore store, CoinStore coins, TimeProvider clock)
 {
     public async Task<StreakInfo> StreakAsync(Guid account, CancellationToken ct = default) =>
         Streak(await store.DaysAsync(account, ct), MingleDay.Of(clock.GetUtcNow()));
@@ -14,6 +14,16 @@ public sealed class PlayerProgress(ProgressStore store, TimeProvider clock)
         var streak = await StreakAsync(account, ct);
         var counts = await store.CountsAsync(account, ct);
         return new(streak, Badges(counts, streak.Best), counts.Cards);
+    }
+
+    /// <summary>Pays the badge levels this account reached and was not paid for yet; null when there were none.</summary>
+    public async Task<List<BadgeUp>?> PayBadgesAsync(Guid account, int[] amounts, CancellationToken ct = default)
+    {
+        var badges = (await GetAsync(account, ct)).Badges;
+        var paid = await coins.PayBadgesAsync(account, badges.Select(b => (b.Id, b.Level)), amounts, clock.GetUtcNow(), ct);
+        return paid.Count == 0 ? null : [.. paid.GroupBy(p => p.Badge)
+            .Select(g => (Badge: badges.First(b => b.Id == g.Key), Coins: g.Sum(p => p.Coins)))
+            .Select(x => new BadgeUp(x.Badge.Id, x.Badge.Level, x.Badge.Steps, x.Badge.Reached, x.Coins))];
     }
 
     /// <summary>Days in a row. A single missed day is forgiven when no other was forgiven in the seven days before it.</summary>

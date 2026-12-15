@@ -2299,3 +2299,18 @@ button.daily-option:active { transform: scale(.98); }
 .leaders-card { position: relative; }
 .leaders-mine { position: absolute; top: 10px; right: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-text); font-size: 13px; font-weight: 800; }
 .badge-reward { margin-left: 8px; font-weight: 800; }
+
+/* A badge reached just now: the medal pops in with a bounce, then its stars light up one by one. */
+.badge-up { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 12px 12px; border-radius: 20px;
+    background: radial-gradient(circle at 50% 30%, color-mix(in srgb, #FFD23F 22%, var(--surface)), var(--surface) 70%); border: 1px solid var(--border); }
+.badge-up-title { font-weight: 800; font-size: 18px; }
+.badge-up .badges { justify-content: center; }
+.badge-up .badge-medal { animation: badge-pop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+.badge-up .badge-stars .got { animation: star-in .35s ease-out both; }
+.badge-up .badge-stars .got:nth-child(1) { animation-delay: .55s; }
+.badge-up .badge-stars .got:nth-child(2) { animation-delay: .75s; }
+.badge-up .badge-stars .got:nth-child(3) { animation-delay: .95s; }
+.badge-up-coins { font-weight: 800; font-size: 18px; animation: star-in .4s 1.1s ease-out both; }
+@keyframes badge-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 70% { transform: scale(1.15) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes star-in { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.5); } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .badge-up .badge-medal, .badge-up .badge-stars .got, .badge-up-coins { animation: none; } }

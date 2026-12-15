@@ -58,10 +58,10 @@ public class CoinStoreTests(PostgresFixture postgres)
         var ani = await AccountAsync(db, "ani");
         int[] coins = [50, 100, 200];
 
-        Assert.Equal(200, await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2), ("loved", 0)], coins, Now)); // 50 + 50 + 100
-        Assert.Equal(0, await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2)], coins, Now));
-        Assert.Equal(200, await store.PayBadgesAsync(ani, [("streak", 3), ("loved", 0)], coins, Now)); // only the new level
-        Assert.Equal(0, await store.PayBadgesAsync(ani, [("streak", 1)], coins, Now)); // went down: nothing is taken back
+        Assert.Equal(200, (await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2), ("loved", 0)], coins, Now)).Sum(b => b.Coins)); // 50 + 50 + 100
+        Assert.Equal(0, (await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2)], coins, Now)).Sum(b => b.Coins));
+        Assert.Equal(200, (await store.PayBadgesAsync(ani, [("streak", 3), ("loved", 0)], coins, Now)).Sum(b => b.Coins)); // only the new level
+        Assert.Equal(0, (await store.PayBadgesAsync(ani, [("streak", 1)], coins, Now)).Sum(b => b.Coins)); // went down: nothing is taken back
         Assert.Equal(400, await store.BalanceAsync(ani));
     }
 

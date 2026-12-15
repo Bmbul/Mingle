@@ -71,8 +71,7 @@ public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDe
         var settings = config.Current.Coins;
         var lastWeek = PrizeRules.Monday(MingleDay.Of(clock.GetUtcNow())).AddDays(-7);
         await coins.PayWeekAsync(lastWeek, [.. settings.Week], ct);
-        var badges = (await progress.GetAsync(me, ct)).Badges;
-        await coins.PayBadgesAsync(me, badges.Select(b => (b.Id, b.Level)), [.. settings.Badge], clock.GetUtcNow(), ct);
+        await progress.PayBadgesAsync(me, [.. settings.Badge], ct); // levels reached away from games, like likes on a deck
         var week = await coins.WeekAsync(me, lastWeek, ct);
         var owned = await coins.OwnedAsync(me, ct);
         var items = (await coins.ItemsAsync(hidden: true, ct))

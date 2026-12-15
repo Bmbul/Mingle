@@ -18,11 +18,12 @@
     <h1 class="h1 grow">@T["Daily_Title"]</h1>
     @if (gain is { } g)
     {
-        <span class="daily-gain" role="status">+@g.Xp XP@if (g.Coins > 0) { <span class="coin-gain coin-amount">+@g.Coins<Coin /></span> }</span>
+        <span class="daily-gain" role="status">+@g.Xp XP @if (g.Coins > 0) { <span class="coin-gain coin-amount">+@g.Coins<Coin /></span> }</span>
     }
 </header>
 
 <main class="main">
+    <BadgeUpMoment Badges="gain?.Badges" />
     @if (Days.State is not { } state)
     {
         <p class="muted center">@T[loading ? "Online_Connecting" : "Online_ConnectFailed"]</p>

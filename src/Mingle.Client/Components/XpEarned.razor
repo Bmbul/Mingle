@@ -16,7 +16,7 @@
     var from = level > before ? 0 : 100 * (g.Total - g.Xp - start) / (next - start);
     <On If="f => f.Levels">
     <section class="xp-earned" role="status">
-        <p class="xp-gain">+@g.Xp XP@if (g.Coins > 0) { <span class="coin-gain coin-amount">+@g.Coins<Coin /></span> }</p>
+        <p class="xp-gain">+@g.Xp XP @if (g.Coins > 0) { <span class="coin-gain coin-amount">+@g.Coins<Coin /></span> }</p>
         @if (g.Won > 0 || g.FirstToday > 0)
         {
             <p class="xp-parts">
@@ -45,6 +45,7 @@
         }
     </section>
     </On>
+    <BadgeUpMoment Badges="g.Badges" />
     @* The first game of a day is the one that counts for the weekly prize. *@
     @if (g.FirstToday > 0)
     {

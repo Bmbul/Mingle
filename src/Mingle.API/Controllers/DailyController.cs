@@ -38,7 +38,8 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         var state = await StateAsync(ct);
         if (!saved) return state; // answered before, on another phone: the first one stays
         var total = (await xp.GetAsync([me], clock.GetUtcNow(), ct))[me].Total;
-        return state with { Gain = new(gives, total, Coins: coins) };
+        var badges = config.Current.Features.Coins ? await progress.PayBadgesAsync(me, [.. config.Current.Coins.Badge], ct) : null;
+        return state with { Gain = new(gives, total, Coins: coins, Badges: badges) };
     }
 
     /// <summary>Leaves an emoji on a friend's answer of today or yesterday, or takes it back.</summary>

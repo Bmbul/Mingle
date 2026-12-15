@@ -1788,4 +1788,6 @@
   <data name="Rarity_legendary" xml:space="preserve"><value>Легендарный</value></data>
   <data name="Rarity_mythic" xml:space="preserve"><value>Мифический</value></data>
   <data name="Leaders_Prize" xml:space="preserve"><value>Монеты за это место в понедельник</value></data>
+  <data name="Badge_New" xml:space="preserve"><value>Новый значок!</value></data>
+  <data name="Badge_NewMany" xml:space="preserve"><value>Новые значки!</value></data>
 </root>

@@ -1773,4 +1773,6 @@
   <data name="Rarity_legendary" xml:space="preserve"><value>Լեգենդար</value></data>
   <data name="Rarity_mythic" xml:space="preserve"><value>Առասպելական</value></data>
   <data name="Leaders_Prize" xml:space="preserve"><value>Այս տեղը երկուշաբթի կստանա</value></data>
+  <data name="Badge_New" xml:space="preserve"><value>Նոր նվաճում</value></data>
+  <data name="Badge_NewMany" xml:space="preserve"><value>Նոր նվաճումներ</value></data>
 </root>

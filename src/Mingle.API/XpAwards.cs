@@ -6,7 +6,7 @@ using Mingle.DAL.Entities;
 namespace Mingle.API;
 
 /// <summary>Gives accounts XP and coins for the games they finish.</summary>
-public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvider clock)
+public sealed class XpAwards(IXpStore store, PlayerProgress progress, GameConfigStore config, TimeProvider clock)
 {
     private DateTimeOffset Today() => MingleDay.Start(MingleDay.Of(clock.GetUtcNow()));
 
@@ -37,6 +37,10 @@ public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvide
         var now = clock.GetUtcNow(); // the same for everyone in the game
         await store.AddAsync(gains.Where(g => g.Value.Xp > 0)
             .Select(g => new GameFinish { AccountId = g.Key, Game = game, Online = online, Xp = g.Value.Xp, Coins = g.Value.Coins, At = now }), ct);
+        if (coins is not null)
+            foreach (var (account, gain) in gains.Where(g => g.Value.Xp > 0).ToList())
+                if (await progress.PayBadgesAsync(account, [.. coins.Badge], ct) is { } badges)
+                    gains[account] = gain with { Badges = badges };
         return gains;
     }
 }

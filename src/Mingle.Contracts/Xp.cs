@@ -40,7 +40,14 @@ public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 
 /// <param name="Won">The part of <paramref name="Xp"/> for winning.</param>
 /// <param name="FirstToday">The part for the first game of the day.</param>
 /// <param name="Coins">Coins it gave; 0 while coins are off.</param>
-public sealed record XpGain(int Xp, int Total, int Won = 0, int FirstToday = 0, int Coins = 0);
+/// <param name="Badges">Badge levels it reached, with their coins; null when none.</param>
+public sealed record XpGain(int Xp, int Total, int Won = 0, int FirstToday = 0, int Coins = 0, List<BadgeUp>? Badges = null);
+
+/// <summary>A badge that reached a new level just now.</summary>
+/// <param name="Level">The level it is at now.</param>
+/// <param name="Reached">The count its new level asked for.</param>
+/// <param name="Coins">For all its levels reached just now.</param>
+public sealed record BadgeUp(string Id, int Level, int Steps, int Reached, int Coins);
 
 /// <summary>An account's XP so far.</summary>
 public sealed record XpState(int Total);
