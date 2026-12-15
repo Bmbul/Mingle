@@ -38,6 +38,7 @@ public static class Winners
             // One team wins together: every bomb defused, and none left over because someone went home.
             { Defuse: { } g } => g.Played.Length == g.Bombs && g.Played.All(b => b.Defused),
             { Tunnels: { TraitorsWon: { } won } g } => won == g.Traitors.Contains(me),
+            { Conquest: { } g } => g.Winners.Contains(me),
             { Spy: { Outcome: { } outcome } g } => (outcome != SpyOutcome.Found) == g.Spies.Contains(me),
             { Mafia: { TownWon: { } won } g } => g.Seats.FirstOrDefault(s => s.Id == me)?.Role is { } role && won == (role is MafiaRole.Citizen or MafiaRole.Sheriff),
             _ => false,

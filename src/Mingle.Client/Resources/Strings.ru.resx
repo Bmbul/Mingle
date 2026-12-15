@@ -1796,4 +1796,53 @@
   <data name="Alias_Says" xml:space="preserve"><value>Говорит</value></data>
   <data name="Alias_RuleUnheard" xml:space="preserve"><value>Отгадывающие надевают наушники с громкой музыкой. Скажи слово вслух — пусть читают по губам</value></data>
   <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Скажи вслух</value></data>
+  <data name="Conquest_Game" xml:space="preserve"><value>Завоевание</value></data>
+  <data name="Tile_conquest" xml:space="preserve"><value>Захвати мир без кубиков</value></data>
+  <data name="Conquest_Line" xml:space="preserve"><value>Для 2–6 игроков, у каждого свой телефон. Каждый раунд все одновременно ставят войска и тайно отправляют походы, потом всё открывается. Побеждает сильнейший, без кубиков: звёзды замка помогают защитнику, генерал — своей стороне. В конце побеждает тот, у кого больше замков</value></data>
+  <data name="Conquest_Rounds" xml:space="preserve"><value>Раунды</value></data>
+  <data name="Conquest_RoundOf" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
+  <data name="Conquest_Winner" xml:space="preserve"><value>Победитель: {0}</value></data>
+  <data name="Conquest_Battles" xml:space="preserve"><value>Сражения</value></data>
+  <data name="Conquest_NoBattles" xml:space="preserve"><value>В этом раунде сражений не было</value></data>
+  <data name="Conquest_Free" xml:space="preserve"><value>свободный замок</value></data>
+  <data name="Conquest_Took" xml:space="preserve"><value>Захватил</value></data>
+  <data name="Conquest_Held" xml:space="preserve"><value>Удержал</value></data>
+  <data name="Conquest_Next" xml:space="preserve"><value>Следующий раунд</value></data>
+  <data name="Conquest_ToEnd" xml:space="preserve"><value>Итоги</value></data>
+  <data name="Conquest_YouAreOut" xml:space="preserve"><value>Замков не осталось — смотри, кто победит</value></data>
+  <data name="Conquest_Waiting" xml:space="preserve"><value>Ждём остальных: {0}/{1}</value></data>
+  <data name="Conquest_Place" xml:space="preserve"><value>Войска</value></data>
+  <data name="Conquest_March" xml:space="preserve"><value>Поход</value></data>
+  <data name="Conquest_PlaceHint" xml:space="preserve"><value>Нажимай на свои замки, чтобы поставить {0} войск</value></data>
+  <data name="Conquest_Placed" xml:space="preserve"><value>Войска расставлены</value></data>
+  <data name="Conquest_MarchHint" xml:space="preserve"><value>Нажми свой замок, потом соседний</value></data>
+  <data name="Conquest_MarchTo" xml:space="preserve"><value>Теперь нажми соседний замок</value></data>
+  <data name="Conquest_PickGeneral" xml:space="preserve"><value>Нажми замок, где встанет генерал</value></data>
+  <data name="Conquest_NewGeneral" xml:space="preserve"><value>🎖 Новый генерал за {0} войск</value></data>
+  <data name="Conquest_General" xml:space="preserve"><value>Генерал идёт</value></data>
+  <data name="Conquest_Reset" xml:space="preserve"><value>Начать заново</value></data>
+  <data name="Conquest_Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Conquest_Send" xml:space="preserve"><value>Готов</value></data>
+  <data name="Castle_0" xml:space="preserve"><value>Мерзлоград</value></data>
+  <data name="Castle_1" xml:space="preserve"><value>Снежный пик</value></data>
+  <data name="Castle_2" xml:space="preserve"><value>Полярный</value></data>
+  <data name="Castle_3" xml:space="preserve"><value>Дубрава</value></data>
+  <data name="Castle_4" xml:space="preserve"><value>Ельник</value></data>
+  <data name="Castle_5" xml:space="preserve"><value>Мшистый</value></data>
+  <data name="Castle_6" xml:space="preserve"><value>Волчий</value></data>
+  <data name="Castle_7" xml:space="preserve"><value>Орлиный</value></data>
+  <data name="Castle_8" xml:space="preserve"><value>Каменград</value></data>
+  <data name="Castle_9" xml:space="preserve"><value>Облачный</value></data>
+  <data name="Castle_10" xml:space="preserve"><value>Пшеничный</value></data>
+  <data name="Castle_11" xml:space="preserve"><value>Ветреный</value></data>
+  <data name="Castle_12" xml:space="preserve"><value>Конный</value></data>
+  <data name="Castle_13" xml:space="preserve"><value>Речной</value></data>
+  <data name="Castle_14" xml:space="preserve"><value>Песчаный</value></data>
+  <data name="Castle_15" xml:space="preserve"><value>Солнечный</value></data>
+  <data name="Castle_16" xml:space="preserve"><value>Оазис</value></data>
+  <data name="Castle_17" xml:space="preserve"><value>Верблюжий</value></data>
+  <data name="Castle_18" xml:space="preserve"><value>Приморский</value></data>
+  <data name="Castle_19" xml:space="preserve"><value>Жемчужный</value></data>
+  <data name="Castle_20" xml:space="preserve"><value>Маяк</value></data>
+  <data name="Conquest_MarchFrom" xml:space="preserve"><value>Из замка {0}: теперь нажми соседний</value></data>
 </root>

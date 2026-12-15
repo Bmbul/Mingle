@@ -1781,4 +1781,53 @@
   <data name="Alias_Says" xml:space="preserve"><value>Ասում է</value></data>
   <data name="Alias_RuleUnheard" xml:space="preserve"><value>Գուշակողները ականջակալով բարձր երաժշտություն են լսում։ Բառը բարձրաձայն ասա, թող շուրթերիցդ կարդան</value></data>
   <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Ասա բարձրաձայն</value></data>
+  <data name="Conquest_Game" xml:space="preserve"><value>Նվաճում</value></data>
+  <data name="Tile_conquest" xml:space="preserve"><value>Գրավիր աշխարհը՝ առանց զառերի</value></data>
+  <data name="Conquest_Line" xml:space="preserve"><value>2–6 հոգու համար, ամեն մեկն իր հեռախոսով։ Ամեն ռաունդ բոլորը միաժամանակ բանակ են դնում ու գաղտնի արշավներ ուղարկում, հետո ամեն ինչ բացվում է։ Ուժեղն է հաղթում՝ առանց զառերի․ ամրոցի աստղերն օգնում են պաշտպանին, զորավարը՝ իր կողմին։ Վերջում հաղթում է ամենաշատ ամրոց ունեցողը</value></data>
+  <data name="Conquest_Rounds" xml:space="preserve"><value>Ռաունդներ</value></data>
+  <data name="Conquest_RoundOf" xml:space="preserve"><value>Ռաունդ {0}/{1}</value></data>
+  <data name="Conquest_Winner" xml:space="preserve"><value>Հաղթող՝ {0}</value></data>
+  <data name="Conquest_Battles" xml:space="preserve"><value>Ճակատամարտեր</value></data>
+  <data name="Conquest_NoBattles" xml:space="preserve"><value>Այս ռաունդում ճակատամարտ չեղավ</value></data>
+  <data name="Conquest_Free" xml:space="preserve"><value>ազատ ամրոց</value></data>
+  <data name="Conquest_Took" xml:space="preserve"><value>Գրավեց</value></data>
+  <data name="Conquest_Held" xml:space="preserve"><value>Պահեց</value></data>
+  <data name="Conquest_Next" xml:space="preserve"><value>Հաջորդ ռաունդ</value></data>
+  <data name="Conquest_ToEnd" xml:space="preserve"><value>Արդյունքներ</value></data>
+  <data name="Conquest_YouAreOut" xml:space="preserve"><value>Ամրոց չմնաց․ նայիր, թե ով կհաղթի</value></data>
+  <data name="Conquest_Waiting" xml:space="preserve"><value>Սպասում ենք մյուսներին՝ {0}/{1}</value></data>
+  <data name="Conquest_Place" xml:space="preserve"><value>Բանակ</value></data>
+  <data name="Conquest_March" xml:space="preserve"><value>Արշավ</value></data>
+  <data name="Conquest_PlaceHint" xml:space="preserve"><value>Սեղմիր քո ամրոցները՝ {0} բանակ դնելու համար</value></data>
+  <data name="Conquest_Placed" xml:space="preserve"><value>Բանակը դրված է</value></data>
+  <data name="Conquest_MarchHint" xml:space="preserve"><value>Սեղմիր քո ամրոցը, հետո՝ հարևանին</value></data>
+  <data name="Conquest_MarchTo" xml:space="preserve"><value>Հիմա սեղմիր հարևան ամրոցը</value></data>
+  <data name="Conquest_PickGeneral" xml:space="preserve"><value>Սեղմիր ամրոցը, որտեղ կկանգնի զորավարը</value></data>
+  <data name="Conquest_NewGeneral" xml:space="preserve"><value>🎖 Նոր զորավար՝ {0} բանակով</value></data>
+  <data name="Conquest_General" xml:space="preserve"><value>Զորավարը գնում է</value></data>
+  <data name="Conquest_Reset" xml:space="preserve"><value>Սկսել նորից</value></data>
+  <data name="Conquest_Change" xml:space="preserve"><value>Փոխել</value></data>
+  <data name="Conquest_Send" xml:space="preserve"><value>Պատրաստ եմ</value></data>
+  <data name="Castle_0" xml:space="preserve"><value>Սառնաբերդ</value></data>
+  <data name="Castle_1" xml:space="preserve"><value>Ձյունասար</value></data>
+  <data name="Castle_2" xml:space="preserve"><value>Բևեռ</value></data>
+  <data name="Castle_3" xml:space="preserve"><value>Կաղնուտ</value></data>
+  <data name="Castle_4" xml:space="preserve"><value>Եղևնուտ</value></data>
+  <data name="Castle_5" xml:space="preserve"><value>Մամռուտ</value></data>
+  <data name="Castle_6" xml:space="preserve"><value>Գայլաձոր</value></data>
+  <data name="Castle_7" xml:space="preserve"><value>Արծվաբերդ</value></data>
+  <data name="Castle_8" xml:space="preserve"><value>Քարաբերդ</value></data>
+  <data name="Castle_9" xml:space="preserve"><value>Ամպասար</value></data>
+  <data name="Castle_10" xml:space="preserve"><value>Ցորենաշեն</value></data>
+  <data name="Castle_11" xml:space="preserve"><value>Քամավան</value></data>
+  <data name="Castle_12" xml:space="preserve"><value>Ձիավան</value></data>
+  <data name="Castle_13" xml:space="preserve"><value>Գետաշեն</value></data>
+  <data name="Castle_14" xml:space="preserve"><value>Ավազաբերդ</value></data>
+  <data name="Castle_15" xml:space="preserve"><value>Արևաքար</value></data>
+  <data name="Castle_16" xml:space="preserve"><value>Օազիս</value></data>
+  <data name="Castle_17" xml:space="preserve"><value>Ուղտավան</value></data>
+  <data name="Castle_18" xml:space="preserve"><value>Ծովաշեն</value></data>
+  <data name="Castle_19" xml:space="preserve"><value>Մարգարիտ</value></data>
+  <data name="Castle_20" xml:space="preserve"><value>Փարոս</value></data>
+  <data name="Conquest_MarchFrom" xml:space="preserve"><value>{0}՝ հիմա սեղմիր հարևան ամրոցը</value></data>
 </root>

@@ -122,6 +122,9 @@ public static class BotMoves
             { Tunnels: { Stage: TunnelStage.Talk } v } when v.LeaderId == me && Slowly() => () => room.ActOnTunnels(me, g => g.Choose(me, random.Next(TunnelGame.DoorCount))),
             { Tunnels: { Stage: TunnelStage.Vote, MyVote: null } } => () => room.ActOnTunnels(me, g => g.Vote(me, Other())),
 
+            { Conquest: { Stage: ConquestStage.Orders } v } when !v.ReadyIds.Contains(me) && !v.Out.Contains(me) && Slowly() =>
+                () => room.ActOnConquest(me, g => g.Send(me, ConquestOrders(v, me, random), room.Now)),
+
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),
             { Spy: { Stage: SpyStage.Voting, MyVote: null } } => () => room.ActOnSpy(me, g => g.Vote(me, Other(), room.Now)),
@@ -149,6 +152,20 @@ public static class BotMoves
         if (move is null) return false;
         move();
         return true;
+    }
+
+    /// <summary>A bot's round: everything on one castle at the front, and an attack when it clearly wins.</summary>
+    private static ConquestOrders ConquestOrders(ConquestView v, string me, Random random)
+    {
+        var mine = Enumerable.Range(0, v.Lands.Length).Where(i => v.Lands[i].Owner == me).ToList();
+        var front = mine.Where(i => ConquestBoard.Lands[i].Roads.Any(r => v.Lands[r].Owner != me)).DefaultIfEmpty(mine[0]).ToList();
+        var at = front[random.Next(front.Count)];
+        var armies = v.Lands[at].Armies + v.Armies;
+        var target = ConquestBoard.Lands[at].Roads.Where(r => v.Lands[r].Owner != me).OrderBy(r => v.Lands[r].Armies).Cast<int?>().FirstOrDefault();
+        ImmutableArray<ConquestMove> moves = target is { } t && armies - 1 > v.Lands[t].Armies * 2
+            ? [new ConquestMove(at, t, armies - 1, v.Lands[at].General)]
+            : [];
+        return new(ImmutableDictionary<int, int>.Empty.Add(at, v.Armies), null, moves);
     }
 
     private static Action? MafiaMove(Room room, MafiaView v, string me, Random random, Func<bool> slowly, Func<IEnumerable<string>, string> pick)

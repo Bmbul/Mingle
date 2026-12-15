@@ -1,0 +1,387 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Նվաճում» in an online room: everyone at once puts new armies on their castles and sends armies down roads; then
+   every order shows and the battles are settled. Only taps: a castle to add an army, a castle and a neighbour to march. *@
+@{
+    var view = Game;
+    var host = Room.YouAreHost;
+    var me = Room.YouId;
+}
+
+@if (view.Stage == ConquestStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="conquest" Title="@(view.Winners.IsEmpty ? T["Map_Draw"] : T["Conquest_Winner", Names(view.Winners)])" />
+        @Board(view, planning: false)
+        @Scores(view)
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else if (view.Stage == ConquestStage.Reveal)
+{
+    @Header(view, null)
+    <main class="main">
+        @Board(view, planning: false)
+        @Scores(view)
+        <section class="stack-tight" aria-label="@T["Conquest_Battles"]">
+            @if (view.Battles.IsEmpty)
+            {
+                <p class="muted center">@T["Conquest_NoBattles"]</p>
+            }
+            @foreach (var b in view.Battles)
+            {
+                <div class="conq-battle @(b.Won ? "won" : "held")">
+                    <span class="conq-battle-who">
+                        <span class="conq-dot" style="--c:@ColorOf(b.Attacker)"></span>@NameOf(b.Attacker)@(b.AttackerGeneral ? " 🎖" : "")
+                        <span class="muted">→</span>
+                        <span class="conq-dot" style="--c:@ColorOf(b.Defender)"></span>@(b.Defender is string d ? NameOf(d) : T["Conquest_Free"])@(b.DefenderGeneral ? " 🎖" : "")
+                    </span>
+                    <span class="conq-battle-castle">@Castle(b.Land) @Stars(b.Land)
+                    </span>
+                    <span class="conq-battle-sum">@b.AttackArmies ⚔️ @b.DefendArmies@(b.Attack != b.AttackArmies * 100 || b.Defend != b.DefendArmies * 100 ? $" · {Strength(b.Attack)} : {Strength(b.Defend)}" : "")</span>
+                    <span class="conq-battle-end">@(b.Won ? T["Conquest_Took"] : T["Conquest_Held"])</span>
+                </div>
+            }
+        </section>
+    </main>
+    <footer class="foot">
+        @if (host)
+        {
+            <button class="btn" @onclick="Rooms.NextConquest">@T[view.Round >= view.Rounds ? "Conquest_ToEnd" : "Conquest_Next"]</button>
+        }
+        else
+        {
+            <p class="muted center">@T["Map_WaitingHost"]</p>
+        }
+    </footer>
+}
+else
+{
+    var sent = view.ReadyIds.Contains(me) && !editing;
+    var outOfGame = view.Out.Contains(me);
+    @Header(view, SecondsLeft)
+    <main class="main">
+        @if (outOfGame)
+        {
+            <p class="muted center">@T["Conquest_YouAreOut"]</p>
+        }
+        else if (sent)
+        {
+            <p class="center">@T["Conquest_Waiting", view.ReadyIds.Length, view.Seats.Length - view.Out.Length]</p>
+        }
+        else
+        {
+            <div class="seg" role="group">
+                <button class="@(mode == Mode.Place ? "on" : "")" @onclick="() => Pick(Mode.Place)">@T["Conquest_Place"] · @Left</button>
+                <button class="@(mode == Mode.March ? "on" : "")" @onclick="() => Pick(Mode.March)">@T["Conquest_March"]</button>
+            </div>
+            <p class="muted small center">
+                @(mode == Mode.General ? T["Conquest_PickGeneral"] : mode == Mode.Place ? (Left > 0 ? T["Conquest_PlaceHint", Left] : T["Conquest_Placed"]) : source is { } src ? T["Conquest_MarchFrom", Castle(src)] : T["Conquest_MarchHint"])
+            </p>
+        }
+        @Board(view, planning: !sent && !outOfGame)
+        @if (!sent && !outOfGame)
+        {
+            @if (!view.HasGeneral && newGeneral is null && Left >= Cost)
+            {
+                <button class="btn2" @onclick="() => Pick(Mode.General)">@T["Conquest_NewGeneral", Cost]</button>
+            }
+            @foreach (var (m, i) in moves.Select((m, i) => (m, i)))
+            {
+                var k = i;
+                <div class="conq-move">
+                    <span class="grow conq-move-what">@(view.Lands[m.To].Owner == me ? "➜" : "⚔️") @Castle(m.To) @Stars(m.To)<span class="muted small">@(view.Lands[m.To].Owner is string o ? NameOf(o) : T["Conquest_Free"])</span></span>
+                    <button class="icon-btn" aria-label="−" disabled="@(m.Armies <= 1)" @onclick="() => Change(k, -1)">−</button>
+                    <span class="conq-move-n">@m.Armies</span>
+                    <button class="icon-btn" aria-label="+" disabled="@(Free(m.From) <= 0)" @onclick="() => Change(k, 1)">+</button>
+                    @if (GeneralAt == m.From)
+                    {
+                        <button class="chip @(m.General ? "on" : "")" aria-pressed="@(m.General ? "true" : "false")" title="@T["Conquest_General"]" @onclick="() => ToggleGeneral(k)">🎖</button>
+                    }
+                    <button class="text-btn" aria-label="@T["Common_Delete"]" @onclick="() => moves.RemoveAt(k)">✕</button>
+                </div>
+            }
+            @if (place.Count > 0 || moves.Count > 0 || newGeneral is not null)
+            {
+                <button class="text-btn" @onclick="Reset">@T["Conquest_Reset"]</button>
+            }
+        }
+        @Scores(view)
+    </main>
+    <footer class="foot">
+        @if (sent)
+        {
+            <button class="btn2" @onclick="() => editing = true">@T["Conquest_Change"]</button>
+        }
+        else if (!outOfGame)
+        {
+            <button class="btn" disabled="@(Left != 0)" @onclick="SendOrders">@T["Conquest_Send"]</button>
+        }
+    </footer>
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public ConquestView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private static readonly string[] Palette = ["#4CC9F0", "#FF6FB5", "#3DDC97", "#FFD23F", "#A78BFA", "#FF7A59"];
+    private enum Mode { Place, March, General }
+
+    private Mode mode;
+    private readonly Dictionary<int, int> place = [];
+    private readonly List<ConquestMove> moves = [];
+    private int? source, newGeneral;
+    private bool editing, confirmEnd;
+    private string? step;
+    private DateTime endsAt, lastTimeUp;
+    private Timer? ticker;
+
+    private ConquestSettings Rules => Room.Settings.Conquest ?? new();
+    private int Cost => Rules.GeneralCost;
+    private int Left => Game.Armies - place.Values.Sum() - (newGeneral is null ? 0 : Cost);
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+    private int? GeneralAt
+    {
+        get
+        {
+            if (newGeneral is not null) return newGeneral;
+            var i = Game.Lands.ToList().FindIndex(l => l.Owner == Room.YouId && l.General);
+            return i < 0 ? null : i;
+        }
+    }
+
+    /// <summary>Armies a castle can still send: what's there and put there, less what already marches, less the one that stays.</summary>
+    private int Free(int land) => Game.Lands[land].Armies + place.GetValueOrDefault(land) - moves.Where(m => m.From == land).Sum(m => m.Armies) - 1;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
+
+    protected override void OnParametersSet()
+    {
+        // A new round: a clean plan and the server's clock.
+        var now = $"{Game.Round}/{Game.Stage}";
+        if (now == step) return;
+        step = now;
+        (source, newGeneral, editing, mode) = (null, null, false, Game.Armies > 0 ? Mode.Place : Mode.March);
+        place.Clear();
+        moves.Clear();
+        endsAt = DateTime.UtcNow.AddSeconds(Game.SecondsLeft);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage != ConquestStage.Orders) return;
+        StateHasChanged();
+        if (SecondsLeft > 0 || DateTime.UtcNow - lastTimeUp < TimeSpan.FromSeconds(2)) return;
+        lastTimeUp = DateTime.UtcNow;
+        // Time is up: what was planned here still counts, with any armies left on the general's castle.
+        if (!Game.Out.Contains(Room.YouId) && (!Game.ReadyIds.Contains(Room.YouId) || editing))
+        {
+            if (Left > 0 && (GeneralAt ?? Mine().FirstOrDefault(-1)) is var at and >= 0) place[at] = place.GetValueOrDefault(at) + Left;
+            if (Left == 0) await SendOrders();
+        }
+        await Rooms.TimeUpConquest();
+    }
+
+    private IEnumerable<int> Mine() => Enumerable.Range(0, Game.Lands.Length).Where(i => Game.Lands[i].Owner == Room.YouId);
+
+    private void Pick(Mode m) => (mode, source) = (m, null);
+
+    private void Tap(int land)
+    {
+        var own = Game.Lands[land].Owner == Room.YouId;
+        switch (mode)
+        {
+            case Mode.General when own:
+                newGeneral = land;
+                mode = Left > 0 ? Mode.Place : Mode.March;
+                break;
+            case Mode.Place when own && Left > 0:
+                place[land] = place.GetValueOrDefault(land) + 1;
+                if (Left == 0) mode = Mode.March;
+                break;
+            case Mode.March when source is null:
+                if (own && Free(land) > 0) source = land;
+                break;
+            case Mode.March when source == land:
+                source = null;
+                break;
+            case Mode.March when source is { } f && ConquestBoard.Joined(f, land):
+                var i = moves.FindIndex(m => m.From == f && m.To == land);
+                if (i < 0 && Free(f) > 0) moves.Add(new ConquestMove(f, land, Free(f)));
+                source = null;
+                break;
+            case Mode.March when own && Free(land) > 0:
+                source = land;
+                break;
+        }
+    }
+
+    private void Change(int i, int by)
+    {
+        var m = moves[i];
+        if (by > 0 && Free(m.From) <= 0 || m.Armies + by < 1) return;
+        moves[i] = m with { Armies = m.Armies + by };
+    }
+
+    private void ToggleGeneral(int i)
+    {
+        var on = !moves[i].General;
+        for (var k = 0; k < moves.Count; k++) moves[k] = moves[k] with { General = on && k == i };
+    }
+
+    private void Reset()
+    {
+        place.Clear();
+        moves.Clear();
+        (source, newGeneral, mode) = (null, null, Game.Armies > 0 ? Mode.Place : Mode.March);
+    }
+
+    private async Task SendOrders()
+    {
+        // A move planned before a new general was put elsewhere can't take the general.
+        var ok = moves.Select(m => m.General && m.From != GeneralAt ? m with { General = false } : m);
+        await Rooms.SendConquest(new ConquestOrders(place.ToImmutableDictionary(), newGeneral, [.. ok]));
+        editing = false;
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private string ColorOf(string? player)
+    {
+        var seat = player is null ? -1 : Game.Seats.IndexOf(player);
+        return seat < 0 ? "#5B5D66" : Palette[seat % Palette.Length];
+    }
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+    private string Names(ImmutableArray<string> ids) => string.Join(", ", ids.Select(NameOf));
+    private static string Strength(int s) => (s / 100.0).ToString("0.##");
+    private static string Stars(int land) => new('★', ConquestBoard.Lands[land].Stars);
+    private string Castle(int land) => T[$"Castle_{land}"];
+
+    private RenderFragment Header(ConquestView view, int? seconds) => __builder =>
+    {
+        <header class="top spread">
+            <span class="muted conq-round" aria-label="@T["Conquest_RoundOf", view.Round, view.Rounds]"><Icon Name="castle" Size="18" /> @view.Round/@view.Rounds</span>
+            @if (seconds is { } s)
+            {
+                <span class="map-timer @(s <= 10 ? "low" : "")" aria-live="off">@s</span>
+            }
+            <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+            @if (confirmEnd)
+            {
+                <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                    <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                    <div class="row gap">
+                        <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                        <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                    </div>
+                </div>
+            }
+        </header>
+    };
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+
+    private RenderFragment Scores(ConquestView view) => __builder =>
+    {
+        <div class="conq-scores">
+            @foreach (var p in view.Seats)
+            {
+                var castles = view.Lands.Count(l => l.Owner == p);
+                <span class="conq-score @(view.Out.Contains(p) ? "out" : "")"><span class="conq-dot" style="--c:@ColorOf(p)"></span>@NameOf(p) · @castles</span>
+            }
+        </div>
+    };
+
+    /// <summary>The map: roads, then castles with their armies; while planning, what is put and where armies march.</summary>
+    private RenderFragment Board(ConquestView view, bool planning) => __builder =>
+    {
+        var lands = ConquestBoard.Lands;
+        // Sent but not yet shown: my own orders stay on the map while the others decide.
+        var sentOrders = !planning && view.Stage == ConquestStage.Orders ? view.Mine : null;
+        var arrows = planning ? moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
+            : sentOrders is { } so ? so.Moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
+            : view.Moves.Select(m => (m.Player, m.Move.From, m.Move.To, m.Move.Armies)).ToList();
+        <svg class="conq-map" viewBox="-10 -5 121 162" role="img" aria-label="@T["Conquest_Game"]">
+            <defs>
+                <marker id="conq-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+                    <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+                </marker>
+            </defs>
+            <g class="conq-coast">
+                @foreach (var shape in ConquestShapes.Lands)
+                {
+                    <path d="@shape" />
+                }
+            </g>
+            @foreach (var l in lands)
+            {
+                var id = l.Id;
+                var owner = view.Lands[id].Owner;
+                var css = $"conq-land{(owner == Room.YouId ? " mine" : "")}{(source == id ? " from" : "")}{(planning && source is { } sf && ConquestBoard.Joined(sf, id) ? " target" : "")}";
+                <path class="@css" d="@ConquestShapes.Lands[id]" fill="@ColorOf(owner)" @onclick="() => { if (planning) Tap(id); }" />
+            }
+            <path class="conq-regions" d="@ConquestShapes.RegionBorders" />
+            <path class="conq-river" d="@ConquestShapes.Rivers" />
+            <path class="conq-ridge" d="@ConquestShapes.Ridges" />
+            @foreach (var a in arrows)
+            {
+                var (x1, y1, x2, y2) = Shorten(lands[a.From], lands[a.To]);
+                <line class="conq-arrow" x1="@F(x1)" y1="@F(y1)" x2="@F(x2)" y2="@F(y2)" stroke="@ColorOf(a.Player)" marker-end="url(#conq-head)" />
+                @Label((x1 + x2) / 2, (y1 + y2) / 2 + 1.2, "conq-arrow-n", a.Armies.ToString())
+            }
+            @foreach (var l in lands)
+            {
+                var land = view.Lands[l.Id];
+                var id = l.Id;
+                var mine = land.Owner == Room.YouId;
+                var added = planning ? place.GetValueOrDefault(id) : sentOrders?.Place.GetValueOrDefault(id) ?? 0;
+                var target = planning && source is { } f && ConquestBoard.Joined(f, id);
+                var css = $"conq-castle{(mine ? " mine" : "")}{(source == id ? " from" : "")}{(target ? " target" : "")}";
+                <g class="@css" transform="translate(@l.X @l.Y)" @onclick="() => { if (planning) Tap(id); }">
+                    <circle r="5.4" fill="@ColorOf(land.Owner)" />
+                    @Label(0, 1.5, "conq-armies", land.Armies.ToString())
+                    @Label(0, 9.6, "conq-name", Castle(id))
+                    @if (l.Stars > 0)
+                    {
+                        @Label(0, -6.8, "conq-stars", new string('★', l.Stars))
+                    }
+                    @if (land.General || planning && newGeneral == id)
+                    {
+                        <circle class="conq-general-ring" r="6.8" />
+                        @Label(-8.4, -2.2, "conq-general", "🎖")
+                    }
+                    @if (added > 0)
+                    {
+                        @Label(9.6, 1.5, "conq-added", $"+{added}")
+                    }
+                </g>
+            }
+        </svg>
+    };
+
+    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    // Razor keeps <text> for itself, so SVG labels are written as encoded markup (as in RaceChart).
+    private static MarkupString Label(double x, double y, string cls, string content) =>
+        new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"{cls}\">{System.Net.WebUtility.HtmlEncode(content)}</text>");
+
+    /// <summary>An arrow from castle to castle that stops short of both circles.</summary>
+    private static (double, double, double, double) Shorten(ConquestLandInfo a, ConquestLandInfo b)
+    {
+        double dx = b.X - a.X, dy = b.Y - a.Y, len = Math.Sqrt(dx * dx + dy * dy), cut = 7.5 / len;
+        return (a.X + dx * cut, a.Y + dy * cut, b.X - dx * cut, b.Y - dy * cut);
+    }
+}

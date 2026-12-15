@@ -57,7 +57,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null, ConquestSettings? Conquest = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -83,6 +83,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Defuse is not null ? "defuse"
         : Have is not null ? "have"
         : Top is not null ? "top"
+        : Conquest is not null ? "conquest"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -134,7 +135,8 @@ public sealed record RoomView(
     XpGain? Xp = null,
     DefuseView? Defuse = null,
     HaveView? Have = null,
-    TopView? Top = null)
+    TopView? Top = null,
+    ConquestView? Conquest = null)
 {
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
@@ -308,6 +310,14 @@ public interface IGameHub
     Task VoteTunnel(string targetId);
     /// <summary>Host: end the vote without waiting for everyone.</summary>
     Task CloseTunnelVote();
+
+    // «Նվաճում» (Conquest).
+    /// <summary>My new armies, a new general and my moves for this round, all at once.</summary>
+    Task SendConquest(ConquestOrders orders);
+    /// <summary>The time for orders ran out on this phone; the server checks its own clock.</summary>
+    Task TimeUpConquest();
+    /// <summary>Host: everyone has seen the battles, go on.</summary>
+    Task NextConquest();
 
     // «Կտորներ» (Pieces).
     /// <summary>Host, before the start: split everyone again into this many teams.</summary>

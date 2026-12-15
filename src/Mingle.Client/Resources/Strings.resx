@@ -1781,4 +1781,53 @@
   <data name="Alias_Says" xml:space="preserve"><value>Says it</value></data>
   <data name="Alias_RuleUnheard" xml:space="preserve"><value>The guessers put on headphones with loud music. Say the word out loud and let them read your lips</value></data>
   <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Say it out loud</value></data>
+  <data name="Conquest_Game" xml:space="preserve"><value>Conquest</value></data>
+  <data name="Tile_conquest" xml:space="preserve"><value>Take the world, no dice</value></data>
+  <data name="Conquest_Line" xml:space="preserve"><value>2–6 players, each on their own phone. Every round everyone puts new armies and sends secret marches at the same time, then it all shows. The stronger side wins, no dice: castle stars help the defender, a general helps its side. Most castles at the end wins</value></data>
+  <data name="Conquest_Rounds" xml:space="preserve"><value>Rounds</value></data>
+  <data name="Conquest_RoundOf" xml:space="preserve"><value>Round {0}/{1}</value></data>
+  <data name="Conquest_Winner" xml:space="preserve"><value>Winner: {0}</value></data>
+  <data name="Conquest_Battles" xml:space="preserve"><value>Battles</value></data>
+  <data name="Conquest_NoBattles" xml:space="preserve"><value>No battles this round</value></data>
+  <data name="Conquest_Free" xml:space="preserve"><value>free castle</value></data>
+  <data name="Conquest_Took" xml:space="preserve"><value>Took it</value></data>
+  <data name="Conquest_Held" xml:space="preserve"><value>Held</value></data>
+  <data name="Conquest_Next" xml:space="preserve"><value>Next round</value></data>
+  <data name="Conquest_ToEnd" xml:space="preserve"><value>Results</value></data>
+  <data name="Conquest_YouAreOut" xml:space="preserve"><value>No castles left: watch who wins</value></data>
+  <data name="Conquest_Waiting" xml:space="preserve"><value>Waiting for the others: {0}/{1}</value></data>
+  <data name="Conquest_Place" xml:space="preserve"><value>Armies</value></data>
+  <data name="Conquest_March" xml:space="preserve"><value>March</value></data>
+  <data name="Conquest_PlaceHint" xml:space="preserve"><value>Tap your castles to put {0} armies</value></data>
+  <data name="Conquest_Placed" xml:space="preserve"><value>Armies placed</value></data>
+  <data name="Conquest_MarchHint" xml:space="preserve"><value>Tap your castle, then a neighbour</value></data>
+  <data name="Conquest_MarchTo" xml:space="preserve"><value>Now tap a neighbouring castle</value></data>
+  <data name="Conquest_PickGeneral" xml:space="preserve"><value>Tap the castle where the general stands</value></data>
+  <data name="Conquest_NewGeneral" xml:space="preserve"><value>🎖 New general for {0} armies</value></data>
+  <data name="Conquest_General" xml:space="preserve"><value>The general goes</value></data>
+  <data name="Conquest_Reset" xml:space="preserve"><value>Start over</value></data>
+  <data name="Conquest_Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Conquest_Send" xml:space="preserve"><value>I'm ready</value></data>
+  <data name="Castle_0" xml:space="preserve"><value>Frostkeep</value></data>
+  <data name="Castle_1" xml:space="preserve"><value>Snowpeak</value></data>
+  <data name="Castle_2" xml:space="preserve"><value>Polar</value></data>
+  <data name="Castle_3" xml:space="preserve"><value>Oakwood</value></data>
+  <data name="Castle_4" xml:space="preserve"><value>Pinewood</value></data>
+  <data name="Castle_5" xml:space="preserve"><value>Mossdale</value></data>
+  <data name="Castle_6" xml:space="preserve"><value>Wolfvale</value></data>
+  <data name="Castle_7" xml:space="preserve"><value>Eaglekeep</value></data>
+  <data name="Castle_8" xml:space="preserve"><value>Stonehold</value></data>
+  <data name="Castle_9" xml:space="preserve"><value>Cloudpeak</value></data>
+  <data name="Castle_10" xml:space="preserve"><value>Wheatfield</value></data>
+  <data name="Castle_11" xml:space="preserve"><value>Windham</value></data>
+  <data name="Castle_12" xml:space="preserve"><value>Horseford</value></data>
+  <data name="Castle_13" xml:space="preserve"><value>Riverton</value></data>
+  <data name="Castle_14" xml:space="preserve"><value>Sandkeep</value></data>
+  <data name="Castle_15" xml:space="preserve"><value>Sunstone</value></data>
+  <data name="Castle_16" xml:space="preserve"><value>Oasis</value></data>
+  <data name="Castle_17" xml:space="preserve"><value>Camelford</value></data>
+  <data name="Castle_18" xml:space="preserve"><value>Seahaven</value></data>
+  <data name="Castle_19" xml:space="preserve"><value>Pearl</value></data>
+  <data name="Castle_20" xml:space="preserve"><value>Lighthouse</value></data>
+  <data name="Conquest_MarchFrom" xml:space="preserve"><value>From {0}: now tap a neighbouring castle</value></data>
 </root>

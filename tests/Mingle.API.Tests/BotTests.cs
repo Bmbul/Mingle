@@ -30,6 +30,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         "map" => Base with { Map = new() },
         "sabotage" => Base with { Sabotage = new() },
         "tunnels" => Base with { Tunnels = new() },
+        "conquest" => Base with { Conquest = new() },
         "pieces" => Base with { Pieces = new() },
         "have" => Base with { Have = new() },
         "top" => Base with { Top = new() },
@@ -60,6 +61,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
             if (v.Map is { } m) room.ActOnMap(me, g => { if (m.Stage == MapStage.Teams) g.Begin(); else if (m.Stage == MapStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Sabotage is { } s) room.ActOnSabotage(me, g => { if (s.Stage == SabotageStage.Teams) g.Begin(room.Now); else if (s.Stage == SabotageStage.Result) g.Next(); else g.TimeUp(room.Now); });
             if (v.Pieces is { } p) room.ActOnPieces(me, g => { if (p.Stage == PieceStage.Teams) g.Begin(room.Now); else if (p.Stage == PieceStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
+            if (v.Conquest is { } c) room.ActOnConquest(me, g => { if (c.Stage == ConquestStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Tunnels is { } t) room.ActOnTunnels(me, g => { if (t.Stage == TunnelStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Have is { } h) room.ActOnHave(me, g => { if (h.Stage == HaveStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Top is { } q) room.ActOnTop(me, g => { if (q.Stage == TopStage.Teams) g.Begin(room.Now); else if (q.Stage == TopStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
@@ -88,6 +90,8 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     [InlineData("map", 5)]
     [InlineData("sabotage", 5)]
     [InlineData("tunnels", 6)]
+    [InlineData("conquest", 2)]
+    [InlineData("conquest", 6)]
     [InlineData("pieces", 6)]
     [InlineData("top", 2)]
     [InlineData("top", 3)]

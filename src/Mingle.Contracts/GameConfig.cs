@@ -117,6 +117,8 @@ public sealed record GameConfig
     public CountChoice MapTurns { get; set; } = new([4, 6, 8], 6);
     public CountChoice SabotageRounds { get; set; } = new([8, 10, 12], 10);
     public CountChoice TunnelRooms { get; set; } = new([6, 8, 10], 8);
+    /// <summary>«Նվաճում»: rounds in a game.</summary>
+    public CountChoice ConquestRounds { get; set; } = new([6, 8, 12], 8);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -139,6 +141,7 @@ public sealed record GameConfig
     public SpySettings Spy { get; set; } = new(Twists: new());
     public AliasSettings Alias { get; set; } = new();
     public MafiaSettings Mafia { get; set; } = new();
+    public ConquestSettings Conquest { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -152,6 +155,7 @@ public sealed record GameConfig
         Top = room.Top is { } top ? Top with { Rounds = top.Rounds } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
+        Conquest = room.Conquest is { } conquest ? Conquest with { Rounds = conquest.Rounds } : null,
     };
 
     /// <summary>What is wrong with these settings, in plain words; empty when they can be saved.</summary>
@@ -217,6 +221,15 @@ public sealed record GameConfig
             .. Enum.GetValues<Sabotage>().SelectMany(k => Range($"Sabotage: price of {k}", Sabotage.PriceOf(k), 0, 500)),
             .. Choice("Tunnels rooms", TunnelRooms, 3, 15),
             .. Range("Tunnels: seconds in a collapsing room", Tunnels.CollapseSeconds, 10, 120),
+            .. Choice("Conquest rounds", ConquestRounds, 2, 30),
+            .. Range("Conquest: seconds for orders", Conquest.Seconds, 20, 300),
+            .. Range("Conquest: armies on a castle at the start", Conquest.StartArmies, 1, 20),
+            .. Range("Conquest: new armies a round, at the least", Conquest.MinArmies, 1, 20),
+            .. Range("Conquest: 1 star castle bonus", Conquest.Star1, 0, 300),
+            .. Range("Conquest: 2 star castle bonus", Conquest.Star2, 0, 300),
+            .. Range("Conquest: 3 star castle bonus", Conquest.Star3, 0, 300),
+            .. Range("Conquest: general bonus", Conquest.General, 0, 300),
+            .. Range("Conquest: price of a new general", Conquest.GeneralCost, 0, 50),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),
