@@ -1845,4 +1845,19 @@
   <data name="Castle_19" xml:space="preserve"><value>Жемчужный</value></data>
   <data name="Castle_20" xml:space="preserve"><value>Маяк</value></data>
   <data name="Conquest_MarchFrom" xml:space="preserve"><value>Из замка {0}: теперь нажми соседний</value></data>
+  <data name="Conquest_HowTo" xml:space="preserve"><value>Как играть</value></data>
+  <data name="Conquest_HowTo1" xml:space="preserve"><value>Каждый раунд ты получаешь новые армии. Нажимай на свои замки, чтобы поставить их туда.</value></data>
+  <data name="Conquest_HowTo2" xml:space="preserve"><value>Чтобы пойти в поход, нажми свой замок, потом соседний. Выбери, сколько армий идёт.</value></data>
+  <data name="Conquest_HowTo3" xml:space="preserve"><value>Все решают одновременно и тайно. Когда все готовы, приказы открываются.</value></data>
+  <data name="Conquest_HowTo4" xml:space="preserve"><value>Побеждает сильнейший. Звёзды помогают хозяину замка, 🎖 генерал — своей стороне. При ничьей замок остаётся у хозяина.</value></data>
+  <data name="Conquest_HowTo5" xml:space="preserve"><value>Через реки и горы не пройти.</value></data>
+  <data name="Conquest_HowTo6" xml:space="preserve"><value>После последнего раунда побеждает тот, у кого больше всего замков.</value></data>
+  <data name="Conquest_HowToBack" xml:space="preserve"><value>Назад</value></data>
+  <data name="Conquest_HowToNext" xml:space="preserve"><value>Дальше</value></data>
+  <data name="Conquest_HowToDone" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Conquest_HowMany" xml:space="preserve"><value>Сколько армий идёт?</value></data>
+  <data name="Conquest_All" xml:space="preserve"><value>Все</value></data>
+  <data name="Conquest_StayBehind" xml:space="preserve"><value>{0} остаются в замке</value></data>
+  <data name="Conquest_Cancel" xml:space="preserve"><value>Отмена</value></data>
+  <data name="Conquest_PickOk" xml:space="preserve"><value>Готово</value></data>
 </root>

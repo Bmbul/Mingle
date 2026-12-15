@@ -1830,4 +1830,19 @@
   <data name="Castle_19" xml:space="preserve"><value>Մարգարիտ</value></data>
   <data name="Castle_20" xml:space="preserve"><value>Փարոս</value></data>
   <data name="Conquest_MarchFrom" xml:space="preserve"><value>{0}՝ հիմա սեղմիր հարևան ամրոցը</value></data>
+  <data name="Conquest_HowTo" xml:space="preserve"><value>Ինչպես խաղալ</value></data>
+  <data name="Conquest_HowTo1" xml:space="preserve"><value>Ամեն ռաունդ նոր բանակ ես ստանում։ Սեղմիր քո ամրոցներին՝ այնտեղ դնելու համար։</value></data>
+  <data name="Conquest_HowTo2" xml:space="preserve"><value>Արշավի համար սեղմիր քո ամրոցը, հետո՝ հարևանին։ Ընտրիր՝ քանի բանակ գնա։</value></data>
+  <data name="Conquest_HowTo3" xml:space="preserve"><value>Բոլորը որոշում են միաժամանակ ու գաղտնի։ Երբ բոլորը պատրաստ են, բոլոր հրամանները բացվում են։</value></data>
+  <data name="Conquest_HowTo4" xml:space="preserve"><value>Ուժեղն է հաղթում։ Աստղերն օգնում են ամրոցի տիրոջը, 🎖 զորավարը՝ իր կողմին։ Հավասարի դեպքում ամրոցը մնում է տիրոջը։</value></data>
+  <data name="Conquest_HowTo5" xml:space="preserve"><value>Գետերի ու լեռների վրայով չես անցնի։</value></data>
+  <data name="Conquest_HowTo6" xml:space="preserve"><value>Վերջին ռաունդից հետո հաղթում է նա, ով ամենաշատ ամրոցն ունի։</value></data>
+  <data name="Conquest_HowToBack" xml:space="preserve"><value>Հետ</value></data>
+  <data name="Conquest_HowToNext" xml:space="preserve"><value>Հաջորդը</value></data>
+  <data name="Conquest_HowToDone" xml:space="preserve"><value>Հասկացա</value></data>
+  <data name="Conquest_HowMany" xml:space="preserve"><value>Քանի՞ բանակ գնա</value></data>
+  <data name="Conquest_All" xml:space="preserve"><value>Բոլորը</value></data>
+  <data name="Conquest_StayBehind" xml:space="preserve"><value>{0} բանակ մնում է ամրոցում</value></data>
+  <data name="Conquest_Cancel" xml:space="preserve"><value>Չեղարկել</value></data>
+  <data name="Conquest_PickOk" xml:space="preserve"><value>Լավ</value></data>
 </root>

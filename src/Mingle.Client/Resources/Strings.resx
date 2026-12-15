@@ -1830,4 +1830,19 @@
   <data name="Castle_19" xml:space="preserve"><value>Pearl</value></data>
   <data name="Castle_20" xml:space="preserve"><value>Lighthouse</value></data>
   <data name="Conquest_MarchFrom" xml:space="preserve"><value>From {0}: now tap a neighbouring castle</value></data>
+  <data name="Conquest_HowTo" xml:space="preserve"><value>How to play</value></data>
+  <data name="Conquest_HowTo1" xml:space="preserve"><value>Each round you get new armies. Tap your castles to put them there.</value></data>
+  <data name="Conquest_HowTo2" xml:space="preserve"><value>To march, tap your castle, then a neighbour. Pick how many armies go.</value></data>
+  <data name="Conquest_HowTo3" xml:space="preserve"><value>Everyone decides at once, in secret. When all are ready, every order shows.</value></data>
+  <data name="Conquest_HowTo4" xml:space="preserve"><value>The stronger side wins. Stars help the castle’s owner, a 🎖 general helps its side. A tie stays with the owner.</value></data>
+  <data name="Conquest_HowTo5" xml:space="preserve"><value>You can’t cross rivers and mountains.</value></data>
+  <data name="Conquest_HowTo6" xml:space="preserve"><value>After the last round, whoever holds the most castles wins.</value></data>
+  <data name="Conquest_HowToBack" xml:space="preserve"><value>Back</value></data>
+  <data name="Conquest_HowToNext" xml:space="preserve"><value>Next</value></data>
+  <data name="Conquest_HowToDone" xml:space="preserve"><value>Got it</value></data>
+  <data name="Conquest_HowMany" xml:space="preserve"><value>How many armies go?</value></data>
+  <data name="Conquest_All" xml:space="preserve"><value>All</value></data>
+  <data name="Conquest_StayBehind" xml:space="preserve"><value>{0} stay in the castle</value></data>
+  <data name="Conquest_Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Conquest_PickOk" xml:space="preserve"><value>OK</value></data>
 </root>

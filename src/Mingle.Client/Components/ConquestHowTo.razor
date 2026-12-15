@@ -1,0 +1,124 @@
+@inject Text T
+
+@* How to play «Նվաճում»: six short steps, each a small picture of the map and one line. *@
+<div class="sheet-backdrop" @onclick="OnClose"></div>
+<div class="sheet conq-howto" role="dialog" aria-modal="true" aria-labelledby="conq-howto-title">
+    <div class="row gap">
+        <h2 id="conq-howto-title" class="h2 grow">@T["Conquest_HowTo"]</h2>
+        <button class="icon" aria-label="@T["End_Close"]" @onclick="OnClose"><Icon Name="close" /></button>
+    </div>
+    <svg class="conq-howto-pic" viewBox="0 0 100 52" aria-hidden="true">
+        <defs>
+            <marker id="howto-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+                <path d="M0 0L10 5L0 10z" fill="context-stroke" />
+            </marker>
+        </defs>
+        @Picture(step)
+    </svg>
+    <p class="conq-howto-text">@T[$"Conquest_HowTo{step + 1}"]</p>
+    <div class="conq-howto-dots" aria-hidden="true">
+        @for (var i = 0; i < Steps; i++)
+        {
+            <span class="@(i == step ? "on" : "")"></span>
+        }
+    </div>
+    <div class="row gap">
+        @if (step > 0)
+        {
+            <button class="btn2 grow" @onclick="() => step--">@T["Conquest_HowToBack"]</button>
+        }
+        @if (step < Steps - 1)
+        {
+            <button class="btn grow" @onclick="() => step++">@T["Conquest_HowToNext"]</button>
+        }
+        else
+        {
+            <button class="btn grow" @onclick="OnClose">@T["Conquest_HowToDone"]</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventCallback OnClose { get; set; }
+
+    private const int Steps = 6;
+    private int step;
+
+    private const string Blue = "#4CC9F0", Pink = "#FF6FB5", Green = "#3DDC97";
+    private const string LandL = "M4 6L46 3L52 26L44 49L6 47L2 26Z", LandR = "M52 26L46 3L96 5L98 28L94 48L44 49Z";
+
+    private RenderFragment Picture(int s) => __builder =>
+    {
+        switch (s)
+        {
+            case 0: // new armies onto your castle
+                @Land(LandL, Blue, true)
+                @Land(LandR, Pink, false)
+                @Castle(25, 26, Blue, "5", 0)
+                @Castle(74, 26, Pink, "3", 0)
+                @Label(37, 20, "conq-added", "+2")
+                @Label(26, 45, "conq-howto-finger", "👆")
+                break;
+            case 1: // march to a neighbour
+                @Land(LandL, Blue, true)
+                @Land(LandR, Pink, false)
+                <line class="conq-arrow" x1="33" y1="26" x2="64" y2="26" stroke="@Blue" marker-end="url(#howto-head)" />
+                @Label(48.5, 22, "conq-arrow-n", "4")
+                @Castle(25, 26, Blue, "5", 0)
+                @Castle(74, 26, Pink, "3", 0)
+                break;
+            case 2: // everyone at once, in secret
+                @Label(20, 30, "conq-howto-big", "🤫")
+                @Label(50, 30, "conq-howto-big", "🤫")
+                @Label(80, 30, "conq-howto-big", "🤫")
+                @Label(50, 47, "conq-howto-cap", "✓ ✓ ✓")
+                break;
+            case 3: // stars and general help; a tie holds
+                @Land(LandL, Blue, true)
+                @Land(LandR, Pink, false)
+                <line class="conq-arrow" x1="33" y1="26" x2="64" y2="26" stroke="@Blue" marker-end="url(#howto-head)" />
+                @Label(48.5, 22, "conq-arrow-n", "5")
+                @Castle(25, 26, Blue, "1", 0)
+                @Castle(74, 26, Pink, "4", 2)
+                <circle class="conq-general-ring" cx="74" cy="26" r="8.2" />
+                @Label(64.5, 23.5, "conq-general", "🎖")
+                @Label(74, 46, "conq-howto-cap", "5 < 6.6")
+                break;
+            case 4: // rivers and mountains close the way
+                @Land(LandL, Blue, true)
+                @Land(LandR, Green, false)
+                <path class="conq-river" d="M47 2L50 12L47 22L52 32L48 42L50 51" />
+                @Castle(25, 26, Blue, "6", 0)
+                @Castle(74, 26, Green, "2", 0)
+                @Label(50, 30, "conq-howto-no", "✕")
+                break;
+            default: // most castles wins
+                @Label(50, 26, "conq-howto-big", "🏰🏰🏰")
+                @Label(50, 44, "conq-howto-big", "🏆")
+                break;
+        }
+    };
+
+    private RenderFragment Land(string d, string color, bool mine) => __builder =>
+    {
+        <path class="conq-land @(mine ? "mine" : "")" d="@d" fill="@color" />
+    };
+
+    private RenderFragment Castle(double x, double y, string color, string armies, int stars) => __builder =>
+    {
+        <g class="conq-castle" transform="translate(@F(x) @F(y))">
+            <circle r="6.4" fill="@color" />
+            @Label(0, 2, "conq-armies", armies)
+            @if (stars > 0)
+            {
+                @Label(0, -8, "conq-stars", new string('★', stars))
+            }
+        </g>
+    };
+
+    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+
+    // Razor keeps <text> for itself, so SVG labels are written as encoded markup (as in ConquestRoom).
+    private static MarkupString Label(double x, double y, string cls, string content) =>
+        new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"{cls}\">{System.Net.WebUtility.HtmlEncode(content)}</text>");
+}

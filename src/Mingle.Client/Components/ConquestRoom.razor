@@ -11,6 +11,37 @@
     var me = Room.YouId;
 }
 
+@if (picking is int pk && pk < moves.Count)
+{
+    var pm = moves[pk];
+    var max = pm.Armies + Free(pm.From);
+    <div class="sheet-backdrop" @onclick="() => picking = null"></div>
+    <div class="sheet conq-pick" role="dialog" aria-modal="true" aria-labelledby="conq-pick-title">
+        <h2 id="conq-pick-title" class="h2">@T["Conquest_HowMany"]</h2>
+        <p class="muted">@Castle(pm.From) @(Game.Lands[pm.To].Owner == Room.YouId ? "➜" : "⚔️") @Castle(pm.To) @Stars(pm.To)</p>
+        <div class="conq-pick-row">
+            <button class="icon-btn big" aria-label="−" disabled="@(pm.Armies <= 1)" @onclick="() => SetArmies(pk, pm.Armies - 1)">−</button>
+            <span class="conq-pick-n" aria-live="polite">@pm.Armies<span class="muted">/@max</span></span>
+            <button class="icon-btn big" aria-label="+" disabled="@(pm.Armies >= max)" @onclick="() => SetArmies(pk, pm.Armies + 1)">+</button>
+        </div>
+        <input type="range" class="conq-pick-range" min="1" max="@max" value="@pm.Armies" aria-label="@T["Conquest_HowMany"]"
+               @oninput="e => SetArmies(pk, Convert.ToInt32(e.Value))" />
+        <div class="chips">
+            <button class="chip" @onclick="() => SetArmies(pk, 1)">1</button>
+            <button class="chip" @onclick="() => SetArmies(pk, (max + 1) / 2)">½</button>
+            <button class="chip" @onclick="() => SetArmies(pk, max)">@T["Conquest_All"]</button>
+        </div>
+        <p class="muted small">@T["Conquest_StayBehind", Game.Lands[pm.From].Armies + place.GetValueOrDefault(pm.From) - moves.Where(m => m.From == pm.From).Sum(m => m.Armies)]</p>
+        <div class="row gap">
+            <button class="btn2 grow" @onclick="() => DropPicked(pk)">@T["Conquest_Cancel"]</button>
+            <button class="btn grow" @onclick="() => picking = null">@T["Conquest_PickOk"]</button>
+        </div>
+    </div>
+}
+@if (howTo)
+{
+    <ConquestHowTo OnClose="() => howTo = false" />
+}
 @if (view.Stage == ConquestStage.Ended)
 {
     <main class="main">
@@ -96,7 +127,7 @@ else
             {
                 var k = i;
                 <div class="conq-move">
-                    <span class="grow conq-move-what">@(view.Lands[m.To].Owner == me ? "➜" : "⚔️") @Castle(m.To) @Stars(m.To)<span class="muted small">@(view.Lands[m.To].Owner is string o ? NameOf(o) : T["Conquest_Free"])</span></span>
+                    <span class="grow conq-move-what" role="button" @onclick="() => picking = k">@(view.Lands[m.To].Owner == me ? "➜" : "⚔️") @Castle(m.To) @Stars(m.To)<span class="muted small">@(view.Lands[m.To].Owner is string o ? NameOf(o) : T["Conquest_Free"])</span></span>
                     <button class="icon-btn" aria-label="−" disabled="@(m.Armies <= 1)" @onclick="() => Change(k, -1)">−</button>
                     <span class="conq-move-n">@m.Armies</span>
                     <button class="icon-btn" aria-label="+" disabled="@(Free(m.From) <= 0)" @onclick="() => Change(k, 1)">+</button>
@@ -104,7 +135,7 @@ else
                     {
                         <button class="chip @(m.General ? "on" : "")" aria-pressed="@(m.General ? "true" : "false")" title="@T["Conquest_General"]" @onclick="() => ToggleGeneral(k)">🎖</button>
                     }
-                    <button class="text-btn" aria-label="@T["Common_Delete"]" @onclick="() => moves.RemoveAt(k)">✕</button>
+                    <button class="text-btn" aria-label="@T["Common_Delete"]" @onclick="() => DropPicked(k)">✕</button>
                 </div>
             }
             @if (place.Count > 0 || moves.Count > 0 || newGeneral is not null)
@@ -215,7 +246,12 @@ else
                 break;
             case Mode.March when source is { } f && ConquestBoard.Joined(f, land):
                 var i = moves.FindIndex(m => m.From == f && m.To == land);
-                if (i < 0 && Free(f) > 0) moves.Add(new ConquestMove(f, land, Free(f)));
+                if (i < 0 && Free(f) > 0)
+                {
+                    moves.Add(new ConquestMove(f, land, Free(f)));
+                    i = moves.Count - 1;
+                }
+                if (i >= 0) picking = i; // then choose how many go
                 source = null;
                 break;
             case Mode.March when own && Free(land) > 0:
@@ -229,6 +265,16 @@ else
         var m = moves[i];
         if (by > 0 && Free(m.From) <= 0 || m.Armies + by < 1) return;
         moves[i] = m with { Armies = m.Armies + by };
+    }
+
+    private int? picking;
+
+    private void SetArmies(int i, int n) => moves[i] = moves[i] with { Armies = Math.Clamp(n, 1, moves[i].Armies + Free(moves[i].From)) };
+
+    private void DropPicked(int i)
+    {
+        moves.RemoveAt(i);
+        picking = null;
     }
 
     private void ToggleGeneral(int i)
@@ -266,10 +312,15 @@ else
     private static string Stars(int land) => new('★', ConquestBoard.Lands[land].Stars);
     private string Castle(int land) => T[$"Castle_{land}"];
 
+    private bool howTo;
+
     private RenderFragment Header(ConquestView view, int? seconds) => __builder =>
     {
         <header class="top spread">
-            <span class="muted conq-round" aria-label="@T["Conquest_RoundOf", view.Round, view.Rounds]"><Icon Name="castle" Size="18" /> @view.Round/@view.Rounds</span>
+            <span class="conq-head-left">
+                <span class="muted conq-round" aria-label="@T["Conquest_RoundOf", view.Round, view.Rounds]"><Icon Name="castle" Size="18" /> @view.Round/@view.Rounds</span>
+                <button class="icon" aria-label="@T["Conquest_HowTo"]" @onclick="() => howTo = true"><Icon Name="book" Size="20" /></button>
+            </span>
             @if (seconds is { } s)
             {
                 <span class="map-timer @(s <= 10 ? "low" : "")" aria-live="off">@s</span>

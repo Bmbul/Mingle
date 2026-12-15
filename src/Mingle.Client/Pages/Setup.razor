@@ -355,6 +355,11 @@
             }
         </div>
     </section>
+    <button class="btn2" @onclick="() => conquestHowTo = true"><Icon Name="book" Size="18" /> @T["Conquest_HowTo"]</button>
+    @if (conquestHowTo)
+    {
+        <ConquestHowTo OnClose="() => conquestHowTo = false" />
+    }
     }
     @if (tunnelsGame)
     {
@@ -812,6 +817,7 @@
     private bool tunnelsGame => game == "tunnels";
     private int tunnelRooms = 8;
     private bool conquestGame => game == "conquest";
+    private bool conquestHowTo;
     private int conquestRounds = 8;
     /// <summary>«Կտորներ»: teams put together a puzzle whose pieces are on different phones.</summary>
     private bool piecesGame => game == "pieces";

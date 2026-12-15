@@ -2360,3 +2360,20 @@ button.daily-option:active { transform: scale(.98); }
 .conq-battle-castle { font-size: 13px; font-weight: 600; }
 .conq-move-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
 .conq-general-ring { fill: none; stroke: #FFD23F; stroke-width: .9; }
+.conq-howto-pic { width: 100%; display: block; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); border-radius: 16px; }
+.conq-howto-text { font-size: 17px; font-weight: 600; line-height: 1.35; min-height: 6.75em; margin: 0; }
+.conq-howto-finger { font-size: 8px; text-anchor: middle; }
+.conq-howto-big { font-size: 15px; text-anchor: middle; }
+.conq-howto-cap { font-size: 5px; font-weight: 800; text-anchor: middle; fill: #fff; }
+.conq-howto-no { font-size: 12px; font-weight: 900; text-anchor: middle; fill: #FF5A5F; paint-order: stroke; stroke: #0e1626; stroke-width: 1.4px; }
+.conq-howto-dots { display: flex; justify-content: center; gap: 6px; }
+.conq-howto-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.conq-howto-dots span.on { background: var(--accent); width: 18px; border-radius: 4px; }
+.conq-head-left { display: flex; gap: 4px; align-items: center; }
+.conq-pick-row { display: flex; align-items: center; justify-content: center; gap: 22px; }
+.conq-pick-row .icon-btn.big { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; }
+.conq-pick-n { font-size: 44px; font-weight: 900; min-width: 2.6em; text-align: center; }
+.conq-pick-n .muted { font-size: 20px; font-weight: 700; }
+.conq-pick-range { width: 100%; accent-color: var(--accent); height: 32px; }
+.conq-pick .chips { justify-content: center; }
+.conq-move-what { cursor: pointer; }
