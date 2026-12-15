@@ -34,6 +34,16 @@ public sealed class ProgressStore(MingleDbContext db)
             FROM game_finishes WHERE account_id = {account}
             """).SingleAsync(ct);
 
+    /// <summary>Whoever finished an online game with this account, the most recent first.</summary>
+    public Task<List<Guid>> PlayedWithAsync(Guid me, CancellationToken ct = default) =>
+        (from m in db.GameFinishes
+         where m.AccountId == me && m.Online
+         join o in db.GameFinishes on new { m.At, m.Game } equals new { o.At, o.Game }
+         where o.Online && o.AccountId != me
+         group m.At by o.AccountId into last
+         orderby last.Max() descending
+         select last.Key).Take(200).ToListAsync(ct);
+
     /// <summary>How many online games both finished together.</summary>
     public Task<int> TogetherAsync(Guid one, Guid other, CancellationToken ct = default) =>
         db.GameFinishes.CountAsync(a => a.AccountId == one && a.Online && db.GameFinishes.Any(b => b.AccountId == other && b.Online && b.At == a.At && b.Game == a.Game), ct);

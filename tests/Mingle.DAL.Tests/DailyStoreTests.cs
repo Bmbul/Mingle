@@ -120,4 +120,17 @@ public class DailyStoreTests(PostgresFixture postgres)
         Assert.Equal(new(0, 0, 0, 0, 0, 0, 0), await store.CountsAsync(await AccountAsync(db, "New")));
         Assert.Equal((2, 1), (await store.TogetherAsync(ani, arman), await store.TogetherAsync(ani, vahe))); // one-phone games do not count
     }
+
+    [Fact]
+    public async Task Who_played_with_me_comes_the_most_recent_first()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var (ani, arman, vahe, lilit) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Vahe"), await AccountAsync(db, "Lilit"));
+        GameFinish Finish(Guid who, bool online, DateTimeOffset at) => new() { AccountId = who, Game = "spy", Online = online, Xp = 50, At = at };
+        await new XpStore(db).AddAsync([
+            Finish(ani, true, Now.AddDays(-5)), Finish(vahe, true, Now.AddDays(-5)), Finish(arman, true, Now.AddDays(-5)),
+            Finish(ani, true, Now), Finish(arman, true, Now),
+            Finish(ani, false, Now.AddDays(1)), Finish(lilit, false, Now.AddDays(1))]); // one phone: not together
+        Assert.Equal([arman, vahe], await new ProgressStore(db).PlayedWithAsync(ani));
+    }
 }

@@ -471,7 +471,7 @@ else if (room.Summary is { } summary)
     private async Task ToggleFriends()
     {
         if (friends is not null) { friends = null; return; }
-        friends = [.. ((await Friends.ListAsync())?.Friends ?? []).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)];
+        friends = await Friends.ToInviteAsync() ?? [];
     }
 
     private async Task Invite(string code, string friendId)

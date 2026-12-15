@@ -1635,6 +1635,10 @@
   <data name="Daily_Answer" xml:space="preserve"><value>Պատասխանել</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Անբաժան</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Նույն մարդու հետ առցանց խաղալ {0} խաղ</value></data>
+  <data name="Stats_Games" xml:space="preserve"><value>Խաղ</value></data>
+  <data name="Stats_Friends" xml:space="preserve"><value>Ընկեր</value></data>
+  <data name="Stats_Streak" xml:space="preserve"><value>Անընդմեջ</value></data>
+  <data name="Stats_Best" xml:space="preserve"><value>Ռեկորդ</value></data>
   <data name="Friend_Games" xml:space="preserve"><value>Խաղացած խաղ</value></data>
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Միասին խաղացած</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Օր անընդմեջ</value></data>

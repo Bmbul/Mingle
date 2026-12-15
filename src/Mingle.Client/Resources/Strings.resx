@@ -1635,6 +1635,10 @@
   <data name="Daily_Answer" xml:space="preserve"><value>Answer</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Inseparable</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Play {0} games online with the same person</value></data>
+  <data name="Stats_Games" xml:space="preserve"><value>Games</value></data>
+  <data name="Stats_Friends" xml:space="preserve"><value>Friends</value></data>
+  <data name="Stats_Streak" xml:space="preserve"><value>In a row</value></data>
+  <data name="Stats_Best" xml:space="preserve"><value>Best</value></data>
   <data name="Friend_Games" xml:space="preserve"><value>Games played</value></data>
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Played together</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Days in a row</value></data>

@@ -1548,7 +1548,17 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .you-friends { display: flex; flex-direction: column; margin: 0 -16px; padding: 0 16px;
     border-top: 1px solid var(--border); color: var(--text); text-decoration: none; }
 .you-friends:hover { color: var(--text); }
-.you-friends-head { display: flex; align-items: center; gap: 10px; min-height: 52px; }
+.you-friends-head { display: flex; align-items: center; gap: 10px; min-height: 52px; color: var(--text); text-decoration: none; }
+.you-friends-head:hover { color: var(--text); }
+.you-faces .face { color: var(--text); text-decoration: none; }
+.you .friend-stats { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
+.you .friend-stats > div { padding: 8px 8px; border-radius: 12px; }
+.you .friend-stats dt { font-size: 12px; overflow-wrap: normal; }
+.you-decks .recent-tile-name.deck { overflow-wrap: break-word; }
+.you .friend-stats dd { font-size: 19px; }
+.you-decks { margin: 0 -16px; padding: 2px 16px 14px; scroll-padding: 0 16px; }
+.you-decks .recent-tile { width: 128px; height: 120px; padding: 12px 10px 10px; }
+
 /* A strip that scrolls sideways; the last face is cut by the edge, which shows there are more. */
 .you-faces { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scrollbar-width: none; }
 .you-faces::-webkit-scrollbar { display: none; }

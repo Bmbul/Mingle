@@ -16,6 +16,13 @@ public sealed class FriendsService(HttpClient http)
         catch (HttpRequestException) { return null; }
     }
 
+    /// <summary>My friends for the invite row: whoever I played with most recently first. Null when offline.</summary>
+    public async Task<List<FriendInfo>?> ToInviteAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/friends/invite", Json.ListFriendInfo); }
+        catch (HttpRequestException) { return null; }
+    }
+
     /// <summary>For the "add friend" buttons in a room: my friends, and whoever I have asked. Null until loaded, and for a guest.</summary>
     public (HashSet<string> Friends, HashSet<string> Asked)? Known { get; private set; }
 

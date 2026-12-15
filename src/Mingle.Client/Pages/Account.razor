@@ -69,7 +69,15 @@ else if (byEmail || google.Email is not null)
 
             @if (progress is { } mine)
             {
-                <On If="f => f.Streak"><StreakLine Streak="mine.Streak" /></On>
+                @* The same numbers a friend sees on my page. *@
+                <dl class="friend-stats">
+                    <div><dt>@T["Stats_Games"]</dt><dd>@mine.Badges.First(b => b.Id == "first").Have</dd></div>
+                    <On If="f => f.Friends"><div><dt>@T["Stats_Friends"]</dt><dd>@(friends?.Friends.Count ?? 0)</dd></div></On>
+                    <On If="f => f.Streak">
+                        <div><dt>@T["Stats_Streak"]</dt><dd>@mine.Streak.Current <Icon Name="flame" Size="22" Stroke="2" /></dd></div>
+                        <div><dt>@T["Stats_Best"]</dt><dd>@mine.Streak.Best</dd></div>
+                    </On>
+                </dl>
             }
 
             <a class="you-about" href="account/about">
@@ -103,8 +111,8 @@ else if (byEmail || google.Email is not null)
             </a>
 
             <On If="f => f.Friends">
-            <a class="you-friends" href="friends">
-                <span class="you-friends-head">
+            <div class="you-friends">
+                <a class="you-friends-head" href="friends">
                     <span class="row-title">@T["Friends_Title"]</span>
                     @if (friends is { Friends.Count: > 0 } all)
                     {
@@ -117,24 +125,24 @@ else if (byEmail || google.Email is not null)
                         <span class="visually-hidden">@T["Friends_Waiting", r.Incoming.Count]</span>
                     }
                     <Icon Name="forward" Size="20" />
-                </span>
+                </a>
                 @if (friends is { Friends.Count: > 0 } f)
                 {
-                    <span class="you-faces" aria-hidden="true">
+                    <div class="you-faces">
                         @foreach (var friend in f.Friends.Take(MaxFaces))
                         {
-                            <span class="face">
+                            <a class="face" href="friends/@friend.Id" @key="friend.Id">
                                 <span class="face-pic" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
                                 <span class="face-name">@friend.Name</span>
-                            </span>
+                            </a>
                         }
-                    </span>
+                    </div>
                 }
-            </a>
+            </div>
             </On>
 
-            <a class="you-friends" href="decks">
-                <span class="you-friends-head">
+            <div class="you-friends">
+                <a class="you-friends-head" href="decks">
                     <span class="row-title">@T["Setup_Decks"]</span>
                     @if (decks > 0)
                     {
@@ -142,21 +150,25 @@ else if (byEmail || google.Email is not null)
                     }
                     <span class="grow"></span>
                     <Icon Name="forward" Size="20" />
-                </span>
+                </a>
                 @if (deckFaces.Count > 0)
                 {
-                    <span class="you-faces" aria-hidden="true">
+                    @* Boxes like the main page's: the game's colour and icon, the name and how many cards. *@
+                    <div class="recent-row you-decks">
                         @foreach (var deck in deckFaces)
                         {
                             var look = GameCatalog.ForStyle(deck.Style);
-                            <span class="face" @key="deck.Id">
-                                <span class="face-pic deck" style="--face:@look.Color"><Icon Name="@look.Icon" Size="24" /></span>
-                                <span class="face-name">@deck.NameFor(Text.UiLang)</span>
-                            </span>
+                            <a class="recent-tile" @key="deck.Id" style="--tile:@look.Color" href="d/@deck.Id">
+                                <Icon Name="@look.Icon" Size="22" />
+                                <span class="recent-tile-text">
+                                    <span class="recent-tile-name deck">@deck.NameFor(Text.UiLang)</span>
+                                    <span class="recent-tile-mode">@T.Plural("Cards", deck.Cards.Length)</span>
+                                </span>
+                            </a>
                         }
-                    </span>
+                    </div>
                 }
-            </a>
+            </div>
         </section>
 
         @if (progress is { } p)

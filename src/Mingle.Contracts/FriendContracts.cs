@@ -30,6 +30,7 @@ public sealed record FriendLinkOwner(string Name, string Username);
 /// <summary>Compile-time JSON for the friends API; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(FriendsOverview))]
+[JsonSerializable(typeof(List<FriendInfo>))]
 [JsonSerializable(typeof(FriendRequestBody))]
 [JsonSerializable(typeof(FriendRequestOutcome))]
 [JsonSerializable(typeof(InviteBody))]

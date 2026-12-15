@@ -39,6 +39,15 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
         return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)]);
     }
 
+    /// <summary>My friends to invite to a room: whoever I played with most recently first, then the others by name.</summary>
+    [HttpGet("invite")]
+    public async Task<List<FriendInfo>> ToInvite([FromServices] ProgressStore games, CancellationToken ct)
+    {
+        var recent = (await games.PlayedWithAsync(Me, ct)).Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
+        return [.. (await friends.ListAsync(Me, ct)).Friends.OrderBy(f => recent.GetValueOrDefault(f.Id, int.MaxValue))
+            .Select(r => new FriendInfo(r.Id.ToString(), r.Username, r.Name))];
+    }
+
     /// <summary>A friend's profile; 404 for anyone else, so only friends see each other's.</summary>
     /// <param name="lang">Their shared decks with cards in this language.</param>
     [HttpGet("{id:guid}")]

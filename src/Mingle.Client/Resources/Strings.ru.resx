@@ -1647,6 +1647,10 @@
   <data name="Daily_Answer" xml:space="preserve"><value>Ответить</value></data>
   <data name="Badge_pair" xml:space="preserve"><value>Неразлучные</value></data>
   <data name="Badge_pair_how" xml:space="preserve"><value>Сыграть онлайн с одним и тем же человеком столько игр: {0}</value></data>
+  <data name="Stats_Games" xml:space="preserve"><value>Игры</value></data>
+  <data name="Stats_Friends" xml:space="preserve"><value>Друзья</value></data>
+  <data name="Stats_Streak" xml:space="preserve"><value>Подряд</value></data>
+  <data name="Stats_Best" xml:space="preserve"><value>Рекорд</value></data>
   <data name="Friend_Games" xml:space="preserve"><value>Сыграно игр</value></data>
   <data name="Friend_GamesTogether" xml:space="preserve"><value>Вместе со мной</value></data>
   <data name="Friend_Streak" xml:space="preserve"><value>Дней подряд</value></data>
