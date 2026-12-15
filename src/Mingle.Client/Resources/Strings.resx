@@ -1749,4 +1749,5 @@
   <data name="Leaders_Games_Other" xml:space="preserve"><value>{0} games</value></data>
   <data name="Leaders_Mine" xml:space="preserve"><value>Your place: {0}</value></data>
   <data name="Leaders_Play" xml:space="preserve"><value>Play a game to get on the board</value></data>
+  <data name="Leaders_Top" xml:space="preserve"><value>Top {0}</value></data>
 </root>

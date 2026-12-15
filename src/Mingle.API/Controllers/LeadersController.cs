@@ -12,7 +12,7 @@ namespace Mingle.API.Controllers;
 [Route("api/leaders")]
 public sealed class LeadersController(ProgressStore progress, FriendStore friends, GameConfigStore config, TimeProvider clock) : ControllerBase
 {
-    public const int Top = 20;
+    public const int Top = 100;
 
     /// <summary>The top <see cref="Top"/>, and my own place after them when I am lower.</summary>
     /// <param name="week">Games this week instead of XP.</param>

@@ -7,7 +7,7 @@ namespace Mingle.DAL;
 /// <param name="People">Different accounts they finished an online game with.</param>
 /// <param name="Closest">Online games finished with the one person they played most with.</param>
 /// <param name="Likes">On all the decks they share.</param>
-/// <summary>A place on a leaderboard: equal scores share <paramref name="Rank"/>.</summary>
+/// <summary>A place on a leaderboard; every account has its own, starting at 1.</summary>
 public sealed record LeaderPlace(Guid Id, string Name, int Value, int Rank);
 
 public sealed record ProgressCounts(int Games, int DifferentGames, int NightGames, int People, int Closest, int SharedDecks, int Likes);
@@ -46,18 +46,18 @@ public sealed class ProgressStore(MingleDbContext db)
         var (games, since, everyone, ids) = (gamesSince is not null, gamesSince ?? DateTimeOffset.UnixEpoch, among is null, among ?? []);
         return db.Database.SqlQuery<LeaderPlace>($"""
             WITH scores AS (
-                SELECT account_id, sum(v)::int AS value FROM (
-                    SELECT account_id, CASE WHEN {games} THEN 1 ELSE xp END AS v FROM game_finishes WHERE NOT {games} OR at >= {since}
-                    UNION ALL SELECT account_id, xp FROM daily_answers WHERE NOT {games}) x
+                SELECT account_id, sum(v)::int AS value, sum(t) AS tie, max(at) AS last FROM (
+                    SELECT account_id, CASE WHEN {games} THEN 1 ELSE xp END AS v, CASE WHEN {games} THEN xp ELSE 1 END AS t, at
+                    FROM game_finishes WHERE NOT {games} OR at >= {since}
+                    UNION ALL SELECT account_id, xp, 0, at FROM daily_answers WHERE NOT {games}) x
                 WHERE {everyone} OR account_id = ANY({ids})
                 GROUP BY account_id HAVING sum(v) > 0),
-            ranked AS (
-                SELECT account_id, value, rank() OVER (ORDER BY value DESC)::int AS rank,
-                       row_number() OVER (ORDER BY value DESC, account_id) AS n FROM scores)
+            -- Equal scores: more XP (or more games) first, then whoever got there first.
+            ranked AS (SELECT account_id, value, row_number() OVER (ORDER BY value DESC, tie DESC, last, account_id)::int AS rank FROM scores)
             SELECT r.account_id AS id, coalesce(nullif(a.display_name, ''), a.user_name, '?') AS name, r.value, r.rank
             FROM ranked r JOIN accounts a ON a.id = r.account_id
-            WHERE r.n <= {top} OR r.account_id = {me}
-            ORDER BY r.n
+            WHERE r.rank <= {top} OR r.account_id = {me}
+            ORDER BY r.rank
             """).ToListAsync(ct);
     }
 

@@ -41,11 +41,15 @@
             @for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
-                @if (i > 0 && row.Rank > rows[i - 1].Rank + 1 && i == rows.Count - 1 && row.Me)
+                @if (i > 0 && row.Rank > rows[i - 1].Rank + 1)
                 {
                     <li class="leaders-gap" aria-hidden="true">⋯</li>
                 }
-                <li class="friend-row @(row.Me ? "me" : "")">
+                else if (TierStart(row.Rank) is { } upTo)
+                {
+                    <li class="leaders-tier tier-@upTo">@T["Leaders_Top", upTo]</li>
+                }
+                <li class="friend-row @(row.Me ? "me" : "") @(row.Rank <= 3 ? $"medal-{row.Rank}" : $"tier-{Tier(row.Rank)}")">
                     <span class="leaders-rank">@row.Rank</span>
                     <span class="friend-initial @(row.Me ? "on" : "")">@Initial(row.Name)</span>
                     <span class="grow row-title">@row.Name</span>
@@ -77,6 +81,11 @@
         rows = await FriendApi.LeadersAsync(week, mine);
         failed = rows is null;
     }
+
+    /// <summary>The groups after the three medals: 4-5, 6-10, 11-20, 21-50 and 51-100, each opened by its own line.</summary>
+    private static int? TierStart(int rank) => rank switch { 4 => 5, 6 => 10, 11 => 20, 21 => 50, 51 => 100, _ => null };
+
+    private static int Tier(int rank) => rank switch { <= 5 => 5, <= 10 => 10, <= 20 => 20, <= 50 => 50, _ => 100 };
 
     private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 }

@@ -2197,3 +2197,19 @@ button.daily-option:active { transform: scale(.98); }
 .you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) > * { flex: 1 1 0; }
 .you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) > div { padding: 8px 4px 8px 6px; }
 .you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) dt { font-size: 10px; }
+
+/* The board's first three: gold, silver and bronze; then a quiet line before each group (top 5, 10, 20, 50, 100). */
+.leaders .medal-1 { --medal: #F5C542; } .leaders .medal-2 { --medal: #C9CED6; } .leaders .medal-3 { --medal: #D9925E; }
+.leaders [class*="medal-"] { background: color-mix(in srgb, var(--medal) 14%, var(--surface)); }
+.leaders [class*="medal-"] .leaders-rank { width: 30px; height: 30px; min-width: 0; border-radius: 50%; display: inline-grid; place-items: center;
+    background: var(--medal); color: #14110F; }
+.leaders [class*="medal-"] .leaders-value { color: var(--text); }
+.leaders .friend-row.me[class*="medal-"] { border: 2px solid var(--accent); }
+.leaders-tier { padding: 10px 12px 4px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--muted); }
+/* Each group after the medals has its own colour: its line, a soft tint on its rows and the place numbers. */
+.leaders .tier-5 { --tier: #9B7CF6; } .leaders .tier-10 { --tier: #4FB3F6; } .leaders .tier-20 { --tier: #3DCB8A; }
+.leaders .tier-50 { --tier: #F27BB5; } .leaders .tier-100 { --tier: #8E97A3; }
+.leaders .friend-row[class*="tier-"] { background: color-mix(in srgb, var(--tier) 9%, var(--surface)); }
+.leaders .friend-row[class*="tier-"] .leaders-rank { color: var(--tier); }
+.leaders-tier[class*="tier-"] { color: var(--tier); background: color-mix(in srgb, var(--tier) 16%, var(--surface)); border-top: 2px solid var(--tier); padding-top: 8px; }
+.leaders .friend-row.me[class*="tier-"] { background: var(--accent-soft); }

@@ -18,7 +18,7 @@ public sealed class LeadersTests(GoogleSignInTests.App app) : IClassFixture<Goog
     }
 
     [Fact]
-    public async Task Boards_rank_xp_of_all_time_and_games_this_week_of_everyone_or_of_friends()
+    public async Task Boards_give_each_their_own_place_by_xp_of_all_time_and_games_this_week_of_everyone_or_of_friends()
     {
         var (me, mine) = await PlayerAsync("LdMe");
         var (ada, adaId) = await PlayerAsync("LdAda");
@@ -41,7 +41,8 @@ public sealed class LeadersTests(GoogleSignInTests.App app) : IClassFixture<Goog
         async Task<List<LeaderRow>> Board(bool week, bool friends) => (await me.GetFromJsonAsync<List<LeaderRow>>($"/api/leaders?week={week}&mine={friends}"))!;
 
         var xp = await Board(week: false, friends: true);
-        Assert.Equal([("LdAda", 300, 1), ("LdBea", 100, 2), ("LdMe", 100, 2)], xp.Select(r => (r.Name, r.Value, r.Rank)).OrderBy(r => r.Rank).ThenBy(r => r.Name));
+        // Bea and I have the same XP: she played more games, so she is ahead and nobody shares a place.
+        Assert.Equal([("LdAda", 300, 1), ("LdBea", 100, 2), ("LdMe", 100, 3)], xp.Select(r => (r.Name, r.Value, r.Rank)));
         Assert.True(Assert.Single(xp, r => r.Me).Name == "LdMe");
 
         // Only games from Monday on count, and nobody without one is listed.

@@ -1764,4 +1764,5 @@
   <data name="Leaders_Games_Many" xml:space="preserve"><value>{0} игр</value></data>
   <data name="Leaders_Mine" xml:space="preserve"><value>Твоё место: {0}</value></data>
   <data name="Leaders_Play" xml:space="preserve"><value>Сыграй, чтобы попасть в список</value></data>
+  <data name="Leaders_Top" xml:space="preserve"><value>Топ {0}</value></data>
 </root>
