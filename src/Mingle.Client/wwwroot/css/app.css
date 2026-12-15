@@ -2273,3 +2273,6 @@ button.daily-option:active { transform: scale(.98); }
 .faces .face-pic.has-icon { font-size: 42px; }
 .profile-initial.has-icon { font-size: 36px; }
 .look-art { width: 78%; height: 78%; display: block; }
+.top-icons { display: flex; align-items: center; gap: 4px; }
+.shop-link { color: #FFD23F; }
+.light .shop-link { color: #B8860B; } /* the coin yellow is too pale on a light page */

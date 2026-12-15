@@ -19,7 +19,10 @@
         <h1 class="h1">@T["Account_Title"]</h1>
         @if (Accounts.Me is not null)
         {
-            <a class="icon" href="account/settings" aria-label="@T["Account_Settings"]"><Icon Name="gear" Size="22" /></a>
+            <span class="top-icons">
+                <On If="f => f.Coins"><a class="icon shop-link" href="shop" aria-label="@T["Shop_Title"]"><Icon Name="shop" Size="28" Stroke="2.2" /></a></On>
+                <a class="icon" href="account/settings" aria-label="@T["Account_Settings"]"><Icon Name="gear" Size="22" /></a>
+            </span>
         }
     </header>
 }
@@ -56,7 +59,6 @@ else if (byEmail || google.Email is not null)
                         <span class="muted small">@@@me.Username</span>
                     }
                 </span>
-                <CoinPill />
             </div>
 
             <On If="f => f.Levels">
