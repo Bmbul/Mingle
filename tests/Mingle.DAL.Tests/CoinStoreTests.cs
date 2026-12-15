@@ -51,6 +51,21 @@ public class CoinStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Each_badge_level_pays_once_even_when_its_count_drops_later()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var ani = await AccountAsync(db, "ani");
+        int[] coins = [50, 100, 200];
+
+        Assert.Equal(200, await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2), ("loved", 0)], coins, Now)); // 50 + 50 + 100
+        Assert.Equal(0, await store.PayBadgesAsync(ani, [("first", 1), ("streak", 2)], coins, Now));
+        Assert.Equal(200, await store.PayBadgesAsync(ani, [("streak", 3), ("loved", 0)], coins, Now)); // only the new level
+        Assert.Equal(0, await store.PayBadgesAsync(ani, [("streak", 1)], coins, Now)); // went down: nothing is taken back
+        Assert.Equal(400, await store.BalanceAsync(ani));
+    }
+
+    [Fact]
     public async Task A_finished_week_pays_its_first_places_once_ranked_like_the_board()
     {
         await using var db = await postgres.NewDatabaseAsync();

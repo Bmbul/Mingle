@@ -31,6 +31,7 @@ public sealed class MingleDbContext(DbContextOptions<MingleDbContext> options)
     public DbSet<ShopItem> ShopItems => Set<ShopItem>();
     public DbSet<Purchase> Purchases => Set<Purchase>();
     public DbSet<WeekCoins> WeekCoins => Set<WeekCoins>();
+    public DbSet<BadgeCoins> BadgeCoins => Set<BadgeCoins>();
     public DbSet<DeckGet> DeckGets => Set<DeckGet>();
     public DbSet<DeckLike> DeckLikes => Set<DeckLike>();
     public DbSet<DeckReport> DeckReports => Set<DeckReport>();

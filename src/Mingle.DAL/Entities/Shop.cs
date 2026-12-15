@@ -37,3 +37,14 @@ public sealed class WeekCoins
     public int Place { get; set; }
     public int Coins { get; set; }
 }
+
+/// <summary>Coins an account got for reaching a level of a badge; one row per badge level, so each is paid once.</summary>
+public sealed class BadgeCoins
+{
+    public Guid AccountId { get; set; }
+    public string Badge { get; set; } = "";
+    /// <summary>1 for the badge's first step.</summary>
+    public int Level { get; set; }
+    public int Coins { get; set; }
+    public DateTimeOffset At { get; set; }
+}

@@ -46,6 +46,8 @@ public sealed record CoinSettings
     public int DailyTo { get; set; } = 15;
     /// <summary>For the first places on last week's board of games, the first place first.</summary>
     public ImmutableArray<int> Week { get; set; } = [200, 150, 100, 75, 50, 40, 30, 20, 15, 10];
+    /// <summary>For reaching a badge's first level, its second and its third; paid once per level.</summary>
+    public ImmutableArray<int> Badge { get; set; } = [50, 100, 200];
 
     public int RollGame(Random random) => random.Next(Game, Math.Max(Game, GameTo) + 1);
 

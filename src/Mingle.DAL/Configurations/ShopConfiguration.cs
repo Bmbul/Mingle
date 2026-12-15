@@ -34,3 +34,14 @@ internal sealed class WeekCoinsConfiguration : IEntityTypeConfiguration<WeekCoin
         week.HasOne<Account>().WithMany().HasForeignKey(w => w.AccountId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+internal sealed class BadgeCoinsConfiguration : IEntityTypeConfiguration<BadgeCoins>
+{
+    public void Configure(EntityTypeBuilder<BadgeCoins> badge)
+    {
+        badge.ToTable("badge_coins");
+        badge.HasKey(b => new { b.AccountId, b.Badge, b.Level });
+        badge.Property(b => b.Badge).HasMaxLength(32);
+        badge.HasOne<Account>().WithMany().HasForeignKey(b => b.AccountId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

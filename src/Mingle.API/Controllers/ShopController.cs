@@ -12,7 +12,7 @@ namespace Mingle.API.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/shop")]
-public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDeckStore decks, GameConfigStore config, TimeProvider clock) : ControllerBase
+public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDeckStore decks, GameConfigStore config, PlayerProgress progress, TimeProvider clock) : ControllerBase
 {
     private Guid Me => AccountController.AccountId(User)!.Value;
 
@@ -71,6 +71,8 @@ public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDe
         var settings = config.Current.Coins;
         var lastWeek = PrizeRules.Monday(MingleDay.Of(clock.GetUtcNow())).AddDays(-7);
         await coins.PayWeekAsync(lastWeek, [.. settings.Week], ct);
+        var badges = (await progress.GetAsync(me, ct)).Badges;
+        await coins.PayBadgesAsync(me, badges.Select(b => (b.Id, b.Level)), [.. settings.Badge], clock.GetUtcNow(), ct);
         var week = await coins.WeekAsync(me, lastWeek, ct);
         var owned = await coins.OwnedAsync(me, ct);
         var items = (await coins.ItemsAsync(hidden: true, ct))

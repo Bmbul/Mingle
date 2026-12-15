@@ -2,6 +2,7 @@
 @using System.Text
 @using Mingle.Contracts
 @inject Text T
+@inject ConfigService Configs
 
 @* Badges as medals, each with its own shape; stars say how many of its steps are done. A tap says what one is for. *@
 <div class="badges">
@@ -65,7 +66,8 @@
 {
     var goal = Mine || shown.Level == 0 ? shown.Next : shown.Reached;
     <div class="badge-about" role="status" style="--badge:@Looks.GetValueOrDefault(shown.Id)?.Color">
-        <p>@T[$"Badge_{shown.Id}_how", goal] @if (Mine) { <b>@Math.Min(shown.Have, goal)/@goal</b> }</p>
+        <p>@T[$"Badge_{shown.Id}_how", goal] @if (Mine) { <b>@Math.Min(shown.Have, goal)/@goal</b> }
+            @if (Mine && shown.Level < shown.Steps && Reward(shown.Level + 1) is > 0 and var coins) { <span class="badge-reward coin-amount">+@coins<Coin /></span> }</p>
         @if (Mine)
         {
             <span class="badge-bar"><span style="width:@(Math.Min(shown.Have, goal) * 100 / goal)%"></span></span>
@@ -77,6 +79,17 @@
     [Parameter, EditorRequired] public List<BadgeInfo> Badges { get; set; } = [];
     /// <summary>My own: what is missing is worth saying.</summary>
     [Parameter] public bool Mine { get; set; }
+
+    private int[] rewards = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var config = await Configs.GetAsync();
+        if (config.Features.Coins) rewards = [.. config.Coins.Badge];
+    }
+
+    /// <summary>The coins a badge level brings, like the server pays them: past the list, the last amount.</summary>
+    private int Reward(int level) => rewards.Length == 0 ? 0 : rewards[Math.Min(level, rewards.Length) - 1];
 
     private string? open;
 

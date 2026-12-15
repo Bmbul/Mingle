@@ -22,6 +22,7 @@ public sealed class CoinStore(MingleDbContext db)
         SELECT (coalesce((SELECT sum(coins) FROM game_finishes WHERE account_id = {me}), 0)
               + coalesce((SELECT sum(coins) FROM daily_answers WHERE account_id = {me}), 0)
               + coalesce((SELECT sum(coins) FROM week_coins WHERE account_id = {me}), 0)
+              + coalesce((SELECT sum(coins) FROM badge_coins WHERE account_id = {me}), 0)
               - coalesce((SELECT sum(price) FROM purchases WHERE account_id = {me}), 0))::int AS "Value"
         """;
 
@@ -42,6 +43,29 @@ public sealed class CoinStore(MingleDbContext db)
               AND NOT EXISTS (SELECT 1 FROM week_coins WHERE week = {monday})
             ON CONFLICT DO NOTHING
             """, ct);
+
+    /// <summary>
+    /// Pays the badge levels this account has reached and was not paid for yet; a level already paid keeps its row, so
+    /// nothing is paid twice, even when a count later drops. Returns the coins paid now.
+    /// </summary>
+    /// <param name="levels">Each badge and the level it has reached.</param>
+    /// <param name="coins">For the first level, the second, and so on; levels past its end get the last amount.</param>
+    public async Task<int> PayBadgesAsync(Guid me, IEnumerable<(string Badge, int Level)> levels, int[] coins, DateTimeOffset now, CancellationToken ct = default)
+    {
+        if (coins.Length == 0) return 0;
+        var paid = (await db.BadgeCoins.AsNoTracking().Where(b => b.AccountId == me).Select(b => new { b.Badge, b.Level }).ToListAsync(ct))
+            .Select(b => (b.Badge, b.Level)).ToHashSet();
+        var due = levels.SelectMany(b => Enumerable.Range(1, b.Level).Select(level => (b.Badge, Level: level)))
+            .Where(b => !paid.Contains(b))
+            .Select(b => new BadgeCoins { AccountId = me, Badge = b.Badge, Level = b.Level, Coins = coins[Math.Min(b.Level, coins.Length) - 1], At = now })
+            .Where(b => b.Coins > 0).ToList();
+        if (due.Count == 0) return 0;
+        db.BadgeCoins.AddRange(due);
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException) { db.ChangeTracker.Clear(); return 0; } // paid at the same moment by another request
+        db.ChangeTracker.Clear();
+        return due.Sum(b => b.Coins);
+    }
 
     /// <summary>This account's place and coins on a week's board, if it got any.</summary>
     public Task<WeekCoins?> WeekAsync(Guid me, DateOnly monday, CancellationToken ct = default) =>

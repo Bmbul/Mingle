@@ -133,6 +133,9 @@
             .. Enumerable.Range(0, WeekPlaces).Select(i => new Number($"coinsWeek{i + 1}", $"Coins for place {i + 1} on last week's board",
                 i == 0 ? "Last week's board of games; paid on Monday, when the first player opens the shop or the main page. 0: nothing for that place." : "",
                 c => i < c.Coins.Week.Length ? c.Coins.Week[i] : 0, (c, v) => c with { Coins = c.Coins with { Week = WithPlace(c.Coins.Week, i, v) } })),
+            .. Enumerable.Range(0, 3).Select(i => new Number($"coinsBadge{i + 1}", $"Coins for a badge's level {i + 1}",
+                i == 0 ? "Once per badge level, when the player next opens the shop; levels reached before this was switched on are paid too. 0: nothing." : "",
+                c => i < c.Coins.Badge.Length ? c.Coins.Badge[i] : 0, (c, v) => c with { Coins = c.Coins with { Badge = WithPlace(c.Coins.Badge, i, v) } })),
             new Number("coinsDeck", "Price of a prize deck in the shop", "The deck a player did not choose, and both decks of a past week.",
                 c => c.Coins.Deck, (c, v) => c with { Coins = c.Coins with { Deck = v } })]),
         ("Online rooms", [

@@ -267,6 +267,35 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("app_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.BadgeCoins", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Badge")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("badge");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<int>("Coins")
+                        .HasColumnType("integer")
+                        .HasColumnName("coins");
+
+                    b.HasKey("AccountId", "Badge", "Level")
+                        .HasName("pk_badge_coins");
+
+                    b.ToTable("badge_coins", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1424,6 +1453,16 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_account_tokens_accounts_user_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.BadgeCoins", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_badge_coins_accounts_account_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>
