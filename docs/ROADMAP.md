@@ -65,8 +65,9 @@ Every locked thing has one clear way to open it, and one person who has it opens
 
 ## Speed
 
-- **Redis cache.** Keep what many players read and few change in Redis, so the getters answer without asking the
-  database each time: the players' decks lists, starter decks and cards, the daily question, the admin settings,
-  profiles and badges. A change clears its own entries. First measure which calls are slow; while the API runs as
-  one server, a cache in its own memory may give most of the gain, and Redis matters once there are more servers
-  (it also keeps rooms and rate limits shared between them).
+- **Cache: the starter decks are there.** They are kept in the server's memory (HybridCache) and cleared when the
+  admin changes a deck, a card's tag or the prize pairs. Next, after measuring: players' decks, the daily question,
+  profiles and badges.
+- **Redis, with more than one server.** Add `AddStackExchangeRedisCache` and HybridCache puts Redis behind its memory
+  by itself; then lower `LocalCacheExpiration`, since clearing on one server does not reach the others' memory.
+  Redis also keeps rooms and rate limits shared between servers.

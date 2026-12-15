@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using Mingle.DAL.Entities;
 using Mingle.Engine;
 using Card = Mingle.DAL.Entities.Card;
@@ -25,7 +26,8 @@ public sealed record CardTag(CardReview? Review, string? Note);
 /// decks may still hold them.
 /// </para>
 /// </summary>
-public sealed class StarterDeckStore(MingleDbContext db)
+/// <param name="cache">Where games read the starter decks from; every change here clears it. Null in tests.</param>
+public sealed class StarterDeckStore(MingleDbContext db, HybridCache? cache = null)
 {
     public const int MaxCards = 300;
 
@@ -73,6 +75,7 @@ public sealed class StarterDeckStore(MingleDbContext db)
         if (card is null) return false;
         Apply(card, tag);
         await db.SaveChangesAsync(ct);
+        await ChangedAsync(ct);
         return true;
     }
 
@@ -147,6 +150,7 @@ public sealed class StarterDeckStore(MingleDbContext db)
         }
 
         await db.SaveChangesAsync(ct);
+        await ChangedAsync(ct);
         return deck.Id;
     }
 
@@ -158,6 +162,7 @@ public sealed class StarterDeckStore(MingleDbContext db)
         db.DeckCards.RemoveRange(deck.Cards);
         db.Decks.Remove(deck);
         await db.SaveChangesAsync(ct);
+        await ChangedAsync(ct);
         return true;
     }
 
@@ -202,4 +207,6 @@ public sealed class StarterDeckStore(MingleDbContext db)
         foreach (var topicId in wantedTopics.Where(t => card.Topics.All(ct => ct.TopicId != t)))
             card.Topics.Add(new CardTopic { CardId = card.Id, TopicId = topicId });
     }
+
+    private ValueTask ChangedAsync(CancellationToken ct) => cache?.RemoveAsync(StarterDeckSet.Key, ct) ?? ValueTask.CompletedTask;
 }

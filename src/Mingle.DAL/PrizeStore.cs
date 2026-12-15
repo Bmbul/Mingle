@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using Mingle.DAL.Entities;
 
 namespace Mingle.DAL;
@@ -7,7 +8,8 @@ namespace Mingle.DAL;
 public sealed record PrizePairRow(PrizePair Pair, int First, int Second);
 
 /// <summary>The weekly prize: pairs of decks to win, and who chose which.</summary>
-public sealed class PrizeStore(MingleDbContext db)
+/// <param name="cache">Which starter decks are prizes is kept with them in the cache; adding or deleting a pair clears it. Null in tests.</param>
+public sealed class PrizeStore(MingleDbContext db, HybridCache? cache = null)
 {
     /// <summary>Every pair, the oldest first.</summary>
     public Task<List<PrizePair>> PairsAsync(CancellationToken ct = default) =>
@@ -53,10 +55,17 @@ public sealed class PrizeStore(MingleDbContext db)
         if (await db.PrizePairs.AnyAsync(p => p.StartsOn == pair.StartsOn, ct)) return "Another pair starts that week.";
         db.PrizePairs.Add(pair);
         await db.SaveChangesAsync(ct);
+        await ChangedAsync(ct);
         return null;
     }
 
     /// <summary>Deletes a pair that has not started by <paramref name="today"/>, which opens its decks to everyone; false for the others.</summary>
-    public async Task<bool> DeleteAsync(Guid id, DateOnly today, CancellationToken ct = default) =>
-        await db.PrizePairs.Where(p => p.Id == id && p.StartsOn > today).ExecuteDeleteAsync(ct) == 1;
+    public async Task<bool> DeleteAsync(Guid id, DateOnly today, CancellationToken ct = default)
+    {
+        if (await db.PrizePairs.Where(p => p.Id == id && p.StartsOn > today).ExecuteDeleteAsync(ct) != 1) return false;
+        await ChangedAsync(ct);
+        return true;
+    }
+
+    private ValueTask ChangedAsync(CancellationToken ct) => cache?.RemoveAsync(StarterDeckSet.Key, ct) ?? ValueTask.CompletedTask;
 }
