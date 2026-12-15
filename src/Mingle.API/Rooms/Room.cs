@@ -534,9 +534,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             }
             if (settings.Have is { } haveSettings)
             {
+                var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
                 try
                 {
-                    have = new HaveGame(members.Select(m => m.ToPlayer()), decks.Where(d => d.Style == DeckStyle.Spy).SelectMany(d => d.Cards),
+                    have = new HaveGame(members.Select(m => m.ToPlayer()), decks.Where(d => d.Style == DeckStyle.Spy && (ids.IsEmpty || ids.Contains(d.Id))).SelectMany(d => d.Cards),
                         haveSettings, seed, clock.GetUtcNow(), fresh);
                 }
                 catch (HaveRuleException ex)

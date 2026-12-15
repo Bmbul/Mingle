@@ -285,7 +285,7 @@
         <p class="muted small">@HowToPlayLine</p>
     }
 
-    @if (!PicksInLobby && !stories && !tunnelsGame && !defuseGame && !haveGame && !mafiaGame)
+    @if (!PicksInLobby && !stories && !tunnelsGame && !defuseGame && !mafiaGame)
     {
     <section class="stack">
         <h2 class="label">@T["Setup_Decks"]</h2>
@@ -788,7 +788,7 @@
     private bool piecesGame => game == "pieces";
     /// <summary>«Կտրիր լարը»: one phone is the bomb, the other the instructions; no decks to pick.</summary>
     private bool defuseGame => game == "defuse";
-    /// <summary>«Ի՞նչ ունեմ»: find out what everyone has by asking; its words are Spy's decks, all of them.</summary>
+    /// <summary>«Ի՞նչ ունեմ»: find out what everyone has by asking; its words come from the Spy decks picked.</summary>
     private bool haveGame => game == "have";
     /// <summary>«Ասա մի բան…»: name the popular answers, the first to press the button begins.</summary>
     private bool topGame => game == "top";
@@ -869,7 +869,7 @@
     }
 
     /// <summary>The kind of deck the chosen game plays.</summary>
-    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : meYouGame ? DeckStyle.MeYou : pickGame ? DeckStyle.Pick : codeGame ? DeckStyle.Code : mapGame || sabotageGame ? DeckStyle.Quiz : aliasGame ? DeckStyle.Alias : spyGame ? DeckStyle.Spy : piecesGame ? DeckStyle.Pieces : topGame ? DeckStyle.Top : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
+    private DeckStyle ModeStyle => blitz ? DeckStyle.Blitz : handoff ? DeckStyle.Handoff : Facts ? DeckStyle.Facts : guessGame ? DeckStyle.Guess : oddGame ? DeckStyle.Odd : matchGame ? DeckStyle.Match : neverGame ? DeckStyle.Never : mirrorGame ? DeckStyle.Mirror : higherGame ? DeckStyle.Higher : meYouGame ? DeckStyle.MeYou : pickGame ? DeckStyle.Pick : codeGame ? DeckStyle.Code : mapGame || sabotageGame ? DeckStyle.Quiz : aliasGame ? DeckStyle.Alias : spyGame || haveGame ? DeckStyle.Spy : piecesGame ? DeckStyle.Pieces : topGame ? DeckStyle.Top : auctionGame ? DeckStyle.Auction : closestGame ? DeckStyle.Closest : DeckStyle.Questions;
     private bool storyBlind = true;
     private bool storyLong;
     private string storyTheme = "random";
@@ -1030,24 +1030,24 @@
         : blitz && blitzStyle != BlitzStyle.Sprint ? deck.Cards.Count(c => c.KindId != CardKinds.Association.Id && TableLanguages.Any(c.Supports))
         : blitz ? deck.Cards.Count(c => c.KindId != CardKinds.WordChain.Id && TableLanguages.Any(c.Supports))
         : blitz || Facts || guessGame || oddGame || matchGame || mirrorGame || auctionGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame || aliasGame ? deck.Cards.Count(c => TableLanguages.Any(c.Supports))
-        : handoff || spyGame || piecesGame || topGame ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(ModeStyle))
+        : handoff || spyGame || haveGame || piecesGame || topGame ? deck.CountReadableBy(TableLanguages, CardKinds.OfStyle(ModeStyle))
         : deck.CountReadableBy(TableLanguages);
 
-    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame || aliasGame || spyGame || piecesGame || topGame
+    private int MatchingCards => blitz || handoff || Facts || guessGame || oddGame || matchGame || neverGame || mirrorGame || auctionGame || closestGame || higherGame || meYouGame || pickGame || codeGame || mapGame || sabotageGame || aliasGame || spyGame || haveGame || piecesGame || topGame
         ? decks.Where(d => deckIds.Contains(d.Id)).Sum(Readable)
         :
         Game.BuildPool(decks.Where(d => deckIds.Contains(d.Id)), Settings, NamedPlayers.IsEmpty ? [new Player("x", "x", Text.UiLang)] : NamedPlayers).Length;
 
     private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame && !Forehead ? AliasGame.MinPlayers : Game.MinPlayers;
 
-    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || haveGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
+    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
 
     private string Summary =>
         loading ? T["Setup_Loading"]
         : loadFailed ? T["Setup_LoadFailed"]
         : createError is not null ? createError
         : NamedPlayers.Length < NeededPlayers ? (Online ? T["Setup_NeedName"] : mafiaGame ? T["Setup_NeedSix"] : aliasGame && !Forehead ? T["Setup_NeedFour"] : handoff || whoseFact || oddGame || spyGame ? T["Setup_NeedThree"] : T["Setup_NeedPlayers"])
-        : stories || tunnelsGame || defuseGame || haveGame || mafiaGame ? ""
+        : stories || tunnelsGame || defuseGame || mafiaGame ? ""
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
         : MatchingCards == 0 ? T["Setup_NoCards"]

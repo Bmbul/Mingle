@@ -60,9 +60,9 @@ public sealed class PrizeController(PrizeStore prizes, StarterDeckStore decks, G
         DateOnly? Until(PrizePair pair) => all.FirstOrDefault(p => p.StartsOn > pair.StartsOn)?.StartsOn;
 
         async Task<PrizeState> ShowAsync(PrizePair pair, int? days, bool ready, Guid? mine) =>
-            new(pair.Id.ToString(), [.. (await decks.GetAsync([pair.FirstDeckId, pair.SecondDeckId], ct)).Select(Describe)], need, days, ready, mine?.ToString(),
+            new(pair.Id.ToString(), [.. (await decks.LabelsAsync([pair.FirstDeckId, pair.SecondDeckId], ct)).Select(Describe)], need, days, ready, mine?.ToString(),
                 all.FirstOrDefault(p => p.StartsOn > today)?.StartsOn);
     }
 
-    private static PrizeDeck Describe(Engine.Deck deck) => new(deck.Id, deck.Names.ToDictionary(n => n.Key.Code(), n => n.Value), deck.Style.ToString());
+    private static PrizeDeck Describe(DeckLabel deck) => new(deck.Id.ToString(), deck.Names.ToDictionary(n => n.Key.Code(), n => n.Value), deck.Style.ToString());
 }

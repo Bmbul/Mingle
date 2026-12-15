@@ -14,6 +14,9 @@ namespace Mingle.DAL;
 /// <summary>A card already in a starter deck, for finding duplicates of new cards: its text (with its options) per language.</summary>
 public sealed record KnownCard(Guid CardId, Guid DeckId, string DeckName, string Kind, ImmutableDictionary<Lang, string> Texts);
 
+/// <summary>A starter deck's name and game, for showing it without its cards.</summary>
+public sealed record DeckLabel(Guid Id, ImmutableDictionary<Lang, string> Names, DeckStyle Style);
+
 /// <summary>The admin's tag on a card and its note.</summary>
 public sealed record CardTag(CardReview? Review, string? Note);
 
@@ -39,12 +42,19 @@ public sealed class StarterDeckStore(MingleDbContext db, HybridCache? cache = nu
         return [.. decks.Select(d => DeckMapping.ToGame(d, withRemoved: true))];
     }
 
-    /// <summary>These starter decks as players get them, in this order; one that is gone is left out.</summary>
-    public async Task<ImmutableArray<GameDeck>> GetAsync(IReadOnlyList<Guid> ids, CancellationToken ct = default)
+    /// <summary>The names and game of these starter decks, without their cards, in this order; one that is gone is left out.</summary>
+    public async Task<ImmutableArray<DeckLabel>> LabelsAsync(IReadOnlyList<Guid> ids, CancellationToken ct = default)
     {
-        var decks = await LoadDecks().AsNoTracking().Where(d => ids.Contains(d.Id) && d.EditKeyHash == null).ToListAsync(ct);
-        return [.. ids.Select(id => decks.FirstOrDefault(d => d.Id == id)).OfType<Deck>().Select(DeckMapping.ToGame)];
+        // A deck's game is its first card's (see Engine.Deck.Style).
+        var rows = await db.Decks.AsNoTracking().Where(d => ids.Contains(d.Id) && d.EditKeyHash == null)
+            .Select(d => new LabelRow(d.Id, d.Name, d.Cards.OrderBy(c => c.Position).Select(c => (short?)c.Card.KindId).FirstOrDefault()))
+            .ToListAsync(ct);
+        return [.. ids.Select(id => rows.Find(r => r.Id == id)).OfType<LabelRow>().Select(r => new DeckLabel(r.Id,
+            r.Name.Present().ToImmutableDictionary(n => n.Lang, n => n.Value),
+            r.Kind is { } kind ? CardKinds.Get(CardKind.CodeOf(kind)).Style : DeckStyle.Questions))];
     }
+
+    private sealed record LabelRow(Guid Id, LocalizedText Name, short? Kind);
 
     /// <summary>The codes of every topic a card may be tagged with.</summary>
     public async Task<ImmutableHashSet<string>> GetTopicCodesAsync(CancellationToken ct = default) =>

@@ -18,25 +18,11 @@ public sealed class DbDeckSource(MingleDbContext db, HybridCache? cache = null) 
 {
     public async Task<ImmutableArray<GameDeck>> GetDecksAsync(IReadOnlyCollection<Guid> players, CancellationToken ct = default)
     {
-        var all = cache is null ? await LoadAsync(ct) : await cache.GetOrCreateAsync(StarterDeckSet.Key, LoadAsync, cancellationToken: ct);
+        var all = await StarterDeckSet.GetAsync(db, cache, ct);
         if (all.Prizes.Count == 0) return all.Decks;
         // Who won what changes with every choice, so it is asked each time; it is one small query.
         var won = players.Count == 0 ? [] : await db.PrizeChoices.AsNoTracking()
             .Where(c => players.Contains(c.AccountId)).Select(c => c.DeckId.ToString()).ToListAsync(ct);
         return [.. all.Decks.Where(d => !all.Prizes.Contains(d.Id) || won.Contains(d.Id))];
-    }
-
-    private async ValueTask<StarterDeckSet> LoadAsync(CancellationToken ct)
-    {
-        var decks = await db.Decks
-            .AsNoTracking()
-            .Where(d => d.EditKeyHash == null) // starter decks; user decks are shared by link only
-            .Include(d => d.Cards).ThenInclude(c => c.Card).ThenInclude(c => c.Options)
-            .Include(d => d.Cards).ThenInclude(c => c.Card).ThenInclude(c => c.Topics).ThenInclude(t => t.Topic)
-            .OrderBy(d => d.CreatedAt).ThenBy(d => d.Id)
-            .AsSplitQuery()
-            .ToListAsync(ct);
-        var prizes = await db.PrizePairs.AsNoTracking().Select(p => new[] { p.FirstDeckId, p.SecondDeckId }).ToListAsync(ct);
-        return new([.. decks.Select(DeckMapping.ToGame)], [.. prizes.SelectMany(p => p).Select(id => id.ToString())]);
     }
 }
