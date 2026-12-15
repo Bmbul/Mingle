@@ -47,3 +47,11 @@ Every locked thing has one clear way to open it, and one person who has it opens
   invite link stays as the fallback.
 - **Who is around.** See which friends are online or in a game now.
 - Needs a short privacy policy and account deletion, since a friends list is personal data.
+
+## Speed
+
+- **Redis cache.** Keep what many players read and few change in Redis, so the getters answer without asking the
+  database each time: the players' decks lists, starter decks and cards, the daily question, the admin settings,
+  profiles and badges. A change clears its own entries. First measure which calls are slow; while the API runs as
+  one server, a cache in its own memory may give most of the gain, and Redis matters once there are more servers
+  (it also keeps rooms and rate limits shared between them).
