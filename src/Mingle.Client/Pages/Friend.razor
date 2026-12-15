@@ -64,7 +64,7 @@
 
         <On If="f => f.Badges">
         <section class="stack">
-            <h2 class="h2">@T["Badges_Title"] <span class="you-count">@friend.Badges.Count(b => b.Level > 0)/@friend.Badges.Count</span></h2>
+            <h2 class="h2">@T["Badges_Title"] <span class="you-count">@friend.Badges.Sum(b => b.Level)/@friend.Badges.Sum(b => b.Steps)</span></h2>
             <BadgeGrid Badges="friend.Badges" />
         </section>
         </On>

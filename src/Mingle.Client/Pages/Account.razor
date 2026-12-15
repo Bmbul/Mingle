@@ -178,7 +178,7 @@ else if (byEmail || google.Email is not null)
         {
             <On If="f => f.Badges">
             <section class="stack">
-                <h2 class="label">@T["Badges_Title"] <span class="you-count">@p.Badges.Count(b => b.Level > 0)/@p.Badges.Count</span></h2>
+                <h2 class="label">@T["Badges_Title"] <span class="you-count">@p.Badges.Sum(b => b.Level)/@p.Badges.Sum(b => b.Steps)</span></h2>
                 <BadgeGrid Badges="p.Badges" Mine="true" />
             </section>
             </On>
@@ -189,6 +189,10 @@ else if (byEmail || google.Email is not null)
             <h2 class="label">@T["Leaders_Title"] · @T["Leaders_Week"]</h2>
             @* This week's top three on steps, and my own place under them; the whole board is one tap away. *@
             <a class="leaders-card" href="leaders">
+                @if (leaders?.FirstOrDefault(r => r.Me) is { } my)
+                {
+                    <span class="leaders-mine">@T["Leaders_Mine", my.Rank]</span>
+                }
                 @if (leaders is { Count: > 0 })
                 {
                     <span class="podium">
@@ -206,10 +210,6 @@ else if (byEmail || google.Email is not null)
                 {
                     <span class="muted">@T["Leaders_Nobody"]</span>
                 }
-                <span class="leaders-mine">
-                    <span class="grow">@(leaders?.FirstOrDefault(r => r.Me) is { } my ? T["Leaders_Mine", my.Rank] : T["Leaders_Play"])</span>
-                    <Icon Name="forward" Size="20" />
-                </span>
             </a>
         </section>
         </On>

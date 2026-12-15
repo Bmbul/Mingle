@@ -35,45 +35,52 @@
             </div>
         </section>
 
-        <div class="chips shop-kinds" role="group" aria-label="@T["Shop_Title"]">
-            @foreach (var k in Kinds(state))
-            {
-                var kind = k;
-                <button type="button" @ref="tabs[kind]" class="chip @(tab == kind ? "on" : "")" aria-pressed="@(tab == kind ? "true" : "false")" @onclick="() => Pick(kind)">@T["Shop_" + kind]</button>
-            }
-        </div>
-
-        @* Swiping sideways here moves to the next or previous tab. *@
-        <div class="shop-pages" @ontouchstart="TouchStart" @ontouchend="e => TouchEnd(e, state)">
-        @if (tab == Decks)
-        {
-            <div class="list">
-                @foreach (var d in state.Decks)
+        @* Pages side by side, like the topic pages in the deck editor: they slide with the finger, and the tab bar
+           follows (js/swipe.js). Tapping a tab slides there. *@
+        var kinds = Kinds(state).ToList();
+        <div class="pager shop-pager">
+            <div class="chips shop-kinds" role="tablist" aria-label="@T["Shop_Title"]">
+                @for (var n = 0; n < kinds.Count; n++)
                 {
-                    var deck = d;
-                    <button type="button" class="friend-row shop-deck @(picked == deck.Deck.Id ? "on" : "")" @onclick="() => Select(deck.Deck.Id)">
-                        <span class="grow row-title">@DailyService.In(deck.Deck.Names)</span>
-                        <span class="shop-price">@if (deck.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@deck.Price</span> }</span>
-                    </button>
+                    <button type="button" class="chip pager-tab @(n == 0 ? "on" : "")" role="tab" data-page="@n">@T["Shop_" + kinds[n]]</button>
                 }
             </div>
-        }
-        else
-        {
-            <div class="shop-grid">
-                @foreach (var i in state.Items.Where(i => i.Kind == tab))
+            <div class="pager-pages">
+                @foreach (var kind in kinds)
                 {
-                    var item = i;
-                    var worn = Worn(state.Look, item);
-                    <button type="button" class="shop-item r-@Rarity(item) @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
-                            aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : T["Shop_Buy", item.Price])}")">
-                        <span class="shop-rarity">@T["Rarity_" + Rarity(item)]</span>
-                        @Swatch(item, me.Name)
-                        <span class="shop-price">@if (worn) { @("✓") } else if (item.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@item.Price</span> }</span>
-                    </button>
+                    <div class="pager-page" role="tabpanel" aria-label="@T["Shop_" + kind]">
+                        @if (kind == Decks)
+                        {
+                            <div class="list">
+                                @foreach (var d in state.Decks)
+                                {
+                                    var deck = d;
+                                    <button type="button" class="friend-row shop-deck @(picked == deck.Deck.Id ? "on" : "")" @onclick="() => Select(deck.Deck.Id)">
+                                        <span class="grow row-title">@DailyService.In(deck.Deck.Names)</span>
+                                        <span class="shop-price">@if (deck.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@deck.Price</span> }</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="shop-grid">
+                                @foreach (var i in state.Items.Where(i => i.Kind == kind))
+                                {
+                                    var item = i;
+                                    var worn = Worn(state.Look, item);
+                                    <button type="button" class="shop-item r-@Rarity(item) @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
+                                            aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : T["Shop_Buy", item.Price])}")">
+                                        <span class="shop-rarity">@T["Rarity_" + Rarity(item)]</span>
+                                        @Swatch(item, me.Name)
+                                        <span class="shop-price">@if (worn) { @("✓") } else if (item.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@item.Price</span> }</span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
                 }
             </div>
-        }
         </div>
 
         <div class="shop-action">
@@ -108,7 +115,6 @@
 
 @code {
     private const string Decks = "decks";
-    private string tab = ShopRules.Icon;
     private string? picked;
     private bool busy, failed, bought, spent;
 
@@ -128,25 +134,6 @@
 
     private static IEnumerable<string> Kinds(ShopState state) =>
         [.. ShopRules.Kinds.Where(k => state.Items.Any(i => i.Kind == k)), .. state.Decks.Count > 0 ? [Decks] : Array.Empty<string>()];
-
-    private void Pick(string kind) => (tab, picked, bought) = (kind, null, false);
-
-    private double touchX, touchY;
-    private readonly Dictionary<string, ElementReference> tabs = [];
-
-    private void TouchStart(TouchEventArgs e) => (touchX, touchY) = (e.ChangedTouches[0].ClientX, e.ChangedTouches[0].ClientY);
-
-    private async Task TouchEnd(TouchEventArgs e, ShopState state)
-    {
-        var dx = e.ChangedTouches[0].ClientX - touchX;
-        var dy = e.ChangedTouches[0].ClientY - touchY;
-        if (Math.Abs(dx) < 60 || Math.Abs(dx) < 2 * Math.Abs(dy)) return; // a tap or a scroll, not a swipe
-        var kinds = Kinds(state).ToList();
-        var next = kinds.IndexOf(tab) + (dx < 0 ? 1 : -1);
-        if (next < 0 || next >= kinds.Count) return;
-        Pick(kinds[next]);
-        await tabs[kinds[next]].FocusAsync(); // focusing the tab scrolls the bar to it
-    }
 
     private void Select(string id) => (picked, bought) = (id, false);
 

@@ -2191,7 +2191,6 @@ button.daily-option:active { transform: scale(.98); }
 .place-1 { --step: #F5C542; } .place-1 .podium-step { height: 86px; } .place-1 .face-pic { width: 60px; height: 60px; font-size: 24px; }
 .place-2 { --step: #C9CED6; } .place-2 .podium-step { height: 64px; }
 .place-3 { --step: #D9925E; } .place-3 .podium-step { height: 50px; }
-.leaders-mine { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--border); margin: 0 -16px; padding: 0 16px; font-weight: 700; }
 .place-2 { grid-column: 1; } .place-1 { grid-column: 2; } .place-3 { grid-column: 3; }
 /* Four numbers (a friend's page) share one row instead of three and one alone. */
 .you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) > * { flex: 1 1 0; }
@@ -2276,7 +2275,7 @@ button.daily-option:active { transform: scale(.98); }
 .pop { animation: look-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes look-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pop, .coin-pill.spent { animation: none; } }
-.shop-face.has-icon { font-size: 30px; background: none; } /* a picture stands on the tile, no circle behind it */
+.shop-face.has-icon { font-size: 30px; }
 .friend-initial.has-icon, .daily-face.has-icon { font-size: 18px; }
 .daily-face.has-icon { font-size: 14px; }
 .avatar.has-icon { font-size: 22px; }
@@ -2288,8 +2287,14 @@ button.daily-option:active { transform: scale(.98); }
 .top-icons { display: flex; align-items: center; gap: 4px; }
 .shop-link { color: #FFD23F; }
 .light .shop-link { color: #B8860B; } /* the coin yellow is too pale on a light page */
-.shop-pages { min-height: 50vh; }
 .mcoin { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.2em; }
 .coin-amount { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .leaders-value { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .leaders-prize { font-size: 13px; color: var(--muted); }
+.shop-pager .pager-pages { margin: 0 -5px; }
+.shop-pager .pager-page { padding: 5px; } /* room for the picked tile's outline */
+/* The shop's tabs keep the chip look; the pager script only moves the .on between them. */
+.shop-kinds .pager-tab { padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 22px; background: var(--surface-2); color: var(--text); font-size: 15px; line-height: normal; }
+.shop-kinds .pager-tab.on { background: var(--accent-tint); color: var(--accent-text); border-color: var(--accent); }
+.leaders-card { position: relative; }
+.leaders-mine { position: absolute; top: 10px; right: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-text); font-size: 13px; font-weight: 800; }
