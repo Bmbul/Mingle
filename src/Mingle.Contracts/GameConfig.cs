@@ -94,6 +94,9 @@ public sealed record GameConfig
     /// <summary>The weekly prize: on how many days of a week a player finishes a game to choose a deck.</summary>
     public int PrizeDays { get; set; } = 3;
 
+    /// <summary>Coins: what gives them and what prize decks cost in the shop.</summary>
+    public CoinSettings Coins { get; set; } = new();
+
     // Per game: the counts the setup screen offers.
     public CountChoice QuestionsCards { get; set; } = new([10, 20, 30], 20);
     public CountChoice GuessCards { get; set; } = new([10, 20, 30], 20);
@@ -180,6 +183,12 @@ public sealed record GameConfig
             .. Range("XP for level 2", Xp.LevelTwo, 10, 10000),
             .. Range("XP: extra for each next level", Xp.LevelStep, 0, 10000),
             .. Range("Days for the weekly prize", PrizeDays, 1, 7),
+            .. Range("Coins for a game, from", Coins.Game, 0, 10000),
+            .. Range("Coins for a game, to", Coins.GameTo, Coins.Game, 10000),
+            .. Range("Coins for the daily question, from", Coins.Daily, 0, 10000),
+            .. Range("Coins for the daily question, to", Coins.DailyTo, Coins.Daily, 10000),
+            .. Range("Coins for a prize deck", Coins.Deck, 0, 100000),
+            .. (Coins.Week.IsDefault || Coins.Week.Length > 20 || Coins.Week.Any(c => c < 0 || c > 100000) ? new[] { "Weekly board coins: up to 20 places, 0 to 100000 each." } : []),
             .. Range("Players per room", MaxPlayers, 2, 20),
             .. Range("Cards the AI writes", TopicCards, 5, 60),
             .. Range("Topics offered", TopicOffer, 3, 20),
@@ -275,4 +284,6 @@ public sealed record Features
     public bool Friends { get; set; } = true;
     /// <summary>The most XP and the most games this week, of everyone and of friends.</summary>
     public bool Leaders { get; set; } = true;
+    /// <summary>Coins and the shop; off, the looks players put on stay on.</summary>
+    public bool Coins { get; set; } = true;
 }

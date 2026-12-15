@@ -32,8 +32,11 @@ Reasons to come back every day, built in this order:
    shared decks.
 2. **Weekly prize: there.** Play on 3 days of a week (at least one finished game) and choose 1 of 2 new decks. A new pair
    about every two weeks, planned in the admin panel (Prizes); the first is the New Year pair from 14 December 2026.
-3. **Coins and the shop.** The prize deck a player did not choose waits in the shop. The rest is looks only: icons,
-   colours, name styles, emojis, and a few special games. Players' decks stay free for now.
+3. **Coins and the shop: there.** Coins for every finished game that gives XP, more for the daily question, and for the
+   first places on last week's board of games (paid on Monday). The shop sells looks: an icon in your circle, its colour,
+   a frame and a profile background, shown in rooms, friends, the leaderboard and profiles. The prize deck a player did
+   not choose, and both decks of a past week, are there too. The admin sets the amounts and edits the items (Shop).
+   Later: name styles, emojis, a few special games. Players' decks stay free for now.
 
 Every locked thing has one clear way to open it, and one person who has it opens it for the whole room.
 

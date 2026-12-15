@@ -29,6 +29,6 @@ public sealed class LeadersController(ProgressStore progress, FriendStore friend
     public static async Task<List<LeaderRow>> RowsAsync(ProgressStore progress, Guid me, bool week, Guid[]? among, int top, TimeProvider clock, CancellationToken ct)
     {
         var since = week ? MingleDay.Start(PrizeRules.Monday(MingleDay.Of(clock.GetUtcNow()))) : (DateTimeOffset?)null;
-        return [.. (await progress.LeadersAsync(me, since, among, top, ct)).Select(p => new LeaderRow(p.Name, p.Value, p.Rank, p.Id == me))];
+        return [.. (await progress.LeadersAsync(me, since, among, top, ct)).Select(p => new LeaderRow(p.Name, p.Value, p.Rank, p.Id == me, (p.LookIcon ?? p.LookColor ?? p.LookFrame) is null ? null : new Look(p.LookIcon, p.LookColor, p.LookFrame)))];
     }
 }

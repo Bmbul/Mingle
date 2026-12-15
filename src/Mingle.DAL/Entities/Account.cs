@@ -15,4 +15,10 @@ public sealed class Account : IdentityUser<Guid>
 
     /// <summary>The "about you" answers as JSON (question id → answers), used to make AI-written cards personal.</summary>
     public string Profile { get; set; } = "{}";
+
+    // The looks put on from the shop, as values (see ShopItem.Value), so they show without the shop; null is the plain look.
+    public string? LookIcon { get; set; }
+    public string? LookColor { get; set; }
+    public string? LookFrame { get; set; }
+    public string? LookBackground { get; set; }
 }

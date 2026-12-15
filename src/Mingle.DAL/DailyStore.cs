@@ -6,7 +6,7 @@ namespace Mingle.DAL;
 /// <summary>What an account sees of a day after answering it: everyone's counts by option, its friends' answers and their reactions to its own.</summary>
 public sealed record DailyResults(int Mine, Dictionary<int, int> Counts, List<FriendAnswerRow> Friends, List<(string Name, string Emoji)> Reactions);
 
-public sealed record FriendAnswerRow(Guid Id, string Username, string Name, int Option, string? Reaction);
+public sealed record FriendAnswerRow(Guid Id, string Username, string Name, int Option, string? Reaction, LookRow? Look = null);
 
 /// <summary>A question for the admin, with the last day it came up and how many answered it.</summary>
 public sealed record DailyQuestionRow(DailyQuestion Question, DateOnly? Used, int Answers);
@@ -34,9 +34,9 @@ public sealed class DailyStore(MingleDbContext db)
     }
 
     /// <summary>Saves an answer; false when this account has already answered that day (the first answer stays).</summary>
-    public async Task<bool> AnswerAsync(DateOnly day, Guid me, int option, int xp, DateTimeOffset now, CancellationToken ct = default) =>
+    public async Task<bool> AnswerAsync(DateOnly day, Guid me, int option, int xp, int coins, DateTimeOffset now, CancellationToken ct = default) =>
         await db.Database.ExecuteSqlAsync($"""
-            INSERT INTO daily_answers (day, account_id, option, xp, at) VALUES ({day}, {me}, {option}, {xp}, {now}) ON CONFLICT DO NOTHING
+            INSERT INTO daily_answers (day, account_id, option, xp, coins, at) VALUES ({day}, {me}, {option}, {xp}, {coins}, {now}) ON CONFLICT DO NOTHING
             """, ct) == 1;
 
     /// <summary>The days an account answered on.</summary>
@@ -54,7 +54,9 @@ public sealed class DailyStore(MingleDbContext db)
         var answers = await db.DailyAnswers.AsNoTracking().Where(a => a.Day == day && friends.Contains(a.AccountId))
             .OrderByDescending(a => a.At)
             .Join(db.Users, a => a.AccountId, u => u.Id, (a, u) => new FriendAnswerRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "",
-                a.Option, db.DailyReactions.Where(r => r.Day == day && r.ToId == u.Id && r.FromId == me).Select(r => r.Emoji).FirstOrDefault()))
+                a.Option, db.DailyReactions.Where(r => r.Day == day && r.ToId == u.Id && r.FromId == me).Select(r => r.Emoji).FirstOrDefault(),
+                u.LookIcon == null && u.LookColor == null && u.LookFrame == null && u.LookBackground == null ? null
+                    : new LookRow(u.Id, u.LookIcon, u.LookColor, u.LookFrame, u.LookBackground)))
             .ToListAsync(ct);
         var reactions = await db.DailyReactions.Where(r => r.Day == day && r.ToId == me && friends.Contains(r.FromId))
             .Join(db.Users, r => r.FromId, u => u.Id, (r, u) => new { Name = u.DisplayName != "" ? u.DisplayName : u.UserName ?? "", r.Emoji })

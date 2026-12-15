@@ -2213,3 +2213,63 @@ button.daily-option:active { transform: scale(.98); }
 .leaders .friend-row[class*="tier-"] .leaders-rank { color: var(--tier); }
 .leaders-tier[class*="tier-"] { color: var(--tier); background: color-mix(in srgb, var(--tier) 16%, var(--surface)); border-top: 2px solid var(--tier); padding-top: 8px; }
 .leaders .friend-row.me[class*="tier-"] { background: var(--accent-soft); }
+
+/* Looks from the shop: an icon in the circle, a ring around it, a profile background. */
+.has-icon { font-weight: 400; line-height: 1; }
+.profile-initial.has-icon, .faces .face-pic.has-icon { font-size: 34px; }
+.framed { position: relative; }
+.framed::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%; padding: 3px; pointer-events: none;
+    background: var(--ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.frame-gold { --ring: conic-gradient(#FFE27A, #C8961E, #FFF4C2, #B8860B, #FFE27A); }
+.frame-ice { --ring: conic-gradient(#E0FBFF, #7DD3FC, #FFFFFF, #38BDF8, #E0FBFF); }
+.frame-leaf { --ring: conic-gradient(#86EFAC, #15803D, #BBF7D0, #22C55E, #86EFAC); }
+.frame-pink { --ring: conic-gradient(#FFC2E2, #FF6FB5, #FFE4F1, #EC4899, #FFC2E2); }
+.frame-night { --ring: conic-gradient(#1E1B4B, #A78BFA, #312E81, #F0ABFC, #1E1B4B); }
+.frame-fire { --ring: conic-gradient(#FFD23F, #FF5F1F, #FF2D55, #FF9F1C, #FFD23F); }
+.frame-neon { --ring: conic-gradient(#39FF14, #00F0FF, #39FF14, #00F0FF, #39FF14); }
+.frame-rainbow { --ring: conic-gradient(#FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B5DE5, #FF6B6B); }
+.frame-fire::after, .frame-neon::after, .frame-rainbow::after { animation: ring-spin 4s linear infinite; }
+.frame-neon { filter: drop-shadow(0 0 4px #00F0FF); }
+@keyframes ring-spin { to { filter: hue-rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .framed::after { animation: none; } }
+.you.has-bg { background: linear-gradient(160deg, color-mix(in srgb, var(--bg1) 60%, var(--surface)) 0, color-mix(in srgb, var(--bg2) 35%, var(--surface)) 130px, var(--surface) 240px); }
+
+/* Coins and the shop. */
+.coin-pill { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 999px;
+    background: #FFD23F; color: #14110F; font-weight: 800; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; }
+.coin-pill.spent { animation: coin-spend .5s ease-out; }
+@keyframes coin-spend { 30% { transform: scale(.86); } 70% { transform: scale(1.08); } }
+.coin-gain { margin-left: 10px; color: var(--text); }
+.prize-stage .btn2 { width: 100%; }
+.shop-preview .profile-head { min-height: 72px; }
+.shop-kinds { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -4px; padding: 4px; }
+.shop-kinds .chip { flex: none; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.shop-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 18px;
+    border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation; }
+.shop-item.on { border-color: var(--accent); background: var(--accent-soft); }
+.shop-item.worn .shop-price { color: var(--accent-ink); }
+.shop-item:active { transform: scale(.95); }
+.shop-face { width: 52px; height: 52px; background: var(--surface-2); color: var(--text); }
+.shop-bg { width: 100%; max-width: 72px; height: 52px; border-radius: 14px; background: linear-gradient(160deg, var(--bg1), var(--bg2)); }
+.shop-price { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shop-deck { width: 100%; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.shop-deck.on { border-color: var(--accent); background: var(--accent-soft); }
+.shop-action { position: sticky; bottom: 0; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+.shop-action .btn, .shop-action .btn2 { width: 100%; }
+.pop { animation: look-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes look-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pop, .coin-pill.spent { animation: none; } }
+.shop-face.has-icon { font-size: 30px; }
+.friend-initial.has-icon, .daily-face.has-icon { font-size: 18px; }
+.daily-face.has-icon { font-size: 14px; }
+.avatar.has-icon { font-size: 22px; }
+.avatar.big.has-icon { font-size: 28px; }
+.face-pic.has-icon { font-size: 30px; }
+.faces .face-pic.has-icon { font-size: 42px; }
+.profile-initial.has-icon { font-size: 36px; }
+.look-art { width: 78%; height: 78%; display: block; }

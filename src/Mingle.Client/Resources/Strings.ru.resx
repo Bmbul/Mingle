@@ -1765,4 +1765,20 @@
   <data name="Leaders_Mine" xml:space="preserve"><value>Твоё место: {0}</value></data>
   <data name="Leaders_Play" xml:space="preserve"><value>Сыграй, чтобы попасть в список</value></data>
   <data name="Leaders_Top" xml:space="preserve"><value>Топ {0}</value></data>
+  <data name="Shop_Title" xml:space="preserve"><value>Магазин</value></data>
+  <data name="Shop_icon" xml:space="preserve"><value>Значки</value></data>
+  <data name="Shop_color" xml:space="preserve"><value>Цвета</value></data>
+  <data name="Shop_frame" xml:space="preserve"><value>Рамки</value></data>
+  <data name="Shop_background" xml:space="preserve"><value>Фоны</value></data>
+  <data name="Shop_decks" xml:space="preserve"><value>Колоды</value></data>
+  <data name="Shop_Buy" xml:space="preserve"><value>Купить за {0} 🪙</value></data>
+  <data name="Shop_NeedCoins" xml:space="preserve"><value>Нужно ещё {0} 🪙</value></data>
+  <data name="Shop_Wear" xml:space="preserve"><value>Надеть</value></data>
+  <data name="Shop_TakeOff" xml:space="preserve"><value>Снять</value></data>
+  <data name="Shop_Play" xml:space="preserve"><value>Открыть в моих колодах</value></data>
+  <data name="Coins_WeekTitle" xml:space="preserve"><value>Лидеры прошлой недели</value></data>
+  <data name="Coins_Place1" xml:space="preserve"><value>Первое место</value></data>
+  <data name="Coins_Place2" xml:space="preserve"><value>Второе место</value></data>
+  <data name="Coins_Place3" xml:space="preserve"><value>Третье место</value></data>
+  <data name="Coins_PlaceN" xml:space="preserve"><value>{0}-е место</value></data>
 </root>

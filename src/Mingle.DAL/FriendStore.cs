@@ -4,7 +4,7 @@ using Mingle.DAL.Entities;
 namespace Mingle.DAL;
 
 /// <param name="Name">The name they chose to show; <paramref name="Username"/> is their fixed handle.</param>
-public sealed record FriendRow(Guid Id, string Username, string Name);
+public sealed record FriendRow(Guid Id, string Username, string Name, LookRow? Look = null);
 
 /// <param name="Friends">Accepted, both ways.</param>
 /// <param name="Incoming">Requests to me, waiting for my answer.</param>
@@ -29,10 +29,10 @@ public sealed class FriendStore(MingleDbContext db)
         var rows = await db.Friendships.AsNoTracking().Where(f => f.RequesterId == me || f.AddresseeId == me).ToListAsync(ct);
         var ids = rows.Select(f => Other(f, me)).Distinct().ToList();
         var names = await db.Users.AsNoTracking().Where(u => ids.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => (User: u.UserName ?? "", Shown: u.DisplayName), ct);
+            .ToDictionaryAsync(u => u.Id, u => (User: u.UserName ?? "", Shown: u.DisplayName, Look: new LookRow(u.Id, u.LookIcon, u.LookColor, u.LookFrame, u.LookBackground)), ct);
         string UserOf(Guid id) => names.TryGetValue(id, out var n) ? n.User : "";
         string NameOf(Guid id) => names.TryGetValue(id, out var n) && n.Shown.Length > 0 ? n.Shown : UserOf(id);
-        FriendRow Row(Guid id) => new(id, UserOf(id), NameOf(id));
+        FriendRow Row(Guid id) => new(id, UserOf(id), NameOf(id), names.TryGetValue(id, out var n) ? n.Look : null);
         return new(
             [.. rows.Where(f => f.Accepted).Select(f => Row(Other(f, me))).OrderBy(f => f.Name, StringComparer.CurrentCultureIgnoreCase)],
             [.. rows.Where(f => !f.Accepted && f.AddresseeId == me).OrderByDescending(f => f.CreatedAt).Select(f => Row(f.RequesterId))],
@@ -86,7 +86,8 @@ public sealed class FriendStore(MingleDbContext db)
 
     /// <summary>The name and username of an account, for "add X as a friend?".</summary>
     public Task<FriendRow?> AccountAsync(Guid id, CancellationToken ct = default) =>
-        db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new FriendRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "")).FirstOrDefaultAsync(ct);
+        db.Users.AsNoTracking().Where(u => u.Id == id).Select(u => new FriendRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "",
+            new LookRow(u.Id, u.LookIcon, u.LookColor, u.LookFrame, u.LookBackground))).FirstOrDefaultAsync(ct);
 
     /// <summary>Accepts a request someone sent me; false when there is none.</summary>
     public async Task<bool> AcceptAsync(Guid me, Guid requester, CancellationToken ct = default)

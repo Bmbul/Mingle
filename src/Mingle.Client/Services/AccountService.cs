@@ -153,6 +153,12 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
         }
     }
 
+    /// <summary>The looks just put on in the shop.</summary>
+    public void SetLook(Look look)
+    {
+        if (me is not null) Set(me with { Look = look });
+    }
+
     private void Set(AccountInfo? account)
     {
         (me, known) = (account, true);

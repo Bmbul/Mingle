@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace Mingle.Contracts;
 
 /// <param name="Name">The name they show; <paramref name="Username"/> is their fixed handle.</param>
-public sealed record FriendInfo(string Id, string Username, string Name);
+public sealed record FriendInfo(string Id, string Username, string Name, Look? Look = null);
 
 /// <param name="Games">How many online games we played together.</param>
 /// <param name="Incoming">Requests waiting for my answer.</param>
@@ -29,7 +29,7 @@ public sealed record FriendLinkOwner(string Name, string Username);
 
 /// <summary>A place on a leaderboard; every player has their own, starting at 1.</summary>
 /// <param name="Value">XP, or games finished this week.</param>
-public sealed record LeaderRow(string Name, int Value, int Rank, bool Me);
+public sealed record LeaderRow(string Name, int Value, int Rank, bool Me, Look? Look = null);
 
 /// <summary>Compile-time JSON for the friends API; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]

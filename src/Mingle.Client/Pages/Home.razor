@@ -47,6 +47,7 @@
     </div>
 
     <JoinCard />
+    <On If="f => f.Coins"><WeekCoins /></On>
 
     @* The newest decks players share; a plain link while there are none or the server can't be reached. *@
     <On If="f => f.SharedDecks">

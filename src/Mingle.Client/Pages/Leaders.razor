@@ -51,7 +51,7 @@
                 }
                 <li class="friend-row @(row.Me ? "me" : "") @(row.Rank <= 3 ? $"medal-{row.Rank}" : $"tier-{Tier(row.Rank)}")">
                     <span class="leaders-rank">@row.Rank</span>
-                    <span class="friend-initial @(row.Me ? "on" : "")">@Initial(row.Name)</span>
+                    <Face Name="@row.Name" Look="@row.Look" Class="@(row.Me ? "friend-initial on" : "friend-initial")" />
                     <span class="grow row-title">@row.Name</span>
                     <span class="leaders-value">@(week ? T.Plural("Leaders_Games", row.Value) : $"{row.Value} XP")</span>
                 </li>
@@ -87,5 +87,4 @@
 
     private static int Tier(int rank) => rank switch { <= 5 => 5, <= 10 => 10, <= 20 => 20, <= 50 => 50, _ => 100 };
 
-    private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 }

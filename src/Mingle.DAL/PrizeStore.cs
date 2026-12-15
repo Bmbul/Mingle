@@ -19,6 +19,12 @@ public sealed class PrizeStore(MingleDbContext db, HybridCache? cache = null)
     public Task<Dictionary<Guid, Guid>> ChoicesAsync(Guid account, CancellationToken ct = default) =>
         db.PrizeChoices.Where(c => c.AccountId == account).ToDictionaryAsync(c => c.PairId, c => c.DeckId, ct);
 
+    /// <summary>The prize decks this account has: chosen from a pair or bought in the shop.</summary>
+    public async Task<HashSet<Guid>> OwnedDecksAsync(Guid account, CancellationToken ct = default) =>
+        [.. await db.PrizeChoices.Where(c => c.AccountId == account).Select(c => c.DeckId)
+            .Union(db.Purchases.Where(p => p.AccountId == account && db.PrizePairs.Any(x => x.FirstDeckId == p.ItemId || x.SecondDeckId == p.ItemId)).Select(p => p.ItemId))
+            .ToListAsync(ct)];
+
     /// <summary>The days (Armenian time) since <paramref name="from"/> on which this account finished a game.</summary>
     public Task<List<DateOnly>> GameDaysAsync(Guid account, DateOnly from, CancellationToken ct = default) =>
         db.Database.SqlQuery<DateOnly>($"""

@@ -1,0 +1,106 @@
+@using Mingle.Contracts
+@inject AdminApi Api
+
+@* The shop's looks: what each costs, its order and whether it is for sale. English only, like the panel. *@
+
+<p class="muted">Players buy these with coins (Settings, "Coins") and put them on: an icon in their circle, its colour, a frame around it, a background on their profile. Prize decks come to the shop by themselves (Prizes).</p>
+<p class="muted small">Our drawn icons: @string.Join(", ", ShopArt.Icons.Keys.Order()). An emoji works too, but it looks different on every phone.</p>
+<p class="muted small">Hide an item to stop selling it; those who bought it keep it. Only items nobody bought can be deleted.</p>
+@if (error is not null)
+{
+    <p class="error-inline" role="alert">@error</p>
+}
+@if (items is null)
+{
+    <p class="muted">Loading…</p>
+}
+else
+{
+    <form class="admin-row" @onsubmit="Add" @onsubmit:preventDefault>
+        <select class="field" aria-label="Kind" @bind="kind">
+            @foreach (var k in ShopRules.Kinds)
+            {
+                <option value="@k">@k</option>
+            }
+        </select>
+        <input class="field grow" aria-label="Value" placeholder="@Example(kind)" maxlength="16" @bind="value" />
+        <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" @bind="price" />
+        <button class="btn small-btn" type="submit" disabled="@(busy || value.Length == 0)">Add</button>
+    </form>
+    @foreach (var group in items.GroupBy(i => i.Kind))
+    {
+        <h3 class="label">@group.Key (@group.Count())</h3>
+        <div class="stack-tight">
+            @foreach (var item in group)
+            {
+                var it = item;
+                <div class="admin-row @(it.Hidden ? "muted" : "")" @key="it.Id">
+                    @if (it.Kind == ShopRules.Background)
+                    {
+                        <span class="shop-bg" style="max-width:44px;height:32px;--bg1:@it.Value.Split(' ')[0];--bg2:@it.Value.Split(' ')[^1]"></span>
+                    }
+                    else
+                    {
+                        <Face Name="A" Look="@(it.Kind switch { ShopRules.Icon => new Look(Icon: it.Value), ShopRules.Color => new Look(Color: it.Value), _ => new Look(Frame: it.Value) })" Class="friend-initial" />
+                    }
+                    <span class="grow small">@it.Value · bought by @it.Bought</span>
+                    <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" value="@it.Price"
+                           @onchange="e => Save(it with { Price = int.TryParse(e.Value?.ToString(), out var p) ? p : it.Price })" />
+                    <input class="field admin-setting-num" aria-label="Order" inputmode="numeric" maxlength="3" value="@it.Order"
+                           @onchange="e => Save(it with { Order = int.TryParse(e.Value?.ToString(), out var o) ? o : it.Order })" />
+                    <button class="text-btn" disabled="@busy" @onclick="() => Save(it with { Hidden = !it.Hidden })">@(it.Hidden ? "Sell" : "Hide")</button>
+                    @if (it.Bought == 0)
+                    {
+                        <button class="text-btn" disabled="@busy" @onclick="() => Delete(it)">@(sure == it.Id ? "Sure?" : "Delete")</button>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<AdminShopItem>? items;
+    private string? error, sure;
+    private string kind = ShopRules.Icon, value = "";
+    private int price = 150;
+    private bool busy;
+
+    private static string Example(string kind) => kind switch
+    {
+        ShopRules.Icon => "fox, or one emoji",
+        ShopRules.Color => "#FF6B6B",
+        ShopRules.Frame => string.Join(", ", ShopRules.Frames),
+        _ => "#FF7E5F #FEB47B",
+    };
+
+    protected override Task OnInitializedAsync() => Run(() => Task.CompletedTask);
+
+    private Task Add() => Run(async () =>
+    {
+        await Api.SaveShopItemAsync(new(null, kind, value.Trim(), price, (items?.Where(i => i.Kind == kind).Select(i => i.Order).DefaultIfEmpty(-1).Max() ?? -1) + 1, false));
+        value = "";
+    });
+
+    private Task Save(AdminShopItem item) => Run(() => Api.SaveShopItemAsync(item));
+
+    /// <summary>Two taps, so a stray one deletes nothing.</summary>
+    private async Task Delete(AdminShopItem item)
+    {
+        if (sure != item.Id) { sure = item.Id; return; }
+        await Run(() => Api.DeleteShopItemAsync(item.Id!));
+    }
+
+    private async Task Run(Func<Task> work)
+    {
+        (busy, error) = (true, null);
+        try
+        {
+            await work();
+            items = await Api.ShopAsync();
+            sure = null;
+        }
+        catch (AdminApiException ex) { error = ex.Message; }
+        finally { busy = false; }
+    }
+}

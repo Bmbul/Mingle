@@ -30,6 +30,7 @@ public sealed class DailyAnswer
     public Guid AccountId { get; set; }
     public int Option { get; set; }
     public int Xp { get; set; }
+    public int Coins { get; set; }
     public DateTimeOffset At { get; set; }
 }
 

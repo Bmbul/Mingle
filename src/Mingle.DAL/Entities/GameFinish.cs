@@ -10,5 +10,6 @@ public sealed class GameFinish
     /// <summary>In an online room; otherwise on one phone, as that phone said.</summary>
     public bool Online { get; set; }
     public int Xp { get; set; }
+    public int Coins { get; set; }
     public DateTimeOffset At { get; set; }
 }

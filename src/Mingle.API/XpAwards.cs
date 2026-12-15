@@ -5,7 +5,7 @@ using Mingle.DAL.Entities;
 
 namespace Mingle.API;
 
-/// <summary>Gives accounts XP for the games they finish.</summary>
+/// <summary>Gives accounts XP and coins for the games they finish.</summary>
 public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvider clock)
 {
     private DateTimeOffset Today() => MingleDay.Start(MingleDay.Of(clock.GetUtcNow()));
@@ -22,6 +22,7 @@ public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvide
     public async Task<Dictionary<Guid, XpGain>> GiveAsync(string game, bool online, IReadOnlyDictionary<Guid, bool> won, CancellationToken ct = default)
     {
         var rules = config.Current.Xp;
+        var coins = config.Current.Features.Coins ? config.Current.Coins : null;
         var before = await store.GetAsync([.. won.Keys], Today(), ct);
         var gains = new Dictionary<Guid, XpGain>();
         foreach (var (account, winner) in won)
@@ -31,11 +32,11 @@ public sealed class XpAwards(IXpStore store, GameConfigStore config, TimeProvide
             var forWin = winner ? rules.Roll(rules.Win, Random.Shared) : 0;
             var first = row.Games == 0 ? rules.Roll(rules.FirstToday, Random.Shared) : 0;
             var xp = rules.Roll(rules.Finish, Random.Shared) + forWin + first;
-            gains[account] = new(xp, row.Total + xp, forWin, first);
+            gains[account] = new(xp, row.Total + xp, forWin, first, coins?.RollGame(Random.Shared) ?? 0);
         }
         var now = clock.GetUtcNow(); // the same for everyone in the game
         await store.AddAsync(gains.Where(g => g.Value.Xp > 0)
-            .Select(g => new GameFinish { AccountId = g.Key, Game = game, Online = online, Xp = g.Value.Xp, At = now }), ct);
+            .Select(g => new GameFinish { AccountId = g.Key, Game = game, Online = online, Xp = g.Value.Xp, Coins = g.Value.Coins, At = now }), ct);
         return gains;
     }
 }

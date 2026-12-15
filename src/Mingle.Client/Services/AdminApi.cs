@@ -129,6 +129,15 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
         await SendAsync(new(HttpMethod.Post, "api/admin/prizes") { Content = JsonContent.Create(prize, Json.AdminPrize) });
 
     /// <summary>Only a pair that has not started.</summary>
+    public async Task<List<AdminShopItem>> ShopAsync() =>
+        await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/shop")), Json.ListAdminShopItem);
+
+    /// <summary>Adds an item, or saves one that has an id.</summary>
+    public async Task SaveShopItemAsync(AdminShopItem item) =>
+        await SendAsync(new(HttpMethod.Post, "api/admin/shop") { Content = JsonContent.Create(item, Json.AdminShopItem) });
+
+    public async Task DeleteShopItemAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/shop/{id}"));
+
     public async Task DeletePrizeAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/prizes/{id}"));
 
     /// <summary>Puts bots into a room that has not started yet.</summary>

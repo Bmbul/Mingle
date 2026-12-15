@@ -83,6 +83,18 @@
     /// <param name="Label">What is counted, as the setup screen asks it ("Number of cards").</param>
     private sealed record Choice(string Key, string Label, Func<GameConfig, CountChoice> Get, Func<GameConfig, CountChoice, GameConfig> Set) : Field(Key, Label);
 
+    private const int WeekPlaces = 10;
+
+    // The places after the last one set stay; trailing zeros are dropped.
+    private static ImmutableArray<int> WithPlace(ImmutableArray<int> week, int place, int coins)
+    {
+        var all = week.ToList();
+        while (all.Count <= place) all.Add(0);
+        all[place] = coins;
+        while (all.Count > 0 && all[^1] == 0) all.RemoveAt(all.Count - 1);
+        return [.. all];
+    }
+
     private static readonly (string, string)[] OnOff = [("on", "On"), ("off", "Off")];
 
     private static TopPoints Prices(GameConfig c) => c.Top.Points ?? new();
@@ -106,7 +118,23 @@
             new Pick("featureFriends", "Friends", "The friends on the profile, their pages, and inviting them to a room.", OnOff,
                 c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } }),
             new Pick("featureLeaders", "Leaderboards", "The most XP and the most games this week, on the profile.", OnOff,
-                c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } })]),
+                c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } }),
+            new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
+                c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } })]),
+        ("Coins", [
+            new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
+                c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),
+            new Number("coinsGameTo", "Coins for a finished game, to", "Set it equal to the one above to give always that many.",
+                c => c.Coins.GameTo, (c, v) => c with { Coins = c.Coins with { GameTo = v } }),
+            new Number("coinsDaily", "Coins for the daily question, from", "Once a day; anything from this to the next number.",
+                c => c.Coins.Daily, (c, v) => c with { Coins = c.Coins with { Daily = v } }),
+            new Number("coinsDailyTo", "Coins for the daily question, to", "",
+                c => c.Coins.DailyTo, (c, v) => c with { Coins = c.Coins with { DailyTo = v } }),
+            .. Enumerable.Range(0, WeekPlaces).Select(i => new Number($"coinsWeek{i + 1}", $"Coins for place {i + 1} on last week's board",
+                i == 0 ? "Last week's board of games; paid on Monday, when the first player opens the shop or the main page. 0: nothing for that place." : "",
+                c => i < c.Coins.Week.Length ? c.Coins.Week[i] : 0, (c, v) => c with { Coins = c.Coins with { Week = WithPlace(c.Coins.Week, i, v) } })),
+            new Number("coinsDeck", "Price of a prize deck in the shop", "The deck a player did not choose, and both decks of a past week.",
+                c => c.Coins.Deck, (c, v) => c with { Coins = c.Coins with { Deck = v } })]),
         ("Online rooms", [
             new Number("players", "Most players in one room", "Joining is refused once the room has this many.",
                 c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v })]),

@@ -46,9 +46,9 @@ else if (byEmail || google.Email is not null)
     else if (Accounts.Me is { } me)
     {
         @* The "you" panel: who you are in your own colour, your answers as tags (or how far along they are), and your friends. *@
-        <section class="you" style="--you:@TeamColors.ForName(me.Username)">
+        <section class="@Face.YouClass(me.Look)" style="@Face.YouStyle(me.Look, me.Username)">
             <div class="profile-head">
-                <span class="profile-initial">@Initial(me.Name)</span>
+                <Face Name="@me.Name" Look="@me.Look" Class="profile-initial" />
                 <span class="grow profile-names">
                     <span class="you-name">@me.Name</span>
                     @if (!string.Equals(me.Name, me.Username, StringComparison.OrdinalIgnoreCase))
@@ -56,6 +56,7 @@ else if (byEmail || google.Email is not null)
                         <span class="muted small">@@@me.Username</span>
                     }
                 </span>
+                <CoinPill />
             </div>
 
             <On If="f => f.Levels">
@@ -131,7 +132,7 @@ else if (byEmail || google.Email is not null)
                         @foreach (var friend in f.Friends.Take(MaxFaces))
                         {
                             <a class="face" href="friends/@friend.Id" @key="friend.Id">
-                                <span class="face-pic" style="--face:@TeamColors.ForName(friend.Username)">@Initial(friend.Name)</span>
+                                <Face Name="@friend.Name" Look="@friend.Look" Class="face-pic" Style="@($"--face:{TeamColors.ForName(friend.Username)}")" />
                                 <span class="face-name">@friend.Name</span>
                             </a>
                         }
@@ -192,7 +193,7 @@ else if (byEmail || google.Email is not null)
                         @foreach (var (row, place) in Podium(leaders))
                         {
                             <span class="podium-spot place-@place">
-                                <span class="face-pic" style="--face:@TeamColors.ForName(row.Name)">@Initial(row.Name)</span>
+                                <Face Name="@row.Name" Look="@row.Look" Class="face-pic" Style="@($"--face:{TeamColors.ForName(row.Name)}")" />
                                 <span class="face-name">@row.Name</span>
                                 <span class="podium-step"><span>@row.Rank</span><span class="small">@T.Plural("Leaders_Games", row.Value)</span></span>
                             </span>
@@ -460,7 +461,6 @@ else if (byEmail || google.Email is not null)
         sure = false;
     }
 
-    private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 
     private void Switch(bool toSignUp)
     {

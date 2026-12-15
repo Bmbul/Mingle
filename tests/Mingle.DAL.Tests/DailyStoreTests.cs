@@ -76,13 +76,13 @@ public class DailyStoreTests(PostgresFixture postgres)
         var (ani, arman, stranger) = (await AccountAsync(db, "Ani"), await AccountAsync(db, "Arman"), await AccountAsync(db, "Vahe"));
         await BefriendAsync(db, ani, arman);
         await store.QuestionAsync(Day, choose: true);
-        Assert.True(await store.AnswerAsync(Day, arman, 1, 18, Now));
-        Assert.True(await store.AnswerAsync(Day, stranger, 1, 22, Now));
+        Assert.True(await store.AnswerAsync(Day, arman, 1, 18, 0, Now));
+        Assert.True(await store.AnswerAsync(Day, stranger, 1, 22, 0, Now));
         Assert.Null(await store.ResultsAsync(Day, ani));
         Assert.False(await store.ReactAsync(Day, ani, arman, "🔥")); // she has not answered, so she has not seen it
 
-        Assert.True(await store.AnswerAsync(Day, ani, 0, 20, Now));
-        Assert.False(await store.AnswerAsync(Day, ani, 2, 20, Now)); // the first answer stays
+        Assert.True(await store.AnswerAsync(Day, ani, 0, 20, 0, Now));
+        Assert.False(await store.AnswerAsync(Day, ani, 2, 20, 0, Now)); // the first answer stays
         Assert.True(await store.ReactAsync(Day, ani, arman, "😂"));
         Assert.True(await store.ReactAsync(Day, ani, arman, "🔥")); // replaced, not added
         Assert.False(await store.ReactAsync(Day, ani, stranger, "🔥"));
@@ -112,7 +112,7 @@ public class DailyStoreTests(PostgresFixture postgres)
             Finish(ani, "alias", false, Now.AddDays(-3)), Finish(vahe, "alias", false, Now.AddDays(-3))]);
         var daily = new DailyStore(db);
         await daily.QuestionAsync(Day.AddDays(1), choose: true);
-        await daily.AnswerAsync(Day.AddDays(1), ani, 0, 20, Now);
+        await daily.AnswerAsync(Day.AddDays(1), ani, 0, 20, 0, Now);
         await new CardPlayStore(db).RecordAsync([ani], ["c1", "c2"], Now);
 
         var store = new ProgressStore(db);

@@ -29,7 +29,7 @@ public static class LobbyEmojis
 }
 
 public sealed record RoomPlayer(string Id, string Name, Lang Lang, bool IsHost, bool Connected, string? DeckId = null, bool PickedTopics = false,
-    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null, int? Level = null, string? AccountId = null);
+    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null, int? Level = null, string? AccountId = null, Look? Look = null);
 
 /// <summary>Where a room's cards come from.</summary>
 public enum DeckSource

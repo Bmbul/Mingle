@@ -9,7 +9,7 @@ namespace Mingle.DAL;
 /// <param name="Likes">On all the decks they share.</param>
 /// <param name="Cards">Different cards they played.</param>
 /// <summary>A place on a leaderboard; every account has its own, starting at 1.</summary>
-public sealed record LeaderPlace(Guid Id, string Name, int Value, int Rank);
+public sealed record LeaderPlace(Guid Id, string Name, int Value, int Rank, string? LookIcon = null, string? LookColor = null, string? LookFrame = null);
 
 public sealed record ProgressCounts(int Games, int DifferentGames, int NightGames, int People, int Closest, int SharedDecks, int Likes, int Cards);
 
@@ -56,7 +56,7 @@ public sealed class ProgressStore(MingleDbContext db)
                 GROUP BY account_id HAVING sum(v) > 0),
             -- Equal scores: more XP (or more games) first, then whoever got there first.
             ranked AS (SELECT account_id, value, row_number() OVER (ORDER BY value DESC, tie DESC, last, account_id)::int AS rank FROM scores)
-            SELECT r.account_id AS id, coalesce(nullif(a.display_name, ''), a.user_name, '?') AS name, r.value, r.rank
+            SELECT r.account_id AS id, coalesce(nullif(a.display_name, ''), a.user_name, '?') AS name, r.value, r.rank, a.look_icon, a.look_color, a.look_frame
             FROM ranked r JOIN accounts a ON a.id = r.account_id
             WHERE r.rank <= {top} OR r.account_id = {me}
             ORDER BY r.rank

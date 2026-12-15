@@ -33,11 +33,12 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         var me = Me!.Value;
         var week = await WeekAsync(me, ct);
         var gives = week.Xp[week.Day - 1];
-        var saved = await daily.AnswerAsync(body.Day, me, body.Option, gives, clock.GetUtcNow(), ct);
+        var coins = config.Current.Features.Coins ? config.Current.Coins.RollDaily(Random.Shared) : 0;
+        var saved = await daily.AnswerAsync(body.Day, me, body.Option, gives, coins, clock.GetUtcNow(), ct);
         var state = await StateAsync(ct);
         if (!saved) return state; // answered before, on another phone: the first one stays
         var total = (await xp.GetAsync([me], clock.GetUtcNow(), ct))[me].Total;
-        return state with { Gain = new(gives, total) };
+        return state with { Gain = new(gives, total, Coins: coins) };
     }
 
     /// <summary>Leaves an emoji on a friend's answer of today or yesterday, or takes it back.</summary>
@@ -67,7 +68,7 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         var results = Me is { } me ? await daily.ResultsAsync(day, me, ct) : null;
         return new(day, SharedDecksController.Names(q.Text), Options(q), results?.Mine,
             results is null ? [] : [.. q.OptionsEn.Select((_, i) => results.Counts.GetValueOrDefault(i))],
-            results is null ? [] : [.. results.Friends.Select(f => new FriendAnswer(f.Id.ToString(), f.Username, f.Name, f.Option, f.Reaction))],
+            results is null ? [] : [.. results.Friends.Select(f => new FriendAnswer(f.Id.ToString(), f.Username, f.Name, f.Option, f.Reaction, ShopController.ToLook(f.Look)))],
             results is null ? [] : [.. results.Reactions.Select(r => new ReactionInfo(r.Name, r.Emoji))]);
     }
 

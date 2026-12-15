@@ -13,7 +13,7 @@ namespace Mingle.API.Hubs;
 /// every change each player receives only their own view.
 /// </summary>
 public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore userDecks, ITopicSource topics, ICardWriter writer,
-    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, XpAwards xp, ProfileStore profiles, RoomBroadcaster broadcaster, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
+    DailyLimit limit, Admin.GameConfigStore config, CardPlayStore cardPlays, XpAwards xp, ProfileStore profiles, CoinStore coins, RoomBroadcaster broadcaster, ILogger<GameHub> log) : Hub<IGameClient>, IGameHub
 {
     private const string RoomKey = "room";
     private const string PlayerKey = "player";
@@ -74,7 +74,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     private async Task<int> LevelAsync(IReadOnlyCollection<Guid> accounts) =>
         accounts.Count > 0 && config.Current.AnyLocked() ? await xp.LevelAsync(accounts, Context.ConnectionAborted) : 1;
 
-    /// <summary>The players' levels, next to their names; the room works without them.</summary>
+    /// <summary>The players' levels and looks, next to their names; the room works without them.</summary>
     private async Task ShowLevels(Room room)
     {
         try
@@ -82,6 +82,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
             var accounts = room.AccountIds();
             var totals = await xp.TotalsAsync(accounts, CancellationToken.None);
             room.SetXp(accounts.ToDictionary(a => a, a => totals.GetValueOrDefault(a)));
+            room.SetLooks((await coins.LooksAsync(accounts, CancellationToken.None)).ToDictionary(l => l.Key, l => Controllers.ShopController.ToLook(l.Value) ?? Look.None));
         }
         catch (Exception ex)
         {

@@ -25,7 +25,7 @@
                         <span class="daily-faces" aria-hidden="true">
                             @foreach (var f in here.Take(7))
                             {
-                                <span class="daily-face" style="--face:@TeamColors.ForName(f.Username)">@Initial(f.Name)</span>
+                                <Face Name="@f.Name" Look="@f.Look" Class="daily-face" Style="@($"--face:{TeamColors.ForName(f.Username)}")" />
                             }
                             @if (here.Count > 7) { <span class="daily-more">+@(here.Count - 7)</span> }
                         </span>
@@ -54,7 +54,7 @@
             var friend = f;
             <div class="daily-friend" @key="f.Id">
                 <a class="daily-friend-who" href="@($"friends/{f.Id}?from=daily")">
-                    <span class="friend-initial" style="background:@TeamColors.ForName(f.Username);color:#14110F">@Initial(f.Name)</span>
+                    <Face Name="@f.Name" Look="@f.Look" Class="friend-initial" Style="@($"background:{TeamColors.ForName(f.Username)};color:#14110F")" />
                     <span class="grow stack-tight"><span class="row-title">@f.Name</span><span class="muted small">@options.ElementAtOrDefault(f.Option)</span></span>
                 </a>
                 <button type="button" class="react-btn @(f.Reaction is null ? "" : "on")" aria-expanded="@(reacting == f.Id ? "true" : "false")"
@@ -95,7 +95,6 @@
     private int Percent(int option) =>
         Day.Counts.Sum() is > 0 and var all ? (int)Math.Round(100.0 * Day.Counts.ElementAtOrDefault(option) / all) : 0;
 
-    private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
 
     private async Task React(FriendAnswer friend, string emoji)
     {

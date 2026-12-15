@@ -1,0 +1,91 @@
+using Microsoft.EntityFrameworkCore;
+using Mingle.DAL.Entities;
+
+namespace Mingle.DAL.Tests;
+
+[Collection(PostgresCollection.Name)]
+public class CoinStoreTests(PostgresFixture postgres)
+{
+    private static readonly DateOnly Monday = new(2026, 12, 7);
+    private static readonly DateTimeOffset Now = new(2026, 12, 15, 8, 0, 0, TimeSpan.Zero);
+
+    private static async Task<Guid> AccountAsync(MingleDbContext db, string name)
+    {
+        var account = new Account { UserName = name, NormalizedUserName = name.ToUpperInvariant(), Email = $"{name}@example.com" };
+        db.Users.Add(account);
+        await db.SaveChangesAsync();
+        return account.Id;
+    }
+
+    private static GameFinish Game(Guid who, int day, int xp = 50, int coins = 10) =>
+        new() { AccountId = who, Game = "questions", Xp = xp, Coins = coins, At = MingleDay.Start(Monday.AddDays(day)).AddHours(12) };
+
+    [Fact]
+    public async Task Coins_are_what_was_earned_minus_what_was_bought_and_never_go_below_zero()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var ani = await AccountAsync(db, "ani");
+        Assert.Equal(0, await store.BalanceAsync(ani));
+
+        db.GameFinishes.AddRange(Game(ani, 0), Game(ani, 1));
+        await db.SaveChangesAsync();
+        await new DailyStore(db).QuestionAsync(Monday, choose: true);
+        await new DailyStore(db).AnswerAsync(Monday, ani, 0, 20, 25, Now);
+        Assert.Equal(45, await store.BalanceAsync(ani));
+
+        var item = new ShopItem { Kind = "icon", Value = "🦊", Price = 40 };
+        await store.AddAsync(item);
+        Assert.False(await store.BuyAsync(ani, Guid.NewGuid(), 46, Now)); // too dear
+        Assert.True(await store.BuyAsync(ani, item.Id, item.Price, Now));
+        Assert.False(await store.BuyAsync(ani, item.Id, item.Price, Now)); // bought once
+        Assert.Equal(5, await store.BalanceAsync(ani));
+        Assert.Contains(item.Id, await store.OwnedAsync(ani));
+
+        // Two purchases at once cannot both spend the same coins.
+        await using var other = PostgresFixture.Open(db);
+        var both = await Task.WhenAll(store.BuyAsync(ani, Guid.NewGuid(), 5, Now), new CoinStore(other).BuyAsync(ani, Guid.NewGuid(), 5, Now));
+        Assert.Single(both, ok => ok);
+        Assert.Equal(0, await store.BalanceAsync(ani));
+        Assert.False(await store.DeleteAsync(item.Id)); // someone bought it
+    }
+
+    [Fact]
+    public async Task A_finished_week_pays_its_first_places_once_ranked_like_the_board()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var (ani, arman, lilit) = (await AccountAsync(db, "ani"), await AccountAsync(db, "arman"), await AccountAsync(db, "lilit"));
+        // Ani and Arman both played twice; Arman got more XP, so he is first. Lilit's game is the next week.
+        db.GameFinishes.AddRange(Game(ani, 0), Game(ani, 6), Game(arman, 2, xp: 80), Game(arman, 3), Game(lilit, 7));
+        await db.SaveChangesAsync();
+
+        await store.PayWeekAsync(Monday, [300, 200, 100]);
+        Assert.Equal((1, 300), await PlaceAsync(arman));
+        Assert.Equal((2, 200), await PlaceAsync(ani));
+        Assert.Null(await store.WeekAsync(lilit, Monday));
+
+        db.GameFinishes.Add(Game(lilit, 1)); // too late: the week was paid
+        await db.SaveChangesAsync();
+        await store.PayWeekAsync(Monday, [300, 200, 100]);
+        Assert.Null(await store.WeekAsync(lilit, Monday));
+        Assert.Equal(300 + 20, await store.BalanceAsync(arman));
+
+        async Task<(int, int)?> PlaceAsync(Guid who) => await store.WeekAsync(who, Monday) is { } w ? (w.Place, w.Coins) : null;
+    }
+
+    [Fact]
+    public async Task Looks_are_put_on_and_taken_off_and_plain_accounts_are_left_out()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var (ani, arman) = (await AccountAsync(db, "ani"), await AccountAsync(db, "arman"));
+        await store.WearAsync(ani, "icon", "🦊");
+        await store.WearAsync(ani, "frame", "gold");
+        Assert.Equal(new LookRow(ani, "🦊", null, "gold", null), Assert.Single(await store.LooksAsync([ani, arman])).Value);
+
+        await store.WearAsync(ani, "icon", null);
+        await store.WearAsync(ani, "frame", null);
+        Assert.Empty(await store.LooksAsync([ani, arman]));
+    }
+}

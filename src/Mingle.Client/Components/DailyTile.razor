@@ -29,7 +29,7 @@
                 <span class="daily-faces" aria-hidden="true">
                     @foreach (var f in today.Friends.Take(5))
                     {
-                        <span class="daily-face" style="--face:@TeamColors.ForName(f.Username)">@(f.Name.Length > 0 ? f.Name[..1].ToUpperInvariant() : "?")</span>
+                        <Face Name="@f.Name" Look="@f.Look" Class="daily-face" Style="@($"--face:{TeamColors.ForName(f.Username)}")" />
                     }
                 </span>
                 <Icon Name="forward" Size="18" />

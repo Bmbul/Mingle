@@ -195,6 +195,14 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 if (m.AccountId is { } id && totals.TryGetValue(id, out var total)) m.Xp = total;
     }
 
+    /// <summary>The players' looks from the shop, for their circles.</summary>
+    public void SetLooks(IReadOnlyDictionary<Guid, Look> looks)
+    {
+        lock (gate)
+            foreach (var m in members)
+                if (m.AccountId is { } id && looks.TryGetValue(id, out var look)) m.Look = look;
+    }
+
     /// <summary>What the game that has just ended gave each account.</summary>
     public void SetGains(IReadOnlyDictionary<Guid, XpGain> gains)
     {
@@ -1092,7 +1100,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     {
         var players = members
             .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty,
-                m.Emoji, m.EmojiCount, m.Suggestion, this.config.Features.Levels && m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null, m.AccountId?.ToString()))
+                m.Emoji, m.EmojiCount, m.Suggestion, this.config.Features.Levels && m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null, m.AccountId?.ToString(), m.Look))
             .ToImmutableArray();
 
         GameView? gameView = Stage == RoomStage.Playing && game is not null ? GameViews.ForPlayer(game, viewer.Id) : null;

@@ -170,6 +170,26 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("lockout_end");
 
+                    b.Property<string>("LookBackground")
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("look_background");
+
+                    b.Property<string>("LookColor")
+                        .HasMaxLength(7)
+                        .HasColumnType("character varying(7)")
+                        .HasColumnName("look_color");
+
+                    b.Property<string>("LookFrame")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("look_frame");
+
+                    b.Property<string>("LookIcon")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("look_icon");
+
                     b.Property<string>("NormalizedEmail")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
@@ -695,6 +715,10 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("at");
 
+                    b.Property<int>("Coins")
+                        .HasColumnType("integer")
+                        .HasColumnName("coins");
+
                     b.Property<int>("Option")
                         .HasColumnType("integer")
                         .HasColumnName("option");
@@ -1031,6 +1055,10 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("at");
 
+                    b.Property<int>("Coins")
+                        .HasColumnType("integer")
+                        .HasColumnName("coins");
+
                     b.Property<string>("Game")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -1173,6 +1201,30 @@ namespace Mingle.DAL.Migrations
                     b.ToTable("prize_pairs", (string)null);
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.Purchase", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("ItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("item_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("integer")
+                        .HasColumnName("price");
+
+                    b.HasKey("AccountId", "ItemId")
+                        .HasName("pk_purchases");
+
+                    b.ToTable("purchases", (string)null);
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1208,6 +1260,47 @@ namespace Mingle.DAL.Migrations
                         .HasDatabaseName("ix_room_invites_to_id_created_at");
 
                     b.ToTable("room_invites", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.ShopItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Hidden")
+                        .HasColumnType("boolean")
+                        .HasColumnName("hidden");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("order");
+
+                    b.Property<int>("Price")
+                        .HasColumnType("integer")
+                        .HasColumnName("price");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shop_items");
+
+                    b.ToTable("shop_items", (string)null);
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Topic", b =>
@@ -1270,6 +1363,33 @@ namespace Mingle.DAL.Migrations
                         .HasDatabaseName("ix_topics_code");
 
                     b.ToTable("topics", (string)null);
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.WeekCoins", b =>
+                {
+                    b.Property<DateOnly>("Week")
+                        .HasColumnType("date")
+                        .HasColumnName("week");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<int>("Coins")
+                        .HasColumnType("integer")
+                        .HasColumnName("coins");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("integer")
+                        .HasColumnName("place");
+
+                    b.HasKey("Week", "AccountId")
+                        .HasName("pk_week_coins");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_week_coins_account_id");
+
+                    b.ToTable("week_coins", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
@@ -1550,6 +1670,16 @@ namespace Mingle.DAL.Migrations
                         .HasConstraintName("fk_prize_pairs_decks_second_deck_id");
                 });
 
+            modelBuilder.Entity("Mingle.DAL.Entities.Purchase", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchases_accounts_account_id");
+                });
+
             modelBuilder.Entity("Mingle.DAL.Entities.RoomInvite", b =>
                 {
                     b.HasOne("Mingle.DAL.Entities.Account", null)
@@ -1565,6 +1695,16 @@ namespace Mingle.DAL.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_room_invites_accounts_to_id");
+                });
+
+            modelBuilder.Entity("Mingle.DAL.Entities.WeekCoins", b =>
+                {
+                    b.HasOne("Mingle.DAL.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_week_coins_accounts_account_id");
                 });
 
             modelBuilder.Entity("Mingle.DAL.Entities.Card", b =>

@@ -31,7 +31,7 @@
                 @if (view.Live && subject is not null)
                 {
                     <div class="mirror-who">
-                        <span class="avatar big" aria-hidden="true">@Initial(subject)</span>
+                        <Face Name="@(NameOf(subject) ?? "")" Look="@Room.Players.FirstOrDefault(p => p.Id == subject)?.Look" Class="avatar big" />
                         <span class="stack-tight">
                             <span class="label">@T["Kind_live"]</span>
                             <span class="h2">@NameOf(subject)</span>
@@ -122,7 +122,6 @@ else
 
     private string NameOf(string? id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
 
-    private string Initial(string? id) => NameOf(id) is { Length: > 0 } name ? name[..1].ToUpperInvariant() : "?";
 
     private async Task Answer(double value)
     {

@@ -12,6 +12,10 @@ internal sealed class AccountConfiguration : IEntityTypeConfiguration<Account>
         account.ToTable("accounts");
         account.Property(a => a.DisplayName).HasMaxLength(24);
         account.Property(a => a.Profile).HasMaxLength(4000);
+        account.Property(a => a.LookIcon).HasMaxLength(16);
+        account.Property(a => a.LookColor).HasMaxLength(7);
+        account.Property(a => a.LookFrame).HasMaxLength(16);
+        account.Property(a => a.LookBackground).HasMaxLength(15);
     }
 }
 

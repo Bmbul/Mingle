@@ -5,7 +5,7 @@ namespace Mingle.Contracts;
 
 /// <summary>The signed-in player: the fixed username they sign in with, and the name others see.</summary>
 /// <param name="HasPassword">False for an account made with Google.</param>
-public sealed record AccountInfo(string Id, string Username, string Email, string Name, bool HasPassword);
+public sealed record AccountInfo(string Id, string Username, string Email, string Name, bool HasPassword, Look? Look = null);
 
 /// <param name="On">This server can sign in with Google.</param>
 /// <param name="Email">Who just came back from Google and still has to finish; null for nobody.</param>

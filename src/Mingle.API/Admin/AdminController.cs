@@ -137,6 +137,40 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     public async Task<IActionResult> DeletePrize(Guid id, [FromServices] PrizeStore prizes, [FromServices] TimeProvider clock, CancellationToken ct) =>
         await prizes.DeleteAsync(id, MingleDay.Of(clock.GetUtcNow()), ct) ? NoContent() : BadRequest(new { error = "A pair that has started stays." });
 
+    /// <summary>Everything in the shop, hidden items too, by kind and order.</summary>
+    [HttpGet("shop")]
+    public async Task<List<AdminShopItem>> Shop([FromServices] CoinStore coins, CancellationToken ct) =>
+        [.. (await coins.AllAsync(ct)).Select(r => new AdminShopItem(r.Item.Id.ToString(), r.Item.Kind, r.Item.Value, r.Item.Price, r.Item.Order, r.Item.Hidden, r.Bought))];
+
+    /// <summary>Adds a shop item, or saves one with an id.</summary>
+    [HttpPost("shop")]
+    public async Task<IActionResult> SaveShopItem(AdminShopItem body, [FromServices] CoinStore coins, CancellationToken ct)
+    {
+        if (!ShopRules.Kinds.Contains(body.Kind)) return BadRequest(new { error = "Pick a kind." });
+        if (!ShopRules.Valid(body.Kind, body.Value))
+            return BadRequest(new { error = body.Kind switch
+            {
+                ShopRules.Icon => $"An icon is one of ours ({string.Join(", ", ShopArt.Icons.Keys.Order())}) or one emoji.",
+                ShopRules.Color => "A colour looks like #FF6B6B.",
+                ShopRules.Frame => $"A frame is one of: {string.Join(", ", ShopRules.Frames)}.",
+                _ => "A background is two colours: #FF7E5F #FEB47B.",
+            } });
+        if (body.Price is < 0 or > 1_000_000) return BadRequest(new { error = "A price is from 0 to 1000000." });
+        var item = new DAL.Entities.ShopItem { Kind = body.Kind, Value = body.Value, Price = body.Price, Order = body.Order, Hidden = body.Hidden };
+        if (body.Id is null)
+        {
+            await coins.AddAsync(item, ct);
+            return NoContent();
+        }
+        if (!Guid.TryParse(body.Id, out var id)) return NotFound();
+        item.Id = id;
+        return await coins.SaveAsync(item, ct) ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("shop/{id:guid}")]
+    public async Task<IActionResult> DeleteShopItem(Guid id, [FromServices] CoinStore coins, CancellationToken ct) =>
+        await coins.DeleteAsync(id, ct) ? NoContent() : BadRequest(new { error = "Someone bought this one; hide it instead." });
+
     /// <summary>The daily questions: the ones to approve first, then in the order they come up.</summary>
     [HttpGet("daily")]
     public async Task<List<AdminDailyQuestion>> Daily([FromServices] DailyStore daily, CancellationToken ct) =>

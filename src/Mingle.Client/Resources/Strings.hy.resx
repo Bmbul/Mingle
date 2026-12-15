@@ -1750,4 +1750,20 @@
   <data name="Leaders_Mine" xml:space="preserve"><value>Քո տեղը՝ {0}</value></data>
   <data name="Leaders_Play" xml:space="preserve"><value>Խաղա ու հայտնվիր ցուցակում</value></data>
   <data name="Leaders_Top" xml:space="preserve"><value>Թոփ {0}</value></data>
+  <data name="Shop_Title" xml:space="preserve"><value>Խանութ</value></data>
+  <data name="Shop_icon" xml:space="preserve"><value>Նկարներ</value></data>
+  <data name="Shop_color" xml:space="preserve"><value>Գույներ</value></data>
+  <data name="Shop_frame" xml:space="preserve"><value>Շրջանակներ</value></data>
+  <data name="Shop_background" xml:space="preserve"><value>Ֆոններ</value></data>
+  <data name="Shop_decks" xml:space="preserve"><value>Հավաքածուներ</value></data>
+  <data name="Shop_Buy" xml:space="preserve"><value>Գնել՝ {0} 🪙</value></data>
+  <data name="Shop_NeedCoins" xml:space="preserve"><value>Եվս {0} 🪙 է պետք</value></data>
+  <data name="Shop_Wear" xml:space="preserve"><value>Դնել</value></data>
+  <data name="Shop_TakeOff" xml:space="preserve"><value>Հանել</value></data>
+  <data name="Shop_Play" xml:space="preserve"><value>Բացել իմ հավաքածուներում</value></data>
+  <data name="Coins_WeekTitle" xml:space="preserve"><value>Անցած շաբաթվա առաջատարները</value></data>
+  <data name="Coins_Place1" xml:space="preserve"><value>Առաջին տեղ</value></data>
+  <data name="Coins_Place2" xml:space="preserve"><value>Երկրորդ տեղ</value></data>
+  <data name="Coins_Place3" xml:space="preserve"><value>Երրորդ տեղ</value></data>
+  <data name="Coins_PlaceN" xml:space="preserve"><value>{0}-րդ տեղ</value></data>
 </root>

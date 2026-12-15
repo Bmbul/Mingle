@@ -5,6 +5,7 @@
 @inject DailyService Days
 @inject FriendsService FriendApi
 @inject ConfigService Configs
+@inject ShopService Shop
 @inject NavigationManager Nav
 
 @* The question of the day, the streak it keeps, and what friends answered today and yesterday. *@
@@ -17,7 +18,7 @@
     <h1 class="h1 grow">@T["Daily_Title"]</h1>
     @if (gain is { } g)
     {
-        <span class="daily-gain" role="status">+@g.Xp XP</span>
+        <span class="daily-gain" role="status">+@g.Xp XP@if (g.Coins > 0) { <span class="coin-gain">+@g.Coins 🪙</span> }</span>
     }
 </header>
 
@@ -112,6 +113,7 @@
         (busy, failed) = (false, state is null);
         if (state?.Gain is not { } g) return;
         gain = g;
+        Shop.Earned(g.Coins);
         gift = state.Week?.Day == DailyRules.RewardDays;
         var rules = (await Configs.GetAsync()).Xp;
         newLevel = rules.LevelAt(g.Total) is var level && level > rules.LevelAt(g.Total - g.Xp) ? level : null;

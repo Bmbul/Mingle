@@ -345,7 +345,8 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         User.Identity?.IsAuthenticated == true ? await users.GetUserAsync(User) : null;
 
     private static AccountInfo Info(Account a) =>
-        new(a.Id.ToString(), a.UserName ?? "", a.Email ?? "", a.DisplayName is { Length: > 0 } n ? n : a.UserName ?? "", a.PasswordHash is not null);
+        new(a.Id.ToString(), a.UserName ?? "", a.Email ?? "", a.DisplayName is { Length: > 0 } n ? n : a.UserName ?? "", a.PasswordHash is not null,
+            (a.LookIcon ?? a.LookColor ?? a.LookFrame ?? a.LookBackground) is null ? null : new(a.LookIcon, a.LookColor, a.LookFrame, a.LookBackground));
 
     private BadRequestObjectResult Refuse(string error) => BadRequest(new AccountError(error));
 

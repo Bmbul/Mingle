@@ -23,11 +23,11 @@ public sealed record Progress(StreakInfo Streak, List<BadgeInfo> Badges, int Car
 /// <param name="Badges">All of them; how far along the missing ones are is not told.</param>
 /// <param name="Together">Online games we both finished.</param>
 /// <param name="Decks">Decks they share with everyone.</param>
-public sealed record FriendProfile(string Id, string Username, string Name, int Xp, int Games, StreakInfo Streak, List<BadgeInfo> Badges, int Together, List<SharedDeckInfo> Decks);
+public sealed record FriendProfile(string Id, string Username, string Name, int Xp, int Games, StreakInfo Streak, List<BadgeInfo> Badges, int Together, List<SharedDeckInfo> Decks, Look? Look = null);
 
 /// <summary>A friend's answer to a daily question.</summary>
 /// <param name="Reaction">The emoji I left on it, if any.</param>
-public sealed record FriendAnswer(string Id, string Username, string Name, int Option, string? Reaction);
+public sealed record FriendAnswer(string Id, string Username, string Name, int Option, string? Reaction, Look? Look = null);
 
 /// <summary>An emoji a friend left on my answer.</summary>
 public sealed record ReactionInfo(string Name, string Emoji);

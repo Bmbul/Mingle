@@ -1,0 +1,185 @@
+@page "/shop"
+@implements IDisposable
+@inject Text T
+@inject ShopService Coins
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* The shop: looks for your circle and profile, and the weekly prize decks you did not get. Tap a thing to try it on
+   your own circle at the top; the one button below buys it, puts it on or takes it off. *@
+
+<On If="f => f.Coins" Away="true" />
+<PageTitle>@T["Shop_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1 grow">@T["Shop_Title"]</h1>
+    @if (Coins.State is { } s)
+    {
+        <span class="coin-pill @(spent ? "spent" : "")" role="status">🪙 @s.Coins</span>
+    }
+</header>
+
+<main class="main stack">
+    @if (Coins.State is not { } state || Accounts.Me is not { } me)
+    {
+        <p class="muted center">@(failed ? T["Online_ConnectFailed"] : T["Online_Connecting"])</p>
+    }
+    else
+    {
+        var trying = Trying(state.Look);
+        <section class="@Face.YouClass(trying) shop-preview" style="@Face.YouStyle(trying, me.Username)">
+            <div class="profile-head">
+                <Face Name="@me.Name" Look="trying" Class="@(bought ? "profile-initial pop" : "profile-initial")" />
+                <span class="you-name">@me.Name</span>
+            </div>
+        </section>
+
+        <div class="chips shop-kinds" role="group" aria-label="@T["Shop_Title"]">
+            @foreach (var k in Kinds(state))
+            {
+                var kind = k;
+                <button type="button" class="chip @(tab == kind ? "on" : "")" aria-pressed="@(tab == kind ? "true" : "false")" @onclick="() => Pick(kind)">@T["Shop_" + kind]</button>
+            }
+        </div>
+
+        @if (tab == Decks)
+        {
+            <div class="list">
+                @foreach (var d in state.Decks)
+                {
+                    var deck = d;
+                    <button type="button" class="friend-row shop-deck @(picked == deck.Deck.Id ? "on" : "")" @onclick="() => Select(deck.Deck.Id)">
+                        <span class="grow row-title">@DailyService.In(deck.Deck.Names)</span>
+                        <span class="shop-price">@(deck.Owned ? T["Prize_Yours"] : $"🪙 {deck.Price}")</span>
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="shop-grid">
+                @foreach (var i in state.Items.Where(i => i.Kind == tab))
+                {
+                    var item = i;
+                    var worn = Worn(state.Look, item);
+                    <button type="button" class="shop-item @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
+                            aria-label="@($"{(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : $"{item.Price} 🪙")}")">
+                        @Swatch(item, me.Name)
+                        <span class="shop-price">@(worn ? "✓" : item.Owned ? T["Prize_Yours"] : $"🪙 {item.Price}")</span>
+                    </button>
+                }
+            </div>
+        }
+
+        <div class="shop-action">
+            @if (Picked(state) is { } p)
+            {
+                if (!p.Owned)
+                {
+                    <button class="btn wide" disabled="@(busy || state.Coins < p.Price)" @onclick="() => Buy(p.Id)">
+                        @(state.Coins < p.Price ? T["Shop_NeedCoins", p.Price - state.Coins] : T["Shop_Buy", p.Price])
+                    </button>
+                }
+                else if (p.Kind is null)
+                {
+                    <a class="btn2 wide" href="decks?by=prizes">@T["Shop_Play"]</a>
+                }
+                else if (p.Worn)
+                {
+                    <button class="btn2 wide" disabled="@busy" @onclick="() => Wear(p.Kind, null)">@T["Shop_TakeOff"]</button>
+                }
+                else
+                {
+                    <button class="btn wide" disabled="@busy" @onclick="() => Wear(p.Kind, p.Id)">@T["Shop_Wear"]</button>
+                }
+            }
+            @if (failed)
+            {
+                <p class="muted small center">@T["Online_ConnectFailed"]</p>
+            }
+        </div>
+    }
+</main>
+
+@code {
+    private const string Decks = "decks";
+    private string tab = ShopRules.Icon;
+    private string? picked;
+    private bool busy, failed, bought, spent;
+
+    /// <summary>What the button acts on: an item (with its kind) or a deck (no kind).</summary>
+    private sealed record Choice(string Id, string? Kind, int Price, bool Owned, bool Worn);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=shop", replace: true);
+            return;
+        }
+        Coins.Changed += StateHasChanged;
+        failed = !await Coins.LoadAsync();
+    }
+
+    private static IEnumerable<string> Kinds(ShopState state) =>
+        [.. ShopRules.Kinds.Where(k => state.Items.Any(i => i.Kind == k)), .. state.Decks.Count > 0 ? [Decks] : Array.Empty<string>()];
+
+    private void Pick(string kind) => (tab, picked, bought) = (kind, null, false);
+
+    private void Select(string id) => (picked, bought) = (id, false);
+
+    private Choice? Picked(ShopState state)
+    {
+        if (state.Items.FirstOrDefault(i => i.Id == picked) is { } item) return new(item.Id, item.Kind, item.Price, item.Owned, Worn(state.Look, item));
+        if (state.Decks.FirstOrDefault(d => d.Deck.Id == picked) is { } deck) return new(deck.Deck.Id, null, deck.Price, deck.Owned, false);
+        return null;
+    }
+
+    /// <summary>My look with the picked item tried on.</summary>
+    private Look Trying(Look look) => Coins.State?.Items.FirstOrDefault(i => i.Id == picked) is not { } item ? look : item.Kind switch
+    {
+        ShopRules.Icon => look with { Icon = item.Value },
+        ShopRules.Color => look with { Color = item.Value },
+        ShopRules.Frame => look with { Frame = item.Value },
+        _ => look with { Background = item.Value },
+    };
+
+    private static bool Worn(Look look, ShopItemInfo item) => item.Owned && item.Value == item.Kind switch
+    {
+        ShopRules.Icon => look.Icon,
+        ShopRules.Color => look.Color,
+        ShopRules.Frame => look.Frame,
+        _ => look.Background,
+    };
+
+    private static RenderFragment Swatch(ShopItemInfo item, string name) => item.Kind switch
+    {
+        ShopRules.Icon => @<Face Name="@name" Look="@(new Look(Icon: item.Value))" Class="face-pic shop-face" />,
+        ShopRules.Color => @<Face Name="@name" Look="@(new Look(Color: item.Value))" Class="face-pic shop-face" />,
+        ShopRules.Frame => @<Face Name="@name" Look="@(new Look(Frame: item.Value))" Class="face-pic shop-face" />,
+        _ => @<span class="shop-bg" style="@($"--bg1:{item.Value.Split(' ')[0]};--bg2:{item.Value.Split(' ')[^1]}")"></span>,
+    };
+
+    private async Task Buy(string id)
+    {
+        (busy, failed) = (true, false);
+        var result = await Coins.BuyAsync(id);
+        busy = false;
+        failed = result == "failed";
+        if (result != "ok") return;
+        (bought, spent) = (true, true);
+        // A look bought is put on at once: that is what it was bought for.
+        if (Coins.State?.Items.FirstOrDefault(i => i.Id == id) is { } item) await Wear(item.Kind, item.Id);
+    }
+
+    private async Task Wear(string kind, string? id)
+    {
+        (busy, failed) = (true, false);
+        failed = !await Coins.WearAsync(kind, id);
+        busy = false;
+        if (id is null) picked = null;
+    }
+
+    public void Dispose() => Coins.Changed -= StateHasChanged;
+}

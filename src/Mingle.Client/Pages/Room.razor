@@ -73,7 +73,7 @@ else if (room.Stage == RoomStage.Lobby)
                             <button type="button" role="listitem" class="invite-friend @(sent ? "sent" : "")" disabled="@sent"
                                     aria-label="@(sent ? $"{f.Name}, {T["Friends_Sent"]}" : $"{T["Friends_Send"]}: {f.Name}")"
                                     @onclick="() => Invite(room.Code, friend.Id)">
-                                <span class="avatar" style="--face:@TeamColors.ForName(f.Username)">@(sent ? "✓" : f.Name[..1].ToUpperInvariant())</span>
+                                <Face Name="@f.Name" Look="@f.Look" Style="@($"--face:{TeamColors.ForName(f.Username)}")" Text="@(sent ? "✓" : null)" />
                                 <span class="invite-name">@f.Name</span>
                             </button>
                         }
@@ -99,7 +99,7 @@ else if (room.Stage == RoomStage.Lobby)
         @foreach (var (player, i) in room.Players.Select((p, i) => (p, i)))
         {
             <div class="player-line @(player.Connected ? "" : "away")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]">
-                <span class="avatar" aria-hidden="true">@player.Name[..1].ToUpperInvariant()</span>
+                <Face Name="@player.Name" Look="@player.Look" />
                 <span class="grow">
                     <span class="row-title">@player.Name@(player.Id == room.YouId ? $" ({T["Online_You"]})" : "")</span>
                     <span class="muted small">

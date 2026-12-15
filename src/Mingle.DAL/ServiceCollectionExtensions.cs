@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ProfileStore>();
         services.AddScoped<DailyStore>();
         services.AddScoped<PrizeStore>();
+        services.AddScoped<CoinStore>();
         services.AddScoped<ProgressStore>();
         return services;
     }

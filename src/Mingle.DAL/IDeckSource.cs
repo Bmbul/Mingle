@@ -22,7 +22,8 @@ public sealed class DbDeckSource(MingleDbContext db, HybridCache? cache = null) 
         if (all.Prizes.Count == 0) return all.Decks;
         // Who won what changes with every choice, so it is asked each time; it is one small query.
         var won = players.Count == 0 ? [] : await db.PrizeChoices.AsNoTracking()
-            .Where(c => players.Contains(c.AccountId)).Select(c => c.DeckId.ToString()).ToListAsync(ct);
+            .Where(c => players.Contains(c.AccountId)).Select(c => c.DeckId.ToString())
+            .Union(db.Purchases.Where(p => players.Contains(p.AccountId)).Select(p => p.ItemId.ToString())).ToListAsync(ct);
         return [.. all.Decks.Where(d => !all.Prizes.Contains(d.Id) || won.Contains(d.Id))];
     }
 }

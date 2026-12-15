@@ -25,9 +25,9 @@
     }
     else
     {
-        <section class="you friend-you" style="--you:@TeamColors.ForName(friend.Username)">
+        <section class="@Face.YouClass(friend.Look) friend-you" style="@Face.YouStyle(friend.Look, friend.Username)">
             <div class="profile-head">
-                <span class="profile-initial">@friend.Name[..1].ToUpperInvariant()</span>
+                <Face Name="@friend.Name" Look="@friend.Look" Class="profile-initial" />
                 <span class="grow profile-names">
                     <span class="you-name">@friend.Name</span>
                     <span class="muted small">@@@friend.Username</span>

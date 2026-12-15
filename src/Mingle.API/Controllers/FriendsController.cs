@@ -36,7 +36,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
 
     public static FriendsOverview Overview(FriendLists lists)
     {
-        static FriendInfo Info(FriendRow r) => new(r.Id.ToString(), r.Username, r.Name);
+        static FriendInfo Info(FriendRow r) => new(r.Id.ToString(), r.Username, r.Name, ShopController.ToLook(r.Look));
         return new([.. lists.Friends.Select(Info)], [.. lists.Incoming.Select(Info)], [.. lists.Outgoing.Select(Info)]);
     }
 
@@ -46,7 +46,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
     {
         var recent = (await games.PlayedWithAsync(Me, ct)).Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
         return [.. (await friends.ListAsync(Me, ct)).Friends.OrderBy(f => recent.GetValueOrDefault(f.Id, int.MaxValue))
-            .Select(r => new FriendInfo(r.Id.ToString(), r.Username, r.Name))];
+            .Select(r => new FriendInfo(r.Id.ToString(), r.Username, r.Name, ShopController.ToLook(r.Look)))];
     }
 
     /// <summary>A friend's profile; 404 for anyone else, so only friends see each other's.</summary>
@@ -59,7 +59,7 @@ public sealed class FriendsController(FriendStore friends, RoomRegistry rooms, T
         var theirs = await progress.GetAsync(id, ct);
         var decks = Langs.TryParse(lang, out var l) ? (await shared.ListAsync(Me, l, null, 0, owner: id, ct: ct)).Decks : [];
         return Ok(new FriendProfile(id.ToString(), who.Username, who.Name, (await xp.TotalsAsync([id], ct)).GetValueOrDefault(id), theirs.Badges.First(b => b.Id == "first").Have, theirs.Streak,
-            [.. theirs.Badges.Select(b => b with { Have = b.Reached })], await counts.TogetherAsync(Me, id, ct), [.. decks.Select(SharedDecksController.Info)]));
+            [.. theirs.Badges.Select(b => b with { Have = b.Reached })], await counts.TogetherAsync(Me, id, ct), [.. decks.Select(SharedDecksController.Info)], ShopController.ToLook(who.Look)));
     }
 
     /// <summary>Asks someone to be friends, by exact username or by id; when they had asked first, you are friends.</summary>

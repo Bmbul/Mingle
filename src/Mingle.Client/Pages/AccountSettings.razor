@@ -20,7 +20,7 @@
         @* Everything about the account in one place: who you are, then privacy, signing out and deleting. *@
         @* Who you are, short and centred: the name others see (the only thing to edit), then the username and email, locked. *@
         <form class="settings-id" style="--you:@TeamColors.ForName(me.Username)" @onsubmit="SaveName" @onsubmit:preventDefault>
-            <span class="profile-initial">@(me.Name.Length > 0 ? me.Name[..1].ToUpperInvariant() : "?")</span>
+            <Face Name="@me.Name" Look="@me.Look" Class="profile-initial" />
             <label class="muted small" for="edit-name">@T["Account_Name"]</label>
             <input id="edit-name" class="field settings-name" maxlength="24" @bind="name" @bind:event="oninput" />
             @if (name.Trim() != me.Name)

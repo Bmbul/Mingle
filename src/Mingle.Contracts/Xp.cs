@@ -39,7 +39,8 @@ public sealed record XpSettings(int Finish = 50, int Win = 10, int FirstToday = 
 /// <param name="Total">The account's XP with it.</param>
 /// <param name="Won">The part of <paramref name="Xp"/> for winning.</param>
 /// <param name="FirstToday">The part for the first game of the day.</param>
-public sealed record XpGain(int Xp, int Total, int Won = 0, int FirstToday = 0);
+/// <param name="Coins">Coins it gave; 0 while coins are off.</param>
+public sealed record XpGain(int Xp, int Total, int Won = 0, int FirstToday = 0, int Coins = 0);
 
 /// <summary>An account's XP so far.</summary>
 public sealed record XpState(int Total);

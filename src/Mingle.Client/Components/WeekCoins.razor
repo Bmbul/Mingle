@@ -1,0 +1,65 @@
+@implements IDisposable
+@inject Text T
+@inject ShopService Shop
+@inject IJSRuntime JS
+@inject AccountService Accounts
+
+@* Coins for a place on last week's board of games: a gift box that opens by itself, once per week and phone. *@
+@if (show && Shop.State?.LastWeek is { } prize)
+{
+    <div class="prize-stage" role="dialog" aria-modal="true" aria-labelledby="week-coins-title">
+        <header>
+            <button class="icon" aria-label="@T["End_Close"]" @onclick="Close"><Icon Name="close" Size="28" /></button>
+            <h2 id="week-coins-title">@T["Coins_WeekTitle"]</h2>
+        </header>
+        <div class="prize-middle">
+            @if (opened)
+            {
+                <span class="prize-burst" aria-hidden="true">@for (var i = 0; i < 18; i++) { <span style="--i:@i;background:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"></span> }</span>
+            }
+            <div class="prize-box @(opened ? "open" : "shaking")" style="--tile:@(prize.Place switch { 1 => "#FFD23F", 2 => "#4CC9F0", 3 => "#FF6FB5", _ => "#3DDC97" })">
+                <span class="gift">
+                    <span class="gift-cards" aria-hidden="true"><span></span><span></span><span class="gift-xp">+@prize.Coins 🪙</span></span>
+                    <span class="gift-body">@(prize.Place <= 3 ? T[$"Coins_Place{prize.Place}"] : T["Coins_PlaceN", prize.Place])</span>
+                    <span class="gift-lid"><svg viewBox="0 0 80 34" aria-hidden="true"><path d="M40 31C32 4 4 0 4 15c0 11 20 16 36 16zM40 31C48 4 76 0 76 15c0 11-20 16-36 16z" /></svg></span>
+                </span>
+            </div>
+            <span class="visually-hidden" role="status">@(opened ? $"+{prize.Coins}" : "")</span>
+        </div>
+        <footer>
+            <a class="btn2" href="shop" @onclick="Close">@T["Shop_Title"]</a>
+            <button class="btn" @onclick="Close">@T["Week_Ok"]</button>
+        </footer>
+    </div>
+}
+
+@code {
+    private const string Key = "mingle.weekcoins";
+    private bool show, opened;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Shop.Changed += Changed;
+        if (Shop.State is null && await Accounts.GetAsync() is not null) await Shop.LoadAsync(); // raises Changed
+        else await Check();
+    }
+
+    private void Changed() => InvokeAsync(Check);
+
+    private async Task Check()
+    {
+        if (show || Shop.State?.LastWeek is not { } prize) return;
+        var week = prize.Week.ToString("yyyy-MM-dd");
+        if (await JS.InvokeAsync<string?>("localStorage.getItem", Key) == week) return;
+        await JS.InvokeVoidAsync("localStorage.setItem", Key, week);
+        show = true;
+        StateHasChanged();
+        await Task.Delay(1100);
+        opened = true;
+        StateHasChanged();
+    }
+
+    private void Close() => show = false;
+
+    public void Dispose() => Shop.Changed -= Changed;
+}

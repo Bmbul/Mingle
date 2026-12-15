@@ -28,7 +28,7 @@
         <SwipeCard OnSwipe="@((view.Stage == MirrorStage.Revealed) ? EventCallback.Factory.Create(this, Rooms.NextMirror) : default)" Last="@(view.Round >= view.Rounds)">
             <div class="card-face swipe-panel">
                 <div class="mirror-who">
-                    <span class="avatar big" aria-hidden="true">@Initial(subject)</span>
+                    <Face Name="@(NameOf(subject) ?? "")" Look="@Room.Players.FirstOrDefault(p => p.Id == subject)?.Look" Class="avatar big" />
                     <span class="stack-tight">
                         <span class="label">@T[mine ? "Mirror_Game" : "Mirror_OnTheScale"]</span>
                         <span class="h2">@(mine ? T["Mirror_YourTurn"] : NameOf(subject))</span>

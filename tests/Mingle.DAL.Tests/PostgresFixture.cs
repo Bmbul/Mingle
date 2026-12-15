@@ -28,6 +28,10 @@ public sealed class PostgresFixture : IAsyncLifetime
         await db.Database.MigrateAsync();
         return db;
     }
+
+    /// <summary>A second context on the same database as <paramref name="db"/>, as another request would have.</summary>
+    public static MingleDbContext Open(MingleDbContext db) =>
+        new((DbContextOptions<MingleDbContext>)ServiceCollectionExtensions.UsePostgres(new DbContextOptionsBuilder<MingleDbContext>(), db.Database.GetConnectionString()!).Options);
 }
 
 [CollectionDefinition(Name)]

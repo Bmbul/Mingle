@@ -132,6 +132,11 @@ public sealed record AdminDailyQuestion(string? Id, Dictionary<string, string> T
 /// <param name="Id">Null for a new one.</param>
 public sealed record AdminPrize(string? Id, DateOnly StartsOn, string FirstId, string SecondId, int First = 0, int Second = 0);
 
+/// <summary>A shop item and how many bought it.</summary>
+/// <param name="Id">Null for a new one.</param>
+/// <param name="Hidden">Not for sale; those who bought it keep it.</param>
+public sealed record AdminShopItem(string? Id, string Kind, string Value, int Price, int Order, bool Hidden, int Bought = 0);
+
 public sealed record AdminPublished(string Id);
 
 /// <summary>The AI review of a deck, card by card in the deck's order.</summary>
@@ -152,5 +157,7 @@ public sealed class AdminReviewResult
 [JsonSerializable(typeof(List<AdminGameCount>))]
 [JsonSerializable(typeof(List<AdminDailyQuestion>))]
 [JsonSerializable(typeof(List<AdminPrize>))]
+[JsonSerializable(typeof(List<AdminShopItem>))]
+[JsonSerializable(typeof(AdminShopItem))]
 [JsonSerializable(typeof(GameConfig))]
 public sealed partial class AdminJsonContext : JsonSerializerContext;

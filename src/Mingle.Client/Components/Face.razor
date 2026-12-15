@@ -1,0 +1,25 @@
+@* A player's circle: their icon from the shop or the first letter of their name, in their colour and frame. *@
+<span class="@Classes" style="@Styles" aria-hidden="true">@if (Text is null && ShopArt.Svg(Look?.Icon) is { } art) { @((MarkupString)art) } else { @(Text ?? Look?.Icon ?? Initial) }</span>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public Look? Look { get; set; }
+    /// <summary>The circle's own style class: each screen draws its circles at its own size.</summary>
+    [Parameter] public string Class { get; set; } = "avatar";
+    [Parameter] public string? Style { get; set; }
+    /// <summary>Shown instead of the icon or letter, e.g. a tick once invited.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>The profile top's class and colours for a look's background; nothing for the plain one.</summary>
+    public static string YouClass(Look? look) => look?.Background is null ? "you" : "you has-bg";
+
+    public static string YouStyle(Look? look, string username) =>
+        $"--you:{look?.Color ?? TeamColors.ForName(username)}" + (look?.Background?.Split(' ') is [var top, var bottom] ? $";--bg1:{top};--bg2:{bottom}" : "");
+
+    private string Classes => string.Join(' ', new[] { Class, Look?.Frame is { } frame ? "framed frame-" + frame : null,
+        Look?.Icon is not null && Text is null ? "has-icon" : null }.Where(c => c is not null));
+
+    private string? Styles => Look?.Color is { } color ? $"{Style};--face:{color};background:{color};color:#14110F" : Style;
+
+    private string Initial => Name.Length > 0 ? Name[..1].ToUpperInvariant() : "?";
+}
