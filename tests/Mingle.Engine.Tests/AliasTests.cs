@@ -176,13 +176,13 @@ public class AliasTests
     }
 
     [Fact]
-    public void Crocodile_is_teams_acting_every_word()
+    public void Unheard_is_played_in_teams()
     {
-        var game = new AliasGame(Teams(2), Words(20), new(Way: AliasWay.Crocodile), 1);
+        var game = new AliasGame(Teams(2), Words(20), new(Way: AliasWay.Unheard), 1);
         Assert.False(game.Forehead);
         game.Begin(T0);
-        Assert.True(game.Acted);
-        Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(3, 1), Words(5), new(Way: AliasWay.Crocodile), 1)); // teams of 2 or more, like Alias
+        Assert.False(game.Acted); // the word is said out loud
+        Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(3, 1), Words(5), new(Way: AliasWay.Unheard), 1)); // teams of 2 or more, like Alias
     }
 
     [Fact]

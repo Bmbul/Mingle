@@ -383,11 +383,11 @@
     {
     @if (!Forehead && !Couple)
     {
-    <On If="f => f.Crocodile">
+    <On If="f => f.Unheard">
     <section class="stack">
         <h2 class="label">@T["Alias_Explainer"]</h2>
         <div class="chips">
-            @foreach (var w in (AliasWay[])[AliasWay.Teams, AliasWay.Crocodile])
+            @foreach (var w in (AliasWay[])[AliasWay.Teams, AliasWay.Unheard])
             {
                 <button class="chip @(aliasWay == w ? "on" : "")" aria-pressed="@(aliasWay == w ? "true" : "false")" @onclick="() => aliasWay = w">@T[$"Alias_Way_{w}"]</button>
             }

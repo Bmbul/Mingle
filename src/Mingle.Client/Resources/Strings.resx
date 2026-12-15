@@ -1777,8 +1777,8 @@
   <data name="Badge_NewMany" xml:space="preserve"><value>New badges!</value></data>
   <data name="Alias_Explainer" xml:space="preserve"><value>How to give the word</value></data>
   <data name="Alias_Way_Teams" xml:space="preserve"><value>Explain</value></data>
-  <data name="Alias_Way_Crocodile" xml:space="preserve"><value>🐊 Crocodile</value></data>
-  <data name="Alias_RuleCrocodile" xml:space="preserve"><value>Show the word without talking or sounds, and don't point at things</value></data>
-  <data name="Alias_DoActAlone" xml:space="preserve"><value>🐊 No talking</value></data>
-  <data name="Alias_Shows" xml:space="preserve"><value>Shows</value></data>
+  <data name="Alias_Way_Unheard" xml:space="preserve"><value>🎧 Without hearing</value></data>
+  <data name="Alias_Says" xml:space="preserve"><value>Says it</value></data>
+  <data name="Alias_RuleUnheard" xml:space="preserve"><value>The guessers put on headphones with loud music. Say the word out loud and let them read your lips</value></data>
+  <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Say it out loud</value></data>
 </root>

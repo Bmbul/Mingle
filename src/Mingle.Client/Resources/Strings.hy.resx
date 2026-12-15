@@ -1777,8 +1777,8 @@
   <data name="Badge_NewMany" xml:space="preserve"><value>Նոր նվաճումներ</value></data>
   <data name="Alias_Explainer" xml:space="preserve"><value>Ինչպե՞ս փոխանցել բառը</value></data>
   <data name="Alias_Way_Teams" xml:space="preserve"><value>Բացատրել</value></data>
-  <data name="Alias_Way_Crocodile" xml:space="preserve"><value>🐊 Կոկորդիլոս</value></data>
-  <data name="Alias_RuleCrocodile" xml:space="preserve"><value>Ցույց տուր բառը՝ առանց խոսելու ու ձայն հանելու, և մի՛ ցույց տուր իրերը մատով</value></data>
-  <data name="Alias_DoActAlone" xml:space="preserve"><value>🐊 Առանց խոսելու</value></data>
-  <data name="Alias_Shows" xml:space="preserve"><value>Ցույց է տալիս</value></data>
+  <data name="Alias_Way_Unheard" xml:space="preserve"><value>🎧 Առանց լսելու</value></data>
+  <data name="Alias_Says" xml:space="preserve"><value>Ասում է</value></data>
+  <data name="Alias_RuleUnheard" xml:space="preserve"><value>Գուշակողները ականջակալով բարձր երաժշտություն են լսում։ Բառը բարձրաձայն ասա, թող շուրթերիցդ կարդան</value></data>
+  <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Ասա բարձրաձայն</value></data>
 </root>

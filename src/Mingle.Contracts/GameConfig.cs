@@ -287,6 +287,6 @@ public sealed record Features
     public bool Leaders { get; set; } = true;
     /// <summary>Coins and the shop; off, the looks players put on stay on.</summary>
     public bool Coins { get; set; } = true;
-    /// <summary>Crocodile in Alias: teams act the words out instead of explaining them.</summary>
-    public bool Crocodile { get; set; } = true;
+    /// <summary>«Without hearing» in Alias: the guessers wear headphones with music and read the word off the lips.</summary>
+    public bool Unheard { get; set; } = true;
 }
