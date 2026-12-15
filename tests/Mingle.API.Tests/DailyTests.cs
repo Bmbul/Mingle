@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using Mingle.API.Admin;
+using Microsoft.Extensions.DependencyInjection;
 using Mingle.Contracts;
+using Mingle.DAL;
+using Mingle.DAL.Entities;
 
 namespace Mingle.API.Tests;
 
@@ -97,5 +100,32 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         var question = Assert.Single(DailyPrompt.Parse($$"""{"questions":[{{uneven}},{{good}},{{empty}}]}"""));
         Assert.False(question.Approved);
         Assert.Equal(["Սուրճ", "Թեյ"], question.OptionsHy);
+    }
+
+    [Fact]
+    public async Task Friends_to_invite_come_most_recently_played_first_then_by_name()
+    {
+        var (me, _) = await PlayerAsync("InvMe");
+        foreach (var name in new[] { "InvBea", "InvAda", "InvDan", "InvCara" })
+        {
+            var (friend, _) = await PlayerAsync(name);
+            await me.PostAsJsonAsync("/api/friends/requests", new FriendRequestBody(name, null));
+            await friend.PostAsJsonAsync("/api/friends/requests", new FriendRequestBody("InvMe", null));
+        }
+        var ids = (await me.GetFromJsonAsync<FriendsOverview>("/api/friends"))!.Friends.ToDictionary(f => f.Username, f => Guid.Parse(f.Id));
+        var mine = (await me.GetFromJsonAsync<AccountInfo>("/api/account/me"))!.Id;
+
+        // Dan two days ago, Cara yesterday; Ada and Bea never.
+        using (var scope = app.Services.CreateScope())
+        {
+            var now = DateTimeOffset.UtcNow;
+            GameFinish Finish(Guid who, DateTimeOffset at) => new() { AccountId = who, Game = "spy", Online = true, Xp = 50, At = at };
+            await scope.ServiceProvider.GetRequiredService<IXpStore>().AddAsync([
+                Finish(Guid.Parse(mine), now.AddDays(-2)), Finish(ids["InvDan"], now.AddDays(-2)),
+                Finish(Guid.Parse(mine), now.AddDays(-1)), Finish(ids["InvCara"], now.AddDays(-1))]);
+        }
+
+        var order = (await me.GetFromJsonAsync<List<FriendInfo>>("/api/friends/invite"))!.Select(f => f.Username);
+        Assert.Equal(["InvCara", "InvDan", "InvAda", "InvBea"], order);
     }
 }
