@@ -39,10 +39,12 @@
             @foreach (var k in Kinds(state))
             {
                 var kind = k;
-                <button type="button" class="chip @(tab == kind ? "on" : "")" aria-pressed="@(tab == kind ? "true" : "false")" @onclick="() => Pick(kind)">@T["Shop_" + kind]</button>
+                <button type="button" @ref="tabs[kind]" class="chip @(tab == kind ? "on" : "")" aria-pressed="@(tab == kind ? "true" : "false")" @onclick="() => Pick(kind)">@T["Shop_" + kind]</button>
             }
         </div>
 
+        @* Swiping sideways here moves to the next or previous tab. *@
+        <div class="shop-pages" @ontouchstart="TouchStart" @ontouchend="e => TouchEnd(e, state)">
         @if (tab == Decks)
         {
             <div class="list">
@@ -72,6 +74,7 @@
                 }
             </div>
         }
+        </div>
 
         <div class="shop-action">
             @if (Picked(state) is { } p)
@@ -127,6 +130,23 @@
         [.. ShopRules.Kinds.Where(k => state.Items.Any(i => i.Kind == k)), .. state.Decks.Count > 0 ? [Decks] : Array.Empty<string>()];
 
     private void Pick(string kind) => (tab, picked, bought) = (kind, null, false);
+
+    private double touchX, touchY;
+    private readonly Dictionary<string, ElementReference> tabs = [];
+
+    private void TouchStart(TouchEventArgs e) => (touchX, touchY) = (e.ChangedTouches[0].ClientX, e.ChangedTouches[0].ClientY);
+
+    private async Task TouchEnd(TouchEventArgs e, ShopState state)
+    {
+        var dx = e.ChangedTouches[0].ClientX - touchX;
+        var dy = e.ChangedTouches[0].ClientY - touchY;
+        if (Math.Abs(dx) < 60 || Math.Abs(dx) < 2 * Math.Abs(dy)) return; // a tap or a scroll, not a swipe
+        var kinds = Kinds(state).ToList();
+        var next = kinds.IndexOf(tab) + (dx < 0 ? 1 : -1);
+        if (next < 0 || next >= kinds.Count) return;
+        Pick(kinds[next]);
+        await tabs[kinds[next]].FocusAsync(); // focusing the tab scrolls the bar to it
+    }
 
     private void Select(string id) => (picked, bought) = (id, false);
 

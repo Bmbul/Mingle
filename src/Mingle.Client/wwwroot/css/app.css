@@ -2288,3 +2288,4 @@ button.daily-option:active { transform: scale(.98); }
 .top-icons { display: flex; align-items: center; gap: 4px; }
 .shop-link { color: #FFD23F; }
 .light .shop-link { color: #B8860B; } /* the coin yellow is too pale on a light page */
+.shop-pages { min-height: 50vh; }
