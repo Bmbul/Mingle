@@ -1,0 +1,82 @@
+@page "/leaders"
+@inject Text T
+@inject FriendsService FriendApi
+@inject AccountService Accounts
+@inject NavigationManager Nav
+
+@* Leaderboards, opened from the profile: the most XP of all time or the most games this week, of everyone or of
+   friends. My own place is lit, and comes after the top when I am lower. *@
+
+<On If="f => f.Leaders" Away="true" />
+<PageTitle>@T["Leaders_Title"] · Mingle</PageTitle>
+
+<header class="top">
+    <a class="icon" href="account" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <h1 class="h1">@T["Leaders_Title"]</h1>
+</header>
+
+<main class="main stack">
+    <div class="mode-switch" role="group" aria-label="@T["Leaders_Title"]">
+        <button type="button" class="@(week ? "" : "on")" aria-pressed="@(week ? "false" : "true")" @onclick="() => Show(false, mine)"><span>@T["Leaders_Xp"]</span></button>
+        <button type="button" class="@(week ? "on" : "")" aria-pressed="@(week ? "true" : "false")" @onclick="() => Show(true, mine)"><span>@T["Leaders_Week"]</span></button>
+    </div>
+    <On If="f => f.Friends">
+        <div class="chips leaders-who" role="group">
+            <button type="button" class="chip @(mine ? "" : "on")" aria-pressed="@(mine ? "false" : "true")" @onclick="() => Show(week, false)">@T["Leaders_All"]</button>
+            <button type="button" class="chip @(mine ? "on" : "")" aria-pressed="@(mine ? "true" : "false")" @onclick="() => Show(week, true)">@T["Friends_Title"]</button>
+        </div>
+    </On>
+
+    @if (rows is null)
+    {
+        <p class="muted center">@(failed ? T["Online_ConnectFailed"] : T["Online_Connecting"])</p>
+    }
+    else if (rows.Count == 0)
+    {
+        <p class="muted center">@T["Leaders_Nobody"]</p>
+    }
+    else
+    {
+        <ol class="list leaders">
+            @for (var i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                @if (i > 0 && row.Rank > rows[i - 1].Rank + 1 && i == rows.Count - 1 && row.Me)
+                {
+                    <li class="leaders-gap" aria-hidden="true">⋯</li>
+                }
+                <li class="friend-row @(row.Me ? "me" : "")">
+                    <span class="leaders-rank">@row.Rank</span>
+                    <span class="friend-initial @(row.Me ? "on" : "")">@Initial(row.Name)</span>
+                    <span class="grow row-title">@row.Name</span>
+                    <span class="leaders-value">@(week ? T.Plural("Leaders_Games", row.Value) : $"{row.Value} XP")</span>
+                </li>
+            }
+        </ol>
+    }
+</main>
+
+@code {
+    private List<LeaderRow>? rows;
+    private bool week, mine, failed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // A board shows accounts: a guest signs in first and comes back here.
+        if (await Accounts.GetAsync() is null)
+        {
+            Nav.NavigateTo("account?next=leaders", replace: true);
+            return;
+        }
+        await Show(false, false);
+    }
+
+    private async Task Show(bool week, bool mine)
+    {
+        (this.week, this.mine, rows, failed) = (week, mine, null, false);
+        rows = await FriendApi.LeadersAsync(week, mine);
+        failed = rows is null;
+    }
+
+    private static string Initial(string name) => name.Length > 0 ? name[..1].ToUpperInvariant() : "?";
+}

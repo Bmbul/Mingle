@@ -783,7 +783,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Գաղտնիություն</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>Մեկ հեռախոսով բոլոր խաղերը կարելի է խաղալ առանց հաշվի, և այդ դեպքում մենք ձեր մասին ոչինչ չենք պահում․ խաղի համար մուտքագրված անունները մնում են խաղում։ Առցանց խաղերի համար հաշիվ է պետք։</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>Հաշվի դեպքում</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած, ավելացրած և հավանած հավաքածուները, ձեր խաղացած քարտերն ու խաղերը, հավաքած XP-ն, օրվա հարցերի պատասխաններն ու ընկերներին թողած էմոջիները և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար․ եթե մոռանաք գաղտնաբառը, նորն ընտրելու հղումը կստանաք Resend ծառայության միջոցով։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։ Եթե մտնում եք Google-ով, Google-ից ստանում ենք միայն ձեր անունը, էլ. փոստը և Google հաշվի համարը, իսկ ձեր Google-ի գաղտնաբառը երբեք չենք տեսնում։</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Մենք պահում ենք ձեր էլ. փոստը, օգտանունը, գաղտնաբառը (միայն գաղտնագրված տեսքով, երբեք ինքը գաղտնաբառը), ձեր ստեղծած, ավելացրած և հավանած հավաքածուները, ձեր խաղացած քարտերն ու խաղերը, հավաքած XP-ն, օրվա հարցերի պատասխաններն ու ընկերներին թողած էմոջիները և «Իմ մասին» պատասխանները, եթե տաք դրանք։ Այդ պատասխանները՝ առանց ձեր անվան, օգնում են AI-ին ձեր սենյակի համար քարտեր գրել։ Էլ. փոստն օգտագործվում է միայն ձեր հաշվի համար․ եթե մոռանաք գաղտնաբառը, նորն ընտրելու հղումը կստանաք Resend ծառայության միջոցով։ Եթե հավաքածուով կիսվում եք բոլորի հետ, նրանք տեսնում են նաև ձեր անունը։ «Առաջատարներ» էջում բոլորը տեսնում են ձեր անունը, XP-ն և այս շաբաթվա խաղերի թիվը։ Եթե մտնում եք Google-ով, Google-ից ստանում ենք միայն ձեր անունը, էլ. փոստը և Google հաշվի համարը, իսկ ձեր Google-ի գաղտնաբառը երբեք չենք տեսնում։</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Ինչ մենք երբեք չենք անում</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Մենք չենք վաճառում կամ փոխանցում ձեր տվյալները, չենք ցուցադրում գովազդ և չենք ուղարկում տեղեկագրեր։</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Ջնջում</value></data>
@@ -1740,4 +1740,11 @@
   <data name="Kind_top" xml:space="preserve"><value>Հարց վեց պատասխանով</value></data>
   <data name="Editor_Hint_top" xml:space="preserve"><value>Ասա մի բան, որ մարդիկ միշտ կորցնում են</value></data>
   <data name="Editor_Extra_top" xml:space="preserve"><value>Պատասխան {0} (1-ը՝ ամենահաճախ տրվողը)</value></data>
+  <data name="Leaders_Title" xml:space="preserve"><value>Առաջատարներ</value></data>
+  <data name="Leaders_Xp" xml:space="preserve"><value>Ամենաշատ XP</value></data>
+  <data name="Leaders_Week" xml:space="preserve"><value>Այս շաբաթ</value></data>
+  <data name="Leaders_All" xml:space="preserve"><value>Բոլորը</value></data>
+  <data name="Leaders_Nobody" xml:space="preserve"><value>Այստեղ դեռ ոչ ոք չկա</value></data>
+  <data name="Leaders_Games_One" xml:space="preserve"><value>{0} խաղ</value></data>
+  <data name="Leaders_Games_Other" xml:space="preserve"><value>{0} խաղ</value></data>
 </root>

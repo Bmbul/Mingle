@@ -27,6 +27,10 @@ public sealed record FriendLink(string Url, string QrSvg);
 /// <summary>Whose friend link this is.</summary>
 public sealed record FriendLinkOwner(string Name, string Username);
 
+/// <summary>A place on a leaderboard; equal scores share a place, which starts at 1.</summary>
+/// <param name="Value">XP, or games finished this week.</param>
+public sealed record LeaderRow(string Name, int Value, int Rank, bool Me);
+
 /// <summary>Compile-time JSON for the friends API; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(FriendsOverview))]
@@ -38,4 +42,5 @@ public sealed record FriendLinkOwner(string Name, string Username);
 [JsonSerializable(typeof(FriendLink))]
 [JsonSerializable(typeof(FriendLinkOwner))]
 [JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(List<LeaderRow>))]
 public sealed partial class FriendJsonContext : JsonSerializerContext;

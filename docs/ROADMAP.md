@@ -50,9 +50,9 @@ Every locked thing has one clear way to open it, and one person who has it opens
 
 ## Leaderboards
 
-- **Most XP.** The players with the most XP of all time, and where I stand among them.
-- **This week.** Who played the most games this week, and similar weekly lists (most cards played, longest run of days).
-  They start fresh every Monday, so new players have a chance too; friends-only lists next to everyone.
+- **Done: most XP and games this week.** On the profile, of everyone or of friends, the top 20 and my own place
+  (admin switch: Leaderboards). The week starts fresh every Monday, Armenian time.
+- **Later:** more weekly lists (most cards played, longest run of days).
 - Each list gets its own switch in the admin panel; a player can keep their name off the lists.
 
 ## Playing against other people

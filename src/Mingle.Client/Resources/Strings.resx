@@ -783,7 +783,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>On one phone you can play every game without an account, and then we keep nothing about you: names you type for a game stay in the game. Online games need an account.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>With an account</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, your daily answers and the emoji you leave on friends' answers, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account: if you forget your password, an email service (Resend) delivers the link to choose a new one. If you share a deck with everyone, they also see your name. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>We keep your email, your username, your password (only as a secure hash, never the password itself), the decks you make, add or like, the cards and games you have played, your XP, your daily answers and the emoji you leave on friends' answers, and your "About you" answers if you give them. Those answers, without your name, help the AI write cards for your room. Your email is used only for your account: if you forget your password, an email service (Resend) delivers the link to choose a new one. If you share a deck with everyone, they also see your name. On the leaderboard everyone sees your name, your XP and how many games you played this week. If you sign in with Google, we only get your name, email and Google account number from it, and never see your Google password.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>What we never do</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>We do not sell or share your data, show ads or send newsletters.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Deleting</value></data>
@@ -1740,4 +1740,11 @@
   <data name="Kind_top" xml:space="preserve"><value>Question with six answers</value></data>
   <data name="Editor_Hint_top" xml:space="preserve"><value>Name something people always lose</value></data>
   <data name="Editor_Extra_top" xml:space="preserve"><value>Answer {0} (1 is the most popular)</value></data>
+  <data name="Leaders_Title" xml:space="preserve"><value>Leaderboard</value></data>
+  <data name="Leaders_Xp" xml:space="preserve"><value>Most XP</value></data>
+  <data name="Leaders_Week" xml:space="preserve"><value>This week</value></data>
+  <data name="Leaders_All" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Leaders_Nobody" xml:space="preserve"><value>Nobody here yet</value></data>
+  <data name="Leaders_Games_One" xml:space="preserve"><value>{0} game</value></data>
+  <data name="Leaders_Games_Other" xml:space="preserve"><value>{0} games</value></data>
 </root>

@@ -104,7 +104,9 @@
             new Pick("featureSharedDecks", "Players' decks", "The list of decks players share, on the main page, the game setup and the profile. Links to a deck still open.", OnOff,
                 c => c.Features.SharedDecks ? "on" : "off", (c, v) => c with { Features = c.Features with { SharedDecks = v == "on" } }),
             new Pick("featureFriends", "Friends", "The friends on the profile, their pages, and inviting them to a room.", OnOff,
-                c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } })]),
+                c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } }),
+            new Pick("featureLeaders", "Leaderboards", "The most XP and the most games this week, on the profile.", OnOff,
+                c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } })]),
         ("Online rooms", [
             new Number("players", "Most players in one room", "Joining is refused once the room has this many.",
                 c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v })]),

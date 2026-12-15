@@ -142,6 +142,16 @@ else if (byEmail || google.Email is not null)
             </div>
             </On>
 
+            <On If="f => f.Leaders">
+            <div class="you-friends">
+                <a class="you-friends-head" href="leaders">
+                    <span class="row-title">@T["Leaders_Title"]</span>
+                    <span class="grow"></span>
+                    <Icon Name="forward" Size="20" />
+                </a>
+            </div>
+            </On>
+
             <div class="you-friends">
                 <a class="you-friends-head" href="decks">
                     <span class="row-title">@T["Setup_Decks"]</span>

@@ -273,4 +273,6 @@ public sealed record Features
     /// <summary>Decks players share with everyone.</summary>
     public bool SharedDecks { get; set; } = true;
     public bool Friends { get; set; } = true;
+    /// <summary>The most XP and the most games this week, of everyone and of friends.</summary>
+    public bool Leaders { get; set; } = true;
 }

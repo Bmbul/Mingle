@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Mingle.Contracts;
 using Mingle.Engine;
 
@@ -17,6 +18,13 @@ public sealed class FriendsService(HttpClient http)
     }
 
     /// <summary>My friends for the invite row: whoever I played with most recently first. Null when offline.</summary>
+    /// <summary>A leaderboard (see the server's LeadersController); null when the server cannot be reached.</summary>
+    public async Task<List<LeaderRow>?> LeadersAsync(bool week, bool mine)
+    {
+        try { return await http.GetFromJsonAsync($"api/leaders?week={week}&mine={mine}", Json.ListLeaderRow); }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return null; }
+    }
+
     public async Task<List<FriendInfo>?> ToInviteAsync()
     {
         try { return await http.GetFromJsonAsync("api/friends/invite", Json.ListFriendInfo); }

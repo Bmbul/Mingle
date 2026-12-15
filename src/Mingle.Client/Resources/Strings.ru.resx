@@ -792,7 +792,7 @@
   <data name="Privacy_Title" xml:space="preserve"><value>Конфиденциальность</value></data>
   <data name="Privacy_Guests" xml:space="preserve"><value>На одном телефоне во все игры можно играть без аккаунта, и тогда мы ничего о вас не храним: имена, введённые для игры, остаются в игре. Для онлайн-игр нужен аккаунт.</value></data>
   <data name="Privacy_AccountTitle" xml:space="preserve"><value>С аккаунтом</value></data>
-  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP, ответы на вопросы дня, эмодзи, которые вы оставили друзьям, и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта: если вы забудете пароль, ссылку для нового доставит почтовый сервис Resend. Если вы делитесь колодой со всеми, они видят и ваше имя. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
+  <data name="Privacy_Account" xml:space="preserve"><value>Мы храним вашу почту, имя пользователя, пароль (только в защищённом виде, никогда сам пароль), колоды, которые вы создали, добавили или отметили лайком, сыгранные карточки и игры, набранный XP, ответы на вопросы дня, эмодзи, которые вы оставили друзьям, и ответы «Обо мне», если вы их дадите. Эти ответы без вашего имени помогают ИИ писать карточки для вашей комнаты. Почта нужна только для аккаунта: если вы забудете пароль, ссылку для нового доставит почтовый сервис Resend. Если вы делитесь колодой со всеми, они видят и ваше имя. В списке лидеров все видят ваше имя, XP и сколько игр вы сыграли на этой неделе. Если вы входите через Google, мы получаем от него только ваше имя, эл. почту и номер аккаунта Google и никогда не видим ваш пароль от Google.</value></data>
   <data name="Privacy_NeverTitle" xml:space="preserve"><value>Чего мы никогда не делаем</value></data>
   <data name="Privacy_Never" xml:space="preserve"><value>Мы не продаём и не передаём ваши данные, не показываем рекламу и не шлём рассылки.</value></data>
   <data name="Privacy_DeleteTitle" xml:space="preserve"><value>Удаление</value></data>
@@ -1681,9 +1681,9 @@
   <data name="Tile_have" xml:space="preserve"><value>Спрашивай, получай честные ответы и узнай, у кого что</value></data>
   <data name="Have_Line" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте друг друга вслух о чём угодно и отвечайте честно: да, нет или вроде того. Угадай, что у кого есть, и получи очко. Последний, кого не разгадали, получает 2</value></data>
   <data name="Have_PairLine" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте вслух о чём угодно и отвечайте честно: да, нет или вроде того. Кто первым угадает вещь другого, тот и выиграл</value></data>
-  <data name="Have_FewWords_One" xml:space="preserve"><value>Нужно ещё {0} слово: добавь колоду</value></data>
-  <data name="Have_FewWords_Few" xml:space="preserve"><value>Нужно ещё {0} слова: добавь колоду</value></data>
-  <data name="Have_FewWords_Many" xml:space="preserve"><value>Нужно ещё {0} слов: добавь колоду</value></data>
+  <data name="Have_FewWords_One" xml:space="preserve"><value>Нужно ещё {0} слово: выберите ещё одну колоду</value></data>
+  <data name="Have_FewWords_Few" xml:space="preserve"><value>Нужно ещё {0} слова: выберите ещё одну колоду</value></data>
+  <data name="Have_FewWords_Many" xml:space="preserve"><value>Нужно ещё {0} слов: выберите ещё одну колоду</value></data>
   <data name="Have_Boards" xml:space="preserve"><value>Сколько раундов?</value></data>
   <data name="Have_BoardOf" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
   <data name="Have_Choose" xml:space="preserve"><value>Выбери, что у тебя есть</value></data>
@@ -1754,4 +1754,12 @@
   <data name="Kind_top" xml:space="preserve"><value>Вопрос с шестью ответами</value></data>
   <data name="Editor_Hint_top" xml:space="preserve"><value>Назови то, что люди вечно теряют</value></data>
   <data name="Editor_Extra_top" xml:space="preserve"><value>Ответ {0} (1 — самый частый)</value></data>
+  <data name="Leaders_Title" xml:space="preserve"><value>Лидеры</value></data>
+  <data name="Leaders_Xp" xml:space="preserve"><value>Больше всех XP</value></data>
+  <data name="Leaders_Week" xml:space="preserve"><value>Эта неделя</value></data>
+  <data name="Leaders_All" xml:space="preserve"><value>Все</value></data>
+  <data name="Leaders_Nobody" xml:space="preserve"><value>Здесь пока никого</value></data>
+  <data name="Leaders_Games_One" xml:space="preserve"><value>{0} игра</value></data>
+  <data name="Leaders_Games_Few" xml:space="preserve"><value>{0} игры</value></data>
+  <data name="Leaders_Games_Many" xml:space="preserve"><value>{0} игр</value></data>
 </root>
