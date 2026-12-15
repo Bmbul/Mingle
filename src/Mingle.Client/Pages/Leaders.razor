@@ -4,7 +4,7 @@
 @inject AccountService Accounts
 @inject NavigationManager Nav
 
-@* Leaderboards, opened from the profile: the most XP of all time or the most games this week, of everyone or of
+@* Leaderboards, opened from the profile: the most games this week (first) or the most XP of all time, of everyone or of
    friends. My own place is lit, and comes after the top when I am lower. *@
 
 <On If="f => f.Leaders" Away="true" />
@@ -17,8 +17,8 @@
 
 <main class="main stack">
     <div class="mode-switch" role="group" aria-label="@T["Leaders_Title"]">
-        <button type="button" class="@(week ? "" : "on")" aria-pressed="@(week ? "false" : "true")" @onclick="() => Show(false, mine)"><span>@T["Leaders_Xp"]</span></button>
         <button type="button" class="@(week ? "on" : "")" aria-pressed="@(week ? "true" : "false")" @onclick="() => Show(true, mine)"><span>@T["Leaders_Week"]</span></button>
+        <button type="button" class="@(week ? "" : "on")" aria-pressed="@(week ? "false" : "true")" @onclick="() => Show(false, mine)"><span>@T["Leaders_Xp"]</span></button>
     </div>
     <On If="f => f.Friends">
         <div class="chips leaders-who" role="group">
@@ -68,7 +68,7 @@
             Nav.NavigateTo("account?next=leaders", replace: true);
             return;
         }
-        await Show(false, false);
+        await Show(true, false); // this week first, like the profile's podium
     }
 
     private async Task Show(bool week, bool mine)

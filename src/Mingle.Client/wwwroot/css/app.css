@@ -2193,3 +2193,7 @@ button.daily-option:active { transform: scale(.98); }
 .place-3 { --step: #D9925E; } .place-3 .podium-step { height: 50px; }
 .leaders-mine { display: flex; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid var(--border); margin: 0 -16px; padding: 0 16px; font-weight: 700; }
 .place-2 { grid-column: 1; } .place-1 { grid-column: 2; } .place-3 { grid-column: 3; }
+/* Four numbers (a friend's page) share one row instead of three and one alone. */
+.you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) > * { flex: 1 1 0; }
+.you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) > div { padding: 8px 4px 8px 6px; }
+.you .friend-stats:has(> :nth-child(4)):not(:has(> :nth-child(5))) dt { font-size: 10px; }
