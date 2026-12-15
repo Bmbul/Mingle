@@ -1747,4 +1747,6 @@
   <data name="Leaders_Nobody" xml:space="preserve"><value>Այստեղ դեռ ոչ ոք չկա</value></data>
   <data name="Leaders_Games_One" xml:space="preserve"><value>{0} խաղ</value></data>
   <data name="Leaders_Games_Other" xml:space="preserve"><value>{0} խաղ</value></data>
+  <data name="Leaders_Mine" xml:space="preserve"><value>Քո տեղը՝ {0}</value></data>
+  <data name="Leaders_Play" xml:space="preserve"><value>Խաղա ու հայտնվիր ցուցակում</value></data>
 </root>

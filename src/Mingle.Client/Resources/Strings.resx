@@ -1747,4 +1747,6 @@
   <data name="Leaders_Nobody" xml:space="preserve"><value>Nobody here yet</value></data>
   <data name="Leaders_Games_One" xml:space="preserve"><value>{0} game</value></data>
   <data name="Leaders_Games_Other" xml:space="preserve"><value>{0} games</value></data>
+  <data name="Leaders_Mine" xml:space="preserve"><value>Your place: {0}</value></data>
+  <data name="Leaders_Play" xml:space="preserve"><value>Play a game to get on the board</value></data>
 </root>

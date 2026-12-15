@@ -142,16 +142,6 @@ else if (byEmail || google.Email is not null)
             </div>
             </On>
 
-            <On If="f => f.Leaders">
-            <div class="you-friends">
-                <a class="you-friends-head" href="leaders">
-                    <span class="row-title">@T["Leaders_Title"]</span>
-                    <span class="grow"></span>
-                    <Icon Name="forward" Size="20" />
-                </a>
-            </div>
-            </On>
-
             <div class="you-friends">
                 <a class="you-friends-head" href="decks">
                     <span class="row-title">@T["Setup_Decks"]</span>
@@ -192,6 +182,36 @@ else if (byEmail || google.Email is not null)
             </section>
             </On>
         }
+
+        <On If="f => f.Leaders">
+        <section class="stack">
+            <h2 class="label">@T["Leaders_Title"] · @T["Leaders_Week"]</h2>
+            @* This week's top three on steps, and my own place under them; the whole board is one tap away. *@
+            <a class="leaders-card" href="leaders">
+                @if (leaders is { Count: > 0 })
+                {
+                    <span class="podium">
+                        @foreach (var (row, place) in Podium(leaders))
+                        {
+                            <span class="podium-spot place-@place">
+                                <span class="face-pic" style="--face:@TeamColors.ForName(row.Name)">@Initial(row.Name)</span>
+                                <span class="face-name">@row.Name</span>
+                                <span class="podium-step"><span>@row.Rank</span><span class="small">@T.Plural("Leaders_Games", row.Value)</span></span>
+                            </span>
+                        }
+                    </span>
+                }
+                else
+                {
+                    <span class="muted">@T["Leaders_Nobody"]</span>
+                }
+                <span class="leaders-mine">
+                    <span class="grow">@(leaders?.FirstOrDefault(r => r.Me) is { } my ? T["Leaders_Mine", my.Rank] : T["Leaders_Play"])</span>
+                    <Icon Name="forward" Size="20" />
+                </span>
+            </a>
+        </section>
+        </On>
 
     }
     else if (forgot)
@@ -391,7 +411,14 @@ else if (byEmail || google.Email is not null)
         _ = LoadDeckFaces();
         can = new Playable(await Configs.GetAsync(), await Xp.TotalAsync());
         progress = await Days.ProgressAsync();
+        leaders = await FriendApi.LeadersAsync(week: true, mine: false);
     }
+
+    private List<LeaderRow>? leaders;
+
+    /// <summary>The first three, second on the left and third on the right of the first.</summary>
+    private static IEnumerable<(LeaderRow, int)> Podium(List<LeaderRow> rows) =>
+        new[] { 1, 0, 2 }.Where(i => i < rows.Count).Select(i => (rows[i], i + 1));
 
     private Progress? progress;
     private Playable can = Playable.Everything;
