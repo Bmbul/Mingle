@@ -1790,4 +1790,10 @@
   <data name="Leaders_Prize" xml:space="preserve"><value>Монеты за это место в понедельник</value></data>
   <data name="Badge_New" xml:space="preserve"><value>Новый значок!</value></data>
   <data name="Badge_NewMany" xml:space="preserve"><value>Новые значки!</value></data>
+  <data name="Alias_Explainer" xml:space="preserve"><value>Как передать слово</value></data>
+  <data name="Alias_Way_Teams" xml:space="preserve"><value>Объяснять</value></data>
+  <data name="Alias_Way_Crocodile" xml:space="preserve"><value>🐊 Крокодил</value></data>
+  <data name="Alias_RuleCrocodile" xml:space="preserve"><value>Покажи слово без слов и звуков, не показывай на предметы</value></data>
+  <data name="Alias_DoActAlone" xml:space="preserve"><value>🐊 Молча</value></data>
+  <data name="Alias_Shows" xml:space="preserve"><value>Показывает</value></data>
 </root>

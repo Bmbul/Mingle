@@ -381,6 +381,20 @@
     }
     @if (aliasGame)
     {
+    @if (!Forehead && !Couple)
+    {
+    <On If="f => f.Crocodile">
+    <section class="stack">
+        <h2 class="label">@T["Alias_Explainer"]</h2>
+        <div class="chips">
+            @foreach (var w in (AliasWay[])[AliasWay.Teams, AliasWay.Crocodile])
+            {
+                <button class="chip @(aliasWay == w ? "on" : "")" aria-pressed="@(aliasWay == w ? "true" : "false")" @onclick="() => aliasWay = w">@T[$"Alias_Way_{w}"]</button>
+            }
+        </div>
+    </section>
+    </On>
+    }
     @if (Forehead)
     {
     <section class="stack">
@@ -804,7 +818,7 @@
     private int aliasTurns = 2;
     private AliasWay aliasWay = AliasWay.Teams;
     /// <summary>«Ալիաս» on your forehead: one guesses, everyone else helps; for two or more.</summary>
-    private bool Forehead => aliasGame && aliasWay != AliasWay.Teams;
+    private bool Forehead => aliasGame && !AliasGame.InTeams(aliasWay);
 
     private void PickAliasWay(AliasWay way)
     {

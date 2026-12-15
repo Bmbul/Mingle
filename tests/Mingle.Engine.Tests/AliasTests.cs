@@ -176,6 +176,16 @@ public class AliasTests
     }
 
     [Fact]
+    public void Crocodile_is_teams_acting_every_word()
+    {
+        var game = new AliasGame(Teams(2), Words(20), new(Way: AliasWay.Crocodile), 1);
+        Assert.False(game.Forehead);
+        game.Begin(T0);
+        Assert.True(game.Acted);
+        Assert.Throws<AliasRuleException>(() => new AliasGame(Teams(3, 1), Words(5), new(Way: AliasWay.Crocodile), 1)); // teams of 2 or more, like Alias
+    }
+
+    [Fact]
     public void A_theme_keeps_the_turn_to_its_own_words()
     {
         var food = new Deck("food", ImmutableDictionary<Lang, string>.Empty, Words(10));

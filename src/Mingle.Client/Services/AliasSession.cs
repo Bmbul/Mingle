@@ -27,7 +27,7 @@ public sealed class AliasSession(PlayedCards played)
     {
         (players, settings, Game) = (everyone, choice, null);
         Decks = [.. decks];
-        if (Way == AliasWay.Teams) Shuffle(2);
+        if (AliasGame.InTeams(Way)) Shuffle(2);
         else Begin();
     }
 
@@ -44,7 +44,7 @@ public sealed class AliasSession(PlayedCards played)
 
     public void Begin()
     {
-        var game = Game = new AliasGame(Way == AliasWay.Teams ? Teams : players.Select(p => new[] { p }), Decks.SelectMany(d => d.Cards), settings, Random.Shared.Next(), played.Freshness);
+        var game = Game = new AliasGame(AliasGame.InTeams(Way) ? Teams : players.Select(p => new[] { p }), Decks.SelectMany(d => d.Cards), settings, Random.Shared.Next(), played.Freshness);
         played.Track(() => game.PlayedCardIds);
     }
 
@@ -52,6 +52,6 @@ public sealed class AliasSession(PlayedCards played)
     public void Again()
     {
         Game = null;
-        if (Way != AliasWay.Teams) Begin();
+        if (!AliasGame.InTeams(Way)) Begin();
     }
 }

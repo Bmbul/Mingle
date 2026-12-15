@@ -10,9 +10,9 @@ public sealed record AliasSettings(int Target = 30, int Seconds = 60, int SkipCo
 
 /// <summary>
 /// Teams, or «On your forehead», where one player guesses the word everyone else sees: they explain it, act it out,
-/// or each word says which.
+/// or each word says which. Crocodile is teams where every word is acted out, without talking.
 /// </summary>
-public enum AliasWay { Teams, Explain, Act, Mix }
+public enum AliasWay { Teams, Explain, Act, Mix, Crocodile }
 
 public enum AliasStage
 {
@@ -59,14 +59,15 @@ public sealed class AliasGame
     public int Team { get; private set; }
     /// <summary>The word on the screen.</summary>
     public Card? Word { get; private set; }
-    public bool Forehead => settings.Way != AliasWay.Teams;
+    public bool Forehead => !InTeams(settings.Way);
+    public static bool InTeams(AliasWay way) => way is AliasWay.Teams or AliasWay.Crocodile;
     /// <summary>On your forehead: this word is acted out, without talking.</summary>
     public bool Acted { get; private set; }
 
     public AliasGame(IEnumerable<IEnumerable<Player>> teams, IEnumerable<Card> cards, AliasSettings settings, int seed, CardFreshness? fresh = null)
     {
         Teams = [.. teams.Select(t => t.ToImmutableArray())];
-        this.settings = settings.Way == AliasWay.Teams ? settings : settings with { SkipCost = 0 };
+        this.settings = InTeams(settings.Way) ? settings : settings with { SkipCost = 0 };
         if (Forehead ? Teams.Length < 2 || Teams.Any(t => t.Length != 1) : Teams.Length is < 2 or > MaxTeams || Teams.Any(t => t.Length < MinTeam))
             throw new AliasRuleException(Forehead ? "2 players or more, each on their own." : $"2 to {MaxTeams} teams of at least {MinTeam} are needed.");
         random = new Random(seed);
@@ -173,7 +174,7 @@ public sealed class AliasGame
             var own = from.Where(c => c.Supports(lang)).ToList();
             queues[(lang, theme?.Id)] = queue = new Queue<Card>(own.Count > 0 ? own : from.IsEmpty ? pool : from);
         }
-        Acted = settings.Way == AliasWay.Act || settings.Way == AliasWay.Mix && random.Next(2) == 0;
+        Acted = settings.Way is AliasWay.Act or AliasWay.Crocodile || settings.Way == AliasWay.Mix && random.Next(2) == 0;
         Word = queue.Dequeue();
         played.Add(Word.Id);
     }

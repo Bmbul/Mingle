@@ -120,7 +120,9 @@
             new Pick("featureLeaders", "Leaderboards", "The most XP and the most games this week, on the profile.", OnOff,
                 c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } }),
             new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
-                c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } })]),
+                c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } }),
+            new Pick("featureCrocodile", "Crocodile in Alias", "A way to play Alias in teams: the words are acted out, without talking. Off: only explaining.", OnOff,
+                c => c.Features.Crocodile ? "on" : "off", (c, v) => c with { Features = c.Features with { Crocodile = v == "on" } })]),
         ("Coins", [
             new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
                 c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),

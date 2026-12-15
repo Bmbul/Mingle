@@ -116,7 +116,7 @@ else if (game.Stage == AliasStage.Ready)
             else
             {
                 <span class="map-team-name"><span class="map-dot"></span>@TeamName(game.Team)</span>
-                <span class="muted">@T["Alias_Explains"]</span>
+                <span class="muted">@T[Session.Way == AliasWay.Crocodile ? "Alias_Shows" : "Alias_Explains"]</span>
                 <p class="blitz-name">@game.Explainer.Name</p>
                 <p>@T["Alias_Guess", Names(game.Teams[game.Team].Where(p => p.Id != game.Explainer.Id))]</p>
             }
@@ -141,7 +141,7 @@ else if (game.Stage == AliasStage.Ready)
         }
         else
         {
-            <p class="muted center">@T["Alias_Rule"]</p>
+            <p class="muted center">@T[Session.Way == AliasWay.Crocodile ? "Alias_RuleCrocodile" : "Alias_Rule"]</p>
         }
     </main>
     <footer class="foot">
@@ -164,6 +164,10 @@ else if (game.Stage == AliasStage.Explaining)
     </header>
     @* Swipe right when the team got it, left to skip; the buttons do the same. *@
     <main class="main alias-play">
+        @if (game.Acted)
+        {
+            <span class="forehead-way act center">@T["Alias_DoActAlone"]</span>
+        }
         <SwipeCard OnLeft="() => Answer(game, false)" OnRight="() => Answer(game, true)">
             <div class="card-face blitz-face alias-card">@Word(game)</div>
         </SwipeCard>

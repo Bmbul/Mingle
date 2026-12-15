@@ -1775,4 +1775,10 @@
   <data name="Leaders_Prize" xml:space="preserve"><value>Այս տեղը երկուշաբթի կստանա</value></data>
   <data name="Badge_New" xml:space="preserve"><value>Նոր նվաճում</value></data>
   <data name="Badge_NewMany" xml:space="preserve"><value>Նոր նվաճումներ</value></data>
+  <data name="Alias_Explainer" xml:space="preserve"><value>Ինչպե՞ս փոխանցել բառը</value></data>
+  <data name="Alias_Way_Teams" xml:space="preserve"><value>Բացատրել</value></data>
+  <data name="Alias_Way_Crocodile" xml:space="preserve"><value>🐊 Կոկորդիլոս</value></data>
+  <data name="Alias_RuleCrocodile" xml:space="preserve"><value>Ցույց տուր բառը՝ առանց խոսելու ու ձայն հանելու, և մի՛ ցույց տուր իրերը մատով</value></data>
+  <data name="Alias_DoActAlone" xml:space="preserve"><value>🐊 Առանց խոսելու</value></data>
+  <data name="Alias_Shows" xml:space="preserve"><value>Ցույց է տալիս</value></data>
 </root>
