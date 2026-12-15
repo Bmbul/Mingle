@@ -1756,8 +1756,8 @@
   <data name="Shop_frame" xml:space="preserve"><value>Շրջանակներ</value></data>
   <data name="Shop_background" xml:space="preserve"><value>Ֆոններ</value></data>
   <data name="Shop_decks" xml:space="preserve"><value>Հավաքածուներ</value></data>
-  <data name="Shop_Buy" xml:space="preserve"><value>Գնել՝ {0} 🪙</value></data>
-  <data name="Shop_NeedCoins" xml:space="preserve"><value>Եվս {0} 🪙 է պետք</value></data>
+  <data name="Shop_Buy" xml:space="preserve"><value>Գնել՝ {0}</value></data>
+  <data name="Shop_NeedCoins" xml:space="preserve"><value>Եվս {0} է պետք</value></data>
   <data name="Shop_Wear" xml:space="preserve"><value>Դնել</value></data>
   <data name="Shop_TakeOff" xml:space="preserve"><value>Հանել</value></data>
   <data name="Shop_Play" xml:space="preserve"><value>Բացել իմ հավաքածուներում</value></data>
@@ -1772,4 +1772,5 @@
   <data name="Rarity_epic" xml:space="preserve"><value>Էպիկ</value></data>
   <data name="Rarity_legendary" xml:space="preserve"><value>Լեգենդար</value></data>
   <data name="Rarity_mythic" xml:space="preserve"><value>Առասպելական</value></data>
+  <data name="Leaders_Prize" xml:space="preserve"><value>Այս տեղը երկուշաբթի կստանա</value></data>
 </root>

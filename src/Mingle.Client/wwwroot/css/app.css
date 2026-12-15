@@ -2276,7 +2276,7 @@ button.daily-option:active { transform: scale(.98); }
 .pop { animation: look-pop .6s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes look-pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .pop, .coin-pill.spent { animation: none; } }
-.shop-face.has-icon { font-size: 30px; }
+.shop-face.has-icon { font-size: 30px; background: none; } /* a picture stands on the tile, no circle behind it */
 .friend-initial.has-icon, .daily-face.has-icon { font-size: 18px; }
 .daily-face.has-icon { font-size: 14px; }
 .avatar.has-icon { font-size: 22px; }
@@ -2289,3 +2289,7 @@ button.daily-option:active { transform: scale(.98); }
 .shop-link { color: #FFD23F; }
 .light .shop-link { color: #B8860B; } /* the coin yellow is too pale on a light page */
 .shop-pages { min-height: 50vh; }
+.mcoin { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.2em; }
+.coin-amount { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.leaders-value { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.leaders-prize { font-size: 13px; color: var(--muted); }

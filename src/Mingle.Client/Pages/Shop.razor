@@ -16,7 +16,7 @@
     <h1 class="h1 grow">@T["Shop_Title"]</h1>
     @if (Coins.State is { } s)
     {
-        <span class="coin-pill @(spent ? "spent" : "")" role="status">🪙 @s.Coins</span>
+        <span class="coin-pill @(spent ? "spent" : "")" role="status"><Coin /> @s.Coins</span>
     }
 </header>
 
@@ -53,7 +53,7 @@
                     var deck = d;
                     <button type="button" class="friend-row shop-deck @(picked == deck.Deck.Id ? "on" : "")" @onclick="() => Select(deck.Deck.Id)">
                         <span class="grow row-title">@DailyService.In(deck.Deck.Names)</span>
-                        <span class="shop-price">@(deck.Owned ? T["Prize_Yours"] : $"🪙 {deck.Price}")</span>
+                        <span class="shop-price">@if (deck.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@deck.Price</span> }</span>
                     </button>
                 }
             </div>
@@ -66,10 +66,10 @@
                     var item = i;
                     var worn = Worn(state.Look, item);
                     <button type="button" class="shop-item r-@Rarity(item) @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
-                            aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : $"{item.Price} 🪙")}")">
+                            aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : T["Shop_Buy", item.Price])}")">
                         <span class="shop-rarity">@T["Rarity_" + Rarity(item)]</span>
                         @Swatch(item, me.Name)
-                        <span class="shop-price">@(worn ? "✓" : item.Owned ? T["Prize_Yours"] : $"🪙 {item.Price}")</span>
+                        <span class="shop-price">@if (worn) { @("✓") } else if (item.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@item.Price</span> }</span>
                     </button>
                 }
             </div>
@@ -82,7 +82,7 @@
                 if (!p.Owned)
                 {
                     <button class="btn wide" disabled="@(busy || state.Coins < p.Price)" @onclick="() => Buy(p.Id)">
-                        @(state.Coins < p.Price ? T["Shop_NeedCoins", p.Price - state.Coins] : T["Shop_Buy", p.Price])
+                        <Coin Format="@(state.Coins < p.Price ? T["Shop_NeedCoins"] : T["Shop_Buy"])" Amount="@(state.Coins < p.Price ? p.Price - state.Coins : p.Price)" />
                     </button>
                 }
                 else if (p.Kind is null)

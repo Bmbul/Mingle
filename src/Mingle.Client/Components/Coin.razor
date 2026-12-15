@@ -1,0 +1,16 @@
+@* Mingle's coin: shaded gold with a ridged rim and a raised M. With Format, the
+   text around it: "{0}" in the text becomes the amount followed by the coin. *@
+@if (Format is null)
+{
+    <svg class="mcoin" viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="mc-rim" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#FFE27A" /><stop offset=".55" stop-color="#F2B01E" /><stop offset="1" stop-color="#B87400" /></radialGradient><radialGradient id="mc-face" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#FFF0A8" /><stop offset=".5" stop-color="#FFD23F" /><stop offset="1" stop-color="#E8A317" /></radialGradient></defs><circle cx="12" cy="12" r="11.2" fill="url(#mc-rim)" /><path d="M22.20 12.00L20.90 12.00 M22.00 13.99L20.73 13.74 M21.42 15.90L20.22 15.41 M20.48 17.67L19.40 16.94 M19.21 19.21L18.29 18.29 M17.67 20.48L16.94 19.40 M15.90 21.42L15.41 20.22 M13.99 22.00L13.74 20.73 M12.00 22.20L12.00 20.90 M10.01 22.00L10.26 20.73 M8.10 21.42L8.59 20.22 M6.33 20.48L7.06 19.40 M4.79 19.21L5.71 18.29 M3.52 17.67L4.60 16.94 M2.58 15.90L3.78 15.41 M2.00 13.99L3.27 13.74 M1.80 12.00L3.10 12.00 M2.00 10.01L3.27 10.26 M2.58 8.10L3.78 8.59 M3.52 6.33L4.60 7.06 M4.79 4.79L5.71 5.71 M6.33 3.52L7.06 4.60 M8.10 2.58L8.59 3.78 M10.01 2.00L10.26 3.27 M12.00 1.80L12.00 3.10 M13.99 2.00L13.74 3.27 M15.90 2.58L15.41 3.78 M17.67 3.52L16.94 4.60 M19.21 4.79L18.29 5.71 M20.48 6.33L19.40 7.06 M21.42 8.10L20.22 8.59 M22.00 10.01L20.73 10.26" stroke="#C98A0B" stroke-width=".7" stroke-linecap="round" opacity=".7" /><circle cx="12" cy="12" r="8.4" fill="url(#mc-face)" stroke="#C98A0B" stroke-width=".6" /><path d="M8.8 15.4V9.2l3.2 3.7 3.2-3.7v6.2" fill="none" stroke="#FFF3B8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" transform="translate(-.35 -.35)" /><path d="M8.8 15.4V9.2l3.2 3.7 3.2-3.7v6.2" fill="none" stroke="#B87400" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" /><path d="M5.6 8.6a7.2 7.2 0 0 1 3.4-3.3" fill="none" stroke="#FFFBE6" stroke-width="1.3" stroke-linecap="round" opacity=".9" /><circle cx="17.2" cy="6.4" r=".7" fill="#FFFBE6" opacity=".8" /></svg>
+}
+else
+{
+    var at = Format.IndexOf("{0}", StringComparison.Ordinal);
+    @(at < 0 ? Format : Format[..at])<span class="coin-amount">@Amount<Coin /></span>@(at < 0 ? "" : Format[(at + 3)..])
+}
+
+@code {
+    [Parameter] public string? Format { get; set; }
+    [Parameter] public int Amount { get; set; }
+}

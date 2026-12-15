@@ -1756,8 +1756,8 @@
   <data name="Shop_frame" xml:space="preserve"><value>Frames</value></data>
   <data name="Shop_background" xml:space="preserve"><value>Backgrounds</value></data>
   <data name="Shop_decks" xml:space="preserve"><value>Decks</value></data>
-  <data name="Shop_Buy" xml:space="preserve"><value>Buy for {0} 🪙</value></data>
-  <data name="Shop_NeedCoins" xml:space="preserve"><value>{0} 🪙 more needed</value></data>
+  <data name="Shop_Buy" xml:space="preserve"><value>Buy for {0}</value></data>
+  <data name="Shop_NeedCoins" xml:space="preserve"><value>{0} more needed</value></data>
   <data name="Shop_Wear" xml:space="preserve"><value>Put on</value></data>
   <data name="Shop_TakeOff" xml:space="preserve"><value>Take off</value></data>
   <data name="Shop_Play" xml:space="preserve"><value>Open in my decks</value></data>
@@ -1772,4 +1772,5 @@
   <data name="Rarity_epic" xml:space="preserve"><value>Epic</value></data>
   <data name="Rarity_legendary" xml:space="preserve"><value>Legendary</value></data>
   <data name="Rarity_mythic" xml:space="preserve"><value>Mythic</value></data>
+  <data name="Leaders_Prize" xml:space="preserve"><value>Coins for this place on Monday</value></data>
 </root>

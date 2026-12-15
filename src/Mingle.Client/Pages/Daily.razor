@@ -18,7 +18,7 @@
     <h1 class="h1 grow">@T["Daily_Title"]</h1>
     @if (gain is { } g)
     {
-        <span class="daily-gain" role="status">+@g.Xp XP@if (g.Coins > 0) { <span class="coin-gain">+@g.Coins 🪙</span> }</span>
+        <span class="daily-gain" role="status">+@g.Xp XP@if (g.Coins > 0) { <span class="coin-gain coin-amount">+@g.Coins<Coin /></span> }</span>
     }
 </header>
 

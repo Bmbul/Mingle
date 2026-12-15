@@ -19,7 +19,7 @@
             }
             <div class="prize-box @(opened ? "open" : "shaking")" style="--tile:@(prize.Place switch { 1 => "#FFD23F", 2 => "#4CC9F0", 3 => "#FF6FB5", _ => "#3DDC97" })">
                 <span class="gift">
-                    <span class="gift-cards" aria-hidden="true"><span></span><span></span><span class="gift-xp">+@prize.Coins 🪙</span></span>
+                    <span class="gift-cards" aria-hidden="true"><span></span><span></span><span class="gift-xp coin-amount">+@prize.Coins<Coin /></span></span>
                     <span class="gift-body">@(prize.Place <= 3 ? T[$"Coins_Place{prize.Place}"] : T["Coins_PlaceN", prize.Place])</span>
                     <span class="gift-lid"><svg viewBox="0 0 80 34" aria-hidden="true"><path d="M40 31C32 4 4 0 4 15c0 11 20 16 36 16zM40 31C48 4 76 0 76 15c0 11-20 16-36 16z" /></svg></span>
                 </span>

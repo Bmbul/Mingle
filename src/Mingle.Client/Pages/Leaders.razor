@@ -3,6 +3,7 @@
 @inject FriendsService FriendApi
 @inject AccountService Accounts
 @inject NavigationManager Nav
+@inject ConfigService Configs
 
 @* Leaderboards, opened from the profile: the most games this week (first) or the most XP of all time, of everyone or of
    friends. My own place is lit, and comes after the top when I am lower. *@
@@ -53,7 +54,13 @@
                     <span class="leaders-rank">@row.Rank</span>
                     <Face Name="@row.Name" Look="@row.Look" Class="@(row.Me ? "friend-initial on" : "friend-initial")" />
                     <span class="grow row-title">@row.Name</span>
-                    <span class="leaders-value">@(week ? T.Plural("Leaders_Games", row.Value) : $"{row.Value} XP")</span>
+                    <span class="leaders-value">
+                        @(week ? T.Plural("Leaders_Games", row.Value) : $"{row.Value} XP")
+                        @if (Prize(row.Rank) is > 0 and var coins)
+                        {
+                            <span class="leaders-prize coin-amount" title="@T["Leaders_Prize"]">+@coins<Coin /></span>
+                        }
+                    </span>
                 </li>
             }
         </ol>
@@ -62,6 +69,10 @@
 
 @code {
     private List<LeaderRow>? rows;
+    private int[] prizes = [];
+
+    /// <summary>The coins a place on everyone's weekly board brings on Monday; 0 on the other boards.</summary>
+    private int Prize(int rank) => week && !mine && rank <= prizes.Length ? prizes[rank - 1] : 0;
     private bool week, mine, failed;
 
     protected override async Task OnInitializedAsync()
@@ -72,6 +83,8 @@
             Nav.NavigateTo("account?next=leaders", replace: true);
             return;
         }
+        var config = await Configs.GetAsync();
+        if (config.Features.Coins) prizes = [.. config.Coins.Week];
         await Show(true, false); // this week first, like the profile's podium
     }
 
