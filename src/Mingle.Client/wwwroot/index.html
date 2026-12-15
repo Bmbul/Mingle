@@ -139,20 +139,41 @@
     <script src="js/swipe.js"></script>
     <script src="js/cardswipe.js"></script>
     <script src="js/tilt.js"></script>
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
     <script>
+        // A load that fails half way (a deploy swapped the files, or the connection dropped) reloads once by itself,
+        // so a player sees the app and not a stuck circle with the error bar; a second failure in a row shows the error.
+        // A failed download does not fail Blazor.start: it only throws an unhandled error while starting.
+        let started = false;
+        const retry = () => {
+            if (started || sessionStorage.getItem('mingle.retried')) return;
+            sessionStorage.setItem('mingle.retried', '1');
+            location.reload();
+        };
+        window.addEventListener('unhandledrejection', retry);
+        window.addEventListener('error', retry);
+        Blazor.start().then(() => {
+            started = true;
+            sessionStorage.removeItem('mingle.retried');
+            window.removeEventListener('unhandledrejection', retry);
+            window.removeEventListener('error', retry);
+        }, retry);
+
         // When a new version takes over, reload once so the page runs it (not on the very first install).
         // Online seats rejoin after a reload; a pass-and-play game lives only in memory, so on /play
         // the new version waits until the next page load instead.
-        if (navigator.serviceWorker.controller) {
-            let reloaded = false;
-            navigator.serviceWorker.addEventListener('controllerchange', () => {
-                if (reloaded || location.pathname.endsWith('/play')) return;
-                reloaded = true;
-                location.reload();
-            });
+        // Some in-app browsers (Telegram, Instagram) have no service workers: the app then runs without the offline copy.
+        if ('serviceWorker' in navigator) {
+            if (navigator.serviceWorker.controller) {
+                let reloaded = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (reloaded || location.pathname.endsWith('/play')) return;
+                    reloaded = true;
+                    location.reload();
+                });
+            }
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => { }); // not a failed start
         }
-        navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });
     </script>
 </body>
 
