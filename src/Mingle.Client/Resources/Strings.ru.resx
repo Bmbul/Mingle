@@ -1681,6 +1681,9 @@
   <data name="Tile_have" xml:space="preserve"><value>Спрашивай, получай честные ответы и узнай, у кого что</value></data>
   <data name="Have_Line" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте друг друга вслух о чём угодно и отвечайте честно: да, нет или вроде того. Угадай, что у кого есть, и получи очко. Последний, кого не разгадали, получает 2</value></data>
   <data name="Have_PairLine" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка. По очереди спрашивайте вслух о чём угодно и отвечайте честно: да, нет или вроде того. Кто первым угадает вещь другого, тот и выиграл</value></data>
+  <data name="Have_FewWords_One" xml:space="preserve"><value>Нужно ещё {0} слово: добавь колоду</value></data>
+  <data name="Have_FewWords_Few" xml:space="preserve"><value>Нужно ещё {0} слова: добавь колоду</value></data>
+  <data name="Have_FewWords_Many" xml:space="preserve"><value>Нужно ещё {0} слов: добавь колоду</value></data>
   <data name="Have_Boards" xml:space="preserve"><value>Сколько раундов?</value></data>
   <data name="Have_BoardOf" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
   <data name="Have_Choose" xml:space="preserve"><value>Выбери, что у тебя есть</value></data>

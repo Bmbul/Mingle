@@ -1669,6 +1669,8 @@
   <data name="Tile_have" xml:space="preserve"><value>Հարցրու, լսիր անկեղծ պատասխանն ու գտիր, թե ով ինչ ունի</value></data>
   <data name="Have_Line" xml:space="preserve"><value>Ամեն մեկը ցուցակից թաքուն մի բան է ընտրում։ Հերթով բարձրաձայն հարցրեք իրար ինչ ուզեք ու անկեղծ պատասխանեք՝ այո, ոչ կամ մի քիչ։ Գտա՞ր, թե ով ինչ ունի՝ 1 միավոր։ Ում գաղտնիքը վերջում մնա, կստանա 2</value></data>
   <data name="Have_PairLine" xml:space="preserve"><value>Երկուսդ էլ ցուցակից թաքուն մի բան եք ընտրում։ Հերթով բարձրաձայն հարցրեք ինչ ուզեք ու անկեղծ պատասխանեք՝ այո, ոչ կամ մի քիչ։ Ով առաջինը գտնի, թե մյուսն ինչ ունի, նա է հաղթում</value></data>
+  <data name="Have_FewWords_One" xml:space="preserve"><value>Եվս {0} բառ է պետք․ ընտրեք մեկ այլ հավաքածու</value></data>
+  <data name="Have_FewWords_Other" xml:space="preserve"><value>Եվս {0} բառ է պետք․ ընտրեք մեկ այլ հավաքածու</value></data>
   <data name="Have_Boards" xml:space="preserve"><value>Քանի՞ ռաունդ</value></data>
   <data name="Have_BoardOf" xml:space="preserve"><value>Ռաունդ {0}/{1}</value></data>
   <data name="Have_Choose" xml:space="preserve"><value>Ընտրիր, թե ինչ ունես</value></data>

@@ -1669,6 +1669,8 @@
   <data name="Tile_have" xml:space="preserve"><value>Ask, get honest answers and find out who has what</value></data>
   <data name="Have_Line" xml:space="preserve"><value>Everyone secretly chooses one thing from the list. Take turns asking each other anything out loud, and answer honestly: yes, no or sort of. Say what somebody has and get a point. The last one still hidden gets 2</value></data>
   <data name="Have_PairLine" xml:space="preserve"><value>Each of you secretly chooses one thing from the list. Take turns asking anything out loud, and answer honestly: yes, no or sort of. Whoever finds the other's thing first wins</value></data>
+  <data name="Have_FewWords_One" xml:space="preserve"><value>{0} more word needed: add a deck</value></data>
+  <data name="Have_FewWords_Other" xml:space="preserve"><value>{0} more words needed: add a deck</value></data>
   <data name="Have_Boards" xml:space="preserve"><value>How many rounds?</value></data>
   <data name="Have_BoardOf" xml:space="preserve"><value>Round {0}/{1}</value></data>
   <data name="Have_Choose" xml:space="preserve"><value>Choose what you have</value></data>

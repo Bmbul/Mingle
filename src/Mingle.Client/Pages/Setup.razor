@@ -1040,7 +1040,10 @@
 
     private int NeededPlayers => ForRoom ? 0 : Online ? 1 : handoff ? Handoffs.MinPlayers : oneTruth || trueOrFalse ? FactGame.MinPlayers(FactGameKind.OneTruth) : whoseFact ? FactGame.MinPlayers(FactGameKind.WhoseFact) : oddGame ? OddGame.MinPlayers : spyGame ? SpyGame.MinPlayers : mafiaGame ? MafiaGame.MinPlayers : aliasGame && !Forehead ? AliasGame.MinPlayers : Game.MinPlayers;
 
-    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0));
+    private bool CanStart => NamedPlayers.Length >= NeededPlayers && (stories || tunnelsGame || defuseGame || mafiaGame || (PicksInLobby ? !decks.IsEmpty : MatchingCards > 0 && WordsMissing == 0));
+
+    /// <summary>«Ի՞նչ ունեմ» fills a board with this many different words, so the picked decks need at least that many.</summary>
+    private int WordsMissing => haveGame ? Math.Max(0, new HaveSettings().Words - MatchingCards) : 0;
 
     private string Summary =>
         loading ? T["Setup_Loading"]
@@ -1051,6 +1054,7 @@
         : PicksInLobby ? T[source == DeckSource.Topics ? "Setup_SourceTopicsSummary" : "Setup_SourceEveryoneSummary"]
         : deckIds.Count == 0 ? T["Setup_PickDeck"]
         : MatchingCards == 0 ? T["Setup_NoCards"]
+        : WordsMissing > 0 ? T.Plural("Have_FewWords", WordsMissing)
         : T.Plural("Setup_Matches", MatchingCards);
 
     /// <summary>Newer decks came from the server after the saved copy was shown.</summary>
