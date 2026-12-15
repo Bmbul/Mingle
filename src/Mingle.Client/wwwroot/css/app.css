@@ -1560,7 +1560,11 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .you-decks .recent-tile-name.deck { overflow-wrap: break-word; }
 .you .friend-stats dd { font-size: 19px; }
 .you-decks { margin: 0 -16px; padding: 2px 16px 14px; scroll-padding: 0 16px; }
-.you-decks .recent-tile { width: 128px; height: 120px; padding: 12px 10px 10px; }
+.you-decks .recent-tile { width: 128px; height: auto; min-height: 120px; gap: 10px; padding: 12px 10px 10px; }
+.you-decks .recent-tile-name.deck { -webkit-line-clamp: 3; }
+.you-decks .recent-tile-name.deck + .recent-tile-mode { white-space: normal; font-weight: 700; color: rgba(20, 17, 15, 0.68); }
+.recent-tile-count { font-size: 11px; font-weight: 600; opacity: 0.75; }
+.deck-box-game { display: block; font-weight: 700; color: rgba(20, 17, 15, 0.68); white-space: normal; overflow-wrap: break-word; }
 
 /* A strip that scrolls sideways; the last face is cut by the edge, which shows there are more. */
 .you-faces { display: flex; gap: 8px; margin: 0 -16px; padding: 2px 16px 12px; overflow-x: auto; scrollbar-width: none; }
@@ -1669,6 +1673,10 @@ form.row.narrow { max-width: 280px; }
 .menu-row:hover { color: var(--text); background: none; }
 .menu-row:hover .grow { text-decoration: underline; text-underline-offset: 3px; }
 .menu-row .ic { color: var(--muted); flex: none; }
+.deck-menu-head { display: flex; align-items: center; gap: 12px; }
+.deck-menu-head .deck-tile-icon { background: var(--tile, var(--surface-2)); color: #14110F; }
+.deck-menu-name { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .delete-link { align-self: center; margin-top: 8px; font-size: 14px; color: #FF8A8A; color: color-mix(in srgb, #FF8A8A, #000 var(--deep)); }
 .settings-menu.narrow { max-width: 320px; }
 /* Two-option switches (write/talk, everyone/in turns, one phone/online, keypad/slider, setup's two-way choices):

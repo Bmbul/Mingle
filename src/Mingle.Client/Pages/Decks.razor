@@ -48,8 +48,8 @@
                         <span class="game-tile-name">@name</span>
                         @if (deck is not null)
                         {
-                            <span class="visually-hidden">@T[$"Editor_Game_{deck.Style}"]</span>
                             <span class="game-tile-line">
+                                <span class="deck-box-game">@T[$"Editor_Game_{deck.Style}"]</span>
                                 @if (!e.CanEdit && e.Owner is { } owner) { <span class="deck-box-owner">@owner</span> }
                                 @T.Plural("Cards", deck.Cards.Length)
                             </span>
@@ -76,18 +76,24 @@
 @if (chosen is { } deckMenu)
 {
     <div class="sheet-backdrop" @onclick="() => chosen = null"></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="deck-menu-title">
-        <h2 id="deck-menu-title" class="h2">@deckMenu.Name</h2>
-        @if (deckMenu.Entry.CanEdit)
-        {
-            <a class="btn2" href="decks/@deckMenu.Entry.Id/edit"><Icon Name="pen" Size="18" />@T["Decks_Edit"]</a>
-            <button class="btn danger" @onclick="() => { chosen = null; AskDelete(deckMenu.Entry, deckMenu.Name); }">@T["Decks_Delete"]</button>
-        }
-        else
-        {
-            <button class="btn2" @onclick="() => { chosen = null; return RemoveFromList(deckMenu.Entry); }">@T["Decks_Remove"]</button>
-        }
-        <button class="text-btn" @onclick="() => chosen = null">@T["End_Cancel"]</button>
+    var menuLook = rows.FirstOrDefault(r => r.Entry.Id == deckMenu.Entry.Id).Deck is { } menuDeck ? GameCatalog.ForStyle(menuDeck.Style) : null;
+    @* The deck as on its box, then the same big buttons as the app's other bottom sheets. *@
+    <div class="sheet deck-menu" role="dialog" aria-modal="true" aria-labelledby="deck-menu-title">
+        <div class="deck-menu-head" style="@(menuLook is null ? "" : $"--tile:{menuLook.Color}")">
+            <span class="deck-tile-icon"><Icon Name="@(menuLook?.Icon ?? "layers")" Size="22" /></span>
+            <h2 id="deck-menu-title" class="deck-menu-name">@deckMenu.Name</h2>
+        </div>
+        <div class="row gap">
+            @if (deckMenu.Entry.CanEdit)
+            {
+                <a class="btn2 grow" href="decks/@deckMenu.Entry.Id/edit"><Icon Name="pen" Size="18" />@T["Decks_Edit"]</a>
+                <button class="btn grow danger" @onclick="() => { chosen = null; AskDelete(deckMenu.Entry, deckMenu.Name); }">@T["Decks_Delete"]</button>
+            }
+            else
+            {
+                <button class="btn2 grow" @onclick="() => { chosen = null; return RemoveFromList(deckMenu.Entry); }"><Icon Name="close" Size="18" />@T["Decks_Remove"]</button>
+            }
+        </div>
     </div>
 }
 

@@ -154,7 +154,7 @@ else if (byEmail || google.Email is not null)
                 </a>
                 @if (deckFaces.Count > 0)
                 {
-                    @* Boxes like the main page's: the game's colour and icon, the name and how many cards. *@
+                    @* Boxes like the main page's: the game's colour and icon, the name, the game and how many cards. *@
                     <div class="recent-row you-decks">
                         @foreach (var deck in deckFaces)
                         {
@@ -163,7 +163,8 @@ else if (byEmail || google.Email is not null)
                                 <Icon Name="@look.Icon" Size="22" />
                                 <span class="recent-tile-text">
                                     <span class="recent-tile-name deck">@deck.NameFor(Text.UiLang)</span>
-                                    <span class="recent-tile-mode">@T.Plural("Cards", deck.Cards.Length)</span>
+                                    <span class="recent-tile-mode">@T[$"Editor_Game_{deck.Style}"]</span>
+                                    <span class="recent-tile-count">@T.Plural("Cards", deck.Cards.Length)</span>
                                 </span>
                             </a>
                         }
