@@ -36,6 +36,13 @@ public sealed class PrizeService
         catch (Exception ex) when (ex is HttpRequestException or JsonException) { return false; }
     }
 
+    /// <summary>The ids of every deck this account won; empty for a guest or when the server cannot be reached.</summary>
+    public async Task<List<string>> WonAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/prize/won", Json.ListString) ?? []; }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return []; }
+    }
+
     /// <summary>Takes a deck of the pair on the screen; false when it did not reach the server.</summary>
     public async Task<bool> ChooseAsync(string deckId)
     {

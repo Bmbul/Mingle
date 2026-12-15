@@ -22,6 +22,10 @@ public sealed class PrizeController(PrizeStore prizes, StarterDeckStore decks, G
     [AllowAnonymous]
     public Task<PrizeState?> Get(CancellationToken ct) => StateAsync(ct);
 
+    /// <summary>Every deck this account won, by id: they are its own to play, but not to share.</summary>
+    [HttpGet("won")]
+    public async Task<List<string>> Won(CancellationToken ct) => [.. (await prizes.ChoicesAsync(Me!.Value, ct)).Values.Select(id => id.ToString())];
+
     [HttpPost]
     [EnableRateLimiting(DecksController.WritePolicy)]
     public async Task<ActionResult<PrizeState?>> Choose(PrizeChoiceBody body, CancellationToken ct)

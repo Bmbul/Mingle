@@ -1692,6 +1692,12 @@ form.row.narrow { max-width: 280px; }
 .seg > button.on, .segs > .seg.on, .mode-switch > button.on, .setup .chips:has(> .chip:nth-child(2):last-child) > .chip.on {
     border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
 .seg > button > .ic, .segs > .seg > .ic, .mode-switch > button > .ic { flex-shrink: 0; }
+/* Three choices (the decks page with won prizes) share one row; a long label wraps instead. */
+.mode-switch:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mode-switch:has(> :nth-child(3)) > button { white-space: normal; padding: 6px 4px; font-size: 13px; }
+.mode-count::before { content: " · "; }
+.mode-switch:has(> :nth-child(3)) .mode-count { display: block; }
+.mode-switch:has(> :nth-child(3)) .mode-count::before { content: none; }
 /* Phones: the icon goes above the label, so a long word (պատասխաններ) gets the button's full width. */
 @media (max-width: 460px) { .seg > button, .mode-switch > button { flex-direction: column; gap: 4px; padding: 8px 6px; } }
 

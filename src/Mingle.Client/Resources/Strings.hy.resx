@@ -148,6 +148,7 @@
   <data name="Decks_Empty" xml:space="preserve"><value>Դեռ հավաքածու չունես։ Ստեղծիր առաջինը՝ վերևի «+»-ով։</value></data>
   <data name="Decks_Missing" xml:space="preserve"><value>Փակ է կամ այլևս չկա</value></data>
   <data name="Decks_More" xml:space="preserve"><value>«{0}»՝ այլ գործողություններ</value></data>
+  <data name="Decks_Won" xml:space="preserve"><value>Նվերներ</value></data>
   <data name="Decks_Others" xml:space="preserve"><value>Ուրիշներինը</value></data>
   <data name="Decks_NoOthers" xml:space="preserve"><value>Այստեղ կլինեն ուրիշների հավաքածուները, որոնք կավելացնես։</value></data>
   <data name="Decks_Edit" xml:space="preserve"><value>Խմբագրել</value></data>

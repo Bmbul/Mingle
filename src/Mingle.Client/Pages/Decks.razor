@@ -5,6 +5,8 @@
 @inject SharedDecksService Shared
 @inject NavigationManager Nav
 @inject AccountService Accounts
+@inject PrizeService Prizes
+@inject ConfigService Configs
 
 @* The decks on the player's list, opened from their profile: their own, to make, open, edit or delete, and behind the
    second switch the ones other players made, which can only be taken off the list. *@
@@ -19,13 +21,35 @@
 
 <main class="main decks-page">
     <div class="mode-switch" role="group" aria-label="@T["Setup_Decks"]">
-        <button type="button" class="@(Others ? "" : "on")" aria-pressed="@(Others ? "false" : "true")" @onclick="() => Show(false)">@T["Decks_Mine"]@Count(false)</button>
-        <button type="button" class="@(Others ? "on" : "")" aria-pressed="@(Others ? "true" : "false")" @onclick="() => Show(true)">@T["Decks_Others"]@Count(true)</button>
+        <button type="button" class="@(Others || Won ? "" : "on")" aria-pressed="@(Others || Won ? "false" : "true")" @onclick="() => Show(false)"><span>@T["Decks_Mine"]@Count(rows.Count(r => r.Entry.CanEdit))</span></button>
+        <button type="button" class="@(Others ? "on" : "")" aria-pressed="@(Others ? "true" : "false")" @onclick="() => Show(true)"><span>@T["Decks_Others"]@Count(rows.Count(r => !r.Entry.CanEdit))</span></button>
+        @if (prizes.Count > 0)
+        {
+            <button type="button" class="@(Won ? "on" : "")" aria-pressed="@(Won ? "true" : "false")" @onclick="ShowWon"><span>@T["Decks_Won"]@Count(prizes.Count)</span></button>
+        }
     </div>
 
     @if (loading)
     {
         <p class="muted center">@T["Online_Connecting"]</p>
+    }
+    else if (Won)
+    {
+        @* Won decks only open and play: they can't be changed, shared or taken off the list. *@
+        <section class="game-grid">
+            @foreach (var deck in prizes)
+            {
+                var look = GameCatalog.ForStyle(deck.Style);
+                <a class="game-tile" @key="deck.Id" href="d/@deck.Id?from=prizes" style="--tile:@look.Color">
+                    <Icon Name="@look.Icon" Size="26" />
+                    <span class="game-tile-name">@deck.NameFor(Text.UiLang)</span>
+                    <span class="game-tile-line">
+                        <span class="deck-box-game">@T[$"Editor_Game_{deck.Style}"]</span>
+                        @T.Plural("Cards", deck.Cards.Length)
+                    </span>
+                </a>
+            }
+        </section>
     }
     else if (!Shown.Any())
     {
@@ -132,10 +156,15 @@
     /// <summary>"others" for the decks other players made; in the address, so Back from a deck returns to them.</summary>
     [SupplyParameterFromQuery] public string? By { get; set; }
     private bool Others => By == "others";
+    private bool Won => By == "prizes" && prizes.Count > 0;
+
+    // The weekly prizes this account won.
+    private List<Deck> prizes = [];
 
     private IEnumerable<(DeviceDeck Entry, Deck? Deck)> Shown => rows.Where(r => r.Entry.CanEdit != Others);
-    private string Count(bool others) => rows.Count(r => r.Entry.CanEdit != others) is > 0 and var n ? $" · {n}" : "";
+    private static RenderFragment Count(int n) => n == 0 ? _ => { } : @<span class="mode-count">@n</span>;
     private void Show(bool others) => Nav.NavigateTo(others ? "decks?by=others" : "decks", replace: true);
+    private void ShowWon() => Nav.NavigateTo("decks?by=prizes", replace: true);
 
     protected override async Task OnInitializedAsync()
     {
@@ -147,6 +176,11 @@
         }
         foreach (var entry in await DeviceDecks.ListAsync())
             rows.Add((entry, await Content.GetDeckAsync(entry.Id, savedFirst: true)));
+        if (Accounts.Me is not null && (await Configs.GetAsync()).Features.Prize)
+        {
+            var won = (await Prizes.WonAsync()).ToHashSet();
+            prizes = won.Count == 0 ? [] : [.. (await Content.GetStarterDecksAsync()).Where(d => won.Contains(d.Id))];
+        }
         loading = false;
     }
 

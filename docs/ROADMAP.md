@@ -48,6 +48,21 @@ Every locked thing has one clear way to open it, and one person who has it opens
 - **Who is around.** See which friends are online or in a game now.
 - Needs a short privacy policy and account deletion, since a friends list is personal data.
 
+## Leaderboards
+
+- **Most XP.** The players with the most XP of all time, and where I stand among them.
+- **This week.** Who played the most games this week, and similar weekly lists (most cards played, longest run of days).
+  They start fresh every Monday, so new players have a chance too; friends-only lists next to everyone.
+- Each list gets its own switch in the admin panel; a player can keep their name off the lists.
+
+## Playing against other people
+
+- **Find a game.** Besides rooms with friends, an online game can be joined with players one does not know: tap
+  "Find players", wait a moment, and the room fills with others who want the same game. Good first for games with
+  teams or points (Alias, Quiz, «Ասա մի բան…»).
+- Needs an account, a way to report and block someone, and short waits (bots fill in when too few are around).
+- Later it can feed the leaderboards: wins against other people.
+
 ## Speed
 
 - **Redis cache.** Keep what many players read and few change in Redis, so the getters answer without asking the

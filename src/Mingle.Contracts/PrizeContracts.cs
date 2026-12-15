@@ -29,4 +29,5 @@ public static class PrizeRules
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(PrizeState))]
 [JsonSerializable(typeof(PrizeChoiceBody))]
+[JsonSerializable(typeof(List<string>))]
 public sealed partial class PrizeJsonContext : JsonSerializerContext;

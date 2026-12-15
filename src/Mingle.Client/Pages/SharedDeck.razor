@@ -11,7 +11,7 @@
 <PageTitle>@(deck?.NameFor(Text.UiLang) ?? "Mingle") · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", { } f when f.StartsWith("friends/") => f, _ => state is { Mine: false } ? "decks?by=others" : "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="@(From switch { "shared" => "shared", "home" => "", "prizes" => "decks?by=prizes", { } f when f.StartsWith("friends/") => f, _ => state is { Mine: false } ? "decks?by=others" : "decks" })" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     @if (deck is not null)
     {
         <DeckBadge Style="deck.Style" />
@@ -78,7 +78,7 @@
     }
 </main>
 
-@if (deck is not null && (!saved || state is { Shared: true }))
+@if (deck is not null && !won && (!saved || state is { Shared: true }))
 {
     @* A private deck has no link to send: it opens only for its owner. *@
     <footer class="foot">
@@ -110,7 +110,13 @@
     private bool busy, sure;
     private string? shareError;
     private bool loading = true;
-    private bool saved;
+    private bool saved, won;
+
+    private async Task<Deck?> StarterAsync()
+    {
+        try { return (await Content.GetStarterDecksAsync()).FirstOrDefault(d => d.Id == Id); }
+        catch (ContentUnavailableException) { return null; }
+    }
     private string? shareNote;
 
     protected override async Task OnParametersSetAsync()
@@ -118,6 +124,8 @@
         loading = true;
         sharing = (await Configs.GetAsync()).Features.SharedDecks;
         deck = await Content.GetDeckAsync(Id);
+        // A won weekly prize is among the starter decks: the player's to play, not to add or share.
+        if (deck is null && await StarterAsync() is { } prize) (deck, won) = (prize, true);
         saved = await DeviceDecks.FindAsync(Id) is not null;
         loading = false;
         StateHasChanged(); // the cards don't wait for who shared them
