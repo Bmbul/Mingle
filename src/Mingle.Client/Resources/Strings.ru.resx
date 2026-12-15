@@ -1781,4 +1781,10 @@
   <data name="Coins_Place2" xml:space="preserve"><value>Второе место</value></data>
   <data name="Coins_Place3" xml:space="preserve"><value>Третье место</value></data>
   <data name="Coins_PlaceN" xml:space="preserve"><value>{0}-е место</value></data>
+  <data name="Rarity_common" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Rarity_uncommon" xml:space="preserve"><value>Необычный</value></data>
+  <data name="Rarity_rare" xml:space="preserve"><value>Редкий</value></data>
+  <data name="Rarity_epic" xml:space="preserve"><value>Эпический</value></data>
+  <data name="Rarity_legendary" xml:space="preserve"><value>Легендарный</value></data>
+  <data name="Rarity_mythic" xml:space="preserve"><value>Мифический</value></data>
 </root>

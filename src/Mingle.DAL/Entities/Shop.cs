@@ -9,6 +9,8 @@ public sealed class ShopItem
     /// <summary>What is drawn: the emoji, the colour, the frame's name or the two colours.</summary>
     public string Value { get; set; } = "";
     public int Price { get; set; }
+    /// <summary>0 common to 5 mythic (see ShopRules.Rarities): the colour of its tile.</summary>
+    public int Rarity { get; set; }
     /// <summary>Lower first within its kind.</summary>
     public int Order { get; set; }
     /// <summary>Not for sale; those who bought it keep it.</summary>

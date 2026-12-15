@@ -25,6 +25,7 @@ else
         </select>
         <input class="field grow" aria-label="Value" placeholder="@Example(kind)" maxlength="16" @bind="value" />
         <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" @bind="price" />
+        <select class="field" aria-label="Rarity" @bind="rarity">@Rarities</select>
         <button class="btn small-btn" type="submit" disabled="@(busy || value.Length == 0)">Add</button>
     </form>
     @foreach (var group in items.GroupBy(i => i.Kind))
@@ -46,6 +47,7 @@ else
                     <span class="grow small">@it.Value · bought by @it.Bought</span>
                     <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" value="@it.Price"
                            @onchange="e => Save(it with { Price = int.TryParse(e.Value?.ToString(), out var p) ? p : it.Price })" />
+                    <select class="field" aria-label="Rarity" value="@it.Rarity" @onchange="e => SetRarity(it, e)">@Rarities</select>
                     <input class="field admin-setting-num" aria-label="Order" inputmode="numeric" maxlength="3" value="@it.Order"
                            @onchange="e => Save(it with { Order = int.TryParse(e.Value?.ToString(), out var o) ? o : it.Order })" />
                     <button class="text-btn" disabled="@busy" @onclick="() => Save(it with { Hidden = !it.Hidden })">@(it.Hidden ? "Sell" : "Hide")</button>
@@ -63,7 +65,9 @@ else
     private List<AdminShopItem>? items;
     private string? error, sure;
     private string kind = ShopRules.Icon, value = "";
-    private int price = 150;
+    private int price = 180, rarity;
+
+    private static RenderFragment Rarities => @<text>@for (var r = 0; r < ShopRules.Rarities.Length; r++) { <option value="@r">@ShopRules.Rarities[r]</option> }</text>;
     private bool busy;
 
     private static string Example(string kind) => kind switch
@@ -78,11 +82,13 @@ else
 
     private Task Add() => Run(async () =>
     {
-        await Api.SaveShopItemAsync(new(null, kind, value.Trim(), price, (items?.Where(i => i.Kind == kind).Select(i => i.Order).DefaultIfEmpty(-1).Max() ?? -1) + 1, false));
+        await Api.SaveShopItemAsync(new(null, kind, value.Trim(), price, (items?.Where(i => i.Kind == kind).Select(i => i.Order).DefaultIfEmpty(-1).Max() ?? -1) + 1, false, Rarity: rarity));
         value = "";
     });
 
     private Task Save(AdminShopItem item) => Run(() => Api.SaveShopItemAsync(item));
+
+    private Task SetRarity(AdminShopItem item, ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), out var r) ? Save(item with { Rarity = r }) : Task.CompletedTask;
 
     /// <summary>Two taps, so a stray one deletes nothing.</summary>
     private async Task Delete(AdminShopItem item)

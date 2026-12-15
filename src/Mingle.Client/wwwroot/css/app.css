@@ -2251,7 +2251,19 @@ button.daily-option:active { transform: scale(.98); }
 .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 .shop-item { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 18px;
     border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; touch-action: manipulation; }
-.shop-item.on { border-color: var(--accent); background: var(--accent-soft); }
+.shop-item { position: relative; --r: #9CA3AF; border-color: var(--r); background: color-mix(in srgb, var(--r) 10%, var(--surface)); }
+.shop-item.r-uncommon { --r: #3DDC97; }
+.shop-item.r-rare { --r: #3FA9F5; }
+.shop-item.r-epic { --r: #A78BFA; }
+.shop-item.r-legendary { --r: #FF6FB5; }
+.shop-item.r-mythic { --r: #FFD23F; background: linear-gradient(110deg, color-mix(in srgb, #FFD23F 14%, var(--surface)) 40%, color-mix(in srgb, #FFD23F 34%, var(--surface)) 50%, color-mix(in srgb, #FFD23F 14%, var(--surface)) 60%) 0 0 / 300% 100%; animation: legend-shine 3.5s linear infinite; }
+@keyframes legend-shine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .shop-item.r-mythic { animation: none; } }
+.shop-item.on { outline: 3px solid var(--accent); outline-offset: 2px; }
+.shop-rarity { position: absolute; top: 7px; left: 2px; right: 2px; font-size: 10px; font-weight: 800; line-height: 1; white-space: nowrap; overflow: hidden; color: var(--r); }
+.light .shop-item.r-mythic .shop-rarity { color: #B8860B; }
+.light .shop-item.r-common .shop-rarity { color: #6B7280; }
+.shop-grid .shop-item { padding-top: 24px; }
 .shop-item.worn .shop-price { color: var(--accent-ink); }
 .shop-item:active { transform: scale(.95); }
 .shop-face { width: 52px; height: 52px; background: var(--surface-2); color: var(--text); }

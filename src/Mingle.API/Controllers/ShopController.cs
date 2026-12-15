@@ -75,7 +75,7 @@ public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDe
         var owned = await coins.OwnedAsync(me, ct);
         var items = (await coins.ItemsAsync(hidden: true, ct))
             .Where(i => !i.Hidden || owned.Contains(i.Id)) // a hidden item stays with those who bought it
-            .Select(i => new ShopItemInfo(i.Id.ToString(), i.Kind, i.Value, i.Price, owned.Contains(i.Id)));
+            .Select(i => new ShopItemInfo(i.Id.ToString(), i.Kind, i.Value, i.Price, owned.Contains(i.Id), i.Rarity));
         return new(await coins.BalanceAsync(me, ct), ToLook(await coins.LookAsync(me, ct)) ?? Look.None, [.. items], await DecksAsync(ct),
             week is null ? null : new(week.Week, week.Place, week.Coins));
     }

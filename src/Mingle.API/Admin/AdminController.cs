@@ -140,7 +140,7 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
     /// <summary>Everything in the shop, hidden items too, by kind and order.</summary>
     [HttpGet("shop")]
     public async Task<List<AdminShopItem>> Shop([FromServices] CoinStore coins, CancellationToken ct) =>
-        [.. (await coins.AllAsync(ct)).Select(r => new AdminShopItem(r.Item.Id.ToString(), r.Item.Kind, r.Item.Value, r.Item.Price, r.Item.Order, r.Item.Hidden, r.Bought))];
+        [.. (await coins.AllAsync(ct)).Select(r => new AdminShopItem(r.Item.Id.ToString(), r.Item.Kind, r.Item.Value, r.Item.Price, r.Item.Order, r.Item.Hidden, r.Bought, r.Item.Rarity))];
 
     /// <summary>Adds a shop item, or saves one with an id.</summary>
     [HttpPost("shop")]
@@ -156,7 +156,8 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
                 _ => "A background is two colours: #FF7E5F #FEB47B.",
             } });
         if (body.Price is < 0 or > 1_000_000) return BadRequest(new { error = "A price is from 0 to 1000000." });
-        var item = new DAL.Entities.ShopItem { Kind = body.Kind, Value = body.Value, Price = body.Price, Order = body.Order, Hidden = body.Hidden };
+        if (body.Rarity < 0 || body.Rarity >= ShopRules.Rarities.Length) return BadRequest(new { error = "Pick a rarity." });
+        var item = new DAL.Entities.ShopItem { Kind = body.Kind, Value = body.Value, Price = body.Price, Rarity = body.Rarity, Order = body.Order, Hidden = body.Hidden };
         if (body.Id is null)
         {
             await coins.AddAsync(item, ct);

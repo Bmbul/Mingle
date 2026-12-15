@@ -108,10 +108,10 @@ public sealed class CoinStore(MingleDbContext db)
         return db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Saves an item's value, price, order and whether it is for sale; false when it is gone.</summary>
+    /// <summary>Saves an item's value, price, rarity, order and whether it is for sale; false when it is gone.</summary>
     public async Task<bool> SaveAsync(ShopItem changed, CancellationToken ct = default) =>
         await db.ShopItems.Where(i => i.Id == changed.Id).ExecuteUpdateAsync(s => s
-            .SetProperty(i => i.Value, changed.Value).SetProperty(i => i.Price, changed.Price)
+            .SetProperty(i => i.Value, changed.Value).SetProperty(i => i.Price, changed.Price).SetProperty(i => i.Rarity, changed.Rarity)
             .SetProperty(i => i.Order, changed.Order).SetProperty(i => i.Hidden, changed.Hidden), ct) == 1;
 
     /// <summary>Deletes an item nobody bought; false for the others (hide those instead).</summary>

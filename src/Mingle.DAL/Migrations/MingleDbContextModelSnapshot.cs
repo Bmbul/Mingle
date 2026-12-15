@@ -1291,6 +1291,10 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("price");
 
+                    b.Property<int>("Rarity")
+                        .HasColumnType("integer")
+                        .HasColumnName("rarity");
+
                     b.Property<string>("Value")
                         .IsRequired()
                         .HasMaxLength(16)

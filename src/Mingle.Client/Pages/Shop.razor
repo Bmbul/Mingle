@@ -63,8 +63,9 @@
                 {
                     var item = i;
                     var worn = Worn(state.Look, item);
-                    <button type="button" class="shop-item @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
-                            aria-label="@($"{(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : $"{item.Price} 🪙")}")">
+                    <button type="button" class="shop-item r-@Rarity(item) @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
+                            aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : $"{item.Price} 🪙")}")">
+                        <span class="shop-rarity">@T["Rarity_" + Rarity(item)]</span>
                         @Swatch(item, me.Name)
                         <span class="shop-price">@(worn ? "✓" : item.Owned ? T["Prize_Yours"] : $"🪙 {item.Price}")</span>
                     </button>
@@ -144,6 +145,8 @@
         ShopRules.Frame => look with { Frame = item.Value },
         _ => look with { Background = item.Value },
     };
+
+    private static string Rarity(ShopItemInfo item) => ShopRules.Rarities[Math.Clamp(item.Rarity, 0, ShopRules.Rarities.Length - 1)];
 
     private static bool Worn(Look look, ShopItemInfo item) => item.Owned && item.Value == item.Kind switch
     {
