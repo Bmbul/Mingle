@@ -28,6 +28,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
                 services.Replace(ServiceDescriptor.Singleton<ITopicSource, TestTopics>());
                 services.Replace(ServiceDescriptor.Singleton<IStorySource, TestStories>());
                 services.Replace(ServiceDescriptor.Singleton<IXpStore, TestXp>());
+                services.Replace(ServiceDescriptor.Singleton<Mingle.API.IBadgePayer, NoBadges>()); // badges count games in the database
                 // Signing keys live in the database in the real app; here there is none, so they stay in memory.
                 services.AddSingleton<Microsoft.Extensions.Options.IConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>>(
                     new Microsoft.Extensions.Options.ConfigureOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>(
@@ -53,6 +54,11 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
             foreach (var f in finishes) Finishes.Add(f);
             return Task.CompletedTask;
         }
+    }
+
+    private sealed class NoBadges : Mingle.API.IBadgePayer
+    {
+        public Task<List<BadgeUp>?> PayBadgesAsync(Guid account, int[] amounts, CancellationToken ct = default) => Task.FromResult<List<BadgeUp>?>(null);
     }
 
     /// <summary>Signing keys kept in memory, for the test app that has no database.</summary>

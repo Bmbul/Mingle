@@ -6,7 +6,7 @@ using Mingle.DAL.Entities;
 namespace Mingle.API;
 
 /// <summary>Gives accounts XP and coins for the games they finish.</summary>
-public sealed class XpAwards(IXpStore store, PlayerProgress progress, GameConfigStore config, TimeProvider clock)
+public sealed class XpAwards(IXpStore store, IBadgePayer progress, GameConfigStore config, TimeProvider clock)
 {
     private DateTimeOffset Today() => MingleDay.Start(MingleDay.Of(clock.GetUtcNow()));
 

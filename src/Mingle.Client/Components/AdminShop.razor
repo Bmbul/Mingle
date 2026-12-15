@@ -16,14 +16,14 @@
 }
 else
 {
-    <form class="admin-row" @onsubmit="Add" @onsubmit:preventDefault>
+    <form class="admin-row admin-shop-row" @onsubmit="Add" @onsubmit:preventDefault>
         <select class="field" aria-label="Kind" @bind="kind">
             @foreach (var k in ShopRules.Kinds)
             {
                 <option value="@k">@k</option>
             }
         </select>
-        <input class="field grow" aria-label="Value" placeholder="@Example(kind)" maxlength="16" @bind="value" />
+        <input class="field grow admin-shop-name" aria-label="Value" placeholder="@Example(kind)" maxlength="16" @bind="value" />
         <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" @bind="price" />
         <select class="field" aria-label="Rarity" @bind="rarity">@Rarities</select>
         <button class="btn small-btn" type="submit" disabled="@(busy || value.Length == 0)">Add</button>
@@ -35,7 +35,7 @@ else
             @foreach (var item in group)
             {
                 var it = item;
-                <div class="admin-row @(it.Hidden ? "muted" : "")" @key="it.Id">
+                <div class="admin-row admin-shop-row @(it.Hidden ? "muted" : "")" @key="it.Id">
                     @if (it.Kind == ShopRules.Background)
                     {
                         <span class="shop-bg" style="max-width:44px;height:32px;--bg1:@it.Value.Split(' ')[0];--bg2:@it.Value.Split(' ')[^1]"></span>
@@ -44,7 +44,7 @@ else
                     {
                         <Face Name="A" Look="@(it.Kind switch { ShopRules.Icon => new Look(Icon: it.Value), ShopRules.Color => new Look(Color: it.Value), _ => new Look(Frame: it.Value) })" Class="friend-initial" />
                     }
-                    <span class="grow small">@it.Value · bought by @it.Bought</span>
+                    <span class="grow small admin-shop-name">@it.Value · bought by @it.Bought</span>
                     <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" value="@it.Price"
                            @onchange="e => Save(it with { Price = int.TryParse(e.Value?.ToString(), out var p) ? p : it.Price })" />
                     <select class="field" aria-label="Rarity" value="@it.Rarity" @onchange="e => SetRarity(it, e)">@Rarities</select>

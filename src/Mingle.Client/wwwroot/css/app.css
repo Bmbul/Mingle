@@ -2314,3 +2314,9 @@ button.daily-option:active { transform: scale(.98); }
 @keyframes badge-pop { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 70% { transform: scale(1.15) rotate(6deg); opacity: 1; } 100% { transform: none; } }
 @keyframes star-in { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.5); } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .badge-up .badge-medal, .badge-up .badge-stars .got, .badge-up-coins { animation: none; } }
+
+/* Admin shop: the name takes the first line, the boxes and buttons wrap under it (a phone is too narrow for all in one). */
+.admin-shop-row { flex-wrap: wrap; }
+.admin-shop-row .admin-shop-name { flex: 1 1 calc(100% - 60px); min-width: 0; overflow-wrap: anywhere; }
+.admin-shop-row .admin-setting-num { width: 62px; padding-inline: 10px; }
+.admin-shop-row select.field { width: auto; flex: 1 1 120px; min-width: 120px; }

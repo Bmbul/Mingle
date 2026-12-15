@@ -3,8 +3,14 @@ using Mingle.DAL;
 
 namespace Mingle.API;
 
+/// <summary>Pays the badge levels an account reached and was not paid for yet; null when there were none.</summary>
+public interface IBadgePayer
+{
+    Task<List<BadgeUp>?> PayBadgesAsync(Guid account, int[] amounts, CancellationToken ct = default);
+}
+
 /// <summary>An account's day streak and badges, worked out from what it did; nothing of them is stored, so old games count too.</summary>
-public sealed class PlayerProgress(ProgressStore store, CoinStore coins, TimeProvider clock)
+public sealed class PlayerProgress(ProgressStore store, CoinStore coins, TimeProvider clock) : IBadgePayer
 {
     public async Task<StreakInfo> StreakAsync(Guid account, CancellationToken ct = default) =>
         Streak(await store.DaysAsync(account, ct), MingleDay.Of(clock.GetUtcNow()));
