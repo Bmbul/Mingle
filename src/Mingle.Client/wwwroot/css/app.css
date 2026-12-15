@@ -1769,6 +1769,8 @@ button.link-row { width: 100%; font-family: inherit; line-height: 1.25; text-ali
 .forehead-way.act { background: #FFD23F; color: #1b1600; }
 .forehead-word { position: relative; flex: 1; display: flex; align-items: center; margin: 0; font-size: clamp(20px, calc(88vmax / var(--longest)), 22vmin); font-weight: 800; line-height: 1.1; text-align: center; hyphens: none; }
 .forehead-buttons { position: relative; align-self: stretch; display: flex; gap: 12px; }
+/* On a computer the bars stay as wide as a phone held sideways, not the whole screen. */
+.forehead-top, .forehead-buttons { width: 100%; max-width: 900px; align-self: center; }
 .tilts .forehead-buttons { display: none; }
 .forehead-flash { position: absolute; inset: 0; opacity: 0; animation: forehead-flash .7s ease-out; }
 .forehead-flash.got { background: #3DDC97; }
