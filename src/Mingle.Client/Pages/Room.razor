@@ -1,5 +1,6 @@
 @page "/room/{Code}"
 @implements IDisposable
+@inject ConfigService Configs
 @inject XpService Xp
 @inject Text T
 @inject RoomClient Rooms
@@ -52,7 +53,7 @@ else if (room.Stage == RoomStage.Lobby)
                     <p class="small center" role="status">@shareNote</p>
                 }
             }
-            @if (Accounts.Me is not null)
+            @if (Accounts.Me is not null && friendsOn)
             {
                 @* The friends open right here, in a row you scroll sideways; one tap invites. *@
                 <button class="room-share" aria-expanded="@(friends is not null ? "true" : "false")" @onclick="ToggleFriends">
@@ -449,6 +450,7 @@ else if (room.Summary is { } summary)
 }
 
 @code {
+    private bool friendsOn;
     /// <summary>The room's game as the games screen shows it, for its colour, icon and name.</summary>
     private static GameInfo LobbyGame(RoomView room) => GameCatalog.Find(room.Settings.GameId())!;
 
@@ -481,6 +483,7 @@ else if (room.Summary is { } summary)
 
     protected override async Task OnInitializedAsync()
     {
+        friendsOn = (await Configs.GetAsync()).Features.Friends;
         Rooms.Changed += OnChanged;
         Code = Code.ToUpperInvariant();
         await Accounts.GetAsync(); // signed-in players can invite friends from the lobby

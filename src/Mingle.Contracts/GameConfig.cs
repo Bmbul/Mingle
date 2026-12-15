@@ -77,11 +77,16 @@ public sealed record GameConfig
     public ItemAccess Deck(string id) => DeckAccess.GetValueOrDefault(id) ?? ItemAccess.Open;
 
     /// <summary>Whether anyone's level matters for what they can play.</summary>
-    public bool AnyLocked() => GameAccess.Values.Concat(DeckAccess.Values).Any(a => a.State == Access.Locked);
+    public bool AnyLocked() => Features.Levels && GameAccess.Values.Concat(DeckAccess.Values).Any(a => a.State == Access.Locked);
 
     /// <param name="level">The player's level; 1 without an account.</param>
-    public bool CanPlay(string gameId, int level) => Game(gameId).OpenAt(level);
-    public bool CanPlayDeck(string deckId, int level) => Deck(deckId).OpenAt(level);
+    public bool CanPlay(string gameId, int level) => Opens(Game(gameId), level);
+    public bool CanPlayDeck(string deckId, int level) => Opens(Deck(deckId), level);
+    // Without levels, what a level would open is open to everyone; hidden stays hidden.
+    private bool Opens(ItemAccess access, int level) => Features.Levels ? access.OpenAt(level) : access.State != Access.Hidden;
+
+    /// <summary>The parts of the app the admin can switch off, and on again later.</summary>
+    public Features Features { get; set; } = new();
 
     /// <summary>What finished games give, and the levels.</summary>
     public XpSettings Xp { get; set; } = new();
@@ -248,4 +253,24 @@ public sealed record GameConfig
             .. Range("Our pick: cards kept", PickKeep, 2, PickDeal - 1),
         ];
     }
+}
+
+/// <summary>
+/// The parts of the app that can be switched off and on again. Off only hides a part: what players earned stays and is
+/// back when it is switched on. Everything is on unless the admin says otherwise.
+/// </summary>
+public sealed record Features
+{
+    /// <summary>XP, levels and what levels open; off, everything a level would open is open.</summary>
+    public bool Levels { get; set; } = true;
+    /// <summary>The question of the day and its gifts.</summary>
+    public bool Daily { get; set; } = true;
+    /// <summary>The weekly prize.</summary>
+    public bool Prize { get; set; } = true;
+    public bool Badges { get; set; } = true;
+    /// <summary>Days in a row.</summary>
+    public bool Streak { get; set; } = true;
+    /// <summary>Decks players share with everyone.</summary>
+    public bool SharedDecks { get; set; } = true;
+    public bool Friends { get; set; } = true;
 }

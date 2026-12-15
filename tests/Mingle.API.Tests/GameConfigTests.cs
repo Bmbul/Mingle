@@ -65,6 +65,7 @@ public class GameConfigTests
     {
         var old = System.Text.Json.JsonSerializer.Deserialize("""{"maxPlayers":9,"spy":{"rounds":4}}""", ContractsJsonContext.Default.GameConfig)!;
         Assert.Empty(old.Problems());
+        Assert.True(old.Features is { Levels: true, Daily: true, Prize: true, Badges: true, Streak: true, SharedDecks: true, Friends: true }); // switches added later start on
         Assert.Equal((9, 4, 60, 60, 40), (old.MaxPlayers, old.Spy.Rounds, old.Spy.QuestionSeconds, old.Pieces.Seconds, old.Sabotage.PriceOf(Sabotage.Flip)));
     }
 
@@ -78,6 +79,11 @@ public class GameConfigTests
         Assert.True(config.CanPlay("mafia", 4));
         Assert.False(config.CanPlay("pick", 99)); // locked without a level: not yet
         Assert.False(config.CanPlayDeck("a", 99)); // hidden is hidden from everyone
+        // Levels switched off: what a level would open is open, hidden stays hidden; on again, the locks are back.
+        var noLevels = config with { Features = new() { Levels = false } };
+        Assert.True(noLevels.CanPlay("mafia", 1) && noLevels.CanPlay("pick", 1) && !noLevels.AnyLocked());
+        Assert.False(noLevels.CanPlayDeck("a", 99));
+        Assert.True(config.Features.Levels && !config.CanPlay("mafia", 1));
         Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new((Access)9)) }.Problems());
         Assert.NotEmpty(new GameConfig { GameAccess = config.GameAccess.SetItem("spy", new(Access.Locked, -1)) }.Problems());
     }

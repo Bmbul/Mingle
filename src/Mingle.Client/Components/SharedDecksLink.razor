@@ -3,9 +3,11 @@
 @inject NavigationManager Nav
 
 @* The way to the decks players share, from the main page while there are none to show, and from my decks. *@
-<button type="button" class="link-row" @onclick="Open">
-    <span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" />
-</button>
+<On If="f => f.SharedDecks">
+    <button type="button" class="link-row" @onclick="Open">
+        <span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" />
+    </button>
+</On>
 
 @code {
     /// <summary>The page to come back to.</summary>

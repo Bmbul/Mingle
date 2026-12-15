@@ -42,13 +42,14 @@
     </div>
 
     <div class="daily-spot">
-        <DailyTile />
-        <PrizeGift />
+        <On If="f => f.Daily"><DailyTile /></On>
+        <On If="f => f.Prize"><PrizeGift /></On>
     </div>
 
     <JoinCard />
 
     @* The newest decks players share; a plain link while there are none or the server can't be reached. *@
+    <On If="f => f.SharedDecks">
     @if (decks is { Count: 0 })
     {
         <SharedDecksLink Back="" />
@@ -75,6 +76,7 @@
             </div>
         </section>
     }
+    </On>
 </main>
 
 @code {

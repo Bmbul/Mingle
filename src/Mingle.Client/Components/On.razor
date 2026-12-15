@@ -1,0 +1,25 @@
+@inject ConfigService Configs
+@inject NavigationManager Nav
+
+@* Shows what is inside only while the admin has that feature switched on. With Away, a page of a feature that is off
+   goes to the main page. *@
+@if (on)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter, EditorRequired] public Func<Features, bool> If { get; set; } = default!;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool Away { get; set; }
+
+    private bool on;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // The settings this phone already has first, so nothing blinks; then the server's.
+        on = If((await Configs.SavedAsync() ?? new()).Features);
+        on = If((await Configs.GetAsync()).Features);
+        if (!on && Away) Nav.NavigateTo("", replace: true);
+    }
+}

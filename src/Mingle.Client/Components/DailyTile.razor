@@ -1,6 +1,7 @@
 @implements IDisposable
 @inject Text T
 @inject DailyService Days
+@inject ConfigService Configs
 
 @* The question of the day on the main page: yellow while it waits for an answer, then quiet, with the friends who answered. The same small size both ways. *@
 @if (Days.State is { Today: { } today } state)
@@ -10,14 +11,14 @@
             <span>@T["Daily_Title"]</span>
             @if (state.Streak is { Current: > 0 } streak)
             {
-                <span class="daily-tile-streak" aria-label="@T.Plural("Streak_Days", streak.Current)"><Icon Name="flame" Size="18" Stroke="2" />@streak.Current</span>
+                <On If="f => f.Streak"><span class="daily-tile-streak" aria-label="@T.Plural("Streak_Days", streak.Current)"><Icon Name="flame" Size="18" Stroke="2" />@streak.Current</span></On>
             }
         </span>
         <span class="daily-tile-q">@DailyService.In(today.Text)</span>
         @if (today.Mine is not { } mine)
         {
             <span class="daily-tile-row daily-tile-go">@T["Daily_Answer"]
-                @if (state.Week is { } week) { <span class="daily-tile-xp">+@week.Xp[week.Day - 1] XP</span> }
+                @if (state.Week is { } week && levels) { <span class="daily-tile-xp">+@week.Xp[week.Day - 1] XP</span> }
                 else { <Icon Name="forward" Size="18" Stroke="2.5" /> }
             </span>
         }
@@ -43,10 +44,12 @@ else if (loading)
 }
 
 @code {
+    private bool levels = true;
     private bool loading = true;
 
     protected override async Task OnInitializedAsync()
     {
+        levels = (await Configs.GetAsync()).Features.Levels;
         Days.Changed += Refresh;
         await Days.RefreshAsync();
         loading = false;

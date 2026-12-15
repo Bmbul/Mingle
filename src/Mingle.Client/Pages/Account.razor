@@ -60,14 +60,16 @@ else if (byEmail || google.Email is not null)
                 </span>
             </div>
 
+            <On If="f => f.Levels">
             <div>
                 <div class="xp-line"><span>@T["Level", can.Level]</span><span class="muted">@T["Xp_Left", can.Config.Xp.LevelStart(can.Level + 1) - can.Xp]</span></div>
                 <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@LevelPercent%"></span></span>
             </div>
+            </On>
 
             @if (progress is { } mine)
             {
-                <StreakLine Streak="mine.Streak" />
+                <On If="f => f.Streak"><StreakLine Streak="mine.Streak" /></On>
             }
 
             <a class="you-about" href="account/about">
@@ -100,6 +102,7 @@ else if (byEmail || google.Email is not null)
                 }
             </a>
 
+            <On If="f => f.Friends">
             <a class="you-friends" href="friends">
                 <span class="you-friends-head">
                     <span class="row-title">@T["Friends_Title"]</span>
@@ -128,6 +131,7 @@ else if (byEmail || google.Email is not null)
                     </span>
                 }
             </a>
+            </On>
 
             <a class="you-friends" href="decks">
                 <span class="you-friends-head">
@@ -157,10 +161,12 @@ else if (byEmail || google.Email is not null)
 
         @if (progress is { } p)
         {
+            <On If="f => f.Badges">
             <section class="stack">
                 <h2 class="label">@T["Badges_Title"] <span class="you-count">@p.Badges.Count(b => b.Level > 0)/@p.Badges.Count</span></h2>
                 <BadgeGrid Badges="p.Badges" Mine="true" />
             </section>
+            </On>
         }
 
         @PlayedRow()

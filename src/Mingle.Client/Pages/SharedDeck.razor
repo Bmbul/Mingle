@@ -1,5 +1,6 @@
 @page "/d/{Id}"
 @inject Text T
+@inject ConfigService Configs
 @inject ContentService Content
 @inject DeviceDeckStore DeviceDecks
 @inject NavigationManager Nav
@@ -44,7 +45,7 @@
                 <LikeButton Id="@Id" @bind-State="state" />
             }
         }
-        @if (state is { Mine: true } mine)
+        @if (state is { Mine: true } mine && sharing)
         {
             @* The owner's switch: everyone can find and open the deck, or only they can. *@
             <section class="card stack-tight share-card">
@@ -98,6 +99,7 @@
 }
 
 @code {
+    private bool sharing;
     [Parameter] public string Id { get; set; } = "";
 
     /// <summary>"shared", "home" or "friends/{id}" when opened from the shared list, the main page or a friend, so Back returns there.</summary>
@@ -114,6 +116,7 @@
     protected override async Task OnParametersSetAsync()
     {
         loading = true;
+        sharing = (await Configs.GetAsync()).Features.SharedDecks;
         deck = await Content.GetDeckAsync(Id);
         saved = await DeviceDecks.FindAsync(Id) is not null;
         loading = false;

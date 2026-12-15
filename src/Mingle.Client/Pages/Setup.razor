@@ -311,7 +311,7 @@
                 </button>
             }
         </div>
-        <button type="button" class="link-row" @onclick="OpenCommunity"><span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" /></button>
+        <On If="f => f.SharedDecks"><button type="button" class="link-row" @onclick="OpenCommunity"><span>@T["Shared_Title"]</span><Icon Name="forward" Size="18" /></button></On>
     </section>
 
     @if (Questions)

@@ -9,6 +9,7 @@
 
 @* The question of the day, the streak it keeps, and what friends answered today and yesterday. *@
 
+<On If="f => f.Daily" Away="true" />
 <PageTitle>@T["Daily_Title"] · Mingle</PageTitle>
 
 <header class="top">
@@ -33,7 +34,7 @@
     {
         @if (state.Streak is { } streak)
         {
-            <StreakLine Streak="streak" />
+            <On If="f => f.Streak"><StreakLine Streak="streak" /></On>
         }
         @if (state.Today is not { } today)
         {
@@ -43,7 +44,7 @@
         {
             @if (state.Week is { } week)
             {
-                <DailyWeek Week="week" Answered="@(today.Mine is not null)" Fresh="@(gain is not null)" />
+                <On If="f => f.Levels"><DailyWeek Week="week" Answered="@(today.Mine is not null)" Fresh="@(gain is not null)" /></On>
             }
             <DailyCard Day="today" OnAnswer="Answer" Busy="busy" />
             @if (failed)
@@ -52,7 +53,7 @@
             }
             @if (newLevel is { } level)
             {
-                <p class="daily-level" role="status">🎉 @T["Xp_NewLevel", level]</p>
+                <On If="f => f.Levels"><p class="daily-level" role="status">🎉 @T["Xp_NewLevel", level]</p></On>
             }
             @if (today.Mine is null)
             {
@@ -72,7 +73,7 @@
 </main>
 @if (gift && gain is { } big)
 {
-    <DailyGift Xp="big.Xp" OnClose="() => gift = false" />
+    <On If="f => f.Levels"><DailyGift Xp="big.Xp" OnClose="() => gift = false" /></On>
 }
 
 @code {

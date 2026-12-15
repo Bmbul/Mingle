@@ -83,11 +83,28 @@
     /// <param name="Label">What is counted, as the setup screen asks it ("Number of cards").</param>
     private sealed record Choice(string Key, string Label, Func<GameConfig, CountChoice> Get, Func<GameConfig, CountChoice, GameConfig> Set) : Field(Key, Label);
 
+    private static readonly (string, string)[] OnOff = [("on", "On"), ("off", "Off")];
+
     private static TopPoints Prices(GameConfig c) => c.Top.Points ?? new();
     private static GameConfig WithPrices(GameConfig c, TopPoints points) => c with { Top = c.Top with { Points = points } };
 
     private static readonly (string Group, Field[] Fields)[] Groups =
     [
+        ("Features: off hides it, on brings it back with everything players had", [
+            new Pick("featureLevels", "XP and levels", "Off: no level bar or XP on screen, and what a level would open is open to everyone. XP still counts in the background.", OnOff,
+                c => c.Features.Levels ? "on" : "off", (c, v) => c with { Features = c.Features with { Levels = v == "on" } }),
+            new Pick("featureDaily", "Question of the day", "The tile on the main page, its page and its XP gifts.", OnOff,
+                c => c.Features.Daily ? "on" : "off", (c, v) => c with { Features = c.Features with { Daily = v == "on" } }),
+            new Pick("featurePrize", "Weekly prize", "The gift on the main page and after the first game of a day. Prize decks not won yet stay hidden.", OnOff,
+                c => c.Features.Prize ? "on" : "off", (c, v) => c with { Features = c.Features with { Prize = v == "on" } }),
+            new Pick("featureBadges", "Badges", "On the profile and on friends' profiles.", OnOff,
+                c => c.Features.Badges ? "on" : "off", (c, v) => c with { Features = c.Features with { Badges = v == "on" } }),
+            new Pick("featureStreak", "Days in a row", "The flame on the profile, the daily question and friends' profiles.", OnOff,
+                c => c.Features.Streak ? "on" : "off", (c, v) => c with { Features = c.Features with { Streak = v == "on" } }),
+            new Pick("featureSharedDecks", "Players' decks", "The list of decks players share, on the main page, the game setup and the profile. Links to a deck still open.", OnOff,
+                c => c.Features.SharedDecks ? "on" : "off", (c, v) => c with { Features = c.Features with { SharedDecks = v == "on" } }),
+            new Pick("featureFriends", "Friends", "The friends on the profile, their pages, and inviting them to a room.", OnOff,
+                c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } })]),
         ("Online rooms", [
             new Number("players", "Most players in one room", "Joining is refused once the room has this many.",
                 c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v })]),

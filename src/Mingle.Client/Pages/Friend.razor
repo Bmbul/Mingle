@@ -10,6 +10,7 @@
 
 @* A friend's profile: level, streak, badges, what they answered today, the decks they share, and a button to play. Only friends can open it. *@
 
+<On If="f => f.Friends" Away="true" />
 <PageTitle>@(friend?.Name ?? T["Friends_Title"]) · Mingle</PageTitle>
 
 <header class="top">
@@ -32,20 +33,25 @@
                     <span class="muted small">@@@friend.Username</span>
                 </span>
             </div>
+            <On If="f => f.Levels">
             <div>
                 <div class="xp-line"><span>@T["Level", level]</span><span class="muted">@friend.Xp XP</span></div>
                 <span class="profile-bar xp-bar" aria-hidden="true"><span style="width:@percent%"></span></span>
             </div>
+            </On>
             <dl class="friend-stats">
                 <div><dt>@T["Friend_Games"]</dt><dd>@friend.Games</dd></div>
                 <div><dt>@T["Friend_GamesTogether"]</dt><dd>@friend.Together</dd></div>
+                <On If="f => f.Streak">
                 <div><dt>@T["Friend_Streak"]</dt><dd>@friend.Streak.Current <Icon Name="flame" Size="22" Stroke="2" /></dd></div>
                 <div><dt>@T["Friend_StreakBest"]</dt><dd>@friend.Streak.Best</dd></div>
+                </On>
             </dl>
         </section>
 
         <button class="btn" @onclick="Play"><Icon Name="play" Size="20" />@T["Friend_Play"]</button>
 
+        <On If="f => f.Daily">
         @if (TodayAnswer is { } answer)
         {
             <section class="friend-today">
@@ -54,12 +60,16 @@
             </section>
         }
 
+        </On>
+
+        <On If="f => f.Badges">
         <section class="stack">
             <h2 class="h2">@T["Badges_Title"] <span class="you-count">@friend.Badges.Count(b => b.Level > 0)/@friend.Badges.Count</span></h2>
             <BadgeGrid Badges="friend.Badges" />
         </section>
+        </On>
 
-        @if (friend.Decks.Count > 0)
+        @if (friend.Decks.Count > 0 && sharedDecks)
         {
             <section class="stack">
                 <h2 class="h2">@T["Friend_Decks"]</h2>
@@ -82,6 +92,7 @@
 </main>
 
 @code {
+    private bool sharedDecks;
     [Parameter] public string Id { get; set; } = "";
     /// <summary>"daily" when opened from the daily question, so Back returns there.</summary>
     [SupplyParameterFromQuery] public string? From { get; set; }
@@ -92,6 +103,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        sharedDecks = (await Configs.GetAsync()).Features.SharedDecks;
         if (await Accounts.GetAsync() is null && Accounts.Known)
         {
             Nav.NavigateTo("account?next=friends", replace: true);
