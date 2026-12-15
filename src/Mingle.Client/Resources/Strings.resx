@@ -1845,4 +1845,6 @@
   <data name="Conquest_StayBehind" xml:space="preserve"><value>{0} stay in the castle</value></data>
   <data name="Conquest_Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Conquest_PickOk" xml:space="preserve"><value>OK</value></data>
+  <data name="Conquest_GeneralTakeAlong" xml:space="preserve"><value>Take the general too (+{0}%)</value></data>
+  <data name="Conquest_GeneralGoes" xml:space="preserve"><value>The general goes too ✓</value></data>
 </root>

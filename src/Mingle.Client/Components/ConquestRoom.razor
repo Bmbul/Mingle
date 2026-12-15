@@ -31,6 +31,12 @@
             <button class="chip" @onclick="() => SetArmies(pk, (max + 1) / 2)">½</button>
             <button class="chip" @onclick="() => SetArmies(pk, max)">@T["Conquest_All"]</button>
         </div>
+        @if (GeneralAt == pm.From)
+        {
+            <button class="btn2 conq-pick-general @(pm.General ? "on" : "")" aria-pressed="@(pm.General ? "true" : "false")" @onclick="() => ToggleGeneral(pk)">
+                🎖 @(pm.General ? T["Conquest_GeneralGoes"] : T["Conquest_GeneralTakeAlong", Rules.General])
+            </button>
+        }
         <p class="muted small">@T["Conquest_StayBehind", Game.Lands[pm.From].Armies + place.GetValueOrDefault(pm.From) - moves.Where(m => m.From == pm.From).Sum(m => m.Armies)]</p>
         <div class="row gap">
             <button class="btn2 grow" @onclick="() => DropPicked(pk)">@T["Conquest_Cancel"]</button>

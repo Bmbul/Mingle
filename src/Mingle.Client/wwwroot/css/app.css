@@ -2377,3 +2377,4 @@ button.daily-option:active { transform: scale(.98); }
 .conq-pick-range { width: 100%; accent-color: var(--accent); height: 32px; }
 .conq-pick .chips { justify-content: center; }
 .conq-move-what { cursor: pointer; }
+.conq-pick-general.on { border-color: #FFD23F; color: #FFD23F; }
