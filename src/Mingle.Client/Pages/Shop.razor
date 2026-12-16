@@ -51,13 +51,17 @@
                     <div class="pager-page" role="tabpanel" aria-label="@T["Shop_" + kind]">
                         @if (kind == Decks)
                         {
-                            <div class="list">
+                            @* Squares, like the rest of the shop; the game is the colour and the icon. *@
+                            <div class="shop-grid">
                                 @foreach (var d in state.Decks)
                                 {
                                     var deck = d;
-                                    <button type="button" class="friend-row shop-deck @(picked == deck.Deck.Id ? "on" : "")" @onclick="() => Select(deck.Deck.Id)">
-                                        <span class="grow row-title">@DailyService.In(deck.Deck.Names)</span>
-                                        <span class="shop-price">@if (deck.Owned) { @T["Prize_Yours"] } else { <span class="coin-amount"><Coin />@deck.Price</span> }</span>
+                                    var game = GameCatalog.ForStyle(Enum.Parse<DeckStyle>(deck.Deck.Style));
+                                    <button type="button" class="shop-deck @(picked == deck.Deck.Id ? "on" : "")" style="--tile:@game.Color" @onclick="() => Select(deck.Deck.Id)">
+                                        <span class="deck-tile-icon"><Icon Name="@game.Icon" Size="20" /></span>
+                                        <span class="shop-deck-game">@T[game.NameKey]</span>
+                                        <span class="deck-tile-name">@DeckName(deck.Deck, T[game.NameKey])</span>
+                                        <span class="shop-price">@if (deck.Owned) { <Icon Name="check" Size="12" Stroke="3" /> @T["Prize_Yours"] } else { <Coin />@deck.Price }</span>
                                     </button>
                                 }
                             </div>
@@ -152,6 +156,17 @@
         ShopRules.Frame => look with { Frame = item.Value },
         _ => look with { Background = item.Value },
     };
+
+    /// <summary>The deck's own name: most start with their game ("Alias: New Year"), which the tile already says.</summary>
+    private static string DeckName(PrizeDeck deck, string game)
+    {
+        var name = DailyService.In(deck.Names) ?? "";
+        game = game.TrimEnd('…');
+        if (!name.StartsWith(game, StringComparison.CurrentCultureIgnoreCase)) return name;
+        var rest = name[game.Length..];
+        var own = rest.TrimStart('…', '՝', ':', '-', '–', '—', ' ');
+        return own.Length is 0 || own.Length == rest.Length ? name : own;
+    }
 
     private static string Rarity(ShopItemInfo item) => ShopRules.Rarities[Math.Clamp(item.Rarity, 0, ShopRules.Rarities.Length - 1)];
 

@@ -7,14 +7,15 @@ namespace Mingle.API.Rooms;
 
 /// <summary>
 /// What a bot does next, decided from its own view only, like a player looking at their phone. Bots are for testing:
-/// they pick at random and never press "Next", so a person has time to look at every screen. A wrong random pick is
-/// refused by the game's rules, and the bot tries again at its next turn.
+/// they pick at random (only in Conquest do they think, see <see cref="ConquestBot"/>) and never press "Next", so a
+/// person has time to look at every screen. A wrong random pick is refused by the game's rules, and the bot tries
+/// again at its next turn.
 /// </summary>
 public static class BotMoves
 {
     /// <summary>Makes one move for the player this view belongs to; false when there is nothing to do.</summary>
     /// <param name="bots">The bots' ids: a team's decision is left to the people on it.</param>
-    public static bool Move(Room room, RoomView view, IReadOnlySet<string> bots, Random random)
+    public static bool Move(Room room, RoomView view, IReadOnlySet<string> bots, Random random, BotLevel level = BotLevel.Medium)
     {
         var me = view.YouId;
         string Other() => Pick(view.Players.Where(p => p.Id != me).Select(p => p.Id));
@@ -122,8 +123,8 @@ public static class BotMoves
             { Tunnels: { Stage: TunnelStage.Talk } v } when v.LeaderId == me && Slowly() => () => room.ActOnTunnels(me, g => g.Choose(me, random.Next(TunnelGame.DoorCount))),
             { Tunnels: { Stage: TunnelStage.Vote, MyVote: null } } => () => room.ActOnTunnels(me, g => g.Vote(me, Other())),
 
-            { Conquest: { Stage: ConquestStage.Orders } v } when !v.ReadyIds.Contains(me) && !v.Out.Contains(me) && Slowly() =>
-                () => room.ActOnConquest(me, g => g.Send(me, ConquestOrders(v, me, random), room.Now)),
+            { Conquest: { Stage: ConquestStage.Orders } v } when !v.ReadyIds.Contains(me) && !v.Out.Contains(me) =>
+                () => room.ActOnConquest(me, g => g.Send(me, ConquestBot.Orders(v, view.Settings.Conquest ?? new(), me, random, level), room.Now)),
 
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),
@@ -152,21 +153,6 @@ public static class BotMoves
         if (move is null) return false;
         move();
         return true;
-    }
-
-    /// <summary>A bot's round: everything on one castle at the front, and an attack when it clearly wins.</summary>
-    private static ConquestOrders ConquestOrders(ConquestView v, string me, Random random)
-    {
-        var board = ConquestBoard.Get(v.Map);
-        var mine = Enumerable.Range(0, v.Lands.Length).Where(i => v.Lands[i].Owner == me).ToList();
-        var front = mine.Where(i => board.Lands[i].Roads.Any(r => v.Lands[r].Owner != me)).DefaultIfEmpty(mine[0]).ToList();
-        var at = front[random.Next(front.Count)];
-        var armies = v.Lands[at].Armies + v.Armies;
-        var target = board.Lands[at].Roads.Where(r => v.Lands[r].Owner != me).OrderBy(r => v.Lands[r].Armies).Cast<int?>().FirstOrDefault();
-        ImmutableArray<ConquestMove> moves = target is { } t && armies - 1 > v.Lands[t].Armies * 2
-            ? [new ConquestMove(at, t, armies - 1, v.Lands[at].General)]
-            : [];
-        return new(ImmutableDictionary<int, int>.Empty.Add(at, v.Armies), null, moves);
     }
 
     private static Action? MafiaMove(Room room, MafiaView v, string me, Random random, Func<bool> slowly, Func<IEnumerable<string>, string> pick)

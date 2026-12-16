@@ -15,6 +15,7 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
 
     /// <summary>Plays by itself, for testing (added from the admin panel).</summary>
     public bool Bot { get; init; }
+    public BotLevel BotLevel { get; init; } = BotLevel.Medium;
 
     public bool Connected => Bot || Connections.Count > 0;
 

@@ -213,12 +213,12 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
 
     /// <summary>Puts bots into a room that waits for players, to test games without gathering people.</summary>
     [HttpPost("rooms/{code}/bots")]
-    public async Task<IActionResult> AddBots(string code, [FromQuery] int count, [FromServices] Rooms.RoomRegistry rooms, [FromServices] Rooms.RoomBroadcaster broadcaster)
+    public async Task<IActionResult> AddBots(string code, [FromQuery] int count, [FromServices] Rooms.RoomRegistry rooms, [FromServices] Rooms.RoomBroadcaster broadcaster, [FromQuery] Rooms.BotLevel level = Rooms.BotLevel.Medium)
     {
         if (rooms.Find(code) is not { } room) return NotFound(new { error = "No open room has this code." });
         try
         {
-            room.AddBots(count);
+            room.AddBots(count, level);
         }
         catch (Rooms.RoomException ex)
         {

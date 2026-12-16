@@ -4,11 +4,18 @@
 @* Players that play by themselves, put into a waiting room to test a game alone; English only, like the panel. *@
 
 <form class="stack admin-signin" @onsubmit="Add" @onsubmit:preventDefault>
-    <p class="muted">Bots join a room that has not started yet. They pick at random and play by themselves; the host can remove them in the room.</p>
+    <p class="muted">Bots join a room that has not started yet. They play by themselves, at random in most games; in Conquest they think, as well as their level; the host can remove them in the room.</p>
     <label class="label" for="bot-room">Room code</label>
     <input id="bot-room" class="field" autocomplete="off" autocapitalize="characters" @bind="code" @bind:event="oninput" />
     <label class="label" for="bot-count">How many bots</label>
     <input id="bot-count" class="field" type="number" inputmode="numeric" min="1" max="30" @bind="count" />
+    <span class="label">Level (Conquest only)</span>
+    <div class="chips">
+        @foreach (var l in new[] { "Easy", "Medium", "Hard" })
+        {
+            <button type="button" class="chip @(level == l ? "on" : "")" aria-pressed="@(level == l ? "true" : "false")" @onclick="() => level = l">@l</button>
+        }
+    </div>
     <button class="btn" type="submit" disabled="@(busy || string.IsNullOrWhiteSpace(code))">Add bots</button>
     @if (error is not null)
     {
@@ -18,6 +25,7 @@
 </form>
 
 @code {
+    private string level = "Medium";
     private string code = "";
     private int count = 3;
     private bool busy;
@@ -28,7 +36,7 @@
         (busy, error, done) = (true, null, null);
         try
         {
-            await Api.AddBotsAsync(code.Trim(), count);
+            await Api.AddBotsAsync(code.Trim(), count, level);
             done = $"Added {count} to room {code.Trim().ToUpperInvariant()}.";
         }
         catch (AdminApiException ex) { error = ex.Message; }

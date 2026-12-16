@@ -116,7 +116,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     }
 
     /// <summary>Seats that play by themselves, for testing; they speak the language of the people in the room.</summary>
-    public void AddBots(int count)
+    public void AddBots(int count, BotLevel level = BotLevel.Medium)
     {
         lock (gate)
         {
@@ -128,7 +128,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             for (var n = 1; count > 0; n++)
             {
                 if (members.Any(m => m.Name == $"Bot {n}")) continue;
-                var bot = new RoomMember(Guid.NewGuid().ToString("N")[..12], $"Bot {n}", lang, RoomCodes.NewToken()) { Bot = true };
+                var bot = new RoomMember(Guid.NewGuid().ToString("N")[..12], $"Bot {n}", lang, RoomCodes.NewToken()) { Bot = true, BotLevel = level };
                 if (!topicPool.IsEmpty) bot.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
                 members.Add(bot);
                 count--;
@@ -149,7 +149,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             var moved = false;
             foreach (var bot in bots.Where(_ => random.Next(3) == 0))
             {
-                try { moved |= BotMoves.Move(this, BuildView(bot), ids, random); }
+                try { moved |= BotMoves.Move(this, BuildView(bot), ids, random, bot.BotLevel); }
                 catch (RoomException) { } // a random pick the rules refuse: another one next time
             }
             return moved;
