@@ -1758,6 +1758,7 @@
   <data name="Shop_NeedCoins" xml:space="preserve"><value>{0} more needed</value></data>
   <data name="Shop_Wear" xml:space="preserve"><value>Put on</value></data>
   <data name="Shop_TakeOff" xml:space="preserve"><value>Take off</value></data>
+  <data name="Shop_Soon" xml:space="preserve"><value>Soon</value></data>
   <data name="Shop_Play" xml:space="preserve"><value>Open in my decks</value></data>
   <data name="Coins_WeekTitle" xml:space="preserve"><value>Last week's leaderboard</value></data>
   <data name="Coins_Place1" xml:space="preserve"><value>First place</value></data>

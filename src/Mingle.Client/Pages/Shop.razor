@@ -72,6 +72,15 @@
                                 @foreach (var i in state.Items.Where(i => i.Kind == kind))
                                 {
                                     var item = i;
+                                    if (item.Soon)
+                                    {
+                                        <div class="shop-item soon r-@Rarity(item)">
+                                            <span class="shop-rarity">@T["Rarity_" + Rarity(item)]</span>
+                                            @Shape(item)
+                                            <span class="shop-price">@T["Shop_Soon"]</span>
+                                        </div>
+                                        continue;
+                                    }
                                     var worn = Worn(state.Look, item);
                                     <button type="button" class="shop-item r-@Rarity(item) @(picked == item.Id ? "on" : "") @(worn ? "worn" : "")" @onclick="() => Select(item.Id)"
                                             aria-label="@($"{T["Rarity_" + Rarity(item)]}, {(item.Kind == ShopRules.Icon && !ShopArt.Icons.ContainsKey(item.Value) ? item.Value : T["Shop_" + item.Kind])}, {(item.Owned ? T["Prize_Yours"] : T["Shop_Buy", item.Price])}")">
@@ -184,6 +193,15 @@
         ShopRules.Color => @<Face Name="@name" Look="@(new Look(Color: item.Value))" Class="face-pic shop-face" />,
         ShopRules.Frame => @<Face Name="@name" Look="@(new Look(Frame: item.Value))" Class="face-pic shop-face" />,
         _ => @<span class="shop-bg" style="@($"--bg1:{item.Value.Split(' ')[0]};--bg2:{item.Value.Split(' ')[^1]}")"></span>,
+    };
+
+    /// <summary>An item that is coming: an icon's outline, or a question mark in the frame or on the background.</summary>
+    private static RenderFragment Shape(ShopItemInfo item) => item.Kind switch
+    {
+        ShopRules.Background => @<span class="shop-bg" aria-hidden="true">?</span>,
+        ShopRules.Frame => @<Face Name="?" Look="@(new Look(Frame: item.Value))" Class="face-pic shop-face" />,
+        ShopRules.Icon => @<Face Name="?" Look="@(new Look(Icon: item.Value))" Class="face-pic shop-face" />,
+        _ => @<Face Name="?" Class="face-pic shop-face" />,
     };
 
     private async Task Buy(string id)

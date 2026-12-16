@@ -1773,6 +1773,7 @@
   <data name="Shop_NeedCoins" xml:space="preserve"><value>Нужно ещё {0}</value></data>
   <data name="Shop_Wear" xml:space="preserve"><value>Надеть</value></data>
   <data name="Shop_TakeOff" xml:space="preserve"><value>Снять</value></data>
+  <data name="Shop_Soon" xml:space="preserve"><value>Скоро</value></data>
   <data name="Shop_Play" xml:space="preserve"><value>Открыть в моих колодах</value></data>
   <data name="Coins_WeekTitle" xml:space="preserve"><value>Лидеры прошлой недели</value></data>
   <data name="Coins_Place1" xml:space="preserve"><value>Первое место</value></data>

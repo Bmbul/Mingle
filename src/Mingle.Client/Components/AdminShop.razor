@@ -5,7 +5,7 @@
 
 <p class="muted">Players buy these with coins (Settings, "Coins") and put them on: an icon in their circle, its colour, a frame around it, a background on their profile. Prize decks come to the shop by themselves (Prizes).</p>
 <p class="muted small">Our drawn icons: @string.Join(", ", ShopArt.Icons.Keys.Order()). An emoji works too, but it looks different on every phone.</p>
-<p class="muted small">Hide an item to stop selling it; those who bought it keep it. Only items nobody bought can be deleted.</p>
+<p class="muted small">Hide an item to stop selling it; those who bought it keep it. «Coming soon» shows only a grey shape; one switch in Settings hides all of those. Only items nobody bought can be deleted.</p>
 @if (error is not null)
 {
     <p class="error-inline" role="alert">@error</p>
@@ -50,7 +50,12 @@ else
                     <select class="field" aria-label="Rarity" value="@it.Rarity" @onchange="e => SetRarity(it, e)">@Rarities</select>
                     <input class="field admin-setting-num" aria-label="Order" inputmode="numeric" maxlength="3" value="@it.Order"
                            @onchange="e => Save(it with { Order = int.TryParse(e.Value?.ToString(), out var o) ? o : it.Order })" />
-                    <button class="text-btn" disabled="@busy" @onclick="() => Save(it with { Hidden = !it.Hidden })">@(it.Hidden ? "Sell" : "Hide")</button>
+                    <select class="field" aria-label="State" disabled="@busy" value="@(!it.Hidden ? "sale" : it.Soon ? "soon" : "hidden")"
+                            @onchange="@(e => Save(it with { Hidden = e.Value as string != "sale", Soon = e.Value as string == "soon" }))">
+                        <option value="sale">for sale</option>
+                        <option value="soon">coming soon</option>
+                        <option value="hidden">hidden</option>
+                    </select>
                     @if (it.Bought == 0)
                     {
                         <button class="text-btn" disabled="@busy" @onclick="() => Delete(it)">@(sure == it.Id ? "Sure?" : "Delete")</button>

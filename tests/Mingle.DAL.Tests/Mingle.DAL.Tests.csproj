@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/Mingle.Contracts/Mingle.Contracts.csproj" />
     <ProjectReference Include="..\..\src\Mingle.DAL\Mingle.DAL.csproj" />
   </ItemGroup>
 

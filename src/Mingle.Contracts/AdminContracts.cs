@@ -135,7 +135,8 @@ public sealed record AdminPrize(string? Id, DateOnly StartsOn, string FirstId, s
 /// <summary>A shop item and how many bought it.</summary>
 /// <param name="Id">Null for a new one.</param>
 /// <param name="Hidden">Not for sale; those who bought it keep it.</param>
-public sealed record AdminShopItem(string? Id, string Kind, string Value, int Price, int Order, bool Hidden, int Bought = 0, int Rarity = 0);
+/// <param name="Soon">Hidden, but shown in the shop as coming soon.</param>
+public sealed record AdminShopItem(string? Id, string Kind, string Value, int Price, int Order, bool Hidden, int Bought = 0, int Rarity = 0, bool Soon = false);
 
 public sealed record AdminPublished(string Id);
 

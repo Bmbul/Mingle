@@ -17,7 +17,8 @@ public sealed record Look(string? Icon = null, string? Color = null, string? Fra
 
 /// <summary>A thing to buy with coins.</summary>
 /// <param name="Rarity">0 common (grey), 1 uncommon (green), 2 rare (blue), 3 epic (purple), 4 legendary (pink), 5 mythic (gold).</param>
-public sealed record ShopItemInfo(string Id, string Kind, string Value, int Price, bool Owned, int Rarity = 0);
+/// <param name="Soon">Coming soon: only its shape shows, and it cannot be bought yet.</param>
+public sealed record ShopItemInfo(string Id, string Kind, string Value, int Price, bool Owned, int Rarity = 0, bool Soon = false);
 
 /// <summary>A weekly prize deck a player did not get, for coins.</summary>
 public sealed record ShopDeck(PrizeDeck Deck, int Price, bool Owned);
@@ -67,7 +68,7 @@ public static partial class ShopRules
     public static readonly ImmutableArray<string> Rarities = ["common", "uncommon", "rare", "epic", "legendary", "mythic"];
 
     /// <summary>The rings the app knows how to draw; a frame item is one of them.</summary>
-    public static readonly ImmutableArray<string> Frames = ["gold", "fire", "ice", "rainbow", "neon", "leaf", "pink", "night"];
+    public static readonly ImmutableArray<string> Frames = ["gold", "fire", "ice", "rainbow", "neon", "leaf", "pink", "night", "ocean", "candy", "mint", "tricolor", "galaxy", "holo"];
 
     /// <summary>Whether an item's value is right for its kind; values end up in styles, so only these shapes pass.</summary>
     public static bool Valid(string kind, string? value) => value is not null && kind switch

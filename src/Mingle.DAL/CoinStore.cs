@@ -154,7 +154,7 @@ public sealed class CoinStore(MingleDbContext db, HybridCache? cache = null)
     {
         var saved = await db.ShopItems.Where(i => i.Id == changed.Id).ExecuteUpdateAsync(s => s
             .SetProperty(i => i.Value, changed.Value).SetProperty(i => i.Price, changed.Price).SetProperty(i => i.Rarity, changed.Rarity)
-            .SetProperty(i => i.Order, changed.Order).SetProperty(i => i.Hidden, changed.Hidden), ct) == 1;
+            .SetProperty(i => i.Order, changed.Order).SetProperty(i => i.Hidden, changed.Hidden).SetProperty(i => i.Soon, changed.Soon), ct) == 1;
         await ChangedAsync(ct);
         return saved;
     }

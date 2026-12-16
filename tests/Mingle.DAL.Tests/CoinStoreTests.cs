@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Mingle.Contracts;
 using Mingle.DAL.Entities;
 
 namespace Mingle.DAL.Tests;
@@ -48,6 +49,23 @@ public class CoinStoreTests(PostgresFixture postgres)
         Assert.Single(both, ok => ok);
         Assert.Equal(0, await store.BalanceAsync(ani));
         Assert.False(await store.DeleteAsync(item.Id)); // someone bought it
+    }
+
+    [Fact]
+    public async Task Items_coming_soon_are_not_for_sale_until_the_admin_says_so()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var all = await store.ItemsAsync(hidden: true);
+        Assert.All(all, i => Assert.True(ShopRules.Valid(i.Kind, i.Value), i.Value));
+        var soon = all.Where(i => i.Soon).ToList();
+        Assert.Equal(29, soon.Count);
+        Assert.DoesNotContain(await store.ItemsAsync(), i => i.Soon);
+
+        var panda = soon.Single(i => i.Value == "panda");
+        (panda.Hidden, panda.Soon) = (false, false);
+        Assert.True(await store.SaveAsync(panda));
+        Assert.False(Assert.Single(await store.ItemsAsync(), i => i.Value == "panda").Soon);
     }
 
     [Fact]

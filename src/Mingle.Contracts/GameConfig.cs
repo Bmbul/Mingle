@@ -322,6 +322,8 @@ public sealed record Features
     public bool Leaders { get; set; } = true;
     /// <summary>Coins and the shop; off, the looks players put on stay on.</summary>
     public bool Coins { get; set; } = true;
+    /// <summary>The shop shows its «coming soon» items; off, they are hidden.</summary>
+    public bool ShopSoon { get; set; } = true;
     /// <summary>«Without hearing» in Alias: the guessers wear headphones with music and read the word off the lips.</summary>
     public bool Unheard { get; set; } = true;
     /// <summary>The history maps of «Նվաճում» (Greater Armenia, Tigran the Great, the Peloponnesian War); off, only the invented world.</summary>

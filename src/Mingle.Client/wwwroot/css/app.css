@@ -2228,7 +2228,15 @@ button.daily-option:active { transform: scale(.98); }
 .frame-fire { --ring: conic-gradient(#FFD23F, #FF5F1F, #FF2D55, #FF9F1C, #FFD23F); }
 .frame-neon { --ring: conic-gradient(#39FF14, #00F0FF, #39FF14, #00F0FF, #39FF14); }
 .frame-rainbow { --ring: conic-gradient(#FF6B6B, #FFD93D, #6BCB77, #4D96FF, #9B5DE5, #FF6B6B); }
-.frame-fire::after, .frame-neon::after, .frame-rainbow::after { animation: ring-spin 4s linear infinite; }
+.frame-ocean { --ring: conic-gradient(#0077B6, #48CAE4, #023E8A, #90E0EF, #0077B6); }
+.frame-mint { --ring: conic-gradient(#D1FAE5, #2DD4BF, #FFFFFF, #5EEAD4, #D1FAE5); }
+.frame-candy { --ring: repeating-conic-gradient(#FF4D6D 0 18deg, #FFFFFF 18deg 36deg); }
+.frame-tricolor { --ring: conic-gradient(from -60deg, #D90012 0 120deg, #0033A0 120deg 240deg, #F2A800 240deg); }
+.frame-galaxy { --ring: conic-gradient(#240046, #C77DFF, #10002B, #4CC9F0, #240046, #F72585, #10002B, #240046); }
+.frame-galaxy { filter: drop-shadow(0 0 4px #9D4EDD); }
+.frame-holo { --ring: conic-gradient(#FFB3E6, #B3E5FF, #D4FFB3, #FFF3B3, #E0B3FF, #B3FFF0, #FFB3E6); }
+.frame-holo { filter: drop-shadow(0 0 3px #FFF); }
+.frame-holo::after, .frame-fire::after, .frame-neon::after, .frame-rainbow::after { animation: ring-spin 4s linear infinite; }
 .frame-neon { filter: drop-shadow(0 0 4px #00F0FF); }
 @keyframes ring-spin { to { filter: hue-rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .framed::after { animation: none; } }
@@ -2264,6 +2272,15 @@ button.daily-option:active { transform: scale(.98); }
 .shop-item:active { transform: scale(.95); }
 .shop-face { width: 52px; height: 52px; background: var(--surface-2); color: var(--text); }
 .shop-bg { width: 100%; max-width: 72px; height: 52px; border-radius: 14px; background: linear-gradient(160deg, var(--bg1), var(--bg2)); }
+/* Coming soon: the shape without its colours. */
+.shop-item.soon { cursor: default; text-align: center; border-style: dashed; animation: none; background: color-mix(in srgb, var(--r) 6%, var(--surface)); }
+.shop-item.soon:active { transform: none; }
+.soon .look-art { filter: brightness(0) invert(.55); }
+.soon .shop-face.framed { filter: grayscale(1); }
+.soon .shop-bg { display: grid; place-items: center; background: var(--surface-2); }
+.soon .shop-face, .soon .shop-bg { color: var(--muted); font-weight: 800; font-size: 22px; }
+.soon .framed::after { animation: none; }
+.shop-item.soon .shop-price { color: var(--muted); font-size: 13px; }
 .shop-price { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .shop-deck { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 120px; padding: 10px 6px; border: 0; border-radius: 18px;
     background: var(--tile); color: #14110F; font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; }

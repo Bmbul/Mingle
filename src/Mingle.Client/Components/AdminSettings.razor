@@ -121,6 +121,8 @@
                 c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } }),
             new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
                 c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } }),
+            new Pick("featureShopSoon", "Coming soon, in the shop", "Items marked «coming soon» on the Shop tab show as grey shapes nobody can buy yet. Off: they are hidden.", OnOff,
+                c => c.Features.ShopSoon ? "on" : "off", (c, v) => c with { Features = c.Features with { ShopSoon = v == "on" } }),
             new Pick("featureUnheard", "Without hearing, in Alias", "A way to play Alias in teams: the guessers wear headphones with loud music, the word is said out loud and read off the lips. Off: only explaining.", OnOff,
                 c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
             new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,

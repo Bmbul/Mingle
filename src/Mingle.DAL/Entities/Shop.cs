@@ -15,6 +15,8 @@ public sealed class ShopItem
     public int Order { get; set; }
     /// <summary>Not for sale; those who bought it keep it.</summary>
     public bool Hidden { get; set; }
+    /// <summary>A hidden item that shows in the shop as «coming soon», without what it is.</summary>
+    public bool Soon { get; set; }
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }
 

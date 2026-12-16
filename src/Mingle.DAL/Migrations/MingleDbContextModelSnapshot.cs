@@ -1333,6 +1333,10 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("rarity");
 
+                    b.Property<bool>("Soon")
+                        .HasColumnType("boolean")
+                        .HasColumnName("soon");
+
                     b.Property<string>("Value")
                         .IsRequired()
                         .HasMaxLength(16)
