@@ -397,6 +397,7 @@ else
         var arrows = planning ? moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : sentOrders is { } so ? so.Moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : view.Moves.Select(m => (m.Player, m.Move.From, m.Move.To, m.Move.Armies)).ToList();
+        <div class="conq-board">
         <ZoomMap Key="@($"{Room.Code}/{Game.Map}")" Ratio="@string.Join(" / ", art.ViewBox.Split(' ')[2..])" Wide="art.Wide">
         <svg class="conq-map" viewBox="@art.ViewBox" role="img" aria-label="@T["Conquest_Game"]">
             <defs>
@@ -481,7 +482,6 @@ else
                     }
                     @if (land.General || planning && newGeneral == id)
                     {
-                        <circle class="conq-general-ring" r="6.8" />
                         @Label(-8.4, -2.2, "conq-general", "🎖")
                     }
                     @if (added > 0)
@@ -493,7 +493,8 @@ else
             }
         </svg>
         </ZoomMap>
-        <button class="chip conq-regions-btn @(regions ? "on" : "")" aria-pressed="@(regions ? "true" : "false")" @onclick="() => regions = !regions"><Icon Name="flag" Size="16" /> @T["Conquest_Regions"]</button>
+        <button class="chip conq-regions-btn @(regions ? "on" : "")" aria-pressed="@(regions ? "true" : "false")" aria-label="@T["Conquest_Regions"]" title="@T["Conquest_Regions"]" @onclick="() => regions = !regions"><Icon Name="flag" Size="20" /></button>
+        </div>
         @if (regions)
         {
             <p class="muted small center">@T["Conquest_RegionsHint"]</p>

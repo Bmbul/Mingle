@@ -2333,9 +2333,9 @@ button.daily-option:active { transform: scale(.98); }
 /* «Նվաճում»: castles on roads; your own castles ringed, the one you march from glowing, its neighbours dashed. */
 .conq-map { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
 /* A map to zoom: the holder keeps its size, the svg grows past it (js/zoommap.js). One finger drags, two zoom. */
-.zoom-map { flex: none; width: 100%; max-height: 62vh; overflow: auto; scrollbar-width: none; touch-action: none; border-radius: 18px; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); }
+.zoom-map { flex: none; width: 100%; min-height: min(58vh, 480px); max-height: 60vh; overflow: auto; scrollbar-width: none; touch-action: none; border-radius: 18px; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); }
 .zoom-map::-webkit-scrollbar { display: none; }
-.zoom-map.wide { aspect-ratio: auto !important; height: min(62vh, 420px); }
+.zoom-map.wide { aspect-ratio: auto !important; height: min(58vh, 480px); }
 .icon-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; }
 .icon-btn:disabled { opacity: .4; cursor: default; }
 /* A map inside a continent: plain land around it and the real seas. */
@@ -2346,7 +2346,7 @@ button.daily-option:active { transform: scale(.98); }
 .conq-land.mine { fill-opacity: .55; }
 .conq-land.region { fill-opacity: .6; }
 .conq-land.from { fill-opacity: .8; }
-.conq-land.target { fill-opacity: .62; stroke: #fff; stroke-width: .8; stroke-dasharray: 1.6 1.1; }
+.conq-land.target { fill-opacity: .8; }
 .conq-river { fill: none; stroke: #5FB4F0; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .conq-ridge { fill: #B39C80; stroke: #1c1610; stroke-width: .55; stroke-linejoin: round; pointer-events: none; }
 .conq-regions { fill: none; stroke: #0b111d; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
@@ -2364,12 +2364,13 @@ button.daily-option:active { transform: scale(.98); }
 .conq-region-name, .conq-region-bonus { font-weight: 800; text-anchor: middle; fill: #fff; paint-order: stroke; stroke: #0e1626; stroke-width: 1.3px; stroke-linejoin: round; pointer-events: none; }
 .conq-region-name { font-size: 5.2px; }
 .conq-region-bonus { font-size: 8px; fill: #FFD23F; }
-.conq-regions-btn { align-self: center; flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.conq-board { position: relative; flex: none; margin-inline: -14px; }
+.conq-regions-btn { position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
 .conq-castle { cursor: pointer; }
-.conq-castle circle { stroke: var(--bg); stroke-width: 1; }
-.conq-castle.mine circle { stroke: var(--text); stroke-width: 1.3; }
-.conq-castle.from circle { stroke: #fff; stroke-width: 2.2; filter: drop-shadow(0 0 2px #fff); }
-.conq-castle.target circle { stroke: #fff; stroke-width: 1.2; stroke-dasharray: 2 1.4; }
+.conq-castle circle:first-child { stroke: var(--bg); stroke-width: 1; }
+.conq-castle.mine circle:first-child { stroke: var(--text); stroke-width: 1.3; }
+.conq-castle.from circle:first-child { stroke: #fff; stroke-width: 1.7; filter: drop-shadow(0 0 2px #fff); }
+.conq-castle.target circle:first-child { stroke: #fff; stroke-width: 1.2; stroke-dasharray: 2.1 1.293; } /* ten whole dashes round a 5.4 circle */
 .conq-armies { font-size: 5.4px; font-weight: 800; text-anchor: middle; fill: #15161b; }
 .conq-stars { font-size: 4.2px; text-anchor: middle; fill: #FFD23F; letter-spacing: -.3px; }
 .conq-general { font-size: 7.5px; text-anchor: middle; }
@@ -2392,7 +2393,6 @@ button.daily-option:active { transform: scale(.98); }
 .conq-name { font-size: 3.4px; font-weight: 700; text-anchor: middle; fill: #fff; fill-opacity: .9; paint-order: stroke; stroke: #0e1626; stroke-width: .9px; pointer-events: none; }
 .conq-battle-castle { font-size: 13px; font-weight: 600; }
 .conq-move-what { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
-.conq-general-ring { fill: none; stroke: #FFD23F; stroke-width: .9; }
 .conq-howto-pic { width: 100%; display: block; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); border-radius: 16px; }
 .conq-howto-text { font-size: 17px; font-weight: 600; line-height: 1.35; min-height: 6.75em; margin: 0; }
 .conq-howto-finger { font-size: 8px; text-anchor: middle; }
