@@ -2323,8 +2323,8 @@ button.daily-option:active { transform: scale(.98); }
 
 /* «Նվաճում»: castles on roads; your own castles ringed, the one you march from glowing, its neighbours dashed. */
 .conq-map { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
-/* A map to zoom: the holder keeps its size, the svg grows past it (js/zoommap.js). One finger scrolls, two zoom. */
-.zoom-map { flex: none; width: 100%; max-height: 62vh; overflow: auto; scrollbar-width: none; touch-action: pan-x pan-y; border-radius: 18px; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); }
+/* A map to zoom: the holder keeps its size, the svg grows past it (js/zoommap.js). One finger drags, two zoom. */
+.zoom-map { flex: none; width: 100%; max-height: 62vh; overflow: auto; scrollbar-width: none; touch-action: none; border-radius: 18px; background: radial-gradient(ellipse at 50% 45%, #1d3550 0%, #121f33 70%); }
 .zoom-map::-webkit-scrollbar { display: none; }
 .zoom-map.wide { aspect-ratio: auto !important; height: min(62vh, 420px); }
 .icon-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-2); color: var(--text); font-size: 24px; font-weight: 700; line-height: 1; cursor: pointer; }
