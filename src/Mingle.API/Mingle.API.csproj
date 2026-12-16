@@ -4,8 +4,16 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Compiled ahead for the server: it sleeps when nobody plays, and on its quarter of a processor compiling at start is most of the wait. -->
+    <RuntimeIdentifiers>linux-x64;linux-arm64</RuntimeIdentifiers>
+    <PublishReadyToRun>true</PublishReadyToRun>
     <UserSecretsId>e3a528be-78a9-4b1b-8c09-637e17efd289</UserSecretsId>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Big and only for the admin or the AI: compiled when used, so the image stays small. -->
+    <PublishReadyToRunExclude Include="Anthropic.dll;ClosedXML.dll;DocumentFormat.OpenXml.dll;DocumentFormat.OpenXml.Framework.dll" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Mingle.Engine\Mingle.Engine.csproj" />

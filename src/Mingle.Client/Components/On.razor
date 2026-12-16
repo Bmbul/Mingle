@@ -17,8 +17,12 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // The settings this phone already has first, so nothing blinks; then the server's.
-        on = If((await Configs.SavedAsync() ?? new()).Features);
+        // The settings this phone already has are drawn first, without waiting; then the server's.
+        if (await Configs.SavedAsync() is { } saved)
+        {
+            on = If(saved.Features);
+            StateHasChanged();
+        }
         on = If((await Configs.GetAsync()).Features);
         if (!on && Away) Nav.NavigateTo("", replace: true);
     }

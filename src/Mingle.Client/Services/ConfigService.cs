@@ -26,9 +26,13 @@ public sealed class ConfigService(HttpClient http, IJSRuntime js)
         catch (Exception ex) when (ex is JsonException or JSException) { return null; }
     }
 
-    public async Task<GameConfig> GetAsync()
+    private Task<GameConfig>? asking;
+
+    /// <summary>The settings; a page's parts that ask at the same moment share one request.</summary>
+    public Task<GameConfig> GetAsync() => config is not null ? Task.FromResult(config) : asking ??= AskAsync();
+
+    private async Task<GameConfig> AskAsync()
     {
-        if (config is not null) return config;
         try
         {
             using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(4));

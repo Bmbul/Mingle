@@ -45,16 +45,9 @@ public sealed class StarterDeckStore(MingleDbContext db, HybridCache? cache = nu
     /// <summary>The names and game of these starter decks, without their cards, in this order; one that is gone is left out.</summary>
     public async Task<ImmutableArray<DeckLabel>> LabelsAsync(IReadOnlyList<Guid> ids, CancellationToken ct = default)
     {
-        // A deck's game is its first card's (see Engine.Deck.Style).
-        var rows = await db.Decks.AsNoTracking().Where(d => ids.Contains(d.Id) && d.EditKeyHash == null)
-            .Select(d => new LabelRow(d.Id, d.Name, d.Cards.OrderBy(c => c.Position).Select(c => (short?)c.Card.KindId).FirstOrDefault()))
-            .ToListAsync(ct);
-        return [.. ids.Select(id => rows.Find(r => r.Id == id)).OfType<LabelRow>().Select(r => new DeckLabel(r.Id,
-            r.Name.Present().ToImmutableDictionary(n => n.Lang, n => n.Value),
-            r.Kind is { } kind ? CardKinds.Get(CardKind.CodeOf(kind)).Style : DeckStyle.Questions))];
+        var decks = (await StarterDeckSet.GetAsync(db, cache, ct)).Decks;
+        return [.. ids.Select(id => decks.FirstOrDefault(d => d.Id == id.ToString())).OfType<GameDeck>().Select(d => new DeckLabel(Guid.Parse(d.Id), d.Names, d.Style))];
     }
-
-    private sealed record LabelRow(Guid Id, LocalizedText Name, short? Kind);
 
     /// <summary>The codes of every topic a card may be tagged with.</summary>
     public async Task<ImmutableHashSet<string>> GetTopicCodesAsync(CancellationToken ct = default) =>

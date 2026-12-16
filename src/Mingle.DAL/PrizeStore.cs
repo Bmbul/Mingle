@@ -8,12 +8,17 @@ namespace Mingle.DAL;
 public sealed record PrizePairRow(PrizePair Pair, int First, int Second);
 
 /// <summary>The weekly prize: pairs of decks to win, and who chose which.</summary>
-/// <param name="cache">Which starter decks are prizes is kept with them in the cache; adding or deleting a pair clears it. Null in tests.</param>
+/// <param name="cache">Keeps the pairs, and (with the starter decks) which decks are prizes; adding or deleting a pair clears both. Null in tests.</param>
 public sealed class PrizeStore(MingleDbContext db, HybridCache? cache = null)
 {
+    public const string PairsKey = "prize-pairs";
+
     /// <summary>Every pair, the oldest first.</summary>
-    public Task<List<PrizePair>> PairsAsync(CancellationToken ct = default) =>
-        db.PrizePairs.AsNoTracking().OrderBy(p => p.StartsOn).ToListAsync(ct);
+    public async Task<List<PrizePair>> PairsAsync(CancellationToken ct = default)
+    {
+        return cache is null ? await LoadAsync(ct) : await cache.GetOrCreateAsync(PairsKey, async c => await LoadAsync(c), cancellationToken: ct);
+        Task<List<PrizePair>> LoadAsync(CancellationToken c) => db.PrizePairs.AsNoTracking().OrderBy(p => p.StartsOn).ToListAsync(c);
+    }
 
     /// <summary>What this account chose, by pair.</summary>
     public Task<Dictionary<Guid, Guid>> ChoicesAsync(Guid account, CancellationToken ct = default) =>
@@ -73,5 +78,5 @@ public sealed class PrizeStore(MingleDbContext db, HybridCache? cache = null)
         return true;
     }
 
-    private ValueTask ChangedAsync(CancellationToken ct) => cache?.RemoveAsync(StarterDeckSet.Key, ct) ?? ValueTask.CompletedTask;
+    private ValueTask ChangedAsync(CancellationToken ct) => cache?.RemoveAsync([StarterDeckSet.Key, PairsKey], ct) ?? ValueTask.CompletedTask;
 }

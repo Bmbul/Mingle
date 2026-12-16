@@ -22,6 +22,7 @@ builder.Services.AddMingleDal(builder.Configuration.GetConnectionString("Mingle"
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
 builder.Services.AddSingleton<GameConfigStore>();
+builder.Services.AddSingleton<Mingle.API.StarterDeckFiles>();
 builder.Services.AddScoped<Mingle.API.XpAwards>();
 builder.Services.AddScoped<Mingle.API.PlayerProgress>();
 builder.Services.AddScoped<Mingle.API.IBadgePayer>(s => s.GetRequiredService<Mingle.API.PlayerProgress>());
@@ -139,9 +140,19 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
 {
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<MingleDbContext>().Database.MigrateAsync();
-    // Content migrations may have changed the starter decks; a shared cache (Redis) would still hold the old ones.
-    await app.Services.GetRequiredService<Microsoft.Extensions.Caching.Hybrid.HybridCache>().RemoveAsync(StarterDeckSet.Key);
+    // Content migrations may have changed the decks, prizes or shop items; a shared cache (Redis) would still hold the old ones.
+    await app.Services.GetRequiredService<Microsoft.Extensions.Caching.Hybrid.HybridCache>().RemoveAsync([StarterDeckSet.Key, PrizeStore.PairsKey, CoinStore.ItemsKey]);
     await app.Services.GetRequiredService<GameConfigStore>().LoadAsync();
+    // Whoever wakes the server needs the decks a moment later: get them ready while the app itself is still downloading.
+    app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+    {
+        try
+        {
+            using var warm = app.Services.CreateScope();
+            await warm.ServiceProvider.GetRequiredService<IDeckSource>().GetDecksAsync([]);
+        }
+        catch (Exception ex) { app.Logger.LogWarning(ex, "Could not get the decks ready; the first visitor's request will."); }
+    }));
 }
 
 // Serves the Blazor WebAssembly client (framework files included) with fingerprinting and compression.

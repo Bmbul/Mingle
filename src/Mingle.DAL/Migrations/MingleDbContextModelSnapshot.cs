@@ -1105,6 +1105,9 @@ namespace Mingle.DAL.Migrations
                     b.HasKey("Id")
                         .HasName("pk_game_finishes");
 
+                    b.HasIndex("At")
+                        .HasDatabaseName("ix_game_finishes_at");
+
                     b.HasIndex("AccountId", "At")
                         .HasDatabaseName("ix_game_finishes_account_id_at");
 

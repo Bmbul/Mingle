@@ -27,9 +27,20 @@ public sealed class AccountService(HttpClient http, DeviceDeckStore deviceDecks,
     public async Task<AccountInfo?> GetAsync()
     {
         if (known) return me;
+        // A page's parts that ask at the same moment share one request.
+        var mine = asking ??= AskAsync();
+        try { return await mine; }
+        finally { if (asking == mine) asking = null; }
+    }
+
+    private Task<AccountInfo?>? asking;
+
+    private async Task<AccountInfo?> AskAsync()
+    {
         try
         {
             using var response = await http.GetAsync("api/account/me");
+            if (known) return me; // signed in or out while this was on its way: that is newer
             me = response.StatusCode == HttpStatusCode.OK ? await response.Content.ReadFromJsonAsync(Json.AccountInfo) : null;
             known = true;
         }

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using Mingle.DAL.Entities;
 
 namespace Mingle.DAL;
@@ -13,8 +14,11 @@ public sealed record ShopItemRow(ShopItem Item, int Bought);
 /// Coins and the shop. Coins are never stored as a balance: they are what games, daily answers and weekly places gave,
 /// minus what was bought, so nothing can drift.
 /// </summary>
-public sealed class CoinStore(MingleDbContext db)
+/// <param name="cache">Keeps the shop's items; every change by the admin clears them. Null in tests.</param>
+public sealed class CoinStore(MingleDbContext db, HybridCache? cache = null)
 {
+    public const string ItemsKey = "shop-items";
+
     public Task<int> BalanceAsync(Guid me, CancellationToken ct = default) =>
         db.Database.SqlQuery<int>(BalanceSql(me)).SingleAsync(ct);
 
@@ -32,8 +36,14 @@ public sealed class CoinStore(MingleDbContext db)
     /// </summary>
     /// <param name="coins">For the first place, the second, and so on.</param>
     // shortcut: only the week asked for is paid; a week nobody opened the app after is skipped. Fine while players come daily.
-    public Task PayWeekAsync(DateOnly monday, int[] coins, CancellationToken ct = default) =>
-        coins.Length == 0 ? Task.CompletedTask : db.Database.ExecuteSqlAsync($"""
+    public async Task PayWeekAsync(DateOnly monday, int[] coins, CancellationToken ct = default)
+    {
+        if (coins.Length == 0) return;
+        // Every look at the shop comes here, and only the first after the week has work to do.
+        if (cache is null) await PayAsync(ct);
+        else await cache.GetOrCreateAsync($"week-paid:{monday:yyyy-MM-dd}", async c => await PayAsync(c), cancellationToken: ct);
+
+        Task<int> PayAsync(CancellationToken c) => db.Database.ExecuteSqlAsync($"""
             INSERT INTO week_coins (week, account_id, place, coins)
             SELECT {monday}, account_id, place, ({coins})[place] FROM (
                 SELECT account_id, row_number() OVER (ORDER BY count(*) DESC, sum(xp) DESC, max(at), account_id)::int AS place
@@ -42,7 +52,8 @@ public sealed class CoinStore(MingleDbContext db)
             WHERE place <= {coins.Length} AND ({coins})[place] > 0
               AND NOT EXISTS (SELECT 1 FROM week_coins WHERE week = {monday})
             ON CONFLICT DO NOTHING
-            """, ct);
+            """, c);
+    }
 
     /// <summary>
     /// Pays the badge levels this account has reached and was not paid for yet; a level already paid keeps its row, so
@@ -91,8 +102,13 @@ public sealed class CoinStore(MingleDbContext db)
         [.. await db.Purchases.Where(p => p.AccountId == me).Select(p => p.ItemId).ToListAsync(ct)];
 
     /// <summary>The items for sale, by kind and order; with <paramref name="hidden"/> also those that are not.</summary>
-    public Task<List<ShopItem>> ItemsAsync(bool hidden = false, CancellationToken ct = default) =>
-        db.ShopItems.AsNoTracking().Where(i => hidden || !i.Hidden).OrderBy(i => i.Kind).ThenBy(i => i.Order).ThenBy(i => i.CreatedAt).ToListAsync(ct);
+    public async Task<List<ShopItem>> ItemsAsync(bool hidden = false, CancellationToken ct = default)
+    {
+        var all = cache is null ? await LoadAsync(ct) : await cache.GetOrCreateAsync(ItemsKey, async c => await LoadAsync(c), cancellationToken: ct);
+        return hidden ? all : [.. all.Where(i => !i.Hidden)];
+        Task<List<ShopItem>> LoadAsync(CancellationToken c) =>
+            db.ShopItems.AsNoTracking().OrderBy(i => i.Kind).ThenBy(i => i.Order).ThenBy(i => i.CreatedAt).ToListAsync(c);
+    }
 
     public Task<ShopItem?> ItemAsync(Guid id, CancellationToken ct = default) => db.ShopItems.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, ct);
 
@@ -126,19 +142,30 @@ public sealed class CoinStore(MingleDbContext db)
             .Select(i => new { Item = i, Bought = db.Purchases.Count(p => p.ItemId == i.Id) }).ToListAsync(ct))
             .Select(r => new ShopItemRow(r.Item, r.Bought))];
 
-    public Task AddAsync(ShopItem item, CancellationToken ct = default)
+    public async Task AddAsync(ShopItem item, CancellationToken ct = default)
     {
         db.ShopItems.Add(item);
-        return db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct);
+        await ChangedAsync(ct);
     }
 
     /// <summary>Saves an item's value, price, rarity, order and whether it is for sale; false when it is gone.</summary>
-    public async Task<bool> SaveAsync(ShopItem changed, CancellationToken ct = default) =>
-        await db.ShopItems.Where(i => i.Id == changed.Id).ExecuteUpdateAsync(s => s
+    public async Task<bool> SaveAsync(ShopItem changed, CancellationToken ct = default)
+    {
+        var saved = await db.ShopItems.Where(i => i.Id == changed.Id).ExecuteUpdateAsync(s => s
             .SetProperty(i => i.Value, changed.Value).SetProperty(i => i.Price, changed.Price).SetProperty(i => i.Rarity, changed.Rarity)
             .SetProperty(i => i.Order, changed.Order).SetProperty(i => i.Hidden, changed.Hidden), ct) == 1;
+        await ChangedAsync(ct);
+        return saved;
+    }
 
     /// <summary>Deletes an item nobody bought; false for the others (hide those instead).</summary>
-    public async Task<bool> DeleteAsync(Guid id, CancellationToken ct = default) =>
-        await db.ShopItems.Where(i => i.Id == id && !db.Purchases.Any(p => p.ItemId == id)).ExecuteDeleteAsync(ct) == 1;
+    public async Task<bool> DeleteAsync(Guid id, CancellationToken ct = default)
+    {
+        var deleted = await db.ShopItems.Where(i => i.Id == id && !db.Purchases.Any(p => p.ItemId == id)).ExecuteDeleteAsync(ct) == 1;
+        await ChangedAsync(ct);
+        return deleted;
+    }
+
+    private ValueTask ChangedAsync(CancellationToken ct) => cache?.RemoveAsync(ItemsKey, ct) ?? ValueTask.CompletedTask;
 }

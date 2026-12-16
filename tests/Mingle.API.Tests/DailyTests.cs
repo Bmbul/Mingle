@@ -21,6 +21,16 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         return (phone, name);
     }
 
+    [Theory]
+    [InlineData("2026-12-16T19:59:59Z", "2026-12-16")]
+    [InlineData("2026-12-16T20:00:00Z", "2026-12-17")] // midnight in Armenia
+    public void The_app_and_the_server_change_the_day_together(string moment, string day)
+    {
+        var at = DateTimeOffset.Parse(moment);
+        Assert.Equal(DateOnly.Parse(day), DailyRules.Today(at));
+        Assert.Equal(MingleDay.Of(at), DailyRules.Today(at));
+    }
+
     [Fact]
     public async Task Friends_see_each_others_answers_and_profiles_and_nobody_else_does()
     {

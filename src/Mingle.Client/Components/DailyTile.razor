@@ -49,9 +49,12 @@ else if (loading)
 
     protected override async Task OnInitializedAsync()
     {
-        levels = (await Configs.GetAsync()).Features.Levels;
         Days.Changed += Refresh;
-        await Days.RefreshAsync();
+        await Days.ShowSavedAsync();
+        // Asked at the same time as the settings, not after them.
+        var asking = Days.RefreshAsync();
+        levels = (await Configs.GetAsync()).Features.Levels;
+        await asking;
         loading = false;
     }
 

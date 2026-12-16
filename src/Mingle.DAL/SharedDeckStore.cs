@@ -41,23 +41,32 @@ public sealed class SharedDeckStore(MingleDbContext db)
             decks = decks.Where(d => d.Cards.Any(c => kinds.Contains(c.Card.KindId)));
         }
         var rows = await decks
+            .Where(d => d.Cards.Any(c => lang == Lang.Hy ? c.Card.Text.Hy != null : lang == Lang.Ru ? c.Card.Text.Ru != null : c.Card.Text.En != null))
             .Select(d => new
             {
                 d.Id, d.Name, d.SharedAt, d.OwnerId,
-                Kind = d.Cards.OrderBy(c => c.Position).Select(c => c.Card.KindId).FirstOrDefault(),
-                Cards = d.Cards.Count(c => lang == Lang.Hy ? c.Card.Text.Hy != null : lang == Lang.Ru ? c.Card.Text.Ru != null : c.Card.Text.En != null),
                 Owner = db.Users.Where(u => u.Id == d.OwnerId).Select(u => u.DisplayName).First(),
                 Gets = db.DeckGets.Count(g => g.DeckId == d.Id),
                 Got = db.DeckGets.Any(g => g.DeckId == d.Id && g.AccountId == me && g.Kept),
                 Likes = db.DeckLikes.Count(l => l.DeckId == d.Id),
             })
-            .Where(d => d.Cards > 0)
             .OrderByDescending(d => best ? d.Likes : 0).ThenByDescending(d => d.SharedAt).ThenBy(d => d.Id)
             .Skip(Math.Max(0, skip)).Take(PageSize + 1)
             .ToListAsync(ct);
-        return ([.. rows.Take(PageSize).Select(d => new SharedDeckRow(d.Id, d.Name, d.Kind, d.Cards, d.Owner, d.Gets, d.OwnerId == me, d.Got, d.Likes))],
+        // The cards of this page's decks in one go: counted deck by deck, the database reads every card there is for each.
+        var ids = rows.Select(d => d.Id).ToArray();
+        var code = lang.Code();
+        var cards = await db.Database.SqlQuery<DeckCards>($"""
+            SELECT l.deck_id AS id, (array_agg(c.kind_id ORDER BY l.position))[1] AS kind,
+                   count(CASE {code} WHEN 'hy' THEN c.text_hy WHEN 'ru' THEN c.text_ru ELSE c.text_en END)::int AS cards
+            FROM deck_cards l JOIN cards c ON c.id = l.card_id WHERE l.deck_id = ANY({ids}) GROUP BY l.deck_id
+            """).ToDictionaryAsync(c => c.Id, ct);
+        return ([.. rows.Take(PageSize).Where(d => cards.ContainsKey(d.Id)) // its cards may be gone since the first query
+            .Select(d => new SharedDeckRow(d.Id, d.Name, cards[d.Id].Kind, cards[d.Id].Cards, d.Owner, d.Gets, d.OwnerId == me, d.Got, d.Likes))],
             rows.Count > PageSize);
     }
+
+    private sealed record DeckCards(Guid Id, short Kind, int Cards);
 
     public async Task<SharedDeckStateRow?> StateAsync(Guid id, Guid? me, CancellationToken ct = default) =>
         await db.Decks.AsNoTracking().Where(d => d.Id == id)

@@ -61,6 +61,9 @@ public static class DailyRules
 {
     public static readonly IReadOnlyList<string> Emojis = ["❤️", "😂", "😮", "🔥", "👏"];
     public const int MinOptions = 2, MaxOptions = 4, RewardDays = 7;
+
+    /// <summary>The day in Armenia, the same as the server's MingleDay: the app checks that a question it saved is still today's.</summary>
+    public static DateOnly Today(DateTimeOffset now) => DateOnly.FromDateTime(now.ToOffset(TimeSpan.FromHours(4)).Date);
 }
 
 /// <summary>Compile-time JSON for the daily question and profiles; the published browser app is trimmed.</summary>

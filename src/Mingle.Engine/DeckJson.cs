@@ -121,44 +121,49 @@ public static class DeckJson
             : throw new FormatException($"{where}: missing depth.");
         if (depth is < 1 or > 3) throw new FormatException($"{where}: depth must be 1, 2 or 3.");
 
-        var topics = element.TryGetProperty("topics", out var t)
-            ? t.EnumerateArray().Select(x => x.GetString() ?? "").Where(x => x.Length > 0).ToImmutableArray()
-            : [];
+        var topics = element.TryGetProperty("topics", out var t) ? ReadList(t, skipEmpty: true) : [];
 
-        var texts = ReadStrings(element.GetProperty("text"), where);
-        var options = element.TryGetProperty("options", out var o)
-            ? o.EnumerateObject().ToImmutableDictionary(
-                p => ParseLang(p.Name, where),
-                p => p.Value.EnumerateArray().Select(x => x.GetString() ?? "").ToImmutableArray())
-            : ImmutableDictionary<Lang, ImmutableArray<string>>.Empty;
-
+        // A phone reads thousands of cards at once, so this goes through each card once and builds nothing extra.
+        var hasOptions = element.TryGetProperty("options", out var options);
         var needsOptions = kind.OptionCount;
-        var result = ImmutableDictionary.CreateBuilder<Lang, CardText>();
-        foreach (var (lang, text) in texts)
+        var texts = ImmutableDictionary.CreateBuilder<Lang, CardText>();
+        foreach (var property in element.GetProperty("text").EnumerateObject())
         {
-            var opts = options.GetValueOrDefault(lang, []);
+            var lang = ParseLang(property.Name, where);
+            var text = ReadText(property, where);
+            ImmutableArray<string> opts = hasOptions && options.TryGetProperty(property.Name, out var list) ? ReadList(list, skipEmpty: false) : [];
             if (needsOptions > 0 && (opts.Length != needsOptions || opts.Any(string.IsNullOrWhiteSpace)))
                 throw new FormatException($"{where}: '{lang.Code()}' needs exactly {needsOptions} options.");
             if (needsOptions == 0 && opts.Length > 0)
                 throw new FormatException($"{where}: '{kindId}' cards have no options.");
-            result[lang] = new CardText(text, opts);
+            texts[lang] = new CardText(text, opts);
         }
+        if (texts.Count == 0) throw new FormatException($"{where}: no text in any language.");
 
-        foreach (var lang in options.Keys.Where(l => !texts.ContainsKey(l)))
-            throw new FormatException($"{where}: options for '{lang.Code()}' but no text.");
+        if (hasOptions)
+            foreach (var property in options.EnumerateObject())
+                if (ParseLang(property.Name, where) is var lang && !texts.ContainsKey(lang))
+                    throw new FormatException($"{where}: options for '{lang.Code()}' but no text.");
 
-        return new Card(id, kindId, depth, topics, result.ToImmutable());
+        return new Card(id, kindId, depth, topics, texts.ToImmutable());
     }
+
+    private static ImmutableArray<string> ReadList(JsonElement list, bool skipEmpty)
+    {
+        if (list.GetArrayLength() == 0) return [];
+        var items = ImmutableArray.CreateBuilder<string>(list.GetArrayLength());
+        foreach (var item in list.EnumerateArray())
+            if ((item.GetString() ?? "") is var value && !(skipEmpty && value.Length == 0)) items.Add(value);
+        return items.DrainToImmutable();
+    }
+
+    private static string ReadText(JsonProperty property, string where) =>
+        property.Value.GetString() is { } value && !string.IsNullOrWhiteSpace(value) ? value.Trim() : throw new FormatException($"{where}: empty '{property.Name}' text.");
 
     private static ImmutableDictionary<Lang, string> ReadStrings(JsonElement element, string where)
     {
         var result = ImmutableDictionary.CreateBuilder<Lang, string>();
-        foreach (var property in element.EnumerateObject())
-        {
-            var value = property.Value.GetString();
-            if (string.IsNullOrWhiteSpace(value)) throw new FormatException($"{where}: empty '{property.Name}' text.");
-            result[ParseLang(property.Name, where)] = value.Trim();
-        }
+        foreach (var property in element.EnumerateObject()) result[ParseLang(property.Name, where)] = ReadText(property, where);
         if (result.Count == 0) throw new FormatException($"{where}: no text in any language.");
         return result.ToImmutable();
     }

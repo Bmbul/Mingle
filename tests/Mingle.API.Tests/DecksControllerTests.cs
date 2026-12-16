@@ -25,6 +25,37 @@ public class DecksControllerTests(GameHubTests.App app) : IClassFixture<GameHubT
     }
 
     [Fact]
+    public async Task The_starter_decks_come_compressed_and_only_once_while_they_stay_the_same()
+    {
+        var http = app.CreateClient();
+        var plain = await http.GetAsync("api/decks");
+        var json = await plain.Content.ReadAsStringAsync();
+        Assert.NotEmpty(DeckJson.ParseMany(json));
+        Assert.Empty(plain.Content.Headers.ContentEncoding);
+
+        http.DefaultRequestHeaders.AcceptEncoding.ParseAdd("gzip, br");
+        var packed = await http.GetAsync("api/decks");
+        Assert.Equal("br", Assert.Single(packed.Content.Headers.ContentEncoding));
+        using var reader = new StreamReader(new System.IO.Compression.BrotliStream(await packed.Content.ReadAsStreamAsync(), System.IO.Compression.CompressionMode.Decompress));
+        Assert.Equal(json, await reader.ReadToEndAsync());
+
+        http.DefaultRequestHeaders.IfNoneMatch.Add(packed.Headers.ETag!);
+        Assert.Equal(HttpStatusCode.NotModified, (await http.GetAsync("api/decks")).StatusCode);
+    }
+
+    [Fact]
+    public void Changed_starter_decks_get_a_new_file()
+    {
+        static Deck Deck(string text) => new("d", ImmutableDictionary<Lang, string>.Empty.Add(Lang.En, "Deck"),
+            [new Card("c", "open", 1, [], ImmutableDictionary<Lang, CardText>.Empty.Add(Lang.En, new CardText(text)))]);
+        var files = new StarterDeckFiles();
+        ImmutableArray<Deck> decks = [Deck("Why?")];
+        var first = files.For(decks);
+        Assert.Same(first, files.For([.. decks]));
+        Assert.NotEqual(first.ETag, files.For([Deck("Why not?")]).ETag); // the same ids, another text
+    }
+
+    [Fact]
     public async Task Sharing_getting_and_reporting_a_deck_need_an_account_and_hiding_one_needs_the_admin()
     {
         var guest = app.CreateClient();

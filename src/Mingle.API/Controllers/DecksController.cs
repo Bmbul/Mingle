@@ -1,8 +1,10 @@
+using System.IO.Compression;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Immutable;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Net.Http.Headers;
 using Mingle.API.Ai;
 using Mingle.DAL;
 using Mingle.Engine;
@@ -36,8 +38,19 @@ public sealed class DecksController(IDeckSource starterDecks, UserDeckStore user
 
     /// <summary>The starter decks, without the hidden ones and the weekly prizes this account has not won. Locked ones are sent, for the app to show with a lock.</summary>
     [HttpGet]
-    public async Task<IActionResult> GetStarter(CancellationToken ct) =>
-        Content(DeckJson.WriteMany((await starterDecks.GetDecksAsync(AccountController.AccountId(User) is { } me ? [me] : [], ct)).Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)), Json);
+    public async Task<IActionResult> GetStarter([FromServices] StarterDeckFiles files, CancellationToken ct)
+    {
+        var decks = await starterDecks.GetDecksAsync(AccountController.AccountId(User) is { } me ? [me] : [], ct);
+        var file = files.For([.. decks.Where(d => config.Current.Deck(d.Id).State != Mingle.Contracts.Access.Hidden)]);
+        // The phone keeps the file and asks each time whether it is still right; private, since it depends on the account.
+        Response.Headers.CacheControl = "private, no-cache";
+        Response.Headers.Vary = "Accept-Encoding";
+        var brotli = Request.GetTypedHeaders().AcceptEncoding.Any(e => e.Value.Equals("br", StringComparison.OrdinalIgnoreCase) && e.Quality is not 0);
+        var tag = new EntityTagHeaderValue(file.ETag, isWeak: true); // weak: the same decks, packed or not
+        if (!brotli) return File(new BrotliStream(new MemoryStream(file.Brotli), CompressionMode.Decompress), Json, null, tag);
+        Response.Headers.ContentEncoding = "br";
+        return File(file.Brotli, Json, null, tag);
+    }
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, [FromHeader(Name = EditKeyHeader)] string? key, CancellationToken ct) =>

@@ -95,6 +95,7 @@
     private async Task Load()
     {
         loading = true;
+        await Days.ShowSavedAsync();
         var state = await Days.LoadAsync();
         loading = false;
         StateHasChanged();
