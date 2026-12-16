@@ -69,7 +69,7 @@ else if (room.Stage == RoomStage.Lobby)
                         @foreach (var f in friendList)
                         {
                             var friend = f;
-                            var sent = invited.Contains(f.Id);
+                            var sent = invited.Contains(f.Id) || InRoom(room).Contains(f.Id);
                             <button type="button" role="listitem" class="invite-friend @(sent ? "sent" : "")" disabled="@sent"
                                     aria-label="@(sent ? $"{f.Name}, {T["Friends_Sent"]}" : $"{T["Friends_Send"]}: {f.Name}")"
                                     @onclick="() => Invite(room.Code, friend.Id)">
@@ -474,7 +474,7 @@ else if (room.Summary is { } summary)
     private ImmutableArray<Deck> decks = [];
     private string? shareNote;
     private bool sharing;
-    // Friends to invite from the lobby (null while the row is closed), and the ones invited this time.
+    // Friends to invite from the lobby (null while the row is closed), and the ones invited who have not come yet.
     private List<FriendInfo>? friends;
     private readonly HashSet<string> invited = [];
     private string? inviteNote;
@@ -646,7 +646,14 @@ else if (room.Summary is { } summary)
         Nav.NavigateTo("");
     }
 
-    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void OnChanged() => InvokeAsync(() =>
+    {
+        // Coming in uses up the invite, so a friend who leaves by accident can be invited again.
+        if (Rooms.View is { } room) invited.ExceptWith(InRoom(room));
+        StateHasChanged();
+    });
+
+    private static IEnumerable<string> InRoom(RoomView room) => room.Players.Where(p => p.Connected).Select(p => p.AccountId).OfType<string>();
 
     private bool suggesting;
 

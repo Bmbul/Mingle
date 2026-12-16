@@ -6,7 +6,7 @@
     <Rules><StandingRules Key="Bridge" Pictures="Pictures" Talk="@Game.Talk" /></Rules>
     <Board Context="f">
         <p class="floor-say" role="status">@(Game.Stage != StandingStage.Playing ? f.Left : T[Say(f)])</p>
-        <div class="bridge-board" style="--rows:@(Game.Rows + 2)">
+        <div class="bridge-board" style="--n:@Game.Columns;--rows:@(Game.Rows + 2)">
             <span class="bridge-end" aria-hidden="true">🏁</span>
             @for (var r = Game.Rows - 1; r >= 0; r--)
             {
@@ -53,7 +53,7 @@
     private string Place((int Row, int? Column) spot, int i, int n)
     {
         var x = spot.Column is { } c ? (c + 0.5) * 100 / Game.Columns : (i + 0.5) * 100 / n;
-        var shift = spot.Column is null || n == 1 ? 0 : (i - (n - 1) / 2.0) * Math.Min(20, 46.0 / (n - 1));
+        var shift = spot.Column is null || n == 1 ? 0 : (i - (n - 1) / 2.0) * Math.Min(16, 32.0 / (n - 1));
         return FormattableString.Invariant($"--x:{x:0.##}%;--shift:{shift:0.#}px;--y:{Game.Rows - spot.Row}");
     }
 }

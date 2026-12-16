@@ -245,6 +245,7 @@ public sealed record GameConfig
             .. Choice("Falling floor rounds", FloorRounds, 1, 10),
             .. Range("Falling floor: seconds for a step", Floor.Seconds, 3, 30),
             .. Choice("Glass bridge rounds", BridgeRounds, 1, 10),
+            .. Range("Glass bridge: rows of the first bridge", Bridge.FirstRows, 4, BridgeGame.MaxRows),
             .. Range("Glass bridge: seconds the path is lit", Bridge.ShowSeconds, 1, 20),
             .. Range("Glass bridge: seconds for a step", Bridge.StepSeconds, 3, 30),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),

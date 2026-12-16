@@ -202,6 +202,6 @@ public static class BotMoves
 
     private static int[] Order(int count, Random random) => [.. Enumerable.Range(0, count).OrderBy(_ => random.Next())];
 
-    /// <summary>On the Glass Bridge: whether a bot still knows this row, out of 5 to 11 of them.</summary>
-    private static bool Remembers(BotLevel level, Random random) => random.NextDouble() < level switch { BotLevel.Easy => .75, BotLevel.Hard => .96, _ => .88 };
+    /// <summary>On the Glass Bridge: whether a bot still knows this row, out of 10 or more.</summary>
+    private static bool Remembers(BotLevel level, Random random) => random.NextDouble() < level switch { BotLevel.Easy => .85, BotLevel.Hard => .97, _ => .93 };
 }

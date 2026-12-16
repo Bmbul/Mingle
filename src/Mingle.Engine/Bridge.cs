@@ -2,9 +2,10 @@ using System.Collections.Immutable;
 
 namespace Mingle.Engine;
 
+/// <param name="FirstRows">Length of a round's first bridge.</param>
 /// <param name="ShowSeconds">How long the safe path is lit before everyone has to remember it.</param>
 /// <param name="StepSeconds">Time to pick a tile for each step.</param>
-public sealed record BridgeSettings(int Rounds = 3, int ShowSeconds = 4, int StepSeconds = 6);
+public sealed record BridgeSettings(int Rounds = 3, int ShowSeconds = 4, int StepSeconds = 6, int FirstRows = 10);
 
 /// <summary>Showing: the path is lit. Crossing: step by step from memory. Across: who is left made it, a longer bridge is next.</summary>
 public enum BridgePhase { Showing, Crossing, Across }
@@ -27,7 +28,7 @@ public sealed record BridgeView(BridgePhase Phase, int Bridge, int Columns, int 
 /// </summary>
 public sealed class BridgeGame : LastStandingGame
 {
-    public const int Columns = 4;
+    public const int Columns = 5;
 
     /// <summary>After this many bridges whoever still stands shares the round, so it always ends.</summary>
     public const int MaxBridges = 6;
@@ -52,8 +53,11 @@ public sealed class BridgeGame : LastStandingGame
         Lay();
     }
 
-    /// <summary>5 rows, then 7, 9, and 11 from the fourth on, the most that fits a phone; always shown for the same time.</summary>
-    public static int RowsOf(int bridge) => Math.Min(3 + 2 * bridge, 11);
+    /// <summary>The longest bridge that still fits a small phone.</summary>
+    public const int MaxRows = 15;
+
+    /// <summary>Each bridge is a row longer than the one before, and shown for the same time.</summary>
+    private int Length => Math.Min(settings.FirstRows + bridge - 1, MaxRows);
 
     /// <summary>The tile that holds in the row everyone steps on next. For bots, whose memory is the server's.</summary>
     public int SafeTile => row * Columns + path[row];
@@ -69,7 +73,7 @@ public sealed class BridgeGame : LastStandingGame
         bridge++;
         row = 0;
         phase = BridgePhase.Showing;
-        path = [.. Enumerable.Range(0, RowsOf(bridge)).Select(_ => random.Next(Columns))];
+        path = [.. Enumerable.Range(0, Length).Select(_ => random.Next(Columns))];
         Array.Clear(at);
         broken.Clear();
     }

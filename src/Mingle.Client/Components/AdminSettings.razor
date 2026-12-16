@@ -260,6 +260,8 @@
                 c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } })]),
         ("Glass bridge", [
             new Choice("bridge", "Number of rounds", c => c.BridgeRounds, (c, v) => c with { BridgeRounds = v }),
+            new Number("bridgeRows", "Rows of the first bridge", "From 4 to 15. Each next bridge is one row longer.",
+                c => c.Bridge.FirstRows, (c, v) => c with { Bridge = c.Bridge with { FirstRows = v } }),
             new Number("bridgeShow", "Seconds the path is lit", "The same for every bridge, though each one is longer than the one before.",
                 c => c.Bridge.ShowSeconds, (c, v) => c with { Bridge = c.Bridge with { ShowSeconds = v } }),
             new Number("bridgeSec", "Seconds for a step", "Who does not tap a tile in time falls.",
