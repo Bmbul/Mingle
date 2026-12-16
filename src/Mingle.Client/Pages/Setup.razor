@@ -290,10 +290,10 @@
     <section class="stack">
         <h2 class="label">@T["Floor_Questions"]</h2>
         <div class="two" role="group" aria-label="@T["Floor_Questions"]">
-            <OptionCard Selected="@floorTalk" OnSelect="() => floorTalk = true"
-                        Title="@T["Floor_With"]" Description="@T["Floor_WithDesc"]" />
             <OptionCard Selected="@(!floorTalk)" OnSelect="() => floorTalk = false"
                         Title="@T["Floor_Without"]" Description="@T["Floor_WithoutDesc"]" />
+            <OptionCard Selected="@floorTalk" OnSelect="() => floorTalk = true"
+                        Title="@T["Floor_With"]" Description="@T["Floor_WithDesc"]" />
         </div>
     </section>
     }
@@ -857,7 +857,7 @@
     private bool bridgeGame => game == "bridge";
     /// <summary>Games of the last one standing, who may ask a question.</summary>
     private bool standingGame => floorGame || bridgeGame;
-    private bool floorTalk = true;
+    private bool floorTalk;
     /// <summary>Without questions, chosen here or turned off by the admin, it plays without decks.</summary>
     private bool floorOnly => standingGame && !(floorTalk && cfg.Features.FloorQuestions);
     private int floorRounds = 3, bridgeRounds = 3;
