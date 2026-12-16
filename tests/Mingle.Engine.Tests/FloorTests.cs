@@ -32,13 +32,13 @@ public class FloorTests
     [Fact]
     public void Everyone_moves_at_once_and_the_tiles_they_left_fall()
     {
-        var g = Start(2); // 5 × 5: p0 at 0, p1 at 24
-        Go(g, ("p0", 6));
+        var g = Start(2); // 7 × 7: p0 at 0, p1 at 48
+        Go(g, ("p0", 8));
         Assert.Equal(0, At(g, "p0")); // waits for the other
         Assert.Null(See(g, "p1").MyPick);
-        Go(g, ("p0", 1), ("p1", 18)); // a changed mind counts
-        Assert.Equal((1, 18), (At(g, "p0"), At(g, "p1")));
-        Assert.Equal([0, 24], Enumerable.Range(0, 25).Where(t => !See(g).Tiles[t]));
+        Go(g, ("p0", 1), ("p1", 40)); // a changed mind counts
+        Assert.Equal((1, 40), (At(g, "p0"), At(g, "p1")));
+        Assert.Equal([0, 48], Enumerable.Range(0, 49).Where(t => !See(g).Tiles[t]));
         Assert.Equal(2, g.Turn);
     }
 
@@ -46,12 +46,13 @@ public class FloorTests
     public void Two_on_one_tile_break_it_and_stay()
     {
         var g = Start(2);
-        Go(g, ("p0", 6), ("p1", 18));
-        Go(g, ("p0", 12), ("p1", 12));
-        Assert.Equal((6, 18), (At(g, "p0"), At(g, "p1")));
-        Assert.False(See(g).Tiles[12]);
-        Assert.True(See(g).Tiles[6]);
-        Assert.All(See(g).Pieces, p => Assert.Equal((false, (int?)12), (p.Out, p.Bump)));
+        Go(g, ("p0", 8), ("p1", 40));
+        Go(g, ("p0", 16), ("p1", 32));
+        Go(g, ("p0", 24), ("p1", 24));
+        Assert.Equal((16, 32), (At(g, "p0"), At(g, "p1")));
+        Assert.False(See(g).Tiles[24]);
+        Assert.True(See(g).Tiles[16]);
+        Assert.All(See(g).Pieces, p => Assert.Equal((false, (int?)24), (p.Out, p.Bump)));
     }
 
     [Fact]
@@ -93,16 +94,16 @@ public class FloorTests
     [Fact]
     public void Who_is_out_breaks_the_tile_most_of_them_tapped_unless_someone_stands_there()
     {
-        var g = Start(4); // 6 × 7: p0 and p1 in the top corners
-        Go(g, ("p0", 7), ("p1", 10));
+        var g = Start(4); // 7 × 8: p0 and p1 in the top corners
+        Go(g, ("p0", 8), ("p1", 12));
         g.TimeUp(Now.AddSeconds(10));
         Assert.True(Out(g, "p2") && Out(g, "p3"));
-        Assert.DoesNotContain(7, See(g, "p2").Options);
-        Go(g, ("p2", 21), ("p3", 21), ("p0", 14), ("p1", 9));
+        Assert.DoesNotContain(8, See(g, "p2").Options);
+        Go(g, ("p2", 21), ("p3", 21), ("p0", 15), ("p1", 11));
         Assert.False(See(g).Tiles[21]);
         Assert.Equal(21, See(g).Crack);
-        Go(g, ("p2", 8), ("p3", 20), ("p0", 8), ("p1", 15)); // equal taps: the first one, but p0 got there
-        Assert.True(See(g).Tiles[8] && See(g).Tiles[20]);
+        Go(g, ("p2", 9), ("p3", 20), ("p0", 9), ("p1", 17)); // equal taps: the first one, but p0 got there
+        Assert.True(See(g).Tiles[9] && See(g).Tiles[20]);
         Assert.Null(See(g).Crack);
         Assert.False(Out(g, "p0"));
     }
@@ -111,14 +112,8 @@ public class FloorTests
     public void With_no_tile_left_around_you_you_fall()
     {
         var g = Start(2);
-        // p0 eats its own corner: 0 → 1 → 6 → 5 → 10 → 11 …, while p1 walks far away.
-        Go(g, ("p0", 1), ("p1", 23));
-        Go(g, ("p0", 6), ("p1", 22));
-        Go(g, ("p0", 5), ("p1", 21));
-        Go(g, ("p0", 10), ("p1", 20));
-        Go(g, ("p0", 11), ("p1", 15));
-        Go(g, ("p0", 16), ("p1", 16));
-        // Both ran for 16: it broke, and p1 at 15 has nothing around but 11, where p0 stands.
+        // p1 breaks everything around the bottom left corner (42) and then steps into it, while p0 walks along the top.
+        foreach (var (p0, p1) in new[] { (1, 47), (2, 46), (3, 45), (4, 44), (5, 43), (6, 36), (13, 35), (12, 42) }) Go(g, ("p0", p0), ("p1", p1));
         Assert.True(Out(g, "p1"));
         Assert.False(Out(g, "p0"));
         Assert.Equal(StandingStage.Result, g.Stage);

@@ -44,8 +44,8 @@ public sealed class FloorGame : LastStandingGame
         Lay();
     }
 
-    /// <summary>About nine turns of tiles for everyone; longer rather than wider, so a finger still hits a tile on a phone.</summary>
-    public static (int Columns, int Rows) SizeFor(int players) => players switch { <= 2 => (5, 5), <= 4 => (6, 7), <= 6 => (7, 8), <= 8 => (8, 9), _ => (8, 11) };
+    /// <summary>The more players, the more floor; longer rather than wider, so a finger still hits a tile on a phone.</summary>
+    public static (int Columns, int Rows) SizeFor(int players) => players switch { <= 2 => (7, 7), <= 4 => (7, 8), <= 6 => (8, 9), <= 8 => (8, 10), _ => (8, 11) };
 
     /// <summary>The tiles around a tile, corners too.</summary>
     public static IEnumerable<int> Around(int tile, int columns, int rows)
