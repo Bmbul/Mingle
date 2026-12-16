@@ -14,7 +14,10 @@
     public static string YouClass(Look? look) => look?.Background is null ? "you" : "you has-bg";
 
     public static string YouStyle(Look? look, string username) =>
-        $"--you:{look?.Color ?? TeamColors.ForName(username)}" + (look?.Background?.Split(' ') is [var top, var bottom] ? $";--bg1:{top};--bg2:{bottom}" : "");
+        $"--you:{look?.Color ?? TeamColors.ForName(username)}{BackgroundStyle(look)}";
+
+    /// <summary>The two colours of a look's background, for whatever draws it; nothing for the plain one.</summary>
+    public static string BackgroundStyle(Look? look) => look?.Background?.Split(' ') is [var top, var bottom] ? $";--bg1:{top};--bg2:{bottom}" : "";
 
     private string Classes => string.Join(' ', new[] { Class, Look?.Frame is { } frame ? "framed frame-" + frame : null,
         Look?.Icon is not null && Text is null ? "has-icon" : null }.Where(c => c is not null));

@@ -58,9 +58,9 @@ public class FloorTests
     public void Only_a_free_tile_next_to_you_and_only_this_turn()
     {
         var g = Start(2);
-        Assert.Throws<FloorRuleException>(() => g.Pick("p0", g.Turn, 2, Now));
-        Assert.Throws<FloorRuleException>(() => g.Pick("p0", g.Turn, 0, Now));
-        Assert.Throws<FloorRuleException>(() => g.Pick("nobody", g.Turn, 1, Now));
+        Assert.Throws<StandingRuleException>(() => g.Pick("p0", g.Turn, 2, Now));
+        Assert.Throws<StandingRuleException>(() => g.Pick("p0", g.Turn, 0, Now));
+        Assert.Throws<StandingRuleException>(() => g.Pick("nobody", g.Turn, 1, Now));
         g.Pick("p0", g.Turn - 1, 1, Now); // late: dropped
         Assert.Null(See(g).MyPick);
     }
@@ -71,10 +71,10 @@ public class FloorTests
         var g = Start(2);
         Go(g, ("p0", 1));
         g.TimeUp(Now.AddSeconds(3)); // too early
-        Assert.Equal(FloorStage.Moving, g.Stage);
+        Assert.Equal(StandingStage.Playing, g.Stage);
         g.TimeUp(Now.AddSeconds(10));
         Assert.True(Out(g, "p1"));
-        Assert.Equal(FloorStage.Result, g.Stage);
+        Assert.Equal(StandingStage.Result, g.Stage);
         g.Next(Now);
         Assert.Equal("p0", Assert.Single(g.Winners));
         Assert.Equal([("p0", 1), ("p1", 0)], See(g).Scores.Select(s => (s.PlayerId, s.Points)));
@@ -86,7 +86,7 @@ public class FloorTests
         var g = Start(3);
         g.TimeUp(Now.AddSeconds(10));
         g.Next(Now);
-        Assert.Equal(FloorStage.Ended, g.Stage);
+        Assert.Equal(StandingStage.Ended, g.Stage);
         Assert.Empty(g.Winners);
     }
 
@@ -121,7 +121,7 @@ public class FloorTests
         // Both ran for 16: it broke, and p1 at 15 has nothing around but 11, where p0 stands.
         Assert.True(Out(g, "p1"));
         Assert.False(Out(g, "p0"));
-        Assert.Equal(FloorStage.Result, g.Stage);
+        Assert.Equal(StandingStage.Result, g.Stage);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class FloorTests
         Go(g, ("p0", See(g).Options[0]), ("p1", See(g, "p1").Options[0]));
         Assert.Equal(4, g.Turn);
         g.Leave("p1", Now);
-        Assert.Equal(FloorStage.Ended, g.Stage);
+        Assert.Equal(StandingStage.Ended, g.Stage);
     }
 
     private static Card Question(string id, CardKind kind) =>
@@ -157,19 +157,19 @@ public class FloorTests
     public void The_last_one_standing_asks_and_a_skipped_question_gives_them_a_point()
     {
         var g = Won([.. Enumerable.Range(0, 5).Select(i => Question($"q{i}", CardKinds.OpenQuestion)), Question("vote", CardKinds.MostLikelyTo)]);
-        Assert.Equal(FloorStage.Asking, g.Stage);
+        Assert.Equal(StandingStage.Asking, g.Stage);
         Assert.Equal(3, See(g).Offer.Length);
         Assert.Empty(See(g, "p1").Offer); // a surprise for the others
-        Assert.Throws<FloorRuleException>(() => g.Ask("p1", 0, "p0"));
-        Assert.Throws<FloorRuleException>(() => g.Ask("p0", 0, "p0"));
-        Assert.Throws<FloorRuleException>(() => g.Ask("p0", 3, "p1"));
+        Assert.Throws<StandingRuleException>(() => g.Ask("p1", 0, "p0"));
+        Assert.Throws<StandingRuleException>(() => g.Ask("p0", 0, "p0"));
+        Assert.Throws<StandingRuleException>(() => g.Ask("p0", 3, "p1"));
         var text = See(g).Offer[1];
         g.Ask("p0", 1, "p2");
         Assert.Equal((text.Text, "p2"), (See(g, "p1").Question!.Text, See(g, "p1").TargetId));
-        Assert.Throws<FloorRuleException>(() => g.Answered("p1", false));
-        Assert.Throws<FloorRuleException>(() => g.Answered("p0", true)); // only the one asked can skip
+        Assert.Throws<StandingRuleException>(() => g.Answered("p1", false));
+        Assert.Throws<StandingRuleException>(() => g.Answered("p0", true)); // only the one asked can skip
         g.Answered("p2", true);
-        Assert.Equal((FloorStage.Result, 3), (g.Stage, See(g).Scores[0].Points));
+        Assert.Equal((StandingStage.Result, 3), (g.Stage, See(g).Scores[0].Points));
         Assert.Single(g.PlayedCardIds);
 
         // The next floor offers the others first, and nothing asked already.
@@ -196,20 +196,20 @@ public class FloorTests
         g.Answered(other, true); // a point more, and it has asked already
         g.Next(Now);
         g.TimeUp(Now.AddSeconds(60));
-        Assert.Equal((FloorStage.Asking, other), (g.Stage, See(g).AskerId));
+        Assert.Equal((StandingStage.Asking, other), (g.Stage, See(g).AskerId));
     }
 
     [Fact]
     public void Without_questions_or_without_the_one_who_asks_the_game_goes_on()
     {
-        Assert.Equal(FloorStage.Result, Won(Question("vote", CardKinds.MostLikelyTo)).Stage);
+        Assert.Equal(StandingStage.Result, Won(Question("vote", CardKinds.MostLikelyTo)).Stage);
         var asker = Won(Question("q", CardKinds.OpenQuestion));
         asker.Leave("p0", Now);
-        Assert.Equal(FloorStage.Result, asker.Stage);
+        Assert.Equal(StandingStage.Result, asker.Stage);
         var target = Won(Question("q", CardKinds.OpenQuestion));
         target.Ask("p0", 0, "p1");
         target.Leave("p1", Now);
-        Assert.Equal(FloorStage.Result, target.Stage);
+        Assert.Equal(StandingStage.Result, target.Stage);
     }
 
     [Theory]
@@ -218,13 +218,13 @@ public class FloorTests
     {
         var random = new Random(players);
         var g = Start(players, floors: 3);
-        while (g.Stage != FloorStage.Ended)
+        while (g.Stage != StandingStage.Ended)
         {
-            if (g.Stage == FloorStage.Result) { g.Next(Now); continue; }
+            if (g.Stage == StandingStage.Result) { g.Next(Now); continue; }
             Assert.True(g.Turn <= 3 * 88);
             foreach (var p in See(g).Pieces.OrderBy(p => p.Out ? 0 : 1)) // who is out taps first
-                if (g.ForPlayer(p.PlayerId, Lang.En, Now) is { Stage: FloorStage.Moving, Options: { Length: > 0 } o, Turn: var t } && t == g.Turn) g.Pick(p.PlayerId, t, o[random.Next(o.Length)], Now);
+                if (g.ForPlayer(p.PlayerId, Lang.En, Now) is { Stage: StandingStage.Playing, Options: { Length: > 0 } o, Turn: var t } && t == g.Turn) g.Pick(p.PlayerId, t, o[random.Next(o.Length)], Now);
         }
-        Assert.Equal(3, g.Floor);
+        Assert.Equal(3, g.Round);
     }
 }

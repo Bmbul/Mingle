@@ -57,7 +57,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null, ConquestSettings? Conquest = null, FloorSettings? Floor = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null, ConquestSettings? Conquest = null, FloorSettings? Floor = null, BridgeSettings? Bridge = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -85,6 +85,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Top is not null ? "top"
         : Conquest is not null ? "conquest"
         : Floor is not null ? "floor"
+        : Bridge is not null ? "bridge"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -138,8 +139,11 @@ public sealed record RoomView(
     HaveView? Have = null,
     TopView? Top = null,
     ConquestView? Conquest = null,
-    FloorView? Floor = null)
+    FloorView? Floor = null,
+    BridgeView? Bridge = null)
 {
+    /// <summary>The game of the last one standing, whichever it is.</summary>
+    [JsonIgnore] public StandingView? Standing => (StandingView?)Floor ?? Bridge;
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
 }
@@ -313,21 +317,21 @@ public interface IGameHub
     /// <summary>Host: end the vote without waiting for everyone.</summary>
     Task CloseTunnelVote();
 
-    // «Փլվող հատակ» (Falling Floor).
+    // Games of the last one standing: «Փլվող հատակ» (Falling Floor) and «Ապակե կամուրջ» (Glass Bridge).
     /// <summary>Host: everyone has read the rules, start.</summary>
-    Task BeginFloor();
+    Task BeginStanding();
     /// <summary>The tile I step on, or break once I am out, in the turn my screen shows.</summary>
-    Task PickFloor(int turn, int tile);
+    Task PickStanding(int turn, int tile);
     /// <summary>The turn's time ran out on this phone; the server checks its own clock.</summary>
-    Task TimeUpFloor();
+    Task TimeUpStanding();
     /// <summary>I am the last one standing: which of the offered questions I ask, and whom.</summary>
-    Task AskFloor(int offered, string targetId);
+    Task AskStanding(int offered, string targetId);
     /// <summary>The question was answered out loud, or I was asked and skip it.</summary>
-    Task AnsweredFloor(bool skip);
+    Task AnsweredStanding(bool skip);
     /// <summary>Host: on without the question.</summary>
-    Task DropFloorQuestion();
+    Task DropStandingQuestion();
     /// <summary>Host: everyone has seen the points, go on.</summary>
-    Task NextFloor();
+    Task NextStanding();
 
     // «Նվաճում» (Conquest).
     /// <summary>My new armies, a new general and my moves for this round, all at once.</summary>

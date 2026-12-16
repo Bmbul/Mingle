@@ -7,7 +7,8 @@ namespace Mingle.API.Rooms;
 
 /// <summary>
 /// What a bot does next, decided from its own view only, like a player looking at their phone. Bots are for testing:
-/// they pick at random (only in Conquest and Falling Floor do they think, see <see cref="ConquestBot"/>) and never press "Next", so a
+/// they pick at random (only in Conquest and Falling Floor do they think, see <see cref="ConquestBot"/>, and on the Glass Bridge they
+/// remember) and never press "Next", so a
 /// person has time to look at every screen. A wrong random pick is refused by the game's rules, and the bot tries
 /// again at its next turn.
 /// </summary>
@@ -127,16 +128,19 @@ public static class BotMoves
                 () => room.ActOnConquest(me, g => g.Send(me, ConquestBot.Orders(v, view.Settings.Conquest ?? new(), me, random, level), room.Now)),
 
             // Out, they leave the breaking to people: a random tile would decide the game by luck.
-            { Floor: { Stage: FloorStage.Moving, MyPick: null, Options.IsEmpty: false } v } when v.Pieces.Any(p => p.PlayerId == me && !p.Out) =>
-                () => room.ActOnFloor(me, g => g.Pick(me, v.Turn, FloorBot.Pick(v, me, random, level), room.Now)),
+            { Floor: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } when !v.OutIds.Contains(me) =>
+                () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, FloorBot.Pick(v, me, random, level), room.Now)),
 
-            { Floor: { Stage: FloorStage.Asking } v } when v.AskerId == me => () =>
+            { Bridge: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } =>
+                () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Remembers(level, random) ? ((BridgeGame)g).SafeTile : Pick(v.Options), room.Now)),
+
+            { Standing: { Stage: StandingStage.Asking, Question: null } v } when v.AskerId == me => () =>
             {
-                var rest = v.Pieces.Select(p => p.PlayerId).Where(id => id != me).ToList();
-                room.ActOnFloor(me, g => g.Ask(me, random.Next(v.Offer.Length), Pick(rest.Where(id => !bots.Contains(id)).DefaultIfEmpty(rest[random.Next(rest.Count)]))));
+                var rest = v.PlayerIds.Where(id => id != me).ToList();
+                room.ActOnStanding(me, g => g.Ask(me, random.Next(v.Offer.Length), Pick(rest.Where(id => !bots.Contains(id)).DefaultIfEmpty(rest[random.Next(rest.Count)]))));
             },
             // Between two bots; a person who asked one goes on when they like.
-            { Floor: { Stage: FloorStage.Answering, AskerId: { } asker } v } when v.TargetId == me && bots.Contains(asker) && Slowly() => () => room.ActOnFloor(me, g => g.Answered(me, false)),
+            { Standing: { Stage: StandingStage.Asking, Question: not null, AskerId: { } asker } v } when v.TargetId == me && bots.Contains(asker) && Slowly() => () => room.ActOnStanding(me, g => g.Answered(me, false)),
 
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),
@@ -197,4 +201,7 @@ public static class BotMoves
     }
 
     private static int[] Order(int count, Random random) => [.. Enumerable.Range(0, count).OrderBy(_ => random.Next())];
+
+    /// <summary>On the Glass Bridge: whether a bot still knows this row, out of 5 to 11 of them.</summary>
+    private static bool Remembers(BotLevel level, Random random) => random.NextDouble() < level switch { BotLevel.Easy => .75, BotLevel.Hard => .96, _ => .88 };
 }

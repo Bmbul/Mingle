@@ -40,6 +40,7 @@ public static class Winners
             { Tunnels: { TraitorsWon: { } won } g } => won == g.Traitors.Contains(me),
             { Conquest: { } g } => g.Winners.Contains(me),
             { Floor: { } g } => g.Winners.Contains(me),
+            { Bridge: { } g } => g.Winners.Contains(me),
             { Spy: { Outcome: { } outcome } g } => (outcome != SpyOutcome.Found) == g.Spies.Contains(me),
             { Mafia: { TownWon: { } won } g } => g.Seats.FirstOrDefault(s => s.Id == me)?.Role is { } role && won == (role is MafiaRole.Citizen or MafiaRole.Sheriff),
             _ => false,

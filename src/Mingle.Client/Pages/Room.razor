@@ -98,7 +98,7 @@ else if (room.Stage == RoomStage.Lobby)
         <h2 class="label">@T["Setup_Players"] · @room.Players.Length</h2>
         @foreach (var (player, i) in room.Players.Select((p, i) => (p, i)))
         {
-            <div class="player-line @(player.Connected ? "" : "away")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]">
+            <div class="player-line @(player.Connected ? "" : "away") @(player.Look?.Background is null ? "" : "has-bg")" style="@($"--tile:{GameCatalog.Palette[i % GameCatalog.Palette.Count]}{Face.BackgroundStyle(player.Look)}")">
                 <Face Name="@player.Name" Look="@player.Look" />
                 <span class="grow">
                     <span class="row-title">@player.Name@(player.Id == room.YouId ? $" ({T["Online_You"]})" : "")</span>
@@ -267,6 +267,10 @@ else if (room.MeYou is { } meYouView)
 else if (room.Floor is { } floorView)
 {
     <FloorRoom Room="room" Game="floorView" OnHome="LeaveRoom" />
+}
+else if (room.Bridge is { } bridgeView)
+{
+    <BridgeRoom Room="room" Game="bridgeView" OnHome="LeaveRoom" />
 }
 else if (room.Conquest is { } conquestView)
 {
@@ -537,7 +541,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Conquest is not null ? ConquestGame.MinPlayers
-        : room.Settings.Floor is not null ? FloorGame.MinPlayers
+        : room.Settings.Floor is not null || room.Settings.Bridge is not null ? LastStandingGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
         : room.Settings.Spy is not null ? SpyGame.MinPlayers
         : room.Settings.Mafia is not null ? MafiaGame.MinPlayers

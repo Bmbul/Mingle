@@ -1,0 +1,59 @@
+@inject Text T
+
+@* «Ապակե կամուրջ» in an online room: the safe path is lit for a few seconds, then everyone crosses from memory, row by
+   row from the bottom up. Who fell sees the path again. *@
+<StandingFrame Room="Room" Game="Game" GameId="bridge" Clock="@(Game.Phase != BridgePhase.Across)" OnHome="OnHome">
+    <Rules><StandingRules Key="Bridge" Pictures="Pictures" Talk="@Game.Talk" /></Rules>
+    <Board Context="f">
+        <p class="floor-say" role="status">@(Game.Stage != StandingStage.Playing ? f.Left : T[Say(f)])</p>
+        <div class="bridge-board" style="--rows:@(Game.Rows + 2)">
+            <span class="bridge-end" aria-hidden="true">🏁</span>
+            @for (var r = Game.Rows - 1; r >= 0; r--)
+            {
+                for (var c = 0; c < Game.Columns; c++)
+                {
+                    var (tile, row) = (r * Game.Columns + c, r);
+                    var can = Game.Options.Contains(tile);
+                    var css = $"bridge-tile{(Game.Path[r] == c ? " lit" : "")}{(Game.Broken.Contains(tile) ? " broken" : "")}{(can ? " can" : "")}{(can && f.MyPick == tile ? " on" : "")}";
+                    <button @key="(Game.Bridge, Game.Round, tile)" class="@css" disabled="@(!can)" aria-label="@(row + 1) · @(c + 1)" aria-pressed="@(f.MyPick == tile ? "true" : "false")" @onclick="() => f.Tap(tile)"></button>
+                }
+            }
+            <span class="bridge-end" aria-hidden="true"></span>
+            @* Always in the same order: an element that changes places starts its fall again. *@
+            @foreach (var p in Game.Pieces)
+            {
+                var here = Game.Pieces.Where(x => Spot(x) == Spot(p)).ToList();
+                <span @key="p.PlayerId" class="bridge-piece @(p.Out ? "fell" : "") @(p.PlayerId == Room.YouId ? "me" : "")" style="@Place(Spot(p), here.IndexOf(p), here.Count)">
+                    <Face Name="@f.NameOf(p.PlayerId)" Look="@f.LookOf(p.PlayerId)" Class="floor-face" Style="@f.Color(p.PlayerId)" />
+                </span>
+            }
+        </div>
+    </Board>
+</StandingFrame>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public BridgeView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private static readonly string[] Pictures = ["..s.s.s..", "...x.!.A.", "s...s.!A.", ".s.s.s.A."];
+
+    private string Say(StandingFrame f) => Game.Phase switch
+    {
+        BridgePhase.Showing => "Bridge_Remember",
+        BridgePhase.Across => "Bridge_Across",
+        _ => f.ImOut ? "Bridge_Out" : f.MyPick is null ? "Bridge_Tap" : "Floor_Wait",
+    };
+
+    /// <summary>The tile a player stands on; before the first step and after the last, a platform with no columns.</summary>
+    private (int Row, int? Column) Spot(BridgePiece p) =>
+        p.Tile is not { } tile ? (-1, null) : Game.Phase == BridgePhase.Across && !p.Out ? (Game.Rows, null) : (tile / Game.Columns, tile % Game.Columns);
+
+    /// <summary>Several on one tile stand side by side, closer together the more there are.</summary>
+    private string Place((int Row, int? Column) spot, int i, int n)
+    {
+        var x = spot.Column is { } c ? (c + 0.5) * 100 / Game.Columns : (i + 0.5) * 100 / n;
+        var shift = spot.Column is null || n == 1 ? 0 : (i - (n - 1) / 2.0) * Math.Min(20, 46.0 / (n - 1));
+        return FormattableString.Invariant($"--x:{x:0.##}%;--shift:{shift:0.#}px;--y:{Game.Rows - spot.Row}");
+    }
+}

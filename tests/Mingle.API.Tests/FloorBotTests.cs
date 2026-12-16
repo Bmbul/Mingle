@@ -16,7 +16,7 @@ public class FloorBotTests
         {
             var game = new FloorGame(seats, new FloorSettings(1));
             game.Begin(default);
-            while (game.Stage == FloorStage.Moving)
+            while (game.Stage == StandingStage.Playing)
             {
                 var turn = game.Turn;
                 var views = seats.Select(p => (p.Id, View: game.ForPlayer(p.Id, Lang.Hy, default))).Where(x => x.View.Pieces.Any(p => p.PlayerId == x.Id && !p.Out)).ToList();

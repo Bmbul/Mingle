@@ -3,7 +3,7 @@ using Mingle.Engine;
 
 namespace Mingle.API.Rooms;
 
-/// <summary>How well a bot plays; only Conquest's and Falling Floor's bots differ.</summary>
+/// <summary>How well a bot plays; only the bots of Conquest, Falling Floor and Glass Bridge differ.</summary>
 public enum BotLevel { Easy, Medium, Hard }
 
 /// <summary>

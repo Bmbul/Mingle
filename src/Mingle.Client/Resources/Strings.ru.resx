@@ -1986,4 +1986,15 @@
   <data name="Floor_WithDesc" xml:space="preserve"><value>Кто устоял последним, задаёт вопрос кому-то из остальных</value></data>
   <data name="Floor_Without" xml:space="preserve"><value>Без вопросов</value></data>
   <data name="Floor_WithoutDesc" xml:space="preserve"><value>Только игра, раунд за раундом</value></data>
+  <data name="Bridge_Game" xml:space="preserve"><value>Стеклянный мост</value></data>
+  <data name="Tile_bridge" xml:space="preserve"><value>Один неверный шаг, и вниз</value></data>
+  <data name="Bridge_Line" xml:space="preserve"><value>Для 2–10 игроков, у каждого свой телефон. Безопасный путь загорается на несколько секунд, а потом переходите по памяти. Побеждает тот, кто устоит последним</value></data>
+  <data name="Bridge_Rule1" xml:space="preserve"><value>Безопасный путь загорается на несколько секунд. Запомни его.</value></data>
+  <data name="Bridge_Rule2" xml:space="preserve"><value>Потом все шагают одновременно, ряд за рядом. Неверная плитка ломается, и ты падаешь.</value></data>
+  <data name="Bridge_Rule3" xml:space="preserve"><value>Падение? Ты снова видишь путь. Подскажи остальным вслух… или обмани 😈</value></data>
+  <data name="Bridge_Rule4" xml:space="preserve"><value>Кто перешёл, идёт на мост подлиннее, пока не останется один.</value></data>
+  <data name="Bridge_Remember" xml:space="preserve"><value>Запомни путь</value></data>
+  <data name="Bridge_Tap" xml:space="preserve"><value>Какая это была плитка?</value></data>
+  <data name="Bridge_Out" xml:space="preserve"><value>Упс, падение 😅 Подскажи остальным вслух… или обмани 😈</value></data>
+  <data name="Bridge_Across" xml:space="preserve"><value>Перешли 🎉 Следующий мост длиннее</value></data>
 </root>

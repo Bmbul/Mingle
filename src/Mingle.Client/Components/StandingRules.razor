@@ -1,0 +1,38 @@
+@inject Text T
+
+@* The rules of a game of the last one standing: a line for each, with a small board drawn like the real one. *@
+<ol class="floor-rules">
+    @for (var i = 0; i < Pictures.Length; i++)
+    {
+        <li>
+            <span class="floor-mini" aria-hidden="true">
+                @foreach (var c in Pictures[i])
+                {
+                    <span class="@Tile(c)">@(c is 'a' or 'b' or 'A' ? Dot(c) : c == 'x' ? Finger : null)</span>
+                }
+            </span>
+            <span>@T[$"{Key}_Rule{i + 1}"]</span>
+        </li>
+    }
+    @if (Talk)
+    {
+        <li>
+            <span class="floor-mini-talk" aria-hidden="true">💬</span>
+            <span>@T["Floor_Rule5"]</span>
+        </li>
+    }
+</ol>
+
+@code {
+    /// <summary>The last one standing asks a question.</summary>
+    [Parameter] public bool Talk { get; set; }
+
+    /// <summary>Its lines are the texts <c>Key_Rule1</c>, <c>Key_Rule2</c>…</summary>
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    /// <summary>Three by three: a and b are players (A on a lit tile), x the tile tapped, ! one that just fell, _ a hole, s a safe one that is lit, . a tile.</summary>
+    [Parameter, EditorRequired] public string[] Pictures { get; set; } = [];
+
+    private static string Tile(char c) => c switch { '!' => "fallen", '_' => "hole", 'x' => "tap", 's' or 'A' => "lit", _ => "" };
+    private static readonly MarkupString Finger = new("👆");
+    private static MarkupString Dot(char c) => new($"<i class=\"{char.ToLowerInvariant(c)}\"></i>");
+}

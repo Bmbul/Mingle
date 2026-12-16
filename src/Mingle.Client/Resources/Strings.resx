@@ -1970,5 +1970,16 @@
   <data name="Floor_With" xml:space="preserve"><value>With questions</value></data>
   <data name="Floor_WithDesc" xml:space="preserve"><value>The last one standing asks one of the others</value></data>
   <data name="Floor_Without" xml:space="preserve"><value>Without questions</value></data>
-  <data name="Floor_WithoutDesc" xml:space="preserve"><value>Only the floor, round after round</value></data>
+  <data name="Floor_WithoutDesc" xml:space="preserve"><value>Only the game, round after round</value></data>
+  <data name="Bridge_Game" xml:space="preserve"><value>Glass Bridge</value></data>
+  <data name="Tile_bridge" xml:space="preserve"><value>One wrong step and you fall</value></data>
+  <data name="Bridge_Line" xml:space="preserve"><value>2–10 players, each on their own phone. The safe path lights up for a few seconds, then you cross from memory. The last one standing wins</value></data>
+  <data name="Bridge_Rule1" xml:space="preserve"><value>The safe path lights up for a few seconds. Remember it.</value></data>
+  <data name="Bridge_Rule2" xml:space="preserve"><value>Then everyone steps at the same time, row by row. A wrong tile breaks and you fall.</value></data>
+  <data name="Bridge_Rule3" xml:space="preserve"><value>Fell? You see the path again. Help the others out loud… or trick them 😈</value></data>
+  <data name="Bridge_Rule4" xml:space="preserve"><value>Whoever makes it goes on to a longer bridge, until one is left.</value></data>
+  <data name="Bridge_Remember" xml:space="preserve"><value>Remember the path</value></data>
+  <data name="Bridge_Tap" xml:space="preserve"><value>Which tile was it?</value></data>
+  <data name="Bridge_Out" xml:space="preserve"><value>You fell 😅 Help the others out loud… or trick them 😈</value></data>
+  <data name="Bridge_Across" xml:space="preserve"><value>Made it 🎉 The next bridge is longer</value></data>
 </root>

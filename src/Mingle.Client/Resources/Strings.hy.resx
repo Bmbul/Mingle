@@ -1971,4 +1971,15 @@
   <data name="Floor_WithDesc" xml:space="preserve"><value>Վերջինը մնացողը հարց է տալիս մյուսներից մեկին</value></data>
   <data name="Floor_Without" xml:space="preserve"><value>Առանց հարցերի</value></data>
   <data name="Floor_WithoutDesc" xml:space="preserve"><value>Միայն խաղ, առանց կանգ առնելու</value></data>
+  <data name="Bridge_Game" xml:space="preserve"><value>Ապակե կամուրջ</value></data>
+  <data name="Tile_bridge" xml:space="preserve"><value>Մեկ սխալ քայլ, ու ընկար</value></data>
+  <data name="Bridge_Line" xml:space="preserve"><value>2–10 հոգու համար, ամեն մեկն իր հեռախոսով։ Ապահով ճանապարհը վառվում է մի քանի վայրկյան, հետո անցնում եք հիշողությամբ։ Հաղթում է նա, ով վերջինն է մնում կանգնած</value></data>
+  <data name="Bridge_Rule1" xml:space="preserve"><value>Ապահով ճանապարհը վառվում է մի քանի վայրկյան։ Հիշիր այն։</value></data>
+  <data name="Bridge_Rule2" xml:space="preserve"><value>Հետո բոլորը քայլում են միաժամանակ, շարք առ շարք։ Սխալ վանդակը կոտրվում է, ու ընկնում ես։</value></data>
+  <data name="Bridge_Rule3" xml:space="preserve"><value>Ընկա՞ր՝ նորից տեսնում ես ճանապարհը։ Բարձրաձայն հուշիր մյուսներին… կամ խաբիր 😈</value></data>
+  <data name="Bridge_Rule4" xml:space="preserve"><value>Ով անցավ, գնում է ավելի երկար կամրջով, մինչև մնա մեկը։</value></data>
+  <data name="Bridge_Remember" xml:space="preserve"><value>Հիշիր ճանապարհը</value></data>
+  <data name="Bridge_Tap" xml:space="preserve"><value>Ո՞ր վանդակն էր</value></data>
+  <data name="Bridge_Out" xml:space="preserve"><value>Ընկար 😅 Բարձրաձայն հուշիր մյուսներին… կամ խաբիր 😈</value></data>
+  <data name="Bridge_Across" xml:space="preserve"><value>Անցանք 🎉 Հաջորդ կամուրջն ավելի երկար է</value></data>
 </root>

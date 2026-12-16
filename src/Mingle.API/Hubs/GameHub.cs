@@ -304,13 +304,13 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task VoteTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Vote(me, targetId ?? "")));
     public Task CloseTunnelVote() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Vote) g.CloseVote(); }, hostOnly: true));
 
-    public Task BeginFloor() => Change((room, me) => room.ActOnFloor(me, g => { if (g.Stage == FloorStage.Ready) g.Begin(room.Now); }, hostOnly: true));
-    public Task PickFloor(int turn, int tile) => Change((room, me) => room.ActOnFloor(me, g => g.Pick(me, turn, tile, room.Now)));
-    public Task TimeUpFloor() => Change((room, me) => room.ActOnFloor(me, g => g.TimeUp(room.Now)));
-    public Task AskFloor(int offered, string targetId) => Change((room, me) => room.ActOnFloor(me, g => g.Ask(me, offered, targetId)));
-    public Task AnsweredFloor(bool skip) => Change((room, me) => room.ActOnFloor(me, g => g.Answered(me, skip)));
-    public Task DropFloorQuestion() => Change((room, me) => room.ActOnFloor(me, g => g.DropQuestion(), hostOnly: true));
-    public Task NextFloor() => Change((room, me) => room.ActOnFloor(me, g => { if (g.Stage == FloorStage.Result) g.Next(room.Now); }, hostOnly: true));
+    public Task BeginStanding() => Change((room, me) => room.ActOnStanding(me, g => { if (g.Stage == StandingStage.Ready) g.Begin(room.Now); }, hostOnly: true));
+    public Task PickStanding(int turn, int tile) => Change((room, me) => room.ActOnStanding(me, g => g.Pick(me, turn, tile, room.Now)));
+    public Task TimeUpStanding() => Change((room, me) => room.ActOnStanding(me, g => g.TimeUp(room.Now)));
+    public Task AskStanding(int offered, string targetId) => Change((room, me) => room.ActOnStanding(me, g => g.Ask(me, offered, targetId)));
+    public Task AnsweredStanding(bool skip) => Change((room, me) => room.ActOnStanding(me, g => g.Answered(me, skip)));
+    public Task DropStandingQuestion() => Change((room, me) => room.ActOnStanding(me, g => g.DropQuestion(), hostOnly: true));
+    public Task NextStanding() => Change((room, me) => room.ActOnStanding(me, g => { if (g.Stage == StandingStage.Result) g.Next(room.Now); }, hostOnly: true));
 
     public Task SendConquest(ConquestOrders orders) =>
         Change((room, me) => room.ActOnConquest(me, g => g.Send(me, orders ?? throw new ConquestRuleException("No orders."), room.Now)));

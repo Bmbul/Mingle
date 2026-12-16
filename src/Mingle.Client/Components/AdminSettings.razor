@@ -125,7 +125,7 @@
                 c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
             new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
                 c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } }),
-            new Pick("featureFloorQuestions", "Questions, in Falling floor", "The last one standing asks someone a question from the chosen decks, answered out loud. Off: only the floor, and no decks to choose.", OnOff,
+            new Pick("featureFloorQuestions", "Questions, in Falling floor and Glass bridge", "The last one standing asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
                 c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } })]),
         ("Coins", [
             new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
@@ -258,6 +258,12 @@
             new Choice("floor", "Number of rounds", c => c.FloorRounds, (c, v) => c with { FloorRounds = v }),
             new Number("floorSec", "Seconds for a step", "Who does not tap a tile in time falls.",
                 c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } })]),
+        ("Glass bridge", [
+            new Choice("bridge", "Number of rounds", c => c.BridgeRounds, (c, v) => c with { BridgeRounds = v }),
+            new Number("bridgeShow", "Seconds the path is lit", "The same for every bridge, though each one is longer than the one before.",
+                c => c.Bridge.ShowSeconds, (c, v) => c with { Bridge = c.Bridge with { ShowSeconds = v } }),
+            new Number("bridgeSec", "Seconds for a step", "Who does not tap a tile in time falls.",
+                c => c.Bridge.StepSeconds, (c, v) => c with { Bridge = c.Bridge with { StepSeconds = v } })]),
         ("Pieces", [
             new Choice("pieces", "Number of rounds", c => c.PieceRounds, (c, v) => c with { PieceRounds = v }),
             new Number("pieceSec", "Seconds per round", "To read the pieces and answer.",

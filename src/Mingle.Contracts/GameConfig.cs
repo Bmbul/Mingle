@@ -121,6 +121,8 @@ public sealed record GameConfig
     public CountChoice ConquestRounds { get; set; } = new([6, 8, 12], 8);
     /// <summary>«Փլվող հատակ»: floors in a game.</summary>
     public CountChoice FloorRounds { get; set; } = new([1, 3, 5], 3);
+    /// <summary>«Ապակե կամուրջ»: rounds in a game.</summary>
+    public CountChoice BridgeRounds { get; set; } = new([1, 3, 5], 3);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -145,6 +147,7 @@ public sealed record GameConfig
     public MafiaSettings Mafia { get; set; } = new();
     public ConquestSettings Conquest { get; set; } = new();
     public FloorSettings Floor { get; set; } = new();
+    public BridgeSettings Bridge { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -159,6 +162,7 @@ public sealed record GameConfig
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
         Floor = room.Floor is { } floor ? Floor with { Floors = floor.Floors } : null,
+        Bridge = room.Bridge is { } bridge ? Bridge with { Rounds = bridge.Rounds } : null,
         Conquest = room.Conquest is { } conquest ? Conquest with
         {
             Rounds = conquest.Rounds,
@@ -240,6 +244,9 @@ public sealed record GameConfig
             .. Range("Conquest: price of a new general", Conquest.GeneralCost, 0, 50),
             .. Choice("Falling floor rounds", FloorRounds, 1, 10),
             .. Range("Falling floor: seconds for a step", Floor.Seconds, 3, 30),
+            .. Choice("Glass bridge rounds", BridgeRounds, 1, 10),
+            .. Range("Glass bridge: seconds the path is lit", Bridge.ShowSeconds, 1, 20),
+            .. Range("Glass bridge: seconds for a step", Bridge.StepSeconds, 3, 30),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),
@@ -314,6 +321,6 @@ public sealed record Features
     public bool Unheard { get; set; } = true;
     /// <summary>The history maps of «Նվաճում» (Greater Armenia, Tigran the Great, the Peloponnesian War); off, only the invented world.</summary>
     public bool ConquestMaps { get; set; } = true;
-    /// <summary>«Փլվող հատակ»: the last one standing asks someone a question, answered out loud; off, only the floor.</summary>
+    /// <summary>«Փլվող հատակ» and «Ապակե կամուրջ»: the last one standing asks someone a question, answered out loud; off, only the game.</summary>
     public bool FloorQuestions { get; set; } = true;
 }
