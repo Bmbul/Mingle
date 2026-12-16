@@ -94,16 +94,16 @@ public class FloorTests
     [Fact]
     public void Who_is_out_breaks_the_tile_most_of_them_tapped_unless_someone_stands_there()
     {
-        var g = Start(4); // 7 × 8: p0 and p1 in the top corners
-        Go(g, ("p0", 8), ("p1", 12));
+        var g = Start(4); // 8 × 9: p0 and p1 in the top corners
+        Go(g, ("p0", 9), ("p1", 14));
         g.TimeUp(Now.AddSeconds(10));
         Assert.True(Out(g, "p2") && Out(g, "p3"));
-        Assert.DoesNotContain(8, See(g, "p2").Options);
-        Go(g, ("p2", 21), ("p3", 21), ("p0", 15), ("p1", 11));
+        Assert.DoesNotContain(9, See(g, "p2").Options);
+        Go(g, ("p2", 21), ("p3", 21), ("p0", 17), ("p1", 13));
         Assert.False(See(g).Tiles[21]);
         Assert.Equal(21, See(g).Crack);
-        Go(g, ("p2", 9), ("p3", 20), ("p0", 9), ("p1", 17)); // equal taps: the first one, but p0 got there
-        Assert.True(See(g).Tiles[9] && See(g).Tiles[20]);
+        Go(g, ("p2", 10), ("p3", 20), ("p0", 10), ("p1", 12)); // equal taps: the first one, but p0 got there
+        Assert.True(See(g).Tiles[10] && See(g).Tiles[20]);
         Assert.Null(See(g).Crack);
         Assert.False(Out(g, "p0"));
     }
