@@ -130,7 +130,7 @@
             new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor and Glass bridge. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
                 c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } })]),
         ("Games with bots", [
-            new Number("botsEasy", "XP and coins with an easy bot, in percent", "Of what a game usually gives. The easiest bot in the room decides. Games with bots never count for the weekly board, the weekly prize or badges.",
+            new Number("botsEasy", "XP and coins with an easy bot, in percent", "Of what a game usually gives. The easiest bot in the room decides. Games with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
                 c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
             new Number("botsMedium", "XP and coins with a medium bot, in percent", "10: a game that gives 50 XP gives 5.",
                 c => c.Bots.Medium, (c, v) => c with { Bots = c.Bots with { Medium = v } }),

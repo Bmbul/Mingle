@@ -97,13 +97,20 @@ public class CoinStoreTests(PostgresFixture postgres)
         var (ani, arman) = (await AccountAsync(db, "ani"), await AccountAsync(db, "arman"));
         var bots = Game(ani, 0);
         bots.Bots = true;
-        db.GameFinishes.AddRange(bots, Game(arman, 1));
+        // Arman was in that room too, and played one without bots later.
+        var same = Game(arman, 0);
+        same.Bots = same.Online = bots.Online = true;
+        db.GameFinishes.AddRange(bots, same, Game(arman, 1));
         await db.SaveChangesAsync();
 
         Assert.True((await new XpStore(db).GetAsync([ani], MingleDay.Start(Monday)))[ani] is { Total: > 0, Games: 0 });
         Assert.True(await store.BalanceAsync(ani) > 0);
         var progress = new ProgressStore(db);
-        Assert.Equal(0, (await progress.CountsAsync(ani)).Games);
+        Assert.True(await progress.CountsAsync(ani) is { Games: 0, DifferentGames: 0, People: 0, Closest: 0 });
+        Assert.Empty(await progress.DaysAsync(ani));
+        Assert.Empty(await progress.PlayedWithAsync(ani));
+        Assert.Equal(0, await progress.TogetherAsync(ani, arman));
+        Assert.Equal(1, Assert.Single(await new XpStore(db).CountsAsync(DateTimeOffset.UnixEpoch)).Players);
         Assert.Equal([arman], (await progress.LeadersAsync(ani, MingleDay.Start(Monday), null, 10)).Select(p => p.Id));
         Assert.Equal(2, (await progress.LeadersAsync(ani, null, null, 10)).Count);
         Assert.Empty(await new PrizeStore(db).GameDaysAsync(ani, Monday));

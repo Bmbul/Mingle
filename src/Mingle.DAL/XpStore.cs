@@ -20,7 +20,7 @@ public interface IXpStore
 
     Task AddAsync(IEnumerable<GameFinish> finishes, CancellationToken ct = default);
 
-    /// <summary>The games finished since <paramref name="since"/>; one nobody finished is left out.</summary>
+    /// <summary>The games finished since <paramref name="since"/>; one nobody finished is left out, and so are games with bots.</summary>
     Task<List<GameCount>> CountsAsync(DateTimeOffset since, CancellationToken ct = default);
 }
 
@@ -56,6 +56,6 @@ public sealed class XpStore(MingleDbContext db) : IXpStore
                    (count(*) filter (where not online))::int as phone,
                    count(distinct account_id)::int as players,
                    max(at) as last
-            from game_finishes where at >= {since} group by game
+            from game_finishes where at >= {since} and not bots group by game
             """).ToListAsync(ct);
 }

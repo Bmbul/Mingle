@@ -9,7 +9,7 @@ public sealed class GameFinish
     public string Game { get; set; } = "";
     /// <summary>In an online room; otherwise on one phone, as that phone said.</summary>
     public bool Online { get; set; }
-    /// <summary>With bots: it counts for the XP and coins it gave, not for the weekly board, the weekly prize or badges.</summary>
+    /// <summary>With bots: only the XP and coins it gave count; it is in no number of games, board, streak, prize or badge.</summary>
     public bool Bots { get; set; }
     public int Xp { get; set; }
     public int Coins { get; set; }
