@@ -229,7 +229,27 @@ else
 
     private IEnumerable<int> Mine() => Enumerable.Range(0, Game.Lands.Length).Where(i => Game.Lands[i].Owner == Room.YouId);
 
-    private void Pick(Mode m) => (mode, source) = (m, null);
+    private void Pick(Mode m) => (mode, source, regions) = (m, null, false);
+
+    /// <summary>The map shows the regions and what each gives, instead of armies; a tap on it goes back.</summary>
+    private bool regions;
+    private static readonly string[] RegionColors = ["#D09A45", "#4F9AC4", "#B8608F", "#4FA87C", "#8F7FD0", "#C96F55"];
+
+    /// <summary>Moves a region's name in from the map's side edges; a letter is about 5 wide at its size.</summary>
+    private double Inside(double x, string name)
+    {
+        var box = Art.ViewBox.Split(' ').Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var half = name.Length * 2.5 + 2.5;
+        return Math.Clamp(x, box[0] + half, box[0] + box[2] - half);
+    }
+
+    /// <summary>Where a region's name goes: its castle nearest the middle, so the name is always on its own land.</summary>
+    private ConquestLandInfo Middle(int region)
+    {
+        var own = TheMap.Lands.Where(l => l.Region == region).ToList();
+        double x = own.Average(l => l.X), y = own.Average(l => l.Y);
+        return own.MinBy(l => (l.X - x) * (l.X - x) + (l.Y - y) * (l.Y - y))!;
+    }
 
     private void Tap(int land)
     {
@@ -374,13 +394,18 @@ else
         var arrows = planning ? moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : sentOrders is { } so ? so.Moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : view.Moves.Select(m => (m.Player, m.Move.From, m.Move.To, m.Move.Armies)).ToList();
-        <div class="@(art.Wide ? "conq-scroll" : "")">
-        <svg class="conq-map @(art.Wide ? "wide" : "")" viewBox="@art.ViewBox" role="img" aria-label="@T["Conquest_Game"]">
+        <ZoomMap Key="@($"{Room.Code}/{Game.Map}")" Ratio="@string.Join(" / ", art.ViewBox.Split(' ')[2..])" Wide="art.Wide">
+        <svg class="conq-map" viewBox="@art.ViewBox" role="img" aria-label="@T["Conquest_Game"]">
             <defs>
                 <marker id="conq-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
                     <path d="M0 0L10 5L0 10z" fill="context-stroke" />
                 </marker>
             </defs>
+            @if (art.Seas != "")
+            {
+                <rect class="conq-around" x="-500" y="-500" width="1200" height="1200" />
+                <path class="conq-seas" d="@art.Seas" />
+            }
             <g class="conq-coast">
                 @foreach (var shape in art.Coasts)
                 {
@@ -395,8 +420,8 @@ else
             {
                 var id = l.Id;
                 var owner = view.Lands[id].Owner;
-                var css = $"conq-land{(owner == Room.YouId ? " mine" : "")}{(source == id ? " from" : "")}{(planning && source is { } sf && TheMap.Joined(sf, id) ? " target" : "")}";
-                <path class="@css" d="@art.Lands[id]" fill="@ColorOf(owner)" @onclick="() => { if (planning) Tap(id); }" />
+                var css = regions ? "conq-land region" : $"conq-land{(owner == Room.YouId ? " mine" : "")}{(source == id ? " from" : "")}{(planning && source is { } sf && TheMap.Joined(sf, id) ? " target" : "")}";
+                <path class="@css" d="@art.Lands[id]" fill="@(regions ? RegionColors[l.Region] : ColorOf(owner))" @onclick="() => { if (regions) regions = false; else if (planning) Tap(id); }" />
             }
             <path class="conq-regions" d="@art.RegionBorders" />
             <path class="conq-river" d="@art.Rivers" />
@@ -413,6 +438,22 @@ else
                     <line x1="-3" y1="-1.6" x2="3" y2="-1.6" /><line x1="-3" y1="1.6" x2="3" y2="1.6" />
                 </g>
             }
+            @if (regions)
+            {
+                @foreach (var l in lands)
+                {
+                    <circle class="conq-owner" cx="@F(l.X)" cy="@F(l.Y)" r="2" fill="@ColorOf(view.Lands[l.Id].Owner)" />
+                }
+                @foreach (var (bonus, r) in TheMap.RegionBonus.Select((b, r) => (b, r)))
+                {
+                    var at = Middle(r);
+                    var name = T[$"Conquest_Region_{Game.Map}_{r}"];
+                    @Label(Inside(at.X, name), at.Y - 3.6, "conq-region-name", name)
+                    @Label(at.X, at.Y + 9.4, "conq-region-bonus", $"+{bonus}")
+                }
+            }
+            else
+            {
             @foreach (var a in arrows)
             {
                 var (x1, y1, x2, y2) = Shorten(lands[a.From], lands[a.To], 7.5 * art.Scale);
@@ -446,8 +487,14 @@ else
                     }
                 </g>
             }
+            }
         </svg>
-        </div>
+        </ZoomMap>
+        <button class="chip conq-regions-btn @(regions ? "on" : "")" aria-pressed="@(regions ? "true" : "false")" @onclick="() => regions = !regions"><Icon Name="flag" Size="16" /> @T["Conquest_Regions"]</button>
+        @if (regions)
+        {
+            <p class="muted small center">@T["Conquest_RegionsHint"]</p>
+        }
     };
 
     private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);

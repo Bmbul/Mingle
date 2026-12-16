@@ -1847,6 +1847,14 @@
   <data name="Conquest_PickOk" xml:space="preserve"><value>OK</value></data>
   <data name="Conquest_GeneralTakeAlong" xml:space="preserve"><value>Take the general too (+{0}%)</value></data>
   <data name="Conquest_GeneralGoes" xml:space="preserve"><value>The general goes too ✓</value></data>
+  <data name="Conquest_Region_world_0" xml:space="preserve"><value>North</value></data>
+  <data name="Conquest_Region_world_1" xml:space="preserve"><value>Forest</value></data>
+  <data name="Conquest_Region_world_2" xml:space="preserve"><value>Mountains</value></data>
+  <data name="Conquest_Region_world_3" xml:space="preserve"><value>Plains</value></data>
+  <data name="Conquest_Region_world_4" xml:space="preserve"><value>Desert</value></data>
+  <data name="Conquest_Region_world_5" xml:space="preserve"><value>Islands</value></data>
+  <data name="Conquest_Regions" xml:space="preserve"><value>Regions</value></data>
+  <data name="Conquest_RegionsHint" xml:space="preserve"><value>Hold a whole region and you get this many extra armies every round.</value></data>
   <data name="Conquest_Map" xml:space="preserve"><value>Map</value></data>
   <data name="Conquest_Map_world" xml:space="preserve"><value>Fairy-tale land</value></data>
   <data name="Conquest_Map_armenia" xml:space="preserve"><value>Greater Armenia</value></data>
@@ -1867,6 +1875,11 @@
   <data name="Castle_armenia_12" xml:space="preserve"><value>Mokk</value></data>
   <data name="Castle_armenia_13" xml:space="preserve"><value>Korchayk</value></data>
   <data name="Castle_armenia_14" xml:space="preserve"><value>Persarmenia</value></data>
+  <data name="Conquest_Region_armenia_0" xml:space="preserve"><value>North</value></data>
+  <data name="Conquest_Region_armenia_1" xml:space="preserve"><value>Centre</value></data>
+  <data name="Conquest_Region_armenia_2" xml:space="preserve"><value>East</value></data>
+  <data name="Conquest_Region_armenia_3" xml:space="preserve"><value>West</value></data>
+  <data name="Conquest_Region_armenia_4" xml:space="preserve"><value>South</value></data>
   <data name="Castle_tigran_0" xml:space="preserve"><value>Artashat</value></data>
   <data name="Castle_tigran_1" xml:space="preserve"><value>Tayk</value></data>
   <data name="Castle_tigran_2" xml:space="preserve"><value>Gugark</value></data>
@@ -1890,6 +1903,12 @@
   <data name="Castle_tigran_20" xml:space="preserve"><value>Tarsus</value></data>
   <data name="Castle_tigran_21" xml:space="preserve"><value>Melitene</value></data>
   <data name="Castle_tigran_22" xml:space="preserve"><value>Commagene</value></data>
+  <data name="Conquest_Region_tigran_0" xml:space="preserve"><value>Armenia</value></data>
+  <data name="Conquest_Region_tigran_1" xml:space="preserve"><value>Aghdznik</value></data>
+  <data name="Conquest_Region_tigran_2" xml:space="preserve"><value>Atropatene</value></data>
+  <data name="Conquest_Region_tigran_3" xml:space="preserve"><value>Mesopotamia</value></data>
+  <data name="Conquest_Region_tigran_4" xml:space="preserve"><value>Syria</value></data>
+  <data name="Conquest_Region_tigran_5" xml:space="preserve"><value>Cilicia</value></data>
   <data name="Castle_greece_0" xml:space="preserve"><value>Sparta</value></data>
   <data name="Castle_greece_1" xml:space="preserve"><value>Argos</value></data>
   <data name="Castle_greece_2" xml:space="preserve"><value>Corinth</value></data>
@@ -1913,6 +1932,11 @@
   <data name="Castle_greece_20" xml:space="preserve"><value>Samos</value></data>
   <data name="Castle_greece_21" xml:space="preserve"><value>Ephesus</value></data>
   <data name="Castle_greece_22" xml:space="preserve"><value>Miletus</value></data>
+  <data name="Conquest_Region_greece_0" xml:space="preserve"><value>Peloponnese</value></data>
+  <data name="Conquest_Region_greece_1" xml:space="preserve"><value>Hellas</value></data>
+  <data name="Conquest_Region_greece_2" xml:space="preserve"><value>Macedonia</value></data>
+  <data name="Conquest_Region_greece_3" xml:space="preserve"><value>Islands</value></data>
+  <data name="Conquest_Region_greece_4" xml:space="preserve"><value>Ionia</value></data>
   <data name="Conquest_Lake_Van" xml:space="preserve"><value>Van</value></data>
   <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Sevan</value></data>
   <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Urmia</value></data>

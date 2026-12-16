@@ -1847,6 +1847,14 @@
   <data name="Conquest_PickOk" xml:space="preserve"><value>Լավ</value></data>
   <data name="Conquest_GeneralTakeAlong" xml:space="preserve"><value>Զորավարն էլ թող գնա (+{0}%)</value></data>
   <data name="Conquest_GeneralGoes" xml:space="preserve"><value>Զորավարը գնում է ✓</value></data>
+  <data name="Conquest_Region_world_0" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Conquest_Region_world_1" xml:space="preserve"><value>Անտառ</value></data>
+  <data name="Conquest_Region_world_2" xml:space="preserve"><value>Լեռներ</value></data>
+  <data name="Conquest_Region_world_3" xml:space="preserve"><value>Դաշտեր</value></data>
+  <data name="Conquest_Region_world_4" xml:space="preserve"><value>Անապատ</value></data>
+  <data name="Conquest_Region_world_5" xml:space="preserve"><value>Կղզիներ</value></data>
+  <data name="Conquest_Regions" xml:space="preserve"><value>Շրջաններ</value></data>
+  <data name="Conquest_RegionsHint" xml:space="preserve"><value>Եթե ամբողջ շրջանը քոնն է, ամեն ռաունդ այսքան բանակ ավել ես ստանում։</value></data>
   <data name="Conquest_Map" xml:space="preserve"><value>Քարտեզ</value></data>
   <data name="Conquest_Map_world" xml:space="preserve"><value>Հեքիաթային երկիր</value></data>
   <data name="Conquest_Map_armenia" xml:space="preserve"><value>Մեծ Հայք</value></data>
@@ -1867,6 +1875,11 @@
   <data name="Castle_armenia_12" xml:space="preserve"><value>Մոկք</value></data>
   <data name="Castle_armenia_13" xml:space="preserve"><value>Կորճայք</value></data>
   <data name="Castle_armenia_14" xml:space="preserve"><value>Պարսկահայք</value></data>
+  <data name="Conquest_Region_armenia_0" xml:space="preserve"><value>Հյուսիս</value></data>
+  <data name="Conquest_Region_armenia_1" xml:space="preserve"><value>Կենտրոն</value></data>
+  <data name="Conquest_Region_armenia_2" xml:space="preserve"><value>Արևելք</value></data>
+  <data name="Conquest_Region_armenia_3" xml:space="preserve"><value>Արևմուտք</value></data>
+  <data name="Conquest_Region_armenia_4" xml:space="preserve"><value>Հարավ</value></data>
   <data name="Castle_tigran_0" xml:space="preserve"><value>Արտաշատ</value></data>
   <data name="Castle_tigran_1" xml:space="preserve"><value>Տայք</value></data>
   <data name="Castle_tigran_2" xml:space="preserve"><value>Գուգարք</value></data>
@@ -1890,6 +1903,12 @@
   <data name="Castle_tigran_20" xml:space="preserve"><value>Տարսոն</value></data>
   <data name="Castle_tigran_21" xml:space="preserve"><value>Մելիտենե</value></data>
   <data name="Castle_tigran_22" xml:space="preserve"><value>Կոմմագենե</value></data>
+  <data name="Conquest_Region_tigran_0" xml:space="preserve"><value>Հայաստան</value></data>
+  <data name="Conquest_Region_tigran_1" xml:space="preserve"><value>Աղձնիք</value></data>
+  <data name="Conquest_Region_tigran_2" xml:space="preserve"><value>Ատրպատական</value></data>
+  <data name="Conquest_Region_tigran_3" xml:space="preserve"><value>Միջագետք</value></data>
+  <data name="Conquest_Region_tigran_4" xml:space="preserve"><value>Ասորիք</value></data>
+  <data name="Conquest_Region_tigran_5" xml:space="preserve"><value>Կիլիկիա</value></data>
   <data name="Castle_greece_0" xml:space="preserve"><value>Սպարտա</value></data>
   <data name="Castle_greece_1" xml:space="preserve"><value>Արգոս</value></data>
   <data name="Castle_greece_2" xml:space="preserve"><value>Կորնթոս</value></data>
@@ -1913,6 +1932,11 @@
   <data name="Castle_greece_20" xml:space="preserve"><value>Սամոս</value></data>
   <data name="Castle_greece_21" xml:space="preserve"><value>Եփեսոս</value></data>
   <data name="Castle_greece_22" xml:space="preserve"><value>Միլետ</value></data>
+  <data name="Conquest_Region_greece_0" xml:space="preserve"><value>Պելոպոննես</value></data>
+  <data name="Conquest_Region_greece_1" xml:space="preserve"><value>Հելլադա</value></data>
+  <data name="Conquest_Region_greece_2" xml:space="preserve"><value>Մակեդոնիա</value></data>
+  <data name="Conquest_Region_greece_3" xml:space="preserve"><value>Կղզիներ</value></data>
+  <data name="Conquest_Region_greece_4" xml:space="preserve"><value>Իոնիա</value></data>
   <data name="Conquest_Lake_Van" xml:space="preserve"><value>Վան</value></data>
   <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Սևան</value></data>
   <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Ուրմիա</value></data>

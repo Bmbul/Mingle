@@ -1,0 +1,39 @@
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@* A map (one svg) to zoom with two fingers and scroll with one: js/zoommap.js. *@
+<div @ref="element" class="zoom-map @(Wide ? "wide" : "")" style="aspect-ratio: @Ratio">@ChildContent</div>
+
+@code {
+    /// <summary>The map keeps its zoom while this stays the same.</summary>
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    /// <summary>Width ÷ height, as CSS: "121 / 162".</summary>
+    [Parameter, EditorRequired] public string Ratio { get; set; } = "";
+    /// <summary>A map wider than tall starts zoomed in.</summary>
+    [Parameter] public bool Wide { get; set; }
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+
+    private ElementReference element;
+    private IJSObjectReference? handle;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        // An old cached page without js/zoommap.js still shows the whole map; it just can't zoom until it reloads.
+        try { handle = await JS.InvokeAsync<IJSObjectReference>("mingleMap.attach", element, Key, Wide); }
+        catch (JSException) { handle = null; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        try
+        {
+            if (handle is not null)
+            {
+                await handle.InvokeVoidAsync("detach");
+                await handle.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException) { }
+    }
+}

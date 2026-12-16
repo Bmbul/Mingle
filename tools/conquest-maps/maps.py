@@ -52,6 +52,9 @@ def build(spec):
     if "proj" in spec: PROJ[:] = spec["proj"]
     masses = [roughen(chaikin(m, 3), spec["id"] + str(i), .5) for i, m in enumerate(spec["masses"])]
     sites = spec["lands"] + [dict(name=w[3], x=w[0], y=w[1], mass=w[2], water=True, kind=(w[4] if len(w) > 4 else "lake")) for w in spec.get("lakes", [])]
+    own = list(range(len(sites)))  # which land a cell is part of: a land with "also" points has several, for a truer shape
+    for i, l in enumerate(spec["lands"]):
+        for x, y in l.get("also", []): sites.append(dict(x=x, y=y, mass=l["mass"])); own.append(i)
     cells = []
     for i, s in enumerate(sites):
         poly = masses[s["mass"]][:]
@@ -59,12 +62,19 @@ def build(spec):
             if i != j and t["mass"] == s["mass"]:
                 poly = clip(poly, (s["x"] + t["x"]) / 2, (s["y"] + t["y"]) / 2, t["x"] - s["x"], t["y"] - s["y"])
         cells.append(poly)
+    corners = []  # the same corner reached from two cells can round apart: both take the first one
+    for c in cells:
+        for k, p in enumerate(c):
+            p = key(p); near = next((q for q in corners if math.dist(p, q) < .04), None)
+            if near is None: corners.append(p)
+            c[k] = near or p
     edges = {}
     for i, c in enumerate(cells):
         for k in range(len(c)):
             a, b = key(c[k]), key(c[(k + 1) % len(c)])
             if math.dist(a, b) < .05: continue
-            edges.setdefault(frozenset([a, b]), []).append(i)
+            edges.setdefault(frozenset([a, b]), []).append(own[i])
+    edges = {e: o for e, o in edges.items() if len(o) < 2 or o[0] != o[1]}
     n = len(spec["lands"])
     shared = {}
     for e, o in edges.items():
@@ -93,6 +103,7 @@ def build(spec):
     def in_pond(x, y):  # no peaks out in a lake
         for p in spec.get("ponds", []):
             cx, cy = geo(p[0], p[1])
+            if len(p) > 5: p = (p[0], p[1], 11, 7)
             if ((x - cx) / (p[2] + 3)) ** 2 + ((y - cy) / (p[3] + 3)) ** 2 < 1: return True
         return False
     wall_pairs = {frozenset(p) for p in rivers_l + ridges_l}
@@ -148,23 +159,39 @@ def build(spec):
             for q in adj[todo.pop()]:
                 if q in members and q not in seen: seen.add(q); todo.append(q)
         if len(seen) != len(members): print("REGION IN PIECES", spec["id"], spec["regions"][r]["name"])
-    def cellpath(c):
-        pts = []
-        for k in range(len(c)):
-            a, b = key(c[k]), key(c[(k + 1) % len(c)])
-            if math.dist(a, b) < .05: continue
-            pts.append(a); pts.extend(wig(a, b))
-        return path(pts)
+    def cellpath(i):  # the outline of all cells of one land
+        todo = []
+        for c, o in zip(cells, own):
+            for k in range(len(c) if o == i else 0):
+                a, b = key(c[k]), key(c[(k + 1) % len(c)])
+                if math.dist(a, b) >= .05 and frozenset([a, b]) in edges: todo.append((a, b))
+        loops = ""
+        while todo:
+            pts = []; a, b = todo.pop(0); start = a
+            while True:
+                pts.append(a); pts.extend(wig(a, b))
+                if not todo or math.dist(b, start) < .06: break
+                k = min(range(len(todo)), key=lambda t: math.dist(todo[t][0], b))
+                if math.dist(todo[k][0], b) > .2: break
+                a, b = todo.pop(k)
+            if len(pts) > 2: loops += path(pts)
+        return loops
     rb = ""
     for e, o in edges.items():
         if len(o) == 2 and o[0] < n and o[1] < n and spec["lands"][o[0]]["region"] != spec["lands"][o[1]]["region"]:
             a, b = sorted(tuple(e)); rb += path([a] + wig(a, b) + [b], False)
     return dict(id=spec["id"], view=spec["view"], regionBonus=[r["bonus"] for r in spec.get("regions", [])],
-                lands=[dict(l, borders=sorted(adj[i]), shape=cellpath(cells[i])) for i, l in enumerate(spec["lands"])],
-                lakes=[dict(name=sites[i]["name"], kind=sites[i]["kind"], x=sites[i]["x"], y=sites[i]["y"], shape=cellpath(cells[i])) for i in range(n, len(sites))],
+                lands=[dict({k: v for k, v in l.items() if k != 'also'}, borders=sorted(adj[i]), shape=cellpath(i)) for i, l in enumerate(spec["lands"])],
+                lakes=[dict(name=sites[i]["name"], kind=sites[i]["kind"], x=sites[i]["x"], y=sites[i]["y"], shape=cellpath(i)) for i in range(n, n + len(spec.get("lakes", [])))],
                 coasts=[path(m) for m in masses], regionBorders=rb, rivers=river, ridges=peaks,
                 sea=[[i, j] for i, j in sea], marks=marks,
-                ponds=[dict(name=p[4], x=geo(p[0], p[1])[0], y=geo(p[0], p[1])[1], shape=path(roughen(chaikin([(geo(p[0], p[1])[0] + p[2] * math.cos(a / 8 * math.pi), geo(p[0], p[1])[1] + p[3] * math.sin(a / 8 * math.pi)) for a in range(16)], 2), p[4], .35))) for p in spec.get("ponds", [])], regions=spec.get("regions", []))
+                ponds=[pond(p) for p in spec.get("ponds", [])], seas=[path(chaikin([geo(*q) for q in c], 3)) for c in spec.get("seas", [])], regions=spec.get("regions", []))
+
+def pond(p):  # an oval (lon, lat, rx, ry, name), or with a sixth item its real shore, drawn bigger by rx and ry
+    x, y = geo(p[0], p[1])
+    if len(p) > 5: shore = [(x + (q[0] - x) * p[2], y + (q[1] - y) * p[3]) for q in (geo(*c) for c in p[5])]
+    else: shore = [(x + p[2] * math.cos(a / 8 * math.pi), y + p[3] * math.sin(a / 8 * math.pi)) for a in range(16)]
+    return dict(name=p[4], x=x, y=y, shape=path(roughen(chaikin(shore, 2), p[4], .35 if len(p) < 6 else .15)))
 
 def L(name, x, y, region, stars, mass=0, en="", ru=""):
     return dict(name=name, en=en, ru=ru, x=x, y=y, region=region, stars=stars, mass=mass)
@@ -174,23 +201,42 @@ def proj(*p): PROJ[:] = p; return list(p)
 def geo(lon, lat): return (round((lon - PROJ[0]) * PROJ[2], 1), round((PROJ[1] - lat) * PROJ[3], 1))
 def isle(lon, lat, rx, ry):
     x, y = geo(lon, lat); return [(round(x + rx * math.cos(a / 6 * math.pi), 1), round(y + ry * math.sin(a / 6 * math.pi), 1)) for a in range(12)]
-def G(name, lon, lat, region, stars, g, en="", ru="", mass=0):
-    x, y = geo(lon, lat); return dict(L(name, x, y, region, stars, mass, en=en, ru=ru), g=g)
+def G(name, lon, lat, region, stars, g, en="", ru="", mass=0, also=()):
+    x, y = geo(lon, lat); return dict(L(name, x, y, region, stars, mass, en=en, ru=ru), g=g, also=[geo(*p) for p in also])
 def R(name, bonus, lon, lat):
     x, y = geo(lon, lat); return dict(name=name, bonus=bonus, x=x, y=y)
 
-# Greater Armenia from real places (lon, lat). Araks fords and Taurus passes are the only ways between the three belts.
-ARMENIA = dict(proj=proj(38, 41.7, 11, 14.3), id="armenia", view=[-6, -6, 134, 82], regionBonus=[2, 3, 3, 1, 2],
-    masses=[[geo(*p) for p in [(38.4,40.1),(39.5,40.7),(40.8,41.0),(42.3,41.45),(43.6,41.55),(45.0,41.4),(46.2,41.2),(47.4,40.9),(48.5,40.4),(49.2,39.7),(48.9,39.0),(47.8,38.8),(47.0,38.5),(46.7,37.6),(46.1,36.9),(45.0,36.8),(43.9,37.0),(42.6,37.25),(41.3,37.6),(40.0,37.9),(39.0,38.2),(38.3,38.8),(38.1,39.5)]]],
-    lands=[G("Տայք",41.6,40.75,0,1,"N",en="Tayk",ru="Тайк"), G("Գուգարք",43.8,41.2,0,1,"N",en="Gugark",ru="Гугарк"), G("Ուտիք",46.2,40.75,0,0,"N",en="Utik",ru="Утик"),
-           G("Այրարատ",44.1,39.95,1,3,"N",en="Ayrarat",ru="Айрарат"), G("Տուրուբերան",41.4,38.9,1,1,"M",en="Turuberan",ru="Туруберан"), G("Վասպուրական",44.3,38.75,1,1,"M",en="Vaspurakan",ru="Васпуракан"),
-           G("Արցախ",47.0,39.7,2,1,"N",en="Artsakh",ru="Арцах"), G("Սյունիք",45.9,39.3,2,2,"N",en="Syunik",ru="Сюник"), G("Փայտակարան",48.3,39.35,2,0,"N",en="Paytakaran",ru="Пайтакаран"),
-           G("Բարձր Հայք",40.1,39.95,3,1,"N",en="High Armenia",ru="Высокая Армения"), G("Ծոփք",39.3,38.75,3,1,"M",en="Tsopk",ru="Цопк"),
-           G("Աղձնիք",41.0,38.05,4,0,"S",en="Aghdznik",ru="Агдзник"), G("Մոկք",42.4,37.85,4,1,"S",en="Mokk",ru="Мокк"), G("Կորճայք",43.7,37.4,4,1,"S",en="Korchayk",ru="Корчайк"), G("Պարսկահայք",45.6,38.35,2,0,"M",en="Persarmenia",ru="Персармения")],
-    ponds=[(42.85,38.6,10,7,"Վան"),(45.3,40.4,3.6,3.4,"Սևան"),(45.5,37.65,3.4,8,"Ուրմիա")],
-    walls=[("N","M","river",[("Այրարատ","Տուրուբերան"),("Սյունիք","Պարսկահայք"),("Բարձր Հայք","Ծոփք")]),
-           ("M","S","ridge",[("Ծոփք","Աղձնիք"),("Վասպուրական","Կորճայք")])],
-    regions=[R("Հյուսիս",2,43.0,41.3),R("Կենտրոն",3,42.6,39.6),R("Արևելք",3,47.6,40.3),R("Արևմուտք",1,38.9,39.4),R("Հարավ",2,42.2,37.35)])
+# Greater Armenia as the atlases draw it (lon, lat): the long arm down the Kura to the Caspian, the notch where Atropatene
+# comes up to the Araks, the Euphrates in the west. Araks fords and Taurus passes are the only ways between the three belts.
+ARMENIA = dict(proj=proj(38, 41.9, 14, 18.4), id="armenia", view=[-5, -8, 172, 108], regionBonus=[0] * 5,
+    masses=[[geo(*p) for p in [
+        (38.35,38.75),(38.5,39.3),(38.85,39.75),(39.3,40.2),(39.95,40.3),(40.5,40.6),(40.95,40.95),(41.35,41.05),(41.8,41.4),(42.4,41.4),(42.9,41.65),(43.6,41.75),
+        (44.2,41.85),(44.8,41.7),(45.2,41.4),(45.8,41.2),(46.4,41.1),(46.9,40.8),(47.4,40.6),(47.9,40.3),(48.5,40.15),(49.0,40.0),(49.35,39.6),(49.25,39.2),(49.0,38.85),
+        (48.8,38.45),(48.45,38.5),(48.1,38.9),(47.6,39.15),(47.1,38.95),(46.6,38.8),(46.1,38.75),(45.7,38.5),(45.5,38.1),(45.5,37.6),(45.35,37.1),(44.9,36.85),(44.4,36.95),(43.8,36.9),
+        (43.2,37.1),(42.6,37.2),(42.1,37.45),(41.4,37.5),(40.7,37.6),(40.1,37.85),(39.5,38.0),(38.9,38.1),(38.45,38.3)]]],
+    lands=[G("Տայք",41.75,40.75,0,1,"N",en="Tayk",ru="Тайк",also=[(41.2,40.75),(42.1,41.1)]),
+           G("Գուգարք",43.9,41.25,0,1,"N",en="Gugark",ru="Гугарк",also=[(43.1,41.25),(44.6,41.3)]),
+           G("Ուտիք",46.35,40.65,0,0,"N",en="Utik",ru="Утик",also=[(45.4,41.05),(46.8,40.5),(47.3,40.25)]),
+           G("Այրարատ",43.6,40.15,1,3,"N",en="Ayrarat",ru="Айрарат",also=[(42.7,40.2),(43.0,40.55),(44.4,40.45),(44.5,39.95)]),
+           G("Տուրուբերան",41.75,39.1,1,1,"M",en="Turuberan",ru="Туруберан",also=[(42.4,39.3),(41.1,39.1),(43.0,39.35)]),
+           G("Վասպուրական",44.35,38.95,1,1,"M",en="Vaspurakan",ru="Васпуракан",also=[(43.9,38.5),(45.1,38.75),(43.6,39.1)]),
+           G("Արցախ",47.0,39.85,2,1,"N",en="Artsakh",ru="Арцах",also=[(46.3,40.05),(47.2,39.55)]),
+           G("Սյունիք",45.95,39.5,2,2,"N",en="Syunik",ru="Сюник",also=[(45.3,40.1),(46.2,39.15)]),
+           G("Փայտակարան",48.35,39.45,2,0,"N",en="Paytakaran",ru="Пайтакаран",also=[(48.7,38.9)]),
+           G("Բարձր Հայք",40.45,40.05,3,1,"N",en="High Armenia",ru="Высокая Армения",also=[(39.5,39.8),(41.1,40.0)]),
+           G("Ծոփք",39.35,38.75,3,1,"M",en="Tsopk",ru="Цопк",also=[(40.1,39.0),(39.0,39.2)]),
+           G("Աղձնիք",41.1,38.1,4,0,"S",en="Aghdznik",ru="Агдзник",also=[(40.5,38.1),(41.6,38.1)]),
+           G("Մոկք",42.45,37.85,4,1,"S",en="Mokk",ru="Мокк"),
+           G("Կորճայք",43.4,37.45,4,1,"S",en="Korchayk",ru="Корчайк",also=[(43.0,37.3)]),
+           G("Պարսկահայք",44.6,37.8,4,0,"S",en="Persarmenia",ru="Персармения",also=[(44.9,37.8),(44.8,37.2)])],
+    ponds=[(42.95,38.62,1.3,1.3,"Վան",[(42.3,38.5),(42.42,38.72),(42.65,38.7),(42.85,38.82),(43.1,38.92),(43.4,39.02),(43.55,38.98),(43.35,38.82),(43.38,38.6),(43.28,38.4),(43.0,38.32),(42.7,38.36),(42.45,38.4)]),
+           (45.25,40.38,1.9,1.6,"Սևան",[(44.95,40.58),(45.08,40.62),(45.25,40.45),(45.45,40.33),(45.65,40.15),(45.5,40.08),(45.25,40.2),(45.1,40.38)]),
+           (45.55,37.65,1.6,1.15,"Ուրմիա",[(45.1,38.2),(45.35,38.25),(45.5,37.95),(45.75,37.75),(45.85,37.35),(45.7,37.1),(45.4,37.2),(45.3,37.5),(45.15,37.8)])],
+    seas=[[(10,60),(43,60),(43,43),(41.7,42.0),(41.5,41.55),(40.9,41.2),(40.2,41.0),(39.6,41.1),(38.8,41.0),(38.2,41.1),(36,41.3),(10,41.3)],
+          [(47.5,60),(48.5,43),(49.5,41.0),(49.9,40.5),(49.5,40.2),(49.0,39.9),(48.9,39.2),(48.7,38.7),(48.75,38.2),(49.0,37.6),(49.6,37.3),(52,36.8),(80,36.8),(80,60)]],
+    walls=[("N","M","river",[("Այրարատ","Տուրուբերան"),("Սյունիք","Վասպուրական"),("Բարձր Հայք","Ծոփք")]),
+           ("M","S","ridge",[("Ծոփք","Աղձնիք"),("Վասպուրական","Պարսկահայք")])],
+    regions=[dict(name=n, bonus=0) for n in ("Հյուսիս", "Կենտրոն", "Արևելք", "Արևմուտք", "Հարավ")])
 
 
 def T(name, x, y, region, stars, g, mass=0):  # g = group for walls
@@ -263,6 +309,7 @@ PAL = ["#E9A23B", "#4CC9F0", "#FF6FB5", "#3DDC97", "#A78BFA", "#FF7A59", "#9AD1D
 
 def svg(m):
     v = m["view"]; out = [f'<svg viewBox="{v[0]} {v[1]} {v[2]} {v[3]}" xmlns="http://www.w3.org/2000/svg">']
+    if m["seas"]: out.append(f'<rect x="{v[0]}" y="{v[1]}" width="{v[2]}" height="{v[3]}" fill="#23262f"/><path fill="#1d3f63" d="{"".join(m["seas"])}"/>')
     for c in m["coasts"]: out.append(f'<path class="coast" d="{c}"/>')
     for i, j in m["sea"]:
         a, b = m["lands"][i], m["lands"][j]
