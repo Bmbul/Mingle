@@ -153,4 +153,47 @@
         const pages = dot.closest('.pager')?.querySelector('.pager-pages');
         pages?.scrollTo({ left: Number(dot.dataset.page) * pages.clientWidth, behavior: 'smooth' });
     });
+
+    // A mouse drags the pages and the tabs row sideways, as a finger does (touch scrolls them on its own).
+    let el = null, startX = 0, startY = 0, startLeft = 0, pointerId = null, dragging = false, suppressUntil = 0;
+
+    document.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('input, textarea, select, .swipe-row')) return;
+        el = e.target.closest('.pager-pages, .pager-tabs, .shop-kinds');
+        if (!el) return;
+        startX = e.clientX; startY = e.clientY; startLeft = el.scrollLeft; pointerId = e.pointerId; dragging = false;
+    });
+    document.addEventListener('pointermove', e => {
+        if (!el || e.pointerId !== pointerId) return;
+        const dx = e.clientX - startX;
+        if (!dragging) {
+            if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - startY)) return;
+            dragging = true;
+            el.classList.add('mouse-drag');
+            try { el.setPointerCapture(pointerId); } catch { }
+        }
+        el.scrollLeft = startLeft - dx;
+    });
+    const drop = e => {
+        if (!el || e.pointerId !== pointerId) return;
+        const row = el, moved = row.scrollLeft - startLeft, width = row.clientWidth;
+        el = null;
+        if (!dragging) return;
+        suppressUntil = Date.now() + 100;
+        if (!row.classList.contains('pager-pages')) { row.classList.remove('mouse-drag'); return; }
+        // A short drag is enough to turn the page. Snapping comes back after the slide, or it would cut it short.
+        const page = Math.round(startLeft / width) + (Math.abs(moved) > Math.min(60, width / 4) ? Math.sign(moved) : 0);
+        row.scrollTo({ left: page * width, behavior: 'smooth' });
+        setTimeout(() => { if (el !== row) row.classList.remove('mouse-drag'); }, 1000);
+    };
+    document.addEventListener('pointerup', drop);
+    document.addEventListener('pointercancel', drop);
+    document.addEventListener('lostpointercapture', drop);
+
+    // The browser's own dragging of a picture or link would cancel ours.
+    document.addEventListener('dragstart', e => { if (el) e.preventDefault(); });
+    // The click that ends a drag must not also pick a tile or a tab.
+    window.addEventListener('click', e => {
+        if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
 })();
