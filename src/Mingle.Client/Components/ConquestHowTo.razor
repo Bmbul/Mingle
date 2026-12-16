@@ -54,8 +54,8 @@
             case 0: // new armies onto your castle
                 @Land(LandL, Blue, true)
                 @Land(LandR, Pink, false)
-                @Castle(25, 26, Blue, "5", 0)
-                @Castle(74, 26, Pink, "3", 0)
+                @Castle(25, 26, Blue, "5", 1)
+                @Castle(74, 26, Pink, "3", 1)
                 @Label(37, 20, "conq-added", "+2")
                 @Label(26, 45, "conq-howto-finger", "👆")
                 break;
@@ -64,8 +64,8 @@
                 @Land(LandR, Pink, false)
                 <line class="conq-arrow" x1="33" y1="26" x2="64" y2="26" stroke="@Blue" marker-end="url(#howto-head)" />
                 @Label(48.5, 22, "conq-arrow-n", "4")
-                @Castle(25, 26, Blue, "5", 0)
-                @Castle(74, 26, Pink, "3", 0)
+                @Castle(25, 26, Blue, "5", 1)
+                @Castle(74, 26, Pink, "3", 1)
                 break;
             case 2: // everyone at once, in secret
                 @Label(20, 30, "conq-howto-big", "🤫")
@@ -78,18 +78,18 @@
                 @Land(LandR, Pink, false)
                 <line class="conq-arrow" x1="33" y1="26" x2="64" y2="26" stroke="@Blue" marker-end="url(#howto-head)" />
                 @Label(48.5, 22, "conq-arrow-n", "5")
-                @Castle(25, 26, Blue, "1", 0)
+                @Castle(25, 26, Blue, "1", 1)
                 @Castle(74, 26, Pink, "4", 2)
                 <circle class="conq-general-ring" cx="74" cy="26" r="8.2" />
                 @Label(64.5, 23.5, "conq-general", "🎖")
-                @Label(74, 46, "conq-howto-cap", "5 < 6.6")
+                @Label(74, 46, "conq-howto-cap", "5 < 7")
                 break;
             case 4: // rivers and mountains close the way
                 @Land(LandL, Blue, true)
                 @Land(LandR, Green, false)
                 <path class="conq-river" d="M47 2L50 12L47 22L52 32L48 42L50 51" />
-                @Castle(25, 26, Blue, "6", 0)
-                @Castle(74, 26, Green, "2", 0)
+                @Castle(25, 26, Blue, "6", 1)
+                @Castle(74, 26, Green, "2", 1)
                 @Label(50, 30, "conq-howto-no", "✕")
                 break;
             default: // most castles wins

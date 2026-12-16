@@ -52,8 +52,8 @@
 {
     <main class="main">
         <EndHero Game="conquest" Title="@(view.Winners.IsEmpty ? T["Map_Draw"] : T["Conquest_Winner", Names(view.Winners)])" />
-        @Board(view, planning: false)
         @Scores(view)
+        @Board(view, planning: false)
     </main>
     <footer class="foot">
         <PlayAgain Room="Room" />
@@ -64,8 +64,8 @@ else if (view.Stage == ConquestStage.Reveal)
 {
     @Header(view, null)
     <main class="main">
-        @Board(view, planning: false)
         @Scores(view)
+        @Board(view, planning: false)
         <section class="stack-tight" aria-label="@T["Conquest_Battles"]">
             @if (view.Battles.IsEmpty)
             {
@@ -122,6 +122,7 @@ else
                 @(mode == Mode.General ? T["Conquest_PickGeneral"] : mode == Mode.Place ? (Left > 0 ? T["Conquest_PlaceHint", Left] : T["Conquest_Placed"]) : source is { } src ? T["Conquest_MarchFrom", Castle(src)] : T["Conquest_MarchHint"])
             </p>
         }
+        @Scores(view)
         @Board(view, planning: !sent && !outOfGame)
         @if (!sent && !outOfGame)
         {
@@ -149,7 +150,6 @@ else
                 <button class="text-btn" @onclick="Reset">@T["Conquest_Reset"]</button>
             }
         }
-        @Scores(view)
     </main>
     <footer class="foot">
         @if (sent)
@@ -378,8 +378,11 @@ else
         <div class="conq-scores">
             @foreach (var p in view.Seats)
             {
-                var castles = view.Lands.Count(l => l.Owner == p);
-                <span class="conq-score @(view.Out.Contains(p) ? "out" : "")"><span class="conq-dot" style="--c:@ColorOf(p)"></span>@NameOf(p) · @castles</span>
+                var own = view.Lands.Where(l => l.Owner == p).ToList();
+                var armies = own.Sum(l => l.Armies);
+                <span class="conq-score @(view.Out.Contains(p) ? "out" : "")"><span class="conq-dot" style="--c:@ColorOf(p)"></span>@NameOf(p)
+                    <span role="img" aria-label="@T["Conquest_CastleCount", own.Count]" title="@T["Conquest_CastleCount", own.Count]">🏰 @own.Count</span>
+                    <span role="img" aria-label="@T["Conquest_ArmyCount", armies]" title="@T["Conquest_ArmyCount", armies]">⚔️ @armies</span></span>
             }
         </div>
     };

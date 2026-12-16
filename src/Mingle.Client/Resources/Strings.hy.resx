@@ -1853,6 +1853,8 @@
   <data name="Conquest_Region_world_3" xml:space="preserve"><value>Դաշտեր</value></data>
   <data name="Conquest_Region_world_4" xml:space="preserve"><value>Անապատ</value></data>
   <data name="Conquest_Region_world_5" xml:space="preserve"><value>Կղզիներ</value></data>
+  <data name="Conquest_CastleCount" xml:space="preserve"><value>Ամրոցներ՝ {0}</value></data>
+  <data name="Conquest_ArmyCount" xml:space="preserve"><value>Բանակ՝ {0}</value></data>
   <data name="Conquest_Regions" xml:space="preserve"><value>Շրջաններ</value></data>
   <data name="Conquest_RegionsHint" xml:space="preserve"><value>Եթե ամբողջ շրջանը քոնն է, ամեն ռաունդ այսքան բանակ ավել ես ստանում։</value></data>
   <data name="Conquest_Map" xml:space="preserve"><value>Քարտեզ</value></data>

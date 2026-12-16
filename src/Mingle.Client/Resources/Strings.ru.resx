@@ -1868,6 +1868,8 @@
   <data name="Conquest_Region_world_3" xml:space="preserve"><value>Равнины</value></data>
   <data name="Conquest_Region_world_4" xml:space="preserve"><value>Пустыня</value></data>
   <data name="Conquest_Region_world_5" xml:space="preserve"><value>Острова</value></data>
+  <data name="Conquest_CastleCount" xml:space="preserve"><value>Замки: {0}</value></data>
+  <data name="Conquest_ArmyCount" xml:space="preserve"><value>Армии: {0}</value></data>
   <data name="Conquest_Regions" xml:space="preserve"><value>Области</value></data>
   <data name="Conquest_RegionsHint" xml:space="preserve"><value>Если вся область твоя, каждый раунд получаешь столько армий сверху.</value></data>
   <data name="Conquest_Map" xml:space="preserve"><value>Карта</value></data>

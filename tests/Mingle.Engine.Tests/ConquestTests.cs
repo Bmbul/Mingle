@@ -67,6 +67,10 @@ public class ConquestTests
     }
 
     [Fact]
+    public void Every_castle_on_every_map_has_one_to_three_stars() =>
+        Assert.All(ConquestBoard.Maps.SelectMany(m => m.Lands), l => Assert.InRange(l.Stars, 1, 3));
+
+    [Fact]
     public void The_start_splits_castles_evenly_with_one_general_each()
     {
         var g = new ConquestGame(People(4), Rules, 7, Now);
@@ -82,20 +86,20 @@ public class ConquestTests
     [Fact]
     public void A_two_star_castle_holds_a_tie_and_falls_to_a_general()
     {
-        // Castle 8 has 2 stars (+40%): 5 defenders are worth 7 attackers.
-        var g = Board(2, (7, "p0", 10, false), (8, "p1", 5, false), (0, "p1", 1, true));
-        g.Send("p0", Orders(g, "p0", 7, new ConquestMove(7, 8, 7)), Now);
+        // Castle 8 has 2 stars (+50%): 4 defenders are worth 6 attackers.
+        var g = Board(2, (7, "p0", 10, false), (8, "p1", 4, false), (0, "p1", 1, true));
+        g.Send("p0", Orders(g, "p0", 7, new ConquestMove(7, 8, 6)), Now);
         g.Send("p1", Orders(g, "p1", 0), Now);
         var battle = Assert.Single(g.ForPlayer("p0", Now).Battles);
         Assert.False(battle.Won);
-        Assert.Equal((700, 700), (battle.Attack, battle.Defend));
+        Assert.Equal((600, 600), (battle.Attack, battle.Defend));
         Assert.Equal("p1", g.Lands[8].Owner);
 
-        var h = Board(2, (7, "p0", 10, true), (8, "p1", 5, false), (0, "p1", 1, true));
-        h.Send("p0", Orders(h, "p0", 7, new ConquestMove(7, 8, 7, General: true)), Now);
+        var h = Board(2, (7, "p0", 10, true), (8, "p1", 4, false), (0, "p1", 1, true));
+        h.Send("p0", Orders(h, "p0", 7, new ConquestMove(7, 8, 6, General: true)), Now);
         h.Send("p1", Orders(h, "p1", 0), Now);
-        Assert.True(Assert.Single(h.ForPlayer("p0", Now).Battles).Won); // 875 against 700
-        Assert.Equal(new ConquestLand("p0", 2, true), h.Lands[8]); // 7 × (1 − 700/875) = 1.4, rounded up
+        Assert.True(Assert.Single(h.ForPlayer("p0", Now).Battles).Won); // 750 against 600
+        Assert.Equal(new ConquestLand("p0", 2, true), h.Lands[8]); // 6 × (1 − 600/750) = 1.2, rounded up
         Assert.False(h.Lands[7].General);
     }
 
@@ -106,8 +110,8 @@ public class ConquestTests
         var g = Board(2, (7, "p0", 6, false), (8, "p1", 6, true), (0, "p1", 1, false), (1, "p0", 1, true));
         g.Send("p0", Orders(g, "p0", 1, new ConquestMove(7, 8, 5)), Now);
         g.Send("p1", Orders(g, "p1", 0, new ConquestMove(8, 7, 5)), Now);
-        Assert.Equal("p0", g.Lands[8].Owner); // 500 against 1 × 165
-        Assert.Equal("p1", g.Lands[7].Owner); // one army stayed in 7: 500 against 1 × 150, 3 stars don't save it
+        Assert.Equal("p0", g.Lands[8].Owner); // 500 against 1 × 175
+        Assert.Equal("p1", g.Lands[7].Owner); // one army stayed in 7: 500 against 1 × 175, 3 stars don't save it
         Assert.False(g.ForPlayer("p1", Now).HasGeneral);
     }
 

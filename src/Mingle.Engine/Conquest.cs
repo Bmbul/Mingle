@@ -30,23 +30,23 @@ public static partial class ConquestBoard
         (0, 20, 12, 1, [1, 3, 4]),        // 0 north
         (0, 50, 8, 2, [0, 2, 4, 7]),         // 1
         (0, 80, 14, 1, [1, 7, 10]),          // 2
-        (1, 12, 38, 0, [0, 4, 5, 6]),        // 3 forest
+        (1, 12, 38, 1, [0, 4, 5, 6]),        // 3 forest
         (1, 32, 34, 1, [0, 1, 3, 6]),     // 4
-        (1, 14, 62, 0, [3, 6]),       // 5
+        (1, 14, 62, 1, [3, 6]),       // 5
         (1, 34, 58, 1, [3, 4, 5, 7, 9, 15]),    // 6
         (2, 56, 40, 3, [1, 2, 6, 8]),    // 7 mountains
         (2, 66, 62, 2, [7, 9, 10, 11]),   // 8
         (2, 50, 78, 2, [6, 8, 12, 13, 15]),   // 9
         (3, 84, 36, 1, [2, 8, 11]),       // 10 plains
-        (3, 90, 60, 0, [8, 10]),      // 11
+        (3, 90, 60, 1, [8, 10]),      // 11
         (3, 82, 84, 1, [9, 13, 19]),  // 12
-        (3, 64, 100, 0, [9, 12, 15, 17, 18, 19]),     // 13
-        (4, 16, 88, 0, [15, 16]),      // 14 desert
+        (3, 64, 100, 1, [9, 12, 15, 17, 18, 19]),     // 13
+        (4, 16, 88, 1, [15, 16]),      // 14 desert
         (4, 36, 92, 1, [6, 9, 13, 14, 16, 17]),   // 15
         (4, 14, 114, 2, [14, 15, 17]),        // 16
-        (4, 36, 118, 0, [13, 15, 16, 18]),    // 17
+        (4, 36, 118, 1, [13, 15, 16, 18]),    // 17
         (5, 62, 124, 1, [13, 17, 19, 20]),// 18 islands
-        (5, 86, 118, 0, [12, 13, 18, 20]),    // 19
+        (5, 86, 118, 1, [12, 13, 18, 20]),    // 19
         (5, 76, 142, 3, [18, 19]),        // 20
     ];
 
@@ -73,7 +73,7 @@ public static partial class ConquestBoard
 /// <param name="GeneralCost">Armies a new general costs.</param>
 /// <param name="Map">Which map (<see cref="ConquestBoard.Maps"/>).</param>
 public sealed record ConquestSettings(int Rounds = 8, int Seconds = 90, int StartArmies = 3, int MinArmies = 3,
-    int Star1 = 25, int Star2 = 40, int Star3 = 50, int General = 25, int GeneralCost = 5, string Map = ConquestBoard.WorldId)
+    int Star1 = 30, int Star2 = 50, int Star3 = 75, int General = 25, int GeneralCost = 5, string Map = ConquestBoard.WorldId)
 {
     public int StarBonus(int stars) => stars switch { 1 => Star1, 2 => Star2, 3 => Star3, _ => 0 };
 }
