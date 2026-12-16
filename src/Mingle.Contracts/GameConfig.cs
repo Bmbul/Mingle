@@ -155,7 +155,11 @@ public sealed record GameConfig
         Top = room.Top is { } top ? Top with { Rounds = top.Rounds } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
-        Conquest = room.Conquest is { } conquest ? Conquest with { Rounds = conquest.Rounds } : null,
+        Conquest = room.Conquest is { } conquest ? Conquest with
+        {
+            Rounds = conquest.Rounds,
+            Map = Features.ConquestMaps ? ConquestBoard.Get(conquest.Map).Id : ConquestBoard.WorldId,
+        } : null,
     };
 
     /// <summary>What is wrong with these settings, in plain words; empty when they can be saved.</summary>
@@ -302,4 +306,6 @@ public sealed record Features
     public bool Coins { get; set; } = true;
     /// <summary>«Without hearing» in Alias: the guessers wear headphones with music and read the word off the lips.</summary>
     public bool Unheard { get; set; } = true;
+    /// <summary>The history maps of «Նվաճում» (Greater Armenia, Tigran the Great, the Peloponnesian War); off, only the invented world.</summary>
+    public bool ConquestMaps { get; set; } = true;
 }

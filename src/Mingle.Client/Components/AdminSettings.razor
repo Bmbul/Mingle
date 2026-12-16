@@ -122,7 +122,9 @@
             new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
                 c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } }),
             new Pick("featureUnheard", "Without hearing, in Alias", "A way to play Alias in teams: the guessers wear headphones with loud music, the word is said out loud and read off the lips. Off: only explaining.", OnOff,
-                c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } })]),
+                c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
+            new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
+                c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } })]),
         ("Coins", [
             new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
                 c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),

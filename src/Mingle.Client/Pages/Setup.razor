@@ -355,6 +355,18 @@
             }
         </div>
     </section>
+    <On If="f => f.ConquestMaps">
+    <section class="stack">
+        <h2 class="label">@T["Conquest_Map"]</h2>
+        <div class="chips">
+            @foreach (var map in ConquestBoard.Maps)
+            {
+                var id = map.Id;
+                <button class="chip @(conquestMap == id ? "on" : "")" aria-pressed="@(conquestMap == id ? "true" : "false")" @onclick="() => conquestMap = id">@T[$"Conquest_Map_{id}"]</button>
+            }
+        </div>
+    </section>
+    </On>
     <button class="btn2" @onclick="() => conquestHowTo = true"><Icon Name="book" Size="18" /> @T["Conquest_HowTo"]</button>
     @if (conquestHowTo)
     {
@@ -819,6 +831,7 @@
     private bool conquestGame => game == "conquest";
     private bool conquestHowTo;
     private int conquestRounds = 8;
+    private string conquestMap = ConquestBoard.WorldId;
     /// <summary>«Կտորներ»: teams put together a puzzle whose pieces are on different phones.</summary>
     private bool piecesGame => game == "pieces";
     /// <summary>«Կտրիր լարը»: one phone is the bomb, the other the instructions; no decks to pick.</summary>
@@ -1207,7 +1220,7 @@
                 tunnelsGame ? new TunnelSettings(tunnelRooms) : null, Couple,
                 piecesGame ? new PieceSettings(pieceRounds) : null, spyGame ? new SpySettings(WithTwists: spyTwists) : null,
                 mafiaGame ? new MafiaSettings(mafiaSpeech) : null, defuseGame ? new DefuseSettings(defuseBombs) : null, haveGame ? new HaveSettings(haveBoards) : null, topGame ? new TopSettings(topRounds) : null,
-                conquestGame ? cfg.Conquest with { Rounds = conquestRounds } : null);
+                conquestGame ? cfg.Conquest with { Rounds = conquestRounds, Map = conquestMap } : null);
             if (ForRoom)
             {
                 await Rooms.RejoinSaved(RoomCode!); // the phone may have reloaded this page

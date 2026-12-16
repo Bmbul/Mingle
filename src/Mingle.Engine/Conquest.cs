@@ -4,13 +4,24 @@ namespace Mingle.Engine;
 
 public enum ConquestStage { Orders, Reveal, Ended }
 
-/// <summary>One castle on the map: where it is drawn (x 0..100, y 0..150), its stars and the roads out of it.</summary>
-public sealed record ConquestLandInfo(int Id, int Region, int X, int Y, int Stars, ImmutableArray<int> Roads);
+/// <summary>One castle on the map: where it is drawn (in the map's own units), its stars and the roads out of it.</summary>
+public sealed record ConquestLandInfo(int Id, int Region, double X, double Y, int Stars, ImmutableArray<int> Roads);
 
-/// <summary>The invented world of «Նվաճում»: 21 castles in 6 regions, joined by roads. Holding a whole region gives its bonus every round.</summary>
-public static class ConquestBoard
+/// <summary>A map: its castles, and the armies a whole region adds each round.</summary>
+public sealed record ConquestMap(string Id, ImmutableArray<int> RegionBonus, ImmutableArray<ConquestLandInfo> Lands)
 {
-    /// <summary>Armies a whole region adds each round: north, forest, mountains, plains, desert, islands.</summary>
+    public bool Joined(int a, int b) => Lands[a].Roads.Contains(b);
+}
+
+/// <summary>
+/// The maps of «Նվաճում». The first, "world", is an invented land of 21 castles in 6 regions; the others are drawn from
+/// history (ConquestMaps.cs, made by a script). Holding a whole region gives its bonus every round.
+/// </summary>
+public static partial class ConquestBoard
+{
+    public const string WorldId = "world";
+
+    /// <summary>Armies a whole region adds each round on the world map: north, forest, mountains, plains, desert, islands.</summary>
     public static readonly ImmutableArray<int> RegionBonus = [2, 3, 3, 3, 3, 2];
 
     // Neighbours share a border; rivers and mountain ridges (drawn in ConquestShapes) close some borders.
@@ -43,6 +54,14 @@ public static class ConquestBoard
         [.. Raw.Select((l, i) => new ConquestLandInfo(i, l.Region, l.X, l.Y, l.Stars, [.. l.Roads]))];
 
     public static bool Joined(int a, int b) => Lands[a].Roads.Contains(b);
+
+    public static readonly ConquestMap World = new(WorldId, RegionBonus, Lands);
+
+    /// <summary>Every map by id, the world first.</summary>
+    public static readonly ImmutableArray<ConquestMap> Maps = [World, .. Drawn];
+
+    /// <summary>A map by id; an unknown id is the world.</summary>
+    public static ConquestMap Get(string? id) => Maps.FirstOrDefault(m => m.Id == id) ?? World;
 }
 
 /// <param name="Rounds">Rounds in a game.</param>
@@ -52,8 +71,9 @@ public static class ConquestBoard
 /// <param name="Star1">The defender's bonus, in percent, in a castle of 1 star; then 2 and 3 stars.</param>
 /// <param name="General">The bonus, in percent, of the side its general fights with.</param>
 /// <param name="GeneralCost">Armies a new general costs.</param>
+/// <param name="Map">Which map (<see cref="ConquestBoard.Maps"/>).</param>
 public sealed record ConquestSettings(int Rounds = 8, int Seconds = 90, int StartArmies = 3, int MinArmies = 3,
-    int Star1 = 25, int Star2 = 40, int Star3 = 50, int General = 25, int GeneralCost = 5)
+    int Star1 = 25, int Star2 = 40, int Star3 = 50, int General = 25, int GeneralCost = 5, string Map = ConquestBoard.WorldId)
 {
     public int StarBonus(int stars) => stars switch { 1 => Star1, 2 => Star2, 3 => Star3, _ => 0 };
 }
@@ -85,6 +105,7 @@ public sealed record ConquestBattle(int Land, string Attacker, string? Defender,
 /// <param name="Moves">In the reveal: everyone's moves of the round, to draw.</param>
 /// <param name="SecondsLeft">To give orders, when this view was made.</param>
 /// <param name="Winners">At the end: the most castles (then armies).</param>
+/// <param name="Map">The map's id.</param>
 public sealed record ConquestView(
     ConquestStage Stage,
     int Round,
@@ -99,7 +120,8 @@ public sealed record ConquestView(
     ImmutableArray<ConquestSent> Moves,
     ImmutableArray<ConquestBattle> Battles,
     int SecondsLeft,
-    ImmutableArray<string> Winners);
+    ImmutableArray<string> Winners,
+    string Map = ConquestBoard.WorldId);
 
 public sealed class ConquestRuleException(string message) : Exception(message);
 
@@ -118,6 +140,7 @@ public sealed class ConquestGame : IPlaysCards
 
     private readonly ImmutableArray<Player> players;
     private readonly ConquestSettings settings;
+    private readonly ConquestMap board;
     private readonly Random random;
     private readonly ConquestLand[] lands;
     private readonly HashSet<string> generals = []; // players who have one (its castle is in lands)
@@ -139,17 +162,18 @@ public sealed class ConquestGame : IPlaysCards
         if (this.players.Length is < MinPlayers or > MaxPlayers) throw new ConquestRuleException($"{MinPlayers} to {MaxPlayers} players.");
         if (settings.Rounds is < 2 or > 30) throw new ConquestRuleException("2 to 30 rounds.");
         this.settings = settings;
+        board = ConquestBoard.Get(settings.Map);
         random = new Random(seed);
         if (start is not null)
         {
-            if (start.Count != ConquestBoard.Lands.Length) throw new ConquestRuleException("A board has every castle.");
+            if (start.Count != board.Lands.Length) throw new ConquestRuleException("A board has every castle.");
             lands = [.. start];
             foreach (var l in lands.Where(l => l.General && l.Owner is not null)) generals.Add(l.Owner!);
             StartRound(now);
             return;
         }
         // Castles split evenly at random; the rest stay nobody's with the same armies.
-        var order = ConquestBoard.Lands.Select(l => l.Id).OrderBy(_ => random.Next()).ToList();
+        var order = board.Lands.Select(l => l.Id).OrderBy(_ => random.Next()).ToList();
         var each = order.Count / this.players.Length;
         lands = new ConquestLand[order.Count];
         for (var i = 0; i < order.Count; i++)
@@ -169,7 +193,7 @@ public sealed class ConquestGame : IPlaysCards
     public int ArmiesFor(string playerId)
     {
         var own = Owned(playerId).ToList();
-        var regions = ConquestBoard.RegionBonus.Select((bonus, r) => ConquestBoard.Lands.Where(l => l.Region == r).All(l => lands[l.Id].Owner == playerId) ? bonus : 0).Sum();
+        var regions = board.RegionBonus.Select((bonus, r) => board.Lands.Where(l => l.Region == r).All(l => lands[l.Id].Owner == playerId) ? bonus : 0).Sum();
         return Math.Max(settings.MinArmies, own.Count / 3) + regions;
     }
 
@@ -243,7 +267,7 @@ public sealed class ConquestGame : IPlaysCards
         {
             var land = Land(from.Key);
             if (land.Owner != playerId) throw new ConquestRuleException("Armies leave from your own castles.");
-            if (from.Any(m => m.Armies < 1 || !ConquestBoard.Joined(m.From, m.To))) throw new ConquestRuleException("Along a road, one army at least.");
+            if (from.Any(m => m.Armies < 1 || !board.Joined(m.From, m.To))) throw new ConquestRuleException("Along a road, one army at least.");
             if (from.Sum(m => m.Armies) > land.Armies + o.Place.GetValueOrDefault(from.Key) - 1) throw new ConquestRuleException("One army stays in every castle.");
             if (from.Any(m => m.General) && from.Key != generalAt) throw new ConquestRuleException("The general isn't there.");
         }
@@ -287,7 +311,7 @@ public sealed class ConquestGame : IPlaysCards
             }
             var a = sides[0];
             var def = lands[target.Key];
-            var star = settings.StarBonus(ConquestBoard.Lands[target.Key].Stars);
+            var star = settings.StarBonus(board.Lands[target.Key].Stars);
             var defend = def.Armies * (100 + star + (def.General ? settings.General : 0));
             var won = a.Strength > defend;
             var left = won ? Keep(a.Armies, a.Strength, defend) : Keep(def.Armies, defend, a.Strength);
@@ -341,5 +365,6 @@ public sealed class ConquestGame : IPlaysCards
         Stage == ConquestStage.Orders ? [] : lastMoves,
         Stage == ConquestStage.Orders ? [] : lastBattles,
         Stage == ConquestStage.Orders ? Math.Max(0, (int)Math.Ceiling((deadline - now).TotalSeconds)) : 0,
-        Stage == ConquestStage.Ended ? Winners : []);
+        Stage == ConquestStage.Ended ? Winners : [],
+        board.Id);
 }

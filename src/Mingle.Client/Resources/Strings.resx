@@ -1847,4 +1847,73 @@
   <data name="Conquest_PickOk" xml:space="preserve"><value>OK</value></data>
   <data name="Conquest_GeneralTakeAlong" xml:space="preserve"><value>Take the general too (+{0}%)</value></data>
   <data name="Conquest_GeneralGoes" xml:space="preserve"><value>The general goes too ✓</value></data>
+  <data name="Conquest_Map" xml:space="preserve"><value>Map</value></data>
+  <data name="Conquest_Map_world" xml:space="preserve"><value>Fairy-tale land</value></data>
+  <data name="Conquest_Map_armenia" xml:space="preserve"><value>Greater Armenia</value></data>
+  <data name="Conquest_Map_tigran" xml:space="preserve"><value>Tigran the Great</value></data>
+  <data name="Conquest_Map_greece" xml:space="preserve"><value>Peloponnesian War</value></data>
+  <data name="Castle_armenia_0" xml:space="preserve"><value>Tayk</value></data>
+  <data name="Castle_armenia_1" xml:space="preserve"><value>Gugark</value></data>
+  <data name="Castle_armenia_2" xml:space="preserve"><value>Utik</value></data>
+  <data name="Castle_armenia_3" xml:space="preserve"><value>Ayrarat</value></data>
+  <data name="Castle_armenia_4" xml:space="preserve"><value>Turuberan</value></data>
+  <data name="Castle_armenia_5" xml:space="preserve"><value>Vaspurakan</value></data>
+  <data name="Castle_armenia_6" xml:space="preserve"><value>Artsakh</value></data>
+  <data name="Castle_armenia_7" xml:space="preserve"><value>Syunik</value></data>
+  <data name="Castle_armenia_8" xml:space="preserve"><value>Paytakaran</value></data>
+  <data name="Castle_armenia_9" xml:space="preserve"><value>High Armenia</value></data>
+  <data name="Castle_armenia_10" xml:space="preserve"><value>Tsopk</value></data>
+  <data name="Castle_armenia_11" xml:space="preserve"><value>Aghdznik</value></data>
+  <data name="Castle_armenia_12" xml:space="preserve"><value>Mokk</value></data>
+  <data name="Castle_armenia_13" xml:space="preserve"><value>Korchayk</value></data>
+  <data name="Castle_armenia_14" xml:space="preserve"><value>Persarmenia</value></data>
+  <data name="Castle_tigran_0" xml:space="preserve"><value>Artashat</value></data>
+  <data name="Castle_tigran_1" xml:space="preserve"><value>Tayk</value></data>
+  <data name="Castle_tigran_2" xml:space="preserve"><value>Gugark</value></data>
+  <data name="Castle_tigran_3" xml:space="preserve"><value>Utik</value></data>
+  <data name="Castle_tigran_4" xml:space="preserve"><value>Vaspurakan</value></data>
+  <data name="Castle_tigran_5" xml:space="preserve"><value>Tigranakert</value></data>
+  <data name="Castle_tigran_6" xml:space="preserve"><value>Tsopk</value></data>
+  <data name="Castle_tigran_7" xml:space="preserve"><value>Korduk</value></data>
+  <data name="Castle_tigran_8" xml:space="preserve"><value>Atropatene</value></data>
+  <data name="Castle_tigran_9" xml:space="preserve"><value>Kaspk</value></data>
+  <data name="Castle_tigran_10" xml:space="preserve"><value>Adiabene</value></data>
+  <data name="Castle_tigran_11" xml:space="preserve"><value>Edessa</value></data>
+  <data name="Castle_tigran_12" xml:space="preserve"><value>Nisibis</value></data>
+  <data name="Castle_tigran_13" xml:space="preserve"><value>Dura</value></data>
+  <data name="Castle_tigran_14" xml:space="preserve"><value>Antioch</value></data>
+  <data name="Castle_tigran_15" xml:space="preserve"><value>Aleppo</value></data>
+  <data name="Castle_tigran_16" xml:space="preserve"><value>Palmyra</value></data>
+  <data name="Castle_tigran_17" xml:space="preserve"><value>Damascus</value></data>
+  <data name="Castle_tigran_18" xml:space="preserve"><value>Tyre</value></data>
+  <data name="Castle_tigran_19" xml:space="preserve"><value>Mazaca</value></data>
+  <data name="Castle_tigran_20" xml:space="preserve"><value>Tarsus</value></data>
+  <data name="Castle_tigran_21" xml:space="preserve"><value>Melitene</value></data>
+  <data name="Castle_tigran_22" xml:space="preserve"><value>Commagene</value></data>
+  <data name="Castle_greece_0" xml:space="preserve"><value>Sparta</value></data>
+  <data name="Castle_greece_1" xml:space="preserve"><value>Argos</value></data>
+  <data name="Castle_greece_2" xml:space="preserve"><value>Corinth</value></data>
+  <data name="Castle_greece_3" xml:space="preserve"><value>Elis</value></data>
+  <data name="Castle_greece_4" xml:space="preserve"><value>Messenia</value></data>
+  <data name="Castle_greece_5" xml:space="preserve"><value>Athens</value></data>
+  <data name="Castle_greece_6" xml:space="preserve"><value>Thebes</value></data>
+  <data name="Castle_greece_7" xml:space="preserve"><value>Delphi</value></data>
+  <data name="Castle_greece_8" xml:space="preserve"><value>Acarnania</value></data>
+  <data name="Castle_greece_9" xml:space="preserve"><value>Euboea</value></data>
+  <data name="Castle_greece_10" xml:space="preserve"><value>Corcyra</value></data>
+  <data name="Castle_greece_11" xml:space="preserve"><value>Thessaly</value></data>
+  <data name="Castle_greece_12" xml:space="preserve"><value>Pella</value></data>
+  <data name="Castle_greece_13" xml:space="preserve"><value>Amphipolis</value></data>
+  <data name="Castle_greece_14" xml:space="preserve"><value>Potidaea</value></data>
+  <data name="Castle_greece_15" xml:space="preserve"><value>Melos</value></data>
+  <data name="Castle_greece_16" xml:space="preserve"><value>Naxos</value></data>
+  <data name="Castle_greece_17" xml:space="preserve"><value>Crete</value></data>
+  <data name="Castle_greece_18" xml:space="preserve"><value>Lesbos</value></data>
+  <data name="Castle_greece_19" xml:space="preserve"><value>Chios</value></data>
+  <data name="Castle_greece_20" xml:space="preserve"><value>Samos</value></data>
+  <data name="Castle_greece_21" xml:space="preserve"><value>Ephesus</value></data>
+  <data name="Castle_greece_22" xml:space="preserve"><value>Miletus</value></data>
+  <data name="Conquest_Lake_Van" xml:space="preserve"><value>Van</value></data>
+  <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Sevan</value></data>
+  <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Urmia</value></data>
 </root>

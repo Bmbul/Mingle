@@ -157,11 +157,12 @@ public static class BotMoves
     /// <summary>A bot's round: everything on one castle at the front, and an attack when it clearly wins.</summary>
     private static ConquestOrders ConquestOrders(ConquestView v, string me, Random random)
     {
+        var board = ConquestBoard.Get(v.Map);
         var mine = Enumerable.Range(0, v.Lands.Length).Where(i => v.Lands[i].Owner == me).ToList();
-        var front = mine.Where(i => ConquestBoard.Lands[i].Roads.Any(r => v.Lands[r].Owner != me)).DefaultIfEmpty(mine[0]).ToList();
+        var front = mine.Where(i => board.Lands[i].Roads.Any(r => v.Lands[r].Owner != me)).DefaultIfEmpty(mine[0]).ToList();
         var at = front[random.Next(front.Count)];
         var armies = v.Lands[at].Armies + v.Armies;
-        var target = ConquestBoard.Lands[at].Roads.Where(r => v.Lands[r].Owner != me).OrderBy(r => v.Lands[r].Armies).Cast<int?>().FirstOrDefault();
+        var target = board.Lands[at].Roads.Where(r => v.Lands[r].Owner != me).OrderBy(r => v.Lands[r].Armies).Cast<int?>().FirstOrDefault();
         ImmutableArray<ConquestMove> moves = target is { } t && armies - 1 > v.Lands[t].Armies * 2
             ? [new ConquestMove(at, t, armies - 1, v.Lands[at].General)]
             : [];

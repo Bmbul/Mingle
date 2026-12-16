@@ -1847,4 +1847,73 @@
   <data name="Conquest_PickOk" xml:space="preserve"><value>Լավ</value></data>
   <data name="Conquest_GeneralTakeAlong" xml:space="preserve"><value>Զորավարն էլ թող գնա (+{0}%)</value></data>
   <data name="Conquest_GeneralGoes" xml:space="preserve"><value>Զորավարը գնում է ✓</value></data>
+  <data name="Conquest_Map" xml:space="preserve"><value>Քարտեզ</value></data>
+  <data name="Conquest_Map_world" xml:space="preserve"><value>Հեքիաթային երկիր</value></data>
+  <data name="Conquest_Map_armenia" xml:space="preserve"><value>Մեծ Հայք</value></data>
+  <data name="Conquest_Map_tigran" xml:space="preserve"><value>Տիգրան Մեծ</value></data>
+  <data name="Conquest_Map_greece" xml:space="preserve"><value>Պելոպոննեսյան պատերազմ</value></data>
+  <data name="Castle_armenia_0" xml:space="preserve"><value>Տայք</value></data>
+  <data name="Castle_armenia_1" xml:space="preserve"><value>Գուգարք</value></data>
+  <data name="Castle_armenia_2" xml:space="preserve"><value>Ուտիք</value></data>
+  <data name="Castle_armenia_3" xml:space="preserve"><value>Այրարատ</value></data>
+  <data name="Castle_armenia_4" xml:space="preserve"><value>Տուրուբերան</value></data>
+  <data name="Castle_armenia_5" xml:space="preserve"><value>Վասպուրական</value></data>
+  <data name="Castle_armenia_6" xml:space="preserve"><value>Արցախ</value></data>
+  <data name="Castle_armenia_7" xml:space="preserve"><value>Սյունիք</value></data>
+  <data name="Castle_armenia_8" xml:space="preserve"><value>Փայտակարան</value></data>
+  <data name="Castle_armenia_9" xml:space="preserve"><value>Բարձր Հայք</value></data>
+  <data name="Castle_armenia_10" xml:space="preserve"><value>Ծոփք</value></data>
+  <data name="Castle_armenia_11" xml:space="preserve"><value>Աղձնիք</value></data>
+  <data name="Castle_armenia_12" xml:space="preserve"><value>Մոկք</value></data>
+  <data name="Castle_armenia_13" xml:space="preserve"><value>Կորճայք</value></data>
+  <data name="Castle_armenia_14" xml:space="preserve"><value>Պարսկահայք</value></data>
+  <data name="Castle_tigran_0" xml:space="preserve"><value>Արտաշատ</value></data>
+  <data name="Castle_tigran_1" xml:space="preserve"><value>Տայք</value></data>
+  <data name="Castle_tigran_2" xml:space="preserve"><value>Գուգարք</value></data>
+  <data name="Castle_tigran_3" xml:space="preserve"><value>Ուտիք</value></data>
+  <data name="Castle_tigran_4" xml:space="preserve"><value>Վասպուրական</value></data>
+  <data name="Castle_tigran_5" xml:space="preserve"><value>Տիգրանակերտ</value></data>
+  <data name="Castle_tigran_6" xml:space="preserve"><value>Ծոփք</value></data>
+  <data name="Castle_tigran_7" xml:space="preserve"><value>Կորդուք</value></data>
+  <data name="Castle_tigran_8" xml:space="preserve"><value>Ատրպատական</value></data>
+  <data name="Castle_tigran_9" xml:space="preserve"><value>Կասպք</value></data>
+  <data name="Castle_tigran_10" xml:space="preserve"><value>Ադիաբենե</value></data>
+  <data name="Castle_tigran_11" xml:space="preserve"><value>Ուռհա</value></data>
+  <data name="Castle_tigran_12" xml:space="preserve"><value>Մծբին</value></data>
+  <data name="Castle_tigran_13" xml:space="preserve"><value>Դուրա</value></data>
+  <data name="Castle_tigran_14" xml:space="preserve"><value>Անտիոք</value></data>
+  <data name="Castle_tigran_15" xml:space="preserve"><value>Հալեպ</value></data>
+  <data name="Castle_tigran_16" xml:space="preserve"><value>Պալմիրա</value></data>
+  <data name="Castle_tigran_17" xml:space="preserve"><value>Դամասկոս</value></data>
+  <data name="Castle_tigran_18" xml:space="preserve"><value>Տյուրոս</value></data>
+  <data name="Castle_tigran_19" xml:space="preserve"><value>Մաժակ</value></data>
+  <data name="Castle_tigran_20" xml:space="preserve"><value>Տարսոն</value></data>
+  <data name="Castle_tigran_21" xml:space="preserve"><value>Մելիտենե</value></data>
+  <data name="Castle_tigran_22" xml:space="preserve"><value>Կոմմագենե</value></data>
+  <data name="Castle_greece_0" xml:space="preserve"><value>Սպարտա</value></data>
+  <data name="Castle_greece_1" xml:space="preserve"><value>Արգոս</value></data>
+  <data name="Castle_greece_2" xml:space="preserve"><value>Կորնթոս</value></data>
+  <data name="Castle_greece_3" xml:space="preserve"><value>Էլիդա</value></data>
+  <data name="Castle_greece_4" xml:space="preserve"><value>Մեսենիա</value></data>
+  <data name="Castle_greece_5" xml:space="preserve"><value>Աթենք</value></data>
+  <data name="Castle_greece_6" xml:space="preserve"><value>Թեբե</value></data>
+  <data name="Castle_greece_7" xml:space="preserve"><value>Դելփի</value></data>
+  <data name="Castle_greece_8" xml:space="preserve"><value>Ակառնանիա</value></data>
+  <data name="Castle_greece_9" xml:space="preserve"><value>Եվբեա</value></data>
+  <data name="Castle_greece_10" xml:space="preserve"><value>Կորկյուրա</value></data>
+  <data name="Castle_greece_11" xml:space="preserve"><value>Թեսալիա</value></data>
+  <data name="Castle_greece_12" xml:space="preserve"><value>Պելլա</value></data>
+  <data name="Castle_greece_13" xml:space="preserve"><value>Ամփիպոլիս</value></data>
+  <data name="Castle_greece_14" xml:space="preserve"><value>Պոտիդեա</value></data>
+  <data name="Castle_greece_15" xml:space="preserve"><value>Մելոս</value></data>
+  <data name="Castle_greece_16" xml:space="preserve"><value>Նաքսոս</value></data>
+  <data name="Castle_greece_17" xml:space="preserve"><value>Կրետե</value></data>
+  <data name="Castle_greece_18" xml:space="preserve"><value>Լեսբոս</value></data>
+  <data name="Castle_greece_19" xml:space="preserve"><value>Քիոս</value></data>
+  <data name="Castle_greece_20" xml:space="preserve"><value>Սամոս</value></data>
+  <data name="Castle_greece_21" xml:space="preserve"><value>Եփեսոս</value></data>
+  <data name="Castle_greece_22" xml:space="preserve"><value>Միլետ</value></data>
+  <data name="Conquest_Lake_Van" xml:space="preserve"><value>Վան</value></data>
+  <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Սևան</value></data>
+  <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Ուրմիա</value></data>
 </root>

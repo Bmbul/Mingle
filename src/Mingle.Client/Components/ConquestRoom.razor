@@ -114,7 +114,7 @@ else
         }
         else
         {
-            <div class="seg" role="group">
+            <div class="seg conq-mode" role="group">
                 <button class="@(mode == Mode.Place ? "on" : "")" @onclick="() => Pick(Mode.Place)">@T["Conquest_Place"] · @Left</button>
                 <button class="@(mode == Mode.March ? "on" : "")" @onclick="() => Pick(Mode.March)">@T["Conquest_March"]</button>
             </div>
@@ -250,7 +250,7 @@ else
             case Mode.March when source == land:
                 source = null;
                 break;
-            case Mode.March when source is { } f && ConquestBoard.Joined(f, land):
+            case Mode.March when source is { } f && TheMap.Joined(f, land):
                 var i = moves.FindIndex(m => m.From == f && m.To == land);
                 if (i < 0 && Free(f) > 0)
                 {
@@ -315,8 +315,10 @@ else
     private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
     private string Names(ImmutableArray<string> ids) => string.Join(", ", ids.Select(NameOf));
     private static string Strength(int s) => (s / 100.0).ToString("0.##");
-    private static string Stars(int land) => new('★', ConquestBoard.Lands[land].Stars);
-    private string Castle(int land) => T[$"Castle_{land}"];
+    private ConquestMap TheMap => ConquestBoard.Get(Game.Map);
+    private ConquestArt Art => ConquestArt.Get(Game.Map);
+    private string Stars(int land) => new('★', TheMap.Lands[land].Stars);
+    private string Castle(int land) => T[Game.Map == ConquestBoard.WorldId ? $"Castle_{land}" : $"Castle_{Game.Map}_{land}"];
 
     private bool howTo;
 
@@ -365,37 +367,55 @@ else
     /// <summary>The map: roads, then castles with their armies; while planning, what is put and where armies march.</summary>
     private RenderFragment Board(ConquestView view, bool planning) => __builder =>
     {
-        var lands = ConquestBoard.Lands;
+        var lands = TheMap.Lands;
+        var art = Art;
         // Sent but not yet shown: my own orders stay on the map while the others decide.
         var sentOrders = !planning && view.Stage == ConquestStage.Orders ? view.Mine : null;
         var arrows = planning ? moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : sentOrders is { } so ? so.Moves.Select(m => (Player: Room.YouId, m.From, m.To, m.Armies)).ToList()
             : view.Moves.Select(m => (m.Player, m.Move.From, m.Move.To, m.Move.Armies)).ToList();
-        <svg class="conq-map" viewBox="-10 -5 121 162" role="img" aria-label="@T["Conquest_Game"]">
+        <div class="@(art.Wide ? "conq-scroll" : "")">
+        <svg class="conq-map @(art.Wide ? "wide" : "")" viewBox="@art.ViewBox" role="img" aria-label="@T["Conquest_Game"]">
             <defs>
                 <marker id="conq-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
                     <path d="M0 0L10 5L0 10z" fill="context-stroke" />
                 </marker>
             </defs>
             <g class="conq-coast">
-                @foreach (var shape in ConquestShapes.Lands)
+                @foreach (var shape in art.Coasts)
                 {
                     <path d="@shape" />
                 }
             </g>
+            @foreach (var (a, b) in art.Sea)
+            {
+                <line class="conq-sea" x1="@F(lands[a].X)" y1="@F(lands[a].Y)" x2="@F(lands[b].X)" y2="@F(lands[b].Y)" />
+            }
             @foreach (var l in lands)
             {
                 var id = l.Id;
                 var owner = view.Lands[id].Owner;
-                var css = $"conq-land{(owner == Room.YouId ? " mine" : "")}{(source == id ? " from" : "")}{(planning && source is { } sf && ConquestBoard.Joined(sf, id) ? " target" : "")}";
-                <path class="@css" d="@ConquestShapes.Lands[id]" fill="@ColorOf(owner)" @onclick="() => { if (planning) Tap(id); }" />
+                var css = $"conq-land{(owner == Room.YouId ? " mine" : "")}{(source == id ? " from" : "")}{(planning && source is { } sf && TheMap.Joined(sf, id) ? " target" : "")}";
+                <path class="@css" d="@art.Lands[id]" fill="@ColorOf(owner)" @onclick="() => { if (planning) Tap(id); }" />
             }
-            <path class="conq-regions" d="@ConquestShapes.RegionBorders" />
-            <path class="conq-river" d="@ConquestShapes.Rivers" />
-            <path class="conq-ridge" d="@ConquestShapes.Ridges" />
+            <path class="conq-regions" d="@art.RegionBorders" />
+            <path class="conq-river" d="@art.Rivers" />
+            <path class="conq-ridge" d="@art.Ridges" />
+            @foreach (var p in art.Ponds)
+            {
+                <path class="conq-lake" d="@p.Shape" />
+                @Label(p.X, p.Y + 1.4, "conq-lakename", T[$"Conquest_Lake_{p.Name}"])
+            }
+            @foreach (var k in art.Marks)
+            {
+                <g class="@(k.Bridge ? "conq-bridge" : "conq-pass")" transform="translate(@F(k.X) @F(k.Y)) rotate(@F(k.Angle))">
+                    <rect x="-3.2" y="-1.6" width="6.4" height="3.2" rx=".6" />
+                    <line x1="-3" y1="-1.6" x2="3" y2="-1.6" /><line x1="-3" y1="1.6" x2="3" y2="1.6" />
+                </g>
+            }
             @foreach (var a in arrows)
             {
-                var (x1, y1, x2, y2) = Shorten(lands[a.From], lands[a.To]);
+                var (x1, y1, x2, y2) = Shorten(lands[a.From], lands[a.To], 7.5 * art.Scale);
                 <line class="conq-arrow" x1="@F(x1)" y1="@F(y1)" x2="@F(x2)" y2="@F(y2)" stroke="@ColorOf(a.Player)" marker-end="url(#conq-head)" />
                 @Label((x1 + x2) / 2, (y1 + y2) / 2 + 1.2, "conq-arrow-n", a.Armies.ToString())
             }
@@ -405,9 +425,9 @@ else
                 var id = l.Id;
                 var mine = land.Owner == Room.YouId;
                 var added = planning ? place.GetValueOrDefault(id) : sentOrders?.Place.GetValueOrDefault(id) ?? 0;
-                var target = planning && source is { } f && ConquestBoard.Joined(f, id);
+                var target = planning && source is { } f && TheMap.Joined(f, id);
                 var css = $"conq-castle{(mine ? " mine" : "")}{(source == id ? " from" : "")}{(target ? " target" : "")}";
-                <g class="@css" transform="translate(@l.X @l.Y)" @onclick="() => { if (planning) Tap(id); }">
+                <g class="@css" transform="translate(@F(l.X) @F(l.Y)) scale(@F(art.Scale))" @onclick="() => { if (planning) Tap(id); }">
                     <circle r="5.4" fill="@ColorOf(land.Owner)" />
                     @Label(0, 1.5, "conq-armies", land.Armies.ToString())
                     @Label(0, 9.6, "conq-name", Castle(id))
@@ -427,18 +447,19 @@ else
                 </g>
             }
         </svg>
+        </div>
     };
 
-    private static string F(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+    private static string F(double v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
 
     // Razor keeps <text> for itself, so SVG labels are written as encoded markup (as in RaceChart).
     private static MarkupString Label(double x, double y, string cls, string content) =>
         new($"<text x=\"{F(x)}\" y=\"{F(y)}\" class=\"{cls}\">{System.Net.WebUtility.HtmlEncode(content)}</text>");
 
     /// <summary>An arrow from castle to castle that stops short of both circles.</summary>
-    private static (double, double, double, double) Shorten(ConquestLandInfo a, ConquestLandInfo b)
+    private static (double, double, double, double) Shorten(ConquestLandInfo a, ConquestLandInfo b, double gap)
     {
-        double dx = b.X - a.X, dy = b.Y - a.Y, len = Math.Sqrt(dx * dx + dy * dy), cut = 7.5 / len;
+        double dx = b.X - a.X, dy = b.Y - a.Y, len = Math.Sqrt(dx * dx + dy * dy), cut = gap / len;
         return (a.X + dx * cut, a.Y + dy * cut, b.X - dx * cut, b.Y - dy * cut);
     }
 }

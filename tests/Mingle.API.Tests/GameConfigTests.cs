@@ -8,6 +8,17 @@ namespace Mingle.API.Tests;
 public class GameConfigTests
 {
     [Fact]
+    public void A_conquest_map_is_kept_only_when_it_exists_and_history_maps_are_on()
+    {
+        RoomSettings On(string map) => new(new GameSettings(), [], Conquest: new ConquestSettings(Map: map));
+        var config = new GameConfig();
+        Assert.Equal("tigran", config.Apply(On("tigran")).Conquest!.Map);
+        Assert.Equal(ConquestBoard.WorldId, config.Apply(On("atlantis")).Conquest!.Map);
+        config.Features = config.Features with { ConquestMaps = false };
+        Assert.Equal(ConquestBoard.WorldId, config.Apply(On("tigran")).Conquest!.Map);
+    }
+
+    [Fact]
     public void The_defaults_can_be_saved()
     {
         Assert.Empty(new GameConfig().Problems());

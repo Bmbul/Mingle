@@ -35,6 +35,37 @@ public class ConquestTests
         Assert.Equal(6, ConquestBoard.RegionBonus.Length);
     }
 
+    [Theory]
+    [InlineData("armenia", 15), InlineData("tigran", 23), InlineData("greece", 23)]
+    public void Every_history_map_holds_together(string id, int castles)
+    {
+        var map = ConquestBoard.Get(id);
+        Assert.Equal(id, map.Id);
+        Assert.Equal(castles, map.Lands.Length);
+        foreach (var l in map.Lands)
+            Assert.All(l.Roads, r => Assert.Contains(l.Id, map.Lands[r].Roads));
+        // Every castle reachable, and every region one piece.
+        for (var region = -1; region < map.RegionBonus.Length; region++)
+        {
+            var part = map.Lands.Where(l => region < 0 || l.Region == region).Select(l => l.Id).ToHashSet();
+            var seen = new HashSet<int> { part.First() };
+            var todo = new Queue<int>([part.First()]);
+            while (todo.TryDequeue(out var at))
+                foreach (var r in map.Lands[at].Roads) if (part.Contains(r) && seen.Add(r)) todo.Enqueue(r);
+            Assert.Equal(part.Count, seen.Count);
+        }
+        Assert.All(map.RegionBonus, b => Assert.InRange(b, 1, 5));
+    }
+
+    [Fact]
+    public void A_game_plays_on_the_map_it_was_given()
+    {
+        var g = new ConquestGame(People(3), Rules with { Map = "greece" }, 7, Now);
+        Assert.Equal(23, g.Lands.Count);
+        Assert.Equal("greece", g.ForPlayer("p0", Now).Map);
+        Assert.Same(ConquestBoard.World, ConquestBoard.Get("no such map"));
+    }
+
     [Fact]
     public void The_start_splits_castles_evenly_with_one_general_each()
     {
