@@ -124,7 +124,9 @@
             new Pick("featureUnheard", "Without hearing, in Alias", "A way to play Alias in teams: the guessers wear headphones with loud music, the word is said out loud and read off the lips. Off: only explaining.", OnOff,
                 c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
             new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
-                c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } })]),
+                c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } }),
+            new Pick("featureFloorQuestions", "Questions, in Falling floor", "The last one standing asks someone a question from the chosen decks, answered out loud. Off: only the floor, and no decks to choose.", OnOff,
+                c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } })]),
         ("Coins", [
             new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
                 c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),
@@ -252,6 +254,10 @@
                 c => c.Conquest.General, (c, v) => c with { Conquest = c.Conquest with { General = v } }),
             new Number("conqGenCost", "Price of a new general", "Armies, for a player who lost theirs.",
                 c => c.Conquest.GeneralCost, (c, v) => c with { Conquest = c.Conquest with { GeneralCost = v } })]),
+        ("Falling floor", [
+            new Choice("floor", "Number of rounds", c => c.FloorRounds, (c, v) => c with { FloorRounds = v }),
+            new Number("floorSec", "Seconds for a step", "Who does not tap a tile in time falls.",
+                c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } })]),
         ("Pieces", [
             new Choice("pieces", "Number of rounds", c => c.PieceRounds, (c, v) => c with { PieceRounds = v }),
             new Number("pieceSec", "Seconds per round", "To read the pieces and answer.",

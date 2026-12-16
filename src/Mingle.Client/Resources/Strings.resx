@@ -1942,4 +1942,33 @@
   <data name="Conquest_Lake_Van" xml:space="preserve"><value>Van</value></data>
   <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Sevan</value></data>
   <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Urmia</value></data>
+  <data name="Floor_Game" xml:space="preserve"><value>Falling Floor</value></data>
+  <data name="Tile_floor" xml:space="preserve"><value>Keep moving or you fall</value></data>
+  <data name="Floor_Line" xml:space="preserve"><value>2–10 players, each on their own phone. Everyone steps at the same time and the floor falls away behind them. The last one standing wins</value></data>
+  <data name="Floor_Rule1" xml:space="preserve"><value>Tap a tile next to you. Everyone steps at the same time.</value></data>
+  <data name="Floor_Rule2" xml:space="preserve"><value>The tile you left falls. If you stay put, you fall with it.</value></data>
+  <data name="Floor_Rule3" xml:space="preserve"><value>Two of you picked the same tile? It breaks, and you both stay where you were.</value></data>
+  <data name="Floor_Rule4" xml:space="preserve"><value>No tiles left around you? You fall. But then you can break tiles near the others.</value></data>
+  <data name="Floor_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Floor_Tap" xml:space="preserve"><value>Tap a tile next to you</value></data>
+  <data name="Floor_Wait" xml:space="preserve"><value>Waiting for the others…</value></data>
+  <data name="Floor_OutTap" xml:space="preserve"><value>You fell 😅 Tap a tile to break it</value></data>
+  <data name="Floor_Last" xml:space="preserve"><value>Last one standing: {0}</value></data>
+  <data name="Floor_AllFell" xml:space="preserve"><value>Everyone fell</value></data>
+  <data name="Floor_Rule5" xml:space="preserve"><value>The last one standing asks one of the others a question. Answer out loud.</value></data>
+  <data name="Floor_PickQuestion" xml:space="preserve"><value>You were the last one standing 🎉 Pick a question</value></data>
+  <data name="Floor_PickWho" xml:space="preserve"><value>Who are you asking?</value></data>
+  <data name="Floor_Asking" xml:space="preserve"><value>{@} is picking a question…</value></data>
+  <data name="Floor_YouAnswer" xml:space="preserve"><value>{@} is asking you 😏 Answer out loud</value></data>
+  <data name="Floor_Answers" xml:space="preserve"><value>A question for {@}</value></data>
+  <data name="Floor_IAnswered" xml:space="preserve"><value>I answered</value></data>
+  <data name="Floor_TheyAnswered" xml:space="preserve"><value>They answered</value></data>
+  <data name="Floor_Skip" xml:space="preserve"><value>Skip it (+1 to {@})</value></data>
+  <data name="Floor_NoQuestion" xml:space="preserve"><value>Go on without the question</value></data>
+  <data name="Floor_PickAllFell" xml:space="preserve"><value>Everyone fell 😅 You get to ask</value></data>
+  <data name="Floor_Questions" xml:space="preserve"><value>Questions</value></data>
+  <data name="Floor_With" xml:space="preserve"><value>With questions</value></data>
+  <data name="Floor_WithDesc" xml:space="preserve"><value>The last one standing asks one of the others</value></data>
+  <data name="Floor_Without" xml:space="preserve"><value>Without questions</value></data>
+  <data name="Floor_WithoutDesc" xml:space="preserve"><value>Only the floor, round after round</value></data>
 </root>

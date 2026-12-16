@@ -119,6 +119,8 @@ public sealed record GameConfig
     public CountChoice TunnelRooms { get; set; } = new([6, 8, 10], 8);
     /// <summary>«Նվաճում»: rounds in a game.</summary>
     public CountChoice ConquestRounds { get; set; } = new([6, 8, 12], 8);
+    /// <summary>«Փլվող հատակ»: floors in a game.</summary>
+    public CountChoice FloorRounds { get; set; } = new([1, 3, 5], 3);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -142,6 +144,7 @@ public sealed record GameConfig
     public AliasSettings Alias { get; set; } = new();
     public MafiaSettings Mafia { get; set; } = new();
     public ConquestSettings Conquest { get; set; } = new();
+    public FloorSettings Floor { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -155,6 +158,7 @@ public sealed record GameConfig
         Top = room.Top is { } top ? Top with { Rounds = top.Rounds } : null,
         Spy = room.Spy is { } spy ? Spy with { WithTwists = spy.WithTwists } : null,
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
+        Floor = room.Floor is { } floor ? Floor with { Floors = floor.Floors } : null,
         Conquest = room.Conquest is { } conquest ? Conquest with
         {
             Rounds = conquest.Rounds,
@@ -234,6 +238,8 @@ public sealed record GameConfig
             .. Range("Conquest: 3 star castle bonus", Conquest.Star3, 0, 300),
             .. Range("Conquest: general bonus", Conquest.General, 0, 300),
             .. Range("Conquest: price of a new general", Conquest.GeneralCost, 0, 50),
+            .. Choice("Falling floor rounds", FloorRounds, 1, 10),
+            .. Range("Falling floor: seconds for a step", Floor.Seconds, 3, 30),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),
@@ -308,4 +314,6 @@ public sealed record Features
     public bool Unheard { get; set; } = true;
     /// <summary>The history maps of «Նվաճում» (Greater Armenia, Tigran the Great, the Peloponnesian War); off, only the invented world.</summary>
     public bool ConquestMaps { get; set; } = true;
+    /// <summary>«Փլվող հատակ»: the last one standing asks someone a question, answered out loud; off, only the floor.</summary>
+    public bool FloorQuestions { get; set; } = true;
 }

@@ -7,7 +7,7 @@ namespace Mingle.API.Rooms;
 
 /// <summary>
 /// What a bot does next, decided from its own view only, like a player looking at their phone. Bots are for testing:
-/// they pick at random (only in Conquest do they think, see <see cref="ConquestBot"/>) and never press "Next", so a
+/// they pick at random (only in Conquest and Falling Floor do they think, see <see cref="ConquestBot"/>) and never press "Next", so a
 /// person has time to look at every screen. A wrong random pick is refused by the game's rules, and the bot tries
 /// again at its next turn.
 /// </summary>
@@ -125,6 +125,18 @@ public static class BotMoves
 
             { Conquest: { Stage: ConquestStage.Orders } v } when !v.ReadyIds.Contains(me) && !v.Out.Contains(me) =>
                 () => room.ActOnConquest(me, g => g.Send(me, ConquestBot.Orders(v, view.Settings.Conquest ?? new(), me, random, level), room.Now)),
+
+            // Out, they leave the breaking to people: a random tile would decide the game by luck.
+            { Floor: { Stage: FloorStage.Moving, MyPick: null, Options.IsEmpty: false } v } when v.Pieces.Any(p => p.PlayerId == me && !p.Out) =>
+                () => room.ActOnFloor(me, g => g.Pick(me, v.Turn, FloorBot.Pick(v, me, random, level), room.Now)),
+
+            { Floor: { Stage: FloorStage.Asking } v } when v.AskerId == me => () =>
+            {
+                var rest = v.Pieces.Select(p => p.PlayerId).Where(id => id != me).ToList();
+                room.ActOnFloor(me, g => g.Ask(me, random.Next(v.Offer.Length), Pick(rest.Where(id => !bots.Contains(id)).DefaultIfEmpty(rest[random.Next(rest.Count)]))));
+            },
+            // Between two bots; a person who asked one goes on when they like.
+            { Floor: { Stage: FloorStage.Answering, AskerId: { } asker } v } when v.TargetId == me && bots.Contains(asker) && Slowly() => () => room.ActOnFloor(me, g => g.Answered(me, false)),
 
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),

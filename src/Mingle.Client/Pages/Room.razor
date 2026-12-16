@@ -264,6 +264,10 @@ else if (room.MeYou is { } meYouView)
 {
     <MeYouRoom Room="room" MeYou="meYouView" OnHome="LeaveRoom" />
 }
+else if (room.Floor is { } floorView)
+{
+    <FloorRoom Room="room" Game="floorView" OnHome="LeaveRoom" />
+}
 else if (room.Conquest is { } conquestView)
 {
     <ConquestRoom Room="room" Game="conquestView" OnHome="LeaveRoom" />
@@ -533,6 +537,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Conquest is not null ? ConquestGame.MinPlayers
+        : room.Settings.Floor is not null ? FloorGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
         : room.Settings.Spy is not null ? SpyGame.MinPlayers
         : room.Settings.Mafia is not null ? MafiaGame.MinPlayers

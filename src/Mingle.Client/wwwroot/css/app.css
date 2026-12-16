@@ -2412,3 +2412,49 @@ button.daily-option:active { transform: scale(.98); }
 .conq-pick .chips { justify-content: center; }
 .conq-move-what { cursor: pointer; }
 .conq-pick-general.on { border-color: #FFD23F; color: #FFD23F; }
+
+/* «Փլվող հատակ» (Falling Floor) */
+.floor-say { margin: 0; min-height: 2.6em; display: grid; place-items: center; text-align: center; font-weight: 700; line-height: 1.3; }
+.floor-board { position: relative; flex: none; align-self: center; width: min(100%, (100dvh - 250px) * var(--n) / var(--rows)); min-width: 240px; aspect-ratio: var(--n) / var(--rows); display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.floor-tile { margin: 2px; padding: 0; border: 0; border-radius: 22%; background: #3B4A6B; box-shadow: inset 0 -4px 0 #0004; transition: transform .35s ease-in .3s, opacity .35s ease-in .3s, background .15s; }
+.light .floor-tile { background: #B9C6E6; }
+.floor-tile.can { background: #6C86C9; cursor: pointer; }
+.floor-tile.on { background: var(--accent); }
+.floor-tile.crack { background: #FF5A5F; }
+.floor-tile.gone { transform: scale(.35) rotate(12deg); opacity: 0; pointer-events: none; }
+.floor-piece { position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--rows)); left: calc(100% / var(--n) * var(--x)); top: calc(100% / var(--rows) * var(--y)); padding: calc(100% / var(--n) * .14); pointer-events: none; transition: left .3s ease-out, top .3s ease-out; container-type: size; }
+.floor-piece > span { display: block; width: 100%; height: 100%; }
+.floor-piece .floor-face { width: 100%; height: 100%; font-size: 40cqw; box-shadow: 0 2px 5px #0007; }
+.floor-piece.me { z-index: 1; }
+.floor-piece.me .floor-face { outline: 3px solid #fff; }
+.light .floor-piece.me .floor-face { outline-color: #14110F; }
+.floor-piece .bump { animation: floor-bump .45s ease-in-out; }
+.floor-piece.fell { animation: floor-fall .5s ease-in .3s forwards; }
+.floor-face { border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.floor-people { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; font-size: 14px; font-weight: 600; }
+.floor-person { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; transition: opacity .3s; }
+.floor-person .floor-face { flex: none; width: 24px; height: 24px; font-size: 12px; }
+.floor-person.out { opacity: .4; text-decoration: line-through; }
+.floor-rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.floor-rules li { display: grid; grid-template-columns: 84px 1fr; gap: 16px; align-items: center; }
+.floor-mini { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 3px; width: 84px; height: 84px; }
+.floor-mini > span { border-radius: 6px; background: #6C86C9; display: grid; place-items: center; font-size: 15px; }
+.floor-mini > .tap { background: var(--accent); }
+.floor-mini > .fallen { background: none; border: 2px dashed #FF5A5F; }
+.floor-mini > .hole { background: none; }
+.floor-mini i { width: 18px; height: 18px; border-radius: 50%; background: #4CC9F0; border: 2px solid #fff; }
+.floor-mini i.b { background: #FF6FB5; }
+.floor-mini-talk { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 16px; background: var(--surface-2); font-size: 38px; }
+.floor-question { display: grid; gap: 6px; width: 100%; padding: 16px; border-radius: 16px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 17px; font-weight: 700; line-height: 1.35; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.floor-question.on { border-color: var(--accent); }
+.floor-who { display: inline-flex; align-items: center; gap: 8px; }
+.floor-who .floor-face { flex: none; width: 24px; height: 24px; font-size: 12px; }
+.floor-duo { display: flex; align-items: center; justify-content: center; gap: 14px; color: var(--muted); }
+.floor-duo .floor-face { flex: none; width: 64px; height: 64px; font-size: 26px; }
+@keyframes floor-bump { 45% { transform: translate(calc(var(--dx) * 60%), calc(var(--dy) * 60%)); } }
+@keyframes floor-fall { to { transform: scale(.1) rotate(160deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .floor-tile, .floor-piece { transition: none; }
+    .floor-piece .bump { animation: none; }
+    .floor-piece.fell { animation-duration: .01s; }
+}

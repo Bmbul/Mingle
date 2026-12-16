@@ -1942,4 +1942,33 @@
   <data name="Conquest_Lake_Van" xml:space="preserve"><value>Վան</value></data>
   <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Սևան</value></data>
   <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Ուրմիա</value></data>
+  <data name="Floor_Game" xml:space="preserve"><value>Փլվող հատակ</value></data>
+  <data name="Tile_floor" xml:space="preserve"><value>Մի՛ կանգնիր, թե չէ կընկնես</value></data>
+  <data name="Floor_Line" xml:space="preserve"><value>2–10 հոգու համար, ամեն մեկն իր հեռախոսով։ Բոլորը միաժամանակ քայլ են անում, ու հատակը փլվում է ոտքերի տակ։ Հաղթում է նա, ով վերջինն է մնում կանգնած</value></data>
+  <data name="Floor_Rule1" xml:space="preserve"><value>Սեղմիր կողքիդ վանդակներից մեկը։ Բոլորը քայլում են միաժամանակ։</value></data>
+  <data name="Floor_Rule2" xml:space="preserve"><value>Վանդակը, որից գնացիր, փլվում է։ Եթե տեղիցդ չշարժվես, դու էլ կընկնես։</value></data>
+  <data name="Floor_Rule3" xml:space="preserve"><value>Երկուսդ նույն վանդա՞կն ընտրեցիք։ Այն կփլվի, իսկ դուք կմնաք ձեր տեղում։</value></data>
+  <data name="Floor_Rule4" xml:space="preserve"><value>Շուրջդ վանդակ չմնա՞ց՝ ընկար։ Բայց կարող ես վանդակներ փլել մյուսների ոտքերի մոտ։</value></data>
+  <data name="Floor_Start" xml:space="preserve"><value>Սկսել</value></data>
+  <data name="Floor_Tap" xml:space="preserve"><value>Սեղմիր կողքիդ վանդակը</value></data>
+  <data name="Floor_Wait" xml:space="preserve"><value>Սպասում ենք մյուսներին…</value></data>
+  <data name="Floor_OutTap" xml:space="preserve"><value>Ընկար 😅 Սեղմիր վանդակը, որն ուզում ես փլել</value></data>
+  <data name="Floor_Last" xml:space="preserve"><value>Վերջինը մնաց՝ {0}</value></data>
+  <data name="Floor_AllFell" xml:space="preserve"><value>Բոլորն ընկան</value></data>
+  <data name="Floor_Rule5" xml:space="preserve"><value>Ով վերջինը մնաց, հարց է տալիս մյուսներից մեկին։ Պատասխանում ենք բարձրաձայն։</value></data>
+  <data name="Floor_PickQuestion" xml:space="preserve"><value>Վերջինը դու մնացիր 🎉 Ընտրիր հարցը</value></data>
+  <data name="Floor_PickWho" xml:space="preserve"><value>Ո՞ւմ ես հարցնում</value></data>
+  <data name="Floor_Asking" xml:space="preserve"><value>{@ը} հարց է ընտրում…</value></data>
+  <data name="Floor_YouAnswer" xml:space="preserve"><value>{@ը} քեզ է հարցնում 😏 Պատասխանիր բարձրաձայն</value></data>
+  <data name="Floor_Answers" xml:space="preserve"><value>Հարցը {@ին} է</value></data>
+  <data name="Floor_IAnswered" xml:space="preserve"><value>Պատասխանեցի</value></data>
+  <data name="Floor_TheyAnswered" xml:space="preserve"><value>Պատասխանեց</value></data>
+  <data name="Floor_Skip" xml:space="preserve"><value>Չեմ ասի (+1 {@ին})</value></data>
+  <data name="Floor_NoQuestion" xml:space="preserve"><value>Շարունակել առանց հարցի</value></data>
+  <data name="Floor_PickAllFell" xml:space="preserve"><value>Բոլորն ընկան 😅 Հարցը դու ես տալիս</value></data>
+  <data name="Floor_Questions" xml:space="preserve"><value>Հարցեր</value></data>
+  <data name="Floor_With" xml:space="preserve"><value>Հարցերով</value></data>
+  <data name="Floor_WithDesc" xml:space="preserve"><value>Վերջինը մնացողը հարց է տալիս մյուսներից մեկին</value></data>
+  <data name="Floor_Without" xml:space="preserve"><value>Առանց հարցերի</value></data>
+  <data name="Floor_WithoutDesc" xml:space="preserve"><value>Միայն խաղ, առանց կանգ առնելու</value></data>
 </root>

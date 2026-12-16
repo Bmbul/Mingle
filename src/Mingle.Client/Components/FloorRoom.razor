@@ -1,0 +1,290 @@
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Փլվող հատակ» in an online room: everyone taps a tile next to them, then all move at once and the tiles they left fall.
+   A tap is sent at once, with no button to confirm it. *@
+@{
+    var view = Game;
+}
+
+@if (view.Stage == FloorStage.Ended)
+{
+    <main class="main">
+        <EndHero Game="floor" Title="@(view.Winners.IsEmpty ? T["Map_Draw"] : T["Conquest_Winner", string.Join(", ", view.Winners.Select(NameOf))])" />
+        @Standings
+    </main>
+    <footer class="foot">
+        <PlayAgain Room="Room" />
+        <button class="btn" @onclick="OnHome">@T["End_Home"]</button>
+    </footer>
+}
+else
+{
+    <header class="top spread">
+        <span class="muted">@T["Conquest_RoundOf", view.Floor, view.Floors]</span>
+        @if (view.Stage == FloorStage.Moving)
+        {
+            <span class="map-timer @(SecondsLeft <= 3 ? "low" : "")" aria-live="off">@SecondsLeft</span>
+        }
+        <button class="text-btn" aria-expanded="@(confirmEnd ? "true" : "false")" @onclick="() => confirmEnd = !confirmEnd">@T["Play_End"]</button>
+        @if (confirmEnd)
+        {
+            <div class="confirm" role="alertdialog" aria-labelledby="confirm-end-title">
+                <span id="confirm-end-title" class="h2">@T["Play_EndConfirm"]</span>
+                <div class="row gap">
+                    <button class="btn2 grow" @onclick="() => confirmEnd = false">@T["Play_KeepPlaying"]</button>
+                    <button class="btn grow" @onclick="EndNow">@T["Play_End"]</button>
+                </div>
+            </div>
+        }
+    </header>
+    <main class="main">
+        @if (view.Stage == FloorStage.Ready)
+        {
+            <h1 class="h1 center">@T["Floor_Game"]</h1>
+            <FloorRules Talk="@view.Talk" />
+        }
+        else if (Talking)
+        {
+            <p class="floor-say" role="status">@TalkSay</p>
+            @if (view.Question is { } question)
+            {
+                <div class="floor-duo" aria-hidden="true">
+                    <Face Name="@NameOf(view.AskerId!)" Look="@LookOf(view.AskerId!)" Class="floor-face" Style="@Color(view.AskerId!)" />
+                    <Icon Name="forward" Size="24" />
+                    <Face Name="@NameOf(view.TargetId!)" Look="@LookOf(view.TargetId!)" Class="floor-face" Style="@Color(view.TargetId!)" />
+                </div>
+                <div class="card-face compact">
+                    <p class="prompt">@question.Text</p>
+                    @if (!question.Options.IsEmpty)
+                    {
+                        <ul class="options">
+                            @foreach (var option in question.Options)
+                            {
+                                <li>@option</li>
+                            }
+                        </ul>
+                    }
+                </div>
+            }
+            else if (view.AskerId == Room.YouId)
+            {
+                <div class="stack-tight">
+                    @for (var i = 0; i < view.Offer.Length; i++)
+                    {
+                        var q = i;
+                        <button class="floor-question @(offered == q ? "on" : "")" aria-pressed="@(offered == q ? "true" : "false")" @onclick="() => Choose(q)">
+                            @view.Offer[q].Text
+                            @if (!view.Offer[q].Options.IsEmpty)
+                            {
+                                <span class="muted small">@string.Join(" / ", view.Offer[q].Options)</span>
+                            }
+                        </button>
+                    }
+                </div>
+                @if (offered is { } chosen && Others.Count > 1)
+                {
+                    <h2 class="label">@T["Floor_PickWho"]</h2>
+                    <div class="chips">
+                        @foreach (var id in Others)
+                        {
+                            <button class="chip floor-who" @onclick="() => Rooms.AskFloor(chosen, id)"><Face Name="@NameOf(id)" Look="@LookOf(id)" Class="floor-face" Style="@Color(id)" />@NameOf(id)</button>
+                        }
+                    </div>
+                }
+            }
+        }
+        else
+        {
+            <p class="floor-say" role="status">@Say</p>
+            @Board
+            @if (view.Stage == FloorStage.Result)
+            {
+                @Standings
+            }
+            else
+            {
+                <div class="floor-people">
+                    @foreach (var p in view.Pieces)
+                    {
+                        <span class="floor-person @(p.Out ? "out" : "")"><Face Name="@NameOf(p.PlayerId)" Look="@LookOf(p.PlayerId)" Class="floor-face" Style="@Color(p.PlayerId)" />@NameOf(p.PlayerId)</span>
+                    }
+                </div>
+            }
+        }
+    </main>
+    @if (view.Stage is FloorStage.Asking or FloorStage.Answering)
+    {
+        @if (Talking && view.Stage == FloorStage.Answering && Room.YouId == view.TargetId)
+        {
+            <footer class="foot">
+                <button class="btn2" @onclick="() => Rooms.AnsweredFloor(true)">@WithName("Floor_Skip", view.AskerId!)</button>
+                <button class="btn" @onclick="() => Rooms.AnsweredFloor(false)">@T["Floor_IAnswered"]</button>
+            </footer>
+        }
+        else if (Talking && view.Stage == FloorStage.Answering && Room.YouId == view.AskerId)
+        {
+            <footer class="foot">
+                <button class="btn" @onclick="() => Rooms.AnsweredFloor(false)">@T["Floor_TheyAnswered"]</button>
+            </footer>
+        }
+        else if (Talking && Room.YouAreHost && Room.YouId != view.AskerId)
+        {
+            @* Whoever should ask or answer may have put the phone away. *@
+            <footer class="foot">
+                <button class="btn2" @onclick="Rooms.DropFloorQuestion">@T["Floor_NoQuestion"]</button>
+            </footer>
+        }
+    }
+    else if (view.Stage != FloorStage.Moving)
+    {
+        <footer class="foot">
+            @if (!Room.YouAreHost)
+            {
+                <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
+            }
+            else if (view.Stage == FloorStage.Ready)
+            {
+                <button class="btn" @onclick="Rooms.BeginFloor">@T["Floor_Start"]</button>
+            }
+            else
+            {
+                <button class="btn" @onclick="Rooms.NextFloor">@T[view.Floor < view.Floors ? "Conquest_Next" : "Conquest_ToEnd"]</button>
+            }
+        </footer>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public FloorView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    // By seat, so no two players share a colour; a colour bought in the shop still wins.
+    private static readonly string[] Palette = ["#4CC9F0", "#FF6FB5", "#3DDC97", "#FFD23F", "#A78BFA", "#FF7A59", "#AEB4C4", "#8AB4FF", "#C6E84A", "#E0A36B"];
+
+    private bool confirmEnd;
+    private int turn;
+    /// <summary>Shown at once, before the server has answered.</summary>
+    private int? tapped;
+    private DateTime endsAt, lastTimeUp, talkFrom;
+    private FloorStage? stage;
+    /// <summary>The question I am about to ask.</summary>
+    private int? offered;
+    private Timer? ticker;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+    private FloorPiece? Mine => Game.Pieces.FirstOrDefault(p => p.PlayerId == Room.YouId);
+    private int? MyPick => tapped ?? Game.MyPick;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500));
+
+    /// <summary>The question has the screen; the last fall is seen first.</summary>
+    private bool Talking => Game.Stage is FloorStage.Asking or FloorStage.Answering && DateTime.UtcNow >= talkFrom;
+    private List<string> Others => [.. Game.Pieces.Select(p => p.PlayerId).Where(id => id != Room.YouId)];
+
+    protected override void OnParametersSet()
+    {
+        if (stage == FloorStage.Moving && Game.Stage != stage) talkFrom = DateTime.UtcNow.AddSeconds(2);
+        if (Game.Stage != FloorStage.Asking) offered = null;
+        stage = Game.Stage;
+        if (turn == Game.Turn) return;
+        (turn, tapped) = (Game.Turn, null);
+        endsAt = DateTime.UtcNow.AddSeconds(Game.SecondsLeft);
+    }
+
+    private async Task Tick()
+    {
+        if (Game.Stage is FloorStage.Asking or FloorStage.Answering) StateHasChanged(); // the last fall has been seen
+        if (Game.Stage != FloorStage.Moving) return;
+        StateHasChanged();
+        // Time is up here: ask the server to check its own clock, again every second in case it was early.
+        if (SecondsLeft > 0 || DateTime.UtcNow - lastTimeUp < TimeSpan.FromSeconds(1)) return;
+        lastTimeUp = DateTime.UtcNow;
+        await Rooms.TimeUpFloor();
+    }
+
+    private async Task Choose(int question)
+    {
+        offered = question;
+        if (Others is [var only]) await Rooms.AskFloor(question, only);
+    }
+
+    private async Task Tap(int tile)
+    {
+        tapped = tile;
+        await Rooms.PickFloor(Game.Turn, tile);
+    }
+
+    private async Task EndNow()
+    {
+        confirmEnd = false;
+        await Rooms.EndGame();
+    }
+
+    public void Dispose() => ticker?.Dispose();
+
+    private string Say => Game.Stage != FloorStage.Moving
+        ? Game.Pieces.FirstOrDefault(p => !p.Out) is { } last ? T["Floor_Last", NameOf(last.PlayerId)] : T["Floor_AllFell"]
+        : Mine is { Out: true } ? T["Floor_OutTap"]
+        : MyPick is null ? T["Floor_Tap"] : T["Floor_Wait"];
+
+    private string TalkSay => Game.Stage == FloorStage.Answering
+        ? Game.TargetId == Room.YouId ? WithName("Floor_YouAnswer", Game.AskerId!) : WithName("Floor_Answers", Game.TargetId!)
+        : Game.AskerId == Room.YouId ? T[Game.Pieces.All(p => p.Out) ? "Floor_PickAllFell" : "Floor_PickQuestion"] : WithName("Floor_Asking", Game.AskerId!);
+
+    /// <summary>The text with the player's name in it, in Armenian with the ending it needs.</summary>
+    private string WithName(string key, string id) => PlayerSlot.Fill(T[key], Text.UiLang, NameOf(id));
+
+    private string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
+    private Look? LookOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Look;
+
+    private string Color(string id)
+    {
+        var seat = Room.Players.Select(p => p.Id).ToList().IndexOf(id);
+        var c = Palette[Math.Max(0, seat) % Palette.Length];
+        return $"--face:{c};background:{c};color:#14110F";
+    }
+
+    private RenderFragment Board => __builder =>
+    {
+        var size = Game.Columns;
+        <div class="floor-board" style="--n:@size;--rows:@Game.Rows">
+            @for (var i = 0; i < Game.Tiles.Length; i++)
+            {
+                var tile = i;
+                var can = Game.Options.Contains(tile);
+                var css = $"floor-tile{(Game.Tiles[tile] ? "" : " gone")}{(Game.Crack == tile ? " crack" : "")}{(can && Mine is { Out: false } ? " can" : "")}{(MyPick == tile && can ? " on" : "")}";
+                <button @key="tile" class="@css" disabled="@(!can)" aria-label="@(tile / size + 1) · @(tile % size + 1)" aria-pressed="@(MyPick == tile ? "true" : "false")" @onclick="() => Tap(tile)"></button>
+            }
+            @foreach (var p in Game.Pieces)
+            {
+                var (dx, dy) = p.Bump is { } b ? (b % size - p.Tile % size, b / size - p.Tile / size) : (0, 0);
+                <span @key="p.PlayerId" class="floor-piece @(p.Out ? "fell" : "") @(p.PlayerId == Room.YouId ? "me" : "")" style="--x:@(p.Tile % size);--y:@(p.Tile / size);--dx:@dx;--dy:@dy">
+                    @* A new element each bump, so its little run plays again. *@
+                    <span @key="@(p.Bump is null ? 0 : Game.Turn)" class="@(p.Bump is null ? "" : "bump")"><Face Name="@NameOf(p.PlayerId)" Look="@LookOf(p.PlayerId)" Class="floor-face" Style="@Color(p.PlayerId)" /></span>
+                </span>
+            }
+        </div>
+    };
+
+    private RenderFragment Standings => @<section class="stack-tight scoreboard">
+        <h2 class="label">@T["Facts_Scores"]</h2>
+        @foreach (var s in Game.Scores)
+        {
+            var rank = Game.Scores.Count(x => x.Points > s.Points) + 1;
+            <div class="score-line @(rank == 1 && s.Points > 0 ? "lead" : "")">
+                <ScoreBar Points="@s.Points" Max="@Game.Scores[0].Points" />
+                <span class="rank" aria-hidden="true">@rank</span>
+                <span class="grow">@NameOf(s.PlayerId)</span>
+                @if (Game.Stage == FloorStage.Result && s.Round > 0)
+                {
+                    <span class="score-round up">+@s.Round</span>
+                }
+                <span class="score-points">@s.Points</span>
+            </div>
+        }
+    </section>;
+}

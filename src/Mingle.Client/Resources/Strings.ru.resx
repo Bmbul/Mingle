@@ -1957,4 +1957,33 @@
   <data name="Conquest_Lake_Van" xml:space="preserve"><value>Ван</value></data>
   <data name="Conquest_Lake_Sevan" xml:space="preserve"><value>Севан</value></data>
   <data name="Conquest_Lake_Urmia" xml:space="preserve"><value>Урмия</value></data>
+  <data name="Floor_Game" xml:space="preserve"><value>Падающий пол</value></data>
+  <data name="Tile_floor" xml:space="preserve"><value>Не стой, а то упадёшь</value></data>
+  <data name="Floor_Line" xml:space="preserve"><value>Для 2–10 игроков, у каждого свой телефон. Все шагают одновременно, а пол рушится под ногами. Побеждает тот, кто устоит последним</value></data>
+  <data name="Floor_Rule1" xml:space="preserve"><value>Нажми на плитку рядом с собой. Все шагают одновременно.</value></data>
+  <data name="Floor_Rule2" xml:space="preserve"><value>Плитка, с которой сделан шаг, падает. Останешься на месте — упадёшь вместе с ней.</value></data>
+  <data name="Floor_Rule3" xml:space="preserve"><value>Выбрали вдвоём одну плитку? Она сломается, а вы останетесь на своих местах.</value></data>
+  <data name="Floor_Rule4" xml:space="preserve"><value>Вокруг не осталось плиток? Ты падаешь. Зато потом можно ломать плитки рядом с другими.</value></data>
+  <data name="Floor_Start" xml:space="preserve"><value>Начать</value></data>
+  <data name="Floor_Tap" xml:space="preserve"><value>Нажми на плитку рядом</value></data>
+  <data name="Floor_Wait" xml:space="preserve"><value>Ждём остальных…</value></data>
+  <data name="Floor_OutTap" xml:space="preserve"><value>Упс, падение 😅 Нажми на плитку, чтобы сломать её</value></data>
+  <data name="Floor_Last" xml:space="preserve"><value>Дольше всех продержался игрок {0}</value></data>
+  <data name="Floor_AllFell" xml:space="preserve"><value>Все упали</value></data>
+  <data name="Floor_Rule5" xml:space="preserve"><value>Кто устоял последним, задаёт вопрос кому-то из остальных. Отвечаем вслух.</value></data>
+  <data name="Floor_PickQuestion" xml:space="preserve"><value>Победа за тобой 🎉 Выбери вопрос</value></data>
+  <data name="Floor_PickWho" xml:space="preserve"><value>Кого спросишь?</value></data>
+  <data name="Floor_Asking" xml:space="preserve"><value>{@} выбирает вопрос…</value></data>
+  <data name="Floor_YouAnswer" xml:space="preserve"><value>{@} спрашивает тебя 😏 Отвечай вслух</value></data>
+  <data name="Floor_Answers" xml:space="preserve"><value>Отвечает {@}</value></data>
+  <data name="Floor_IAnswered" xml:space="preserve"><value>Готово, ответ был</value></data>
+  <data name="Floor_TheyAnswered" xml:space="preserve"><value>Ответ получен</value></data>
+  <data name="Floor_Skip" xml:space="preserve"><value>Не отвечу (+1: {@})</value></data>
+  <data name="Floor_NoQuestion" xml:space="preserve"><value>Продолжить без вопроса</value></data>
+  <data name="Floor_PickAllFell" xml:space="preserve"><value>Все упали 😅 Вопрос задаёшь ты</value></data>
+  <data name="Floor_Questions" xml:space="preserve"><value>Вопросы</value></data>
+  <data name="Floor_With" xml:space="preserve"><value>С вопросами</value></data>
+  <data name="Floor_WithDesc" xml:space="preserve"><value>Кто устоял последним, задаёт вопрос кому-то из остальных</value></data>
+  <data name="Floor_Without" xml:space="preserve"><value>Без вопросов</value></data>
+  <data name="Floor_WithoutDesc" xml:space="preserve"><value>Только игра, раунд за раундом</value></data>
 </root>
