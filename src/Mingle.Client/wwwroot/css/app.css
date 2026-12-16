@@ -2172,7 +2172,6 @@ button.daily-option:active { transform: scale(.98); }
 
 /* Leaderboards: the place, the initial, the name and the score; my own row lit. */
 .leaders { list-style: none; margin: 0; padding: 0; }
-.leaders .friend-row.me { border-color: var(--accent); background: var(--accent-soft); }
 .leaders-rank { min-width: 1.6em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
 .leaders-value { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .leaders-gap { text-align: center; color: var(--muted); line-height: 1; }
@@ -2203,7 +2202,6 @@ button.daily-option:active { transform: scale(.98); }
 .leaders [class*="medal-"] .leaders-rank { width: 30px; height: 30px; min-width: 0; border-radius: 50%; display: inline-grid; place-items: center;
     background: var(--medal); color: #14110F; }
 .leaders [class*="medal-"] .leaders-value { color: var(--text); }
-.leaders .friend-row.me[class*="medal-"] { border: 2px solid var(--accent); }
 .leaders-tier { padding: 10px 12px 4px; border-top: 1px solid var(--border); font-size: 12px; font-weight: 800; color: var(--muted); }
 /* Each group after the medals has its own colour: its line, a soft tint on its rows and the place numbers. */
 .leaders .tier-5 { --tier: #9B7CF6; } .leaders .tier-10 { --tier: #4FB3F6; } .leaders .tier-20 { --tier: #3DCB8A; }
@@ -2211,7 +2209,12 @@ button.daily-option:active { transform: scale(.98); }
 .leaders .friend-row[class*="tier-"] { background: color-mix(in srgb, var(--tier) 9%, var(--surface)); }
 .leaders .friend-row[class*="tier-"] .leaders-rank { color: var(--tier); }
 .leaders-tier[class*="tier-"] { color: var(--tier); background: color-mix(in srgb, var(--tier) 16%, var(--surface)); border-top: 2px solid var(--tier); padding-top: 8px; }
-.leaders .friend-row.me[class*="tier-"] { background: var(--accent-soft); }
+/* My row keeps the colour of its place, with an outline a little lighter; at the list's ends it follows the round corners. */
+.leaders .friend-row.me { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--medal, var(--tier)) 55%, var(--surface)); }
+:root.light .leaders .friend-row.me { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--medal, var(--tier)) 80%, var(--text)); }
+.leaders .friend-row.me:first-child { border-radius: 19px 19px 0 0; }
+.leaders .friend-row.me:last-child { border-radius: 0 0 19px 19px; }
+.leaders .friend-row.me:only-child { border-radius: 19px; }
 
 /* Looks from the shop: an icon in the circle, a ring around it, a profile background. */
 .has-icon { font-weight: 400; line-height: 1; }

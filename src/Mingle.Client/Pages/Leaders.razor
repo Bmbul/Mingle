@@ -50,9 +50,9 @@
                 {
                     <li class="leaders-tier tier-@upTo">@T["Leaders_Top", upTo]</li>
                 }
-                <li class="friend-row @(row.Me ? "me" : "") @(row.Rank <= 3 ? $"medal-{row.Rank}" : $"tier-{Tier(row.Rank)}")">
+                <li aria-current="@(row.Me ? "true" : null)" class="friend-row @(row.Me ? "me" : "") @(row.Rank <= 3 ? $"medal-{row.Rank}" : $"tier-{Tier(row.Rank)}")">
                     <span class="leaders-rank">@row.Rank</span>
-                    <Face Name="@row.Name" Look="@row.Look" Class="@(row.Me ? "friend-initial on" : "friend-initial")" />
+                    <Face Name="@row.Name" Look="@row.Look" Class="friend-initial" />
                     <span class="grow row-title">@row.Name</span>
                     <span class="leaders-value">
                         @(week ? T.Plural("Leaders_Games", row.Value) : $"{row.Value} XP")
