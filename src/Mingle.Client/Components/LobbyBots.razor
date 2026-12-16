@@ -21,9 +21,9 @@
             }
         </On>
     }
-    @if (config is { Features.Levels: true } c && Room.Players.Min(p => p.Bot) is { } easiest)
+    @if (config is { Features.Levels: true } c && Room.Players.Where(p => p.Bot is not null).Select(p => p.Bot!.Value).ToList() is { Count: > 0 } bots)
     {
-        <p class="muted small center" role="status">@(c.Bots.Percent(easiest) is > 0 and var percent ? T["Bot_Part", percent] : T["Bot_NoXp"])</p>
+        <p class="muted small center" role="status">@(c.Bots.Percent(bots) is > 0 and var percent ? T["Bot_Part", percent] : T["Bot_NoXp"])</p>
     }
 }
 

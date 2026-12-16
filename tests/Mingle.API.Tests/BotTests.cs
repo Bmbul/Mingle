@@ -194,7 +194,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
-    public void The_easiest_bot_decides_what_a_game_gives()
+    public void The_average_of_the_bots_decides_what_a_game_gives()
     {
         var clock = new ManualClock();
         var room = new Room("ABCD", clock);
@@ -205,7 +205,12 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         room.Start(ani, StarterContent.Current().Decks, 1);
         Assert.False(room.ViewFor(ani).Standing!.Talk); // nobody to ask
         room.Act(ani, new EndGame(ani));
-        Assert.Equal(BotLevel.Medium, room.TakePlayedGame()!.Value.Bots);
+        Assert.Equal([BotLevel.Hard, BotLevel.Medium], room.TakePlayedGame()!.Value.Bots);
+
+        var rewards = new BotRewards();
+        Assert.Equal(25, rewards.Percent([BotLevel.Hard, BotLevel.Medium]));
+        Assert.Equal(17, rewards.Percent([BotLevel.Medium, BotLevel.Medium, BotLevel.Easy]));
+        Assert.Equal(100, rewards.Percent([]));
     }
 
     [Fact]

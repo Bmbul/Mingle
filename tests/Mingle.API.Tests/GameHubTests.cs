@@ -161,15 +161,14 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         using var scope = app.Services.CreateScope();
         var awards = scope.ServiceProvider.GetRequiredService<XpAwards>();
         var me = Guid.NewGuid();
-        async Task<XpGain> Finish(BotLevel? bots) => (await awards.GiveAsync("floor", online: true, new Dictionary<Guid, bool> { [me] = true }, bots))[me];
+        async Task<XpGain> Finish(params BotLevel[] bots) => (await awards.GiveAsync("floor", online: true, new Dictionary<Guid, bool> { [me] = true }, bots))[me];
 
-        Assert.Equal(new XpGain(0, 0), await Finish(BotLevel.Easy));
-        var (medium, hard) = (await Finish(BotLevel.Medium), await Finish(BotLevel.Hard));
-        Assert.InRange(medium.Xp, 3, 9); // 10% of 50 and 10, each a quarter more or less
-        Assert.InRange(hard.Xp, 10, 20);
+        var (easy, hard) = (await Finish(BotLevel.Easy), await Finish(BotLevel.Hard));
+        Assert.InRange(easy.Xp, 3, 9); // 10% of 50 and 10, each a quarter more or less
+        Assert.InRange(hard.Xp, 13, 24);
         Assert.InRange(hard.Coins, 0, 2);
-        Assert.Equal(0, medium.FirstToday + hard.FirstToday);
-        Assert.True((await Finish(null)) is { FirstToday: > 0, Coins: >= 3 }); // the first real one still is
+        Assert.Equal(0, easy.FirstToday + hard.FirstToday);
+        Assert.True((await Finish()) is { FirstToday: > 0, Coins: >= 3 }); // the first real one still is
     }
 
     [Fact]

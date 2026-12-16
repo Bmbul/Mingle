@@ -186,9 +186,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     /// <summary>
     /// Once a game has ended, the cards it showed and the accounts that were seated (left ones too: they saw them),
     /// for the players' history; null before the end and after the first call. Finished: the accounts still here at the
-    /// end of a game nobody stopped, and whether each won. Bots: the easiest bot that played; null without any.
+    /// end of a game nobody stopped, and whether each won. Bots: the levels of the bots that played.
     /// </summary>
-    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds, IReadOnlyDictionary<Guid, bool> Finished, BotLevel? Bots)? TakePlayedGame()
+    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds, IReadOnlyDictionary<Guid, bool> Finished, IReadOnlyList<BotLevel> Bots)? TakePlayedGame()
     {
         lock (gate)
         {
@@ -201,7 +201,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             var finished = stopped ? [] : members.Where(m => !m.Left && m.AccountId is not null)
                 .DistinctBy(m => m.AccountId).ToDictionary(m => m.AccountId!.Value, m => Winners.Won(BuildView(m)));
             return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards, finished,
-                members.Where(m => m.Bot).Min(m => (BotLevel?)m.BotLevel));
+                [.. members.Where(m => m.Bot).Select(m => m.BotLevel)]);
         }
     }
 

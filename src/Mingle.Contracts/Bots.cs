@@ -20,12 +20,14 @@ public static class BotRules
     public static int Seats(RoomSettings room) => Math.Min(room.Couple ? 2 : int.MaxValue, Games.GetValueOrDefault(room.GameId()));
 }
 
-/// <summary>What a game with bots gives, in percent of the usual XP and coins; the easiest bot in the room decides.</summary>
+/// <summary>What a game with bots gives, in percent of the usual XP and coins; the average of the bots in the room.</summary>
 public sealed record BotRewards
 {
-    public int Easy { get; set; }
-    public int Medium { get; set; } = 10;
-    public int Hard { get; set; } = 25;
+    public int Easy { get; set; } = 10;
+    public int Medium { get; set; } = 20;
+    public int Hard { get; set; } = 30;
 
-    public int Percent(BotLevel level) => level switch { BotLevel.Easy => Easy, BotLevel.Hard => Hard, _ => Medium };
+    /// <summary>100 without bots.</summary>
+    public int Percent(IEnumerable<BotLevel> bots) =>
+        (int)Math.Round(bots.Select(b => b switch { BotLevel.Easy => Easy, BotLevel.Hard => Hard, _ => Medium }).DefaultIfEmpty(100).Average());
 }

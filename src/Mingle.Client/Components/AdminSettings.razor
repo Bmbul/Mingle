@@ -130,11 +130,11 @@
             new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor and Glass bridge. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
                 c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } })]),
         ("Games with bots", [
-            new Number("botsEasy", "XP and coins with an easy bot, in percent", "Of what a game usually gives. The easiest bot in the room decides. Games with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
+            new Number("botsEasy", "XP and coins with an easy bot, in percent", "Of what a game usually gives. With several bots, their average. Games with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
                 c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
-            new Number("botsMedium", "XP and coins with a medium bot, in percent", "10: a game that gives 50 XP gives 5.",
+            new Number("botsMedium", "XP and coins with a medium bot, in percent", "20: a game that gives 50 XP gives 10.",
                 c => c.Bots.Medium, (c, v) => c with { Bots = c.Bots with { Medium = v } }),
-            new Number("botsHard", "XP and coins with a hard bot, in percent", "25: a game that gives 50 XP gives 12 or 13.",
+            new Number("botsHard", "XP and coins with a hard bot, in percent", "30: a game that gives 50 XP gives 15.",
                 c => c.Bots.Hard, (c, v) => c with { Bots = c.Bots with { Hard = v } })]),
         ("Coins", [
             new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
