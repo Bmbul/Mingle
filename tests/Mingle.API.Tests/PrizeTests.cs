@@ -25,6 +25,7 @@ public sealed class PrizeTests(GoogleSignInTests.App app) : IClassFixture<Google
     [Fact]
     public async Task Playing_three_days_opens_a_choice_and_only_the_chosen_deck_for_that_player()
     {
+        await DecksAsync(Phone()); // the app caches its decks as it starts; wait for that, so adding the pair below clears it
         using var scope = app.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<MingleDbContext>();
         var today = MingleDay.Of(DateTimeOffset.UtcNow);
@@ -33,7 +34,7 @@ public sealed class PrizeTests(GoogleSignInTests.App app) : IClassFixture<Google
         await db.PrizePairs.ExecuteUpdateAsync(p => p.SetProperty(x => x.StartsOn, monday.AddDays(-14)));
         var old = await db.PrizePairs.AsNoTracking().SingleAsync();
         var others = await db.Decks.Where(d => d.EditKeyHash == null && d.Id != old.FirstDeckId && d.Id != old.SecondDeckId).OrderBy(d => d.Id).Select(d => d.Id).Take(2).ToListAsync();
-        Assert.Null(await new PrizeStore(db).AddAsync(new() { StartsOn = monday, FirstDeckId = others[0], SecondDeckId = others[1] }));
+        Assert.Null(await scope.ServiceProvider.GetRequiredService<PrizeStore>().AddAsync(new() { StartsOn = monday, FirstDeckId = others[0], SecondDeckId = others[1] }));
         Assert.NotNull(await new PrizeStore(db).AddAsync(new() { StartsOn = monday.AddDays(7), FirstDeckId = others[0], SecondDeckId = old.FirstDeckId })); // a prize only once
 
         var guest = Phone();

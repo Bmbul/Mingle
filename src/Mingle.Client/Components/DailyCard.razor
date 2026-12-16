@@ -1,9 +1,8 @@
 @using Mingle.Contracts
 @inject Text T
-@inject DailyService Daily
 
-@* One day's question. Before your answer: the choices. After it: how everyone answered, with your friends' faces on
-   their choice, and the friends one by one, each with an emoji to leave. *@
+@* One day's question. Before your answer: the choices. After it: how everyone answered, with the faces and names
+   of your friends on their choice. *@
 <section class="daily @(Past ? "past" : "")">
     <h2 class="daily-q">@DailyService.In(Day.Text)</h2>
     <div class="daily-options">
@@ -22,12 +21,13 @@
                     <span>@options[option]@if (Day.Mine == option) { <span class="daily-you">@T["Daily_You"]</span> }</span>
                     @if (Day.Friends.Where(f => f.Option == option).ToList() is { Count: > 0 } here)
                     {
-                        <span class="daily-faces" aria-hidden="true">
+                        <span class="daily-faces">
                             @foreach (var f in here.Take(7))
                             {
                                 <Face Name="@f.Name" Look="@f.Look" Class="daily-face" Style="@($"--face:{TeamColors.ForName(f.Username)}")" />
                             }
                             @if (here.Count > 7) { <span class="daily-more">+@(here.Count - 7)</span> }
+                            <span class="daily-names">@string.Join(", ", here.Select(f => f.Name))</span>
                         </span>
                     }
                 </span>
@@ -35,48 +35,7 @@
             </div>
         }
     </div>
-    @if (Day.Reactions.Count > 0)
-    {
-        <p class="daily-got"><span>@T["Daily_Got"]</span>
-            @foreach (var r in Day.Reactions)
-            {
-                <span class="daily-got-one">@r.Emoji @r.Name</span>
-            }
-        </p>
-    }
 </section>
-
-@if (Day.Mine is not null && Day.Friends.Count > 0)
-{
-    <div class="list daily-friends">
-        @foreach (var f in Day.Friends)
-        {
-            var friend = f;
-            <div class="daily-friend" @key="f.Id">
-                <a class="daily-friend-who" href="@($"friends/{f.Id}?from=daily")">
-                    <Face Name="@f.Name" Look="@f.Look" Class="friend-initial" Style="@($"background:{TeamColors.ForName(f.Username)};color:#14110F")" />
-                    <span class="grow stack-tight"><span class="row-title">@f.Name</span><span class="muted small">@options.ElementAtOrDefault(f.Option)</span></span>
-                </a>
-                <button type="button" class="react-btn @(f.Reaction is null ? "" : "on")" aria-expanded="@(reacting == f.Id ? "true" : "false")"
-                        aria-label="@($"{T["Daily_React"]}: {f.Name}")" @onclick="() => reacting = reacting == friend.Id ? null : friend.Id">@(f.Reaction ?? "🙂")</button>
-                @if (reacting == f.Id)
-                {
-                    <div class="react-row" role="group" aria-label="@T["Daily_React"]">
-                        @foreach (var emoji in DailyRules.Emojis)
-                        {
-                            <button type="button" class="@(f.Reaction == emoji ? "on" : "")" aria-pressed="@(f.Reaction == emoji ? "true" : "false")" aria-label="@emoji"
-                                    @onclick="() => React(friend, emoji)">@emoji</button>
-                        }
-                    </div>
-                }
-            </div>
-        }
-    </div>
-}
-@if (failed)
-{
-    <p class="error-inline small center" role="alert">@T["Online_ConnectFailed"]</p>
-}
 
 @code {
     [Parameter, EditorRequired] public DailyDay Day { get; set; } = null!;
@@ -85,24 +44,10 @@
     /// <summary>Yesterday's: quieter than today's.</summary>
     [Parameter] public bool Past { get; set; }
 
-    /// <summary>The friend whose emoji row is open.</summary>
-    private string? reacting;
-    private bool failed;
     private List<string> options = [];
 
     protected override void OnParametersSet() => options = DailyService.In(Day.Options) ?? [];
 
     private int Percent(int option) =>
         Day.Counts.Sum() is > 0 and var all ? (int)Math.Round(100.0 * Day.Counts.ElementAtOrDefault(option) / all) : 0;
-
-
-    private async Task React(FriendAnswer friend, string emoji)
-    {
-        var chosen = friend.Reaction == emoji ? null : emoji;
-        failed = !await Daily.ReactAsync(Day.Day, friend.Id, chosen);
-        if (failed) return;
-        var index = Day.Friends.FindIndex(f => f.Id == friend.Id);
-        if (index >= 0) Day.Friends[index] = friend with { Reaction = chosen };
-        reacting = null;
-    }
 }

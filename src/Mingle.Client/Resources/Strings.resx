@@ -1594,8 +1594,6 @@
   <data name="Defuse_Features" xml:space="preserve"><value>with a crown|with antennae|with a curl|with one eye|with crosses for eyes|with three eyes|with a smile|with its tongue out|with a zigzag mouth</value></data>
   <data name="Daily_Title" xml:space="preserve"><value>Question of the day</value></data>
   <data name="Daily_You" xml:space="preserve"><value>you</value></data>
-  <data name="Daily_Got" xml:space="preserve"><value>On your answer:</value></data>
-  <data name="Daily_React" xml:space="preserve"><value>React</value></data>
   <data name="Daily_None" xml:space="preserve"><value>No question today. Check back tomorrow.</value></data>
   <data name="Daily_Guest" xml:space="preserve"><value>Sign in to answer and see what your friends chose.</value></data>
   <data name="Daily_Before" xml:space="preserve"><value>Answer to see what your friends chose.</value></data>

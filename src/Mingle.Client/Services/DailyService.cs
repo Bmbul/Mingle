@@ -72,17 +72,6 @@ public sealed class DailyService
         catch (Exception ex) when (ex is HttpRequestException or JsonException) { return null; }
     }
 
-    /// <summary>Leaves an emoji on a friend's answer, or takes it back with null.</summary>
-    public async Task<bool> ReactAsync(DateOnly day, string friendId, string? emoji)
-    {
-        try
-        {
-            using var response = await http.PutAsync("api/daily/reaction", JsonContent.Create(new DailyReactionBody(day, friendId, emoji), Json.DailyReactionBody));
-            return response.IsSuccessStatusCode;
-        }
-        catch (HttpRequestException) { return false; }
-    }
-
     public async Task<Progress?> ProgressAsync()
     {
         try { return await http.GetFromJsonAsync("api/xp/progress", Json.Progress); }

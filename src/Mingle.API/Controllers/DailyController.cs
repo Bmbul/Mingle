@@ -7,7 +7,7 @@ using Mingle.DAL;
 
 namespace Mingle.API.Controllers;
 
-/// <summary>The daily question: everyone may read it; answering, the answers of others and reactions need an account and an answer of one's own.</summary>
+/// <summary>The daily question: everyone may read it; answering and the answers of others need an account and an answer of one's own.</summary>
 [ApiController]
 [Authorize]
 [Route("api/daily")]
@@ -42,16 +42,6 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         return state with { Gain = new(gives, total, Coins: coins, Badges: badges) };
     }
 
-    /// <summary>Leaves an emoji on a friend's answer of today or yesterday, or takes it back.</summary>
-    [HttpPut("reaction")]
-    [EnableRateLimiting(DecksController.WritePolicy)]
-    public async Task<IActionResult> React(DailyReactionBody body, CancellationToken ct)
-    {
-        if (body.Emoji is not null && !DailyRules.Emojis.Contains(body.Emoji)) return BadRequest();
-        if (!Guid.TryParse(body.FriendId, out var friend) || (body.Day != Today && body.Day != Today.AddDays(-1))) return NotFound();
-        return await daily.ReactAsync(body.Day, Me!.Value, friend, body.Emoji, ct) ? NoContent() : NotFound();
-    }
-
     private async Task<DailyState> StateAsync(CancellationToken ct)
     {
         var today = await DayAsync(Today, choose: true, ct);
@@ -69,8 +59,7 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         var results = Me is { } me ? await daily.ResultsAsync(day, me, ct) : null;
         return new(day, SharedDecksController.Names(q.Text), Options(q), results?.Mine,
             results is null ? [] : [.. q.OptionsEn.Select((_, i) => results.Counts.GetValueOrDefault(i))],
-            results is null ? [] : [.. results.Friends.Select(f => new FriendAnswer(f.Id.ToString(), f.Username, f.Name, f.Option, f.Reaction, ShopController.ToLook(f.Look)))],
-            results is null ? [] : [.. results.Reactions.Select(r => new ReactionInfo(r.Name, r.Emoji))]);
+            results is null ? [] : [.. results.Friends.Select(f => new FriendAnswer(f.Id.ToString(), f.Username, f.Name, f.Option, ShopController.ToLook(f.Look)))]);
     }
 
     public static Dictionary<string, List<string>> Options(DAL.Entities.DailyQuestion q) =>

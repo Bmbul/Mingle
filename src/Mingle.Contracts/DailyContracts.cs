@@ -26,18 +26,14 @@ public sealed record Progress(StreakInfo Streak, List<BadgeInfo> Badges, int Car
 public sealed record FriendProfile(string Id, string Username, string Name, int Xp, int Games, StreakInfo Streak, List<BadgeInfo> Badges, int Together, List<SharedDeckInfo> Decks, Look? Look = null);
 
 /// <summary>A friend's answer to a daily question.</summary>
-/// <param name="Reaction">The emoji I left on it, if any.</param>
-public sealed record FriendAnswer(string Id, string Username, string Name, int Option, string? Reaction, Look? Look = null);
-
-/// <summary>An emoji a friend left on my answer.</summary>
-public sealed record ReactionInfo(string Name, string Emoji);
+public sealed record FriendAnswer(string Id, string Username, string Name, int Option, Look? Look = null);
 
 /// <summary>A day's question. The answers are empty until I have answered it myself.</summary>
 /// <param name="Text">By language code.</param>
 /// <param name="Mine">My answer's index.</param>
 /// <param name="Counts">How many chose each option, among everyone.</param>
 public sealed record DailyDay(DateOnly Day, Dictionary<string, string> Text, Dictionary<string, List<string>> Options,
-    int? Mine, List<int> Counts, List<FriendAnswer> Friends, List<ReactionInfo> Reactions);
+    int? Mine, List<int> Counts, List<FriendAnswer> Friends);
 
 /// <summary>What answering gives on seven days in a row.</summary>
 /// <param name="Day">Which of them today is, from 1.</param>
@@ -54,12 +50,8 @@ public sealed record DailyState(DailyDay? Today, DailyDay? Yesterday = null, Str
 /// <param name="Day">The day of the question on the screen, so an answer sent after midnight does not go to the next one.</param>
 public sealed record DailyAnswerBody(DateOnly Day, int Option);
 
-/// <param name="Emoji">One of <see cref="DailyRules.Emojis"/>, or null to take it back.</param>
-public sealed record DailyReactionBody(DateOnly Day, string FriendId, string? Emoji);
-
 public static class DailyRules
 {
-    public static readonly IReadOnlyList<string> Emojis = ["❤️", "😂", "😮", "🔥", "👏"];
     public const int MinOptions = 2, MaxOptions = 4, RewardDays = 7;
 
     /// <summary>The day in Armenia, the same as the server's MingleDay: the app checks that a question it saved is still today's.</summary>
@@ -70,7 +62,6 @@ public static class DailyRules
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(DailyState))]
 [JsonSerializable(typeof(DailyAnswerBody))]
-[JsonSerializable(typeof(DailyReactionBody))]
 [JsonSerializable(typeof(Progress))]
 [JsonSerializable(typeof(FriendProfile))]
 public sealed partial class DailyJsonContext : JsonSerializerContext;

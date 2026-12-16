@@ -1594,8 +1594,6 @@
   <data name="Defuse_Features" xml:space="preserve"><value>թագով|անտենաներով|գանգուր մազով|մի աչքով|խաչ աչքերով|երեք աչքով|ժպիտով|լեզուն հանած|ծուռումուռ բերանով</value></data>
   <data name="Daily_Title" xml:space="preserve"><value>Օրվա հարցը</value></data>
   <data name="Daily_You" xml:space="preserve"><value>դու</value></data>
-  <data name="Daily_Got" xml:space="preserve"><value>Քո պատասխանին՝</value></data>
-  <data name="Daily_React" xml:space="preserve"><value>Արձագանքել</value></data>
   <data name="Daily_None" xml:space="preserve"><value>Այսօր հարց չկա։ Վաղը նորից նայիր։</value></data>
   <data name="Daily_Guest" xml:space="preserve"><value>Մուտք գործիր, որ պատասխանես և տեսնես ընկերներիդ պատասխանները։</value></data>
   <data name="Daily_Before" xml:space="preserve"><value>Պատասխանիր և կտեսնես, թե ինչ են ընտրել ընկերներդ։</value></data>

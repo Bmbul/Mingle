@@ -1948,9 +1948,9 @@ button.daily-option:active { transform: scale(.98); }
 .daily-percent { font-weight: 800; }
 .daily-you { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #14110F; color: #FFD23F; font-size: 12px; white-space: nowrap; }
 .daily-faces { display: flex; align-items: center; }
-.daily-face { width: 26px; height: 26px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center; background: var(--face); border: 2px solid #14110F; color: #14110F; font-size: 12px; font-weight: 800; }
+.daily-names { min-width: 0; margin-left: 12px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daily-face { flex: none; width: 26px; height: 26px; margin-right: -6px; border-radius: 50%; display: grid; place-items: center; background: var(--face); border: 2px solid #14110F; color: #14110F; font-size: 12px; font-weight: 800; }
 .daily-more { margin-left: 12px; font-size: 13px; }
-.daily-got { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 4px; font-size: 14px; font-weight: 700; }
 .daily.past { gap: 12px; padding: 16px; border-radius: 20px; background: var(--surface); color: var(--text); border: 1px solid var(--border); }
 .daily.past .daily-q { font-size: 17px; }
 .daily.past .daily-option { min-height: 44px; padding: 8px 12px; background: var(--surface-2); font-size: 15px; }
@@ -1960,16 +1960,6 @@ button.daily-option:active { transform: scale(.98); }
 .daily-gain { margin-right: 8px; color: var(--accent-text); font-size: 20px; font-weight: 800; white-space: nowrap; animation: daily-gain .5s cubic-bezier(.2, .9, .3, 1.4); }
 @keyframes daily-gain { from { transform: scale(0); } }
 .daily-level { margin: 0; text-align: center; font-size: 18px; font-weight: 800; }
-.daily-friends { flex: none; }
-.daily-friend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-top: 1px solid var(--border); }
-.daily-friend-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
-.daily-friend-who:hover { color: var(--text); }
-.daily-friend-who .friend-initial { flex: none; border: 0; font-weight: 800; }
-.react-btn, .react-row button { width: 46px; height: 46px; border-radius: 50%; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; }
-.react-btn { flex: none; background: var(--surface-2); filter: grayscale(1); opacity: .7; }
-.react-btn.on { filter: none; opacity: 1; }
-.react-row { flex: 0 0 100%; display: flex; justify-content: flex-end; gap: 12px; }
-.react-row button.on { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) { .daily-fill, .daily-gain { animation: none; } }
 
 /* Days in a row: the flame is lit once today counts. */

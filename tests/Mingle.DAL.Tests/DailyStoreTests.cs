@@ -79,23 +79,15 @@ public class DailyStoreTests(PostgresFixture postgres)
         Assert.True(await store.AnswerAsync(Day, arman, 1, 18, 0, Now));
         Assert.True(await store.AnswerAsync(Day, stranger, 1, 22, 0, Now));
         Assert.Null(await store.ResultsAsync(Day, ani));
-        Assert.False(await store.ReactAsync(Day, ani, arman, "🔥")); // she has not answered, so she has not seen it
 
         Assert.True(await store.AnswerAsync(Day, ani, 0, 20, 0, Now));
         Assert.False(await store.AnswerAsync(Day, ani, 2, 20, 0, Now)); // the first answer stays
-        Assert.True(await store.ReactAsync(Day, ani, arman, "😂"));
-        Assert.True(await store.ReactAsync(Day, ani, arman, "🔥")); // replaced, not added
-        Assert.False(await store.ReactAsync(Day, ani, stranger, "🔥"));
 
         var hers = (await store.ResultsAsync(Day, ani))!;
         Assert.Equal((0, 1, 2), (hers.Mine, hers.Counts[0], hers.Counts[1]));
-        Assert.Equal(new(arman, "Arman", "Arman!", 1, "🔥"), Assert.Single(hers.Friends));
-        var his = (await store.ResultsAsync(Day, arman))!;
-        Assert.Equal(("Ani!", "🔥"), Assert.Single(his.Reactions));
+        Assert.Equal(new(arman, "Arman", "Arman!", 1), Assert.Single(hers.Friends));
         Assert.Empty((await store.ResultsAsync(Day, stranger))!.Friends);
 
-        Assert.True(await store.ReactAsync(Day, ani, arman, null));
-        Assert.Empty((await store.ResultsAsync(Day, arman))!.Reactions);
         Assert.Equal(new XpRow(20, 0, 0), (await new XpStore(db).GetAsync([ani], Now))[ani]); // XP without a finished game
     }
 

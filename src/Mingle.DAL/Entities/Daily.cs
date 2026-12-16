@@ -34,7 +34,7 @@ public sealed class DailyAnswer
     public DateTimeOffset At { get; set; }
 }
 
-/// <summary>An emoji a friend left on someone's answer. Table <c>daily_reactions</c>; one per friend and answer.</summary>
+/// <summary>An emoji a friend left on someone's answer. Table <c>daily_reactions</c>. Not used since 2026-12-16; the table stays only for what it holds.</summary>
 public sealed class DailyReaction
 {
     public DateOnly Day { get; set; }

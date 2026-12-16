@@ -64,12 +64,6 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         Assert.Equal((1, 1), (hers.Counts[0], hers.Counts[1]));
         Assert.Equal((friend.Id, 1), (Assert.Single(hers.Friends).Id, hers.Friends[0].Option));
 
-        async Task<HttpStatusCode> React(HttpClient who, string emoji) =>
-            (await who.PutAsJsonAsync("/api/daily/reaction", new DailyReactionBody(question.Today.Day, friend.Id, emoji))).StatusCode;
-        Assert.Equal(HttpStatusCode.NoContent, await React(ani, "🔥"));
-        Assert.Equal(HttpStatusCode.BadRequest, await React(ani, "spam"));
-        Assert.Equal(HttpStatusCode.NotFound, await React(stranger, "🔥"));
-
         var profile = (await ani.GetFromJsonAsync<FriendProfile>($"/api/friends/{friend.Id}?lang=hy"))!;
         Assert.Equal(("DailyArman", his.Gain.Total, 0, 1, 0), (profile.Username, profile.Xp, profile.Games, profile.Streak.Current, profile.Together));
         Assert.Equal(9, profile.Badges.Count); // the missing ones too

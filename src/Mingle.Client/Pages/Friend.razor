@@ -14,7 +14,7 @@
 <PageTitle>@(friend?.Name ?? T["Friends_Title"]) · Mingle</PageTitle>
 
 <header class="top">
-    <a class="icon" href="@(From == "daily" ? "daily" : "friends")" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
+    <a class="icon" href="friends" aria-label="@T["Common_Back"]"><Icon Name="back" /></a>
     <h1 class="h1">@(friend?.Name ?? T["Friends_Title"])</h1>
 </header>
 
@@ -94,8 +94,6 @@
 @code {
     private bool sharedDecks;
     [Parameter] public string Id { get; set; } = "";
-    /// <summary>"daily" when opened from the daily question, so Back returns there.</summary>
-    [SupplyParameterFromQuery] public string? From { get; set; }
 
     private bool loading = true;
     private FriendProfile? friend;
