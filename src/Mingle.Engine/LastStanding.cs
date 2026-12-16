@@ -63,6 +63,7 @@ public abstract class LastStandingGame : IPlaysCards
     private const int Offered = 3;
 
     private readonly ImmutableArray<string> players;
+    private readonly ImmutableArray<bool> bots; // by seat
     private readonly int rounds;
     private readonly int?[] outAt; // the turn each seat fell
     private readonly int[] points, roundPoints;
@@ -84,16 +85,17 @@ public abstract class LastStandingGame : IPlaysCards
     public int Turn { get; private set; }
     public IEnumerable<string> PlayedCardIds => asked;
 
-    /// <param name="cards">Questions for the last one standing; with none everyone can read, there is no asking.</param>
+    /// <param name="cards">Questions for the last one standing; with none everyone can read, or only one person among bots, there is no asking.</param>
     protected LastStandingGame(IEnumerable<Player> players, int rounds, IEnumerable<Card>? cards, int seed, CardFreshness? fresh)
     {
         var all = players.ToList();
         if (all.Count is < MinPlayers or > MaxPlayers) throw new StandingRuleException($"{MinPlayers} to {MaxPlayers} players.");
         if (rounds is < 1 or > 10) throw new StandingRuleException("1 to 10 rounds.");
         this.players = [.. all.Select(p => p.Id)];
+        bots = [.. all.Select(p => p.Bot)];
         this.rounds = rounds;
         questions = [.. (cards ?? []).Where(c => Askable.Contains(c.Kind) && all.All(p => c.Supports(p.Lang))).DistinctBy(c => c.Id).Freshest(fresh, new Random(seed))];
-        talk = questions.Count > 0;
+        talk = questions.Count > 0 && People.Count() > 1;
         outAt = new int?[all.Count];
         (points, roundPoints, asks) = (new int[all.Count], new int[all.Count], new int[all.Count]);
     }
@@ -110,6 +112,8 @@ public abstract class LastStandingGame : IPlaysCards
 
     /// <summary>The seats still standing.</summary>
     protected IEnumerable<int> In => Enumerable.Range(0, Seats).Where(IsIn);
+    /// <summary>The seats that can ask and answer out loud.</summary>
+    private IEnumerable<int> People => Enumerable.Range(0, players.Length).Where(i => !bots[i] && !gone.Contains(i));
     protected bool IsIn(int seat) => outAt[seat] is null;
     protected bool IsGone(int seat) => gone.Contains(seat);
 
@@ -149,7 +153,7 @@ public abstract class LastStandingGame : IPlaysCards
     {
         if (Stage != StandingStage.Asking || question is not null || Seat(playerId) != asker) throw new StandingRuleException("Not your question to ask.");
         var to = Seat(targetId);
-        if (to == asker || gone.Contains(to)) throw new StandingRuleException("Ask someone else.");
+        if (to == asker || !People.Contains(to)) throw new StandingRuleException("Ask someone else.");
         if (offered < 0 || offered >= Offer.Count()) throw new StandingRuleException("No such question.");
         (target, question) = (to, questions[offered]);
         // The ones not asked come back after all the others.
@@ -203,7 +207,7 @@ public abstract class LastStandingGame : IPlaysCards
         if (Seats - gone.Count < MinPlayers) Stage = StandingStage.Ended;
         else if (Stage == StandingStage.Playing) SettleWhenPicked(now);
         else if (Stage == StandingStage.Ready) outAt[seat] = 0;
-        else if (seat == asker || seat == target) DropQuestion();
+        else if (seat == asker || seat == target || People.Count() < 2) DropQuestion();
     }
 
     public void End() => Stage = StandingStage.Ended;
@@ -236,9 +240,9 @@ public abstract class LastStandingGame : IPlaysCards
             points[i] += roundPoints[i];
         }
         // The last few fell together: of them, whoever has asked least, then whoever has fewer points, then by turns.
-        asker = Enumerable.Range(0, Seats).Where(i => !gone.Contains(i)).OrderByDescending(i => outAt[i] ?? int.MaxValue)
+        asker = People.OrderByDescending(i => outAt[i] ?? int.MaxValue)
             .ThenBy(i => asks[i]).ThenBy(i => points[i]).ThenBy(i => (i + Round) % Seats).Cast<int?>().FirstOrDefault();
-        Stage = asker is not null && questions.Count > 0 ? StandingStage.Asking : StandingStage.Result;
+        Stage = People.Count() > 1 && questions.Count > 0 ? StandingStage.Asking : StandingStage.Result;
     }
 
     protected int Seat(string playerId) =>

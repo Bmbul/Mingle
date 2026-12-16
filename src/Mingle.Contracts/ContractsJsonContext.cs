@@ -15,6 +15,7 @@ namespace Mingle.Contracts;
 [JsonSerializable(typeof(RoomSettings))]
 [JsonSerializable(typeof(Answer))]
 [JsonSerializable(typeof(Lang))]
+[JsonSerializable(typeof(BotLevel))]
 [JsonSerializable(typeof(bool))]
 [JsonSerializable(typeof(int))]
 [JsonSerializable(typeof(double))]

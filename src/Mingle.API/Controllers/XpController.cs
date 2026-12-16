@@ -24,6 +24,6 @@ public sealed class XpController(XpAwards xp) : ControllerBase
     {
         if (body.Game is not { Length: > 0 and <= 32 }) return BadRequest();
         // Not cancelled when the phone leaves the page: the game was finished.
-        return (await xp.GiveAsync(body.Game, online: false, new Dictionary<Guid, bool> { [Me] = false }, CancellationToken.None))[Me];
+        return (await xp.GiveAsync(body.Game, online: false, new Dictionary<Guid, bool> { [Me] = false }, ct: CancellationToken.None))[Me];
     }
 }

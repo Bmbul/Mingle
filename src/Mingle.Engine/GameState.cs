@@ -2,7 +2,8 @@ using System.Collections.Immutable;
 
 namespace Mingle.Engine;
 
-public sealed record Player(string Id, string Name, Lang Lang);
+/// <param name="Bot">Plays by itself: it cannot talk, so nobody asks it a question out loud.</param>
+public sealed record Player(string Id, string Name, Lang Lang, bool Bot = false);
 
 public enum AnswerMode
 {

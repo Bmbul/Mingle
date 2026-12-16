@@ -13,9 +13,11 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
     /// <summary>Open connections (a player may have the room open in more than one tab).</summary>
     public HashSet<string> Connections { get; } = [];
 
-    /// <summary>Plays by itself, for testing (added from the admin panel).</summary>
+    /// <summary>Plays by itself.</summary>
     public bool Bot { get; init; }
-    public BotLevel BotLevel { get; init; } = BotLevel.Medium;
+    public Mingle.Contracts.BotLevel BotLevel { get; init; } = Mingle.Contracts.BotLevel.Medium;
+    /// <summary>Added by the host, so it leaves when the game changes to one bots cannot play; the admin's test bots stay.</summary>
+    public bool ByHost { get; init; }
 
     public bool Connected => Bot || Connections.Count > 0;
 
@@ -48,5 +50,5 @@ public sealed class RoomMember(string id, string name, Lang lang, string token)
     public System.Collections.Immutable.ImmutableArray<string> TopicOffer { get; set; } = [];
     public System.Collections.Immutable.ImmutableArray<string> TopicPicks { get; set; } = [];
 
-    public Player ToPlayer() => new(Id, Name, Lang);
+    public Player ToPlayer() => new(Id, Name, Lang, Bot);
 }

@@ -1980,4 +1980,12 @@
   <data name="Bridge_Tap" xml:space="preserve"><value>Ո՞ր վանդակն էր</value></data>
   <data name="Bridge_Out" xml:space="preserve"><value>Ընկար 😅 Բարձրաձայն հուշիր մյուսներին… կամ խաբիր 😈</value></data>
   <data name="Bridge_Across" xml:space="preserve"><value>Անցանք 🎉 Հաջորդ կամուրջն ավելի երկար է</value></data>
+  <data name="Bot_Add" xml:space="preserve"><value>Ավելացնել բոտ</value></data>
+  <data name="Bot_Easy" xml:space="preserve"><value>Հեշտ</value></data>
+  <data name="Bot_Medium" xml:space="preserve"><value>Միջին</value></data>
+  <data name="Bot_Hard" xml:space="preserve"><value>Դժվար</value></data>
+  <data name="Bot_Note" xml:space="preserve"><value>Բոտ · {0}</value></data>
+  <data name="Bot_Part" xml:space="preserve"><value>Բոտերի հետ կստանաս XP-ի ու մետաղադրամների միայն {0}%-ը</value></data>
+  <data name="Bot_NoXp" xml:space="preserve"><value>Այս բոտերի հետ խաղը XP ու մետաղադրամ չի տալիս</value></data>
+  <data name="Floor_PickAsk" xml:space="preserve"><value>Հարցը դու ես տալիս 😏 Ընտրիր</value></data>
 </root>

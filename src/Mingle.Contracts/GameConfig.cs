@@ -96,6 +96,7 @@ public sealed record GameConfig
 
     /// <summary>Coins: what gives them and what prize decks cost in the shop.</summary>
     public CoinSettings Coins { get; set; } = new();
+    public BotRewards Bots { get; set; } = new();
 
     // Per game: the counts the setup screen offers.
     public CountChoice QuestionsCards { get; set; } = new([10, 20, 30], 20);
@@ -206,6 +207,9 @@ public sealed record GameConfig
             .. Range("Coins for a prize deck", Coins.Deck, 0, 100000),
             .. (Coins.Badge.IsDefault || Coins.Badge.Length > 5 || Coins.Badge.Any(c => c < 0 || c > 100000) ? new[] { "Badge coins: up to 5 levels, 0 to 100000 each." } : []),
             .. (Coins.Week.IsDefault || Coins.Week.Length > 20 || Coins.Week.Any(c => c < 0 || c > 100000) ? new[] { "Weekly board coins: up to 20 places, 0 to 100000 each." } : []),
+            .. Range("XP and coins with an easy bot, percent", Bots.Easy, 0, 100),
+            .. Range("XP and coins with a medium bot, percent", Bots.Medium, 0, 100),
+            .. Range("XP and coins with a hard bot, percent", Bots.Hard, 0, 100),
             .. Range("Players per room", MaxPlayers, 2, 20),
             .. Range("Cards the AI writes", TopicCards, 5, 60),
             .. Range("Topics offered", TopicOffer, 3, 20),
@@ -324,4 +328,6 @@ public sealed record Features
     public bool ConquestMaps { get; set; } = true;
     /// <summary>«Փլվող հատակ» and «Ապակե կամուրջ»: the last one standing asks someone a question, answered out loud; off, only the game.</summary>
     public bool FloorQuestions { get; set; } = true;
+    /// <summary>A host may add bots, in <see cref="BotRules.Games"/>; off, only the admin can, for testing.</summary>
+    public bool Bots { get; set; } = true;
 }

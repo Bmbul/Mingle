@@ -134,14 +134,6 @@ public static class BotMoves
             { Bridge: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } =>
                 () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Remembers(level, random) ? ((BridgeGame)g).SafeTile : Pick(v.Options), room.Now)),
 
-            { Standing: { Stage: StandingStage.Asking, Question: null } v } when v.AskerId == me => () =>
-            {
-                var rest = v.PlayerIds.Where(id => id != me).ToList();
-                room.ActOnStanding(me, g => g.Ask(me, random.Next(v.Offer.Length), Pick(rest.Where(id => !bots.Contains(id)).DefaultIfEmpty(rest[random.Next(rest.Count)]))));
-            },
-            // Between two bots; a person who asked one goes on when they like.
-            { Standing: { Stage: StandingStage.Asking, Question: not null, AskerId: { } asker } v } when v.TargetId == me && bots.Contains(asker) && Slowly() => () => room.ActOnStanding(me, g => g.Answered(me, false)),
-
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),
             { Spy: { Stage: SpyStage.Voting, MyVote: null } } => () => room.ActOnSpy(me, g => g.Vote(me, Other(), room.Now)),

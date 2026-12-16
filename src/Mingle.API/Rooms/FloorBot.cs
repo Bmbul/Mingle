@@ -1,3 +1,4 @@
+using Mingle.Contracts;
 using Mingle.Engine;
 
 namespace Mingle.API.Rooms;

@@ -1,4 +1,5 @@
 using Mingle.API.Rooms;
+using Mingle.Contracts;
 using Mingle.Engine;
 
 namespace Mingle.API.Tests;

@@ -1,0 +1,31 @@
+using System.Collections.Immutable;
+using Mingle.Engine;
+
+namespace Mingle.Contracts;
+
+/// <summary>How well a bot plays; only the bots of <see cref="BotRules.Games"/> differ.</summary>
+public enum BotLevel { Easy, Medium, Hard }
+
+public static class BotRules
+{
+    /// <summary>The games where bots think, so a host may add them, and the most players of each.</summary>
+    public static readonly ImmutableDictionary<string, int> Games = new Dictionary<string, int>
+    {
+        ["conquest"] = ConquestGame.MaxPlayers,
+        ["floor"] = LastStandingGame.MaxPlayers,
+        ["bridge"] = LastStandingGame.MaxPlayers,
+    }.ToImmutableDictionary();
+
+    /// <summary>The seats a host's bots may fill up to; 0 in the other games.</summary>
+    public static int Seats(RoomSettings room) => Math.Min(room.Couple ? 2 : int.MaxValue, Games.GetValueOrDefault(room.GameId()));
+}
+
+/// <summary>What a game with bots gives, in percent of the usual XP and coins; the easiest bot in the room decides.</summary>
+public sealed record BotRewards
+{
+    public int Easy { get; set; }
+    public int Medium { get; set; } = 10;
+    public int Hard { get; set; } = 25;
+
+    public int Percent(BotLevel level) => level switch { BotLevel.Easy => Easy, BotLevel.Hard => Hard, _ => Medium };
+}

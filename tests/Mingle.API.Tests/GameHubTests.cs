@@ -47,7 +47,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         public ConcurrentBag<Mingle.DAL.Entities.GameFinish> Finishes { get; } = [];
         public Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default) =>
             Task.FromResult(Finishes.Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
-                .ToDictionary(g => g.Key, g => new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since), g.Count(f => f.At >= since && !f.Online))));
+                .ToDictionary(g => g.Key, g => new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since && !f.Bots), g.Count(f => f.At >= since && !f.Online))));
         public Task<List<GameCount>> CountsAsync(DateTimeOffset since, CancellationToken ct = default) => Task.FromResult(new List<GameCount>());
         public Task AddAsync(IEnumerable<Mingle.DAL.Entities.GameFinish> finishes, CancellationToken ct = default)
         {
@@ -153,6 +153,37 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         var total = (await awards.TotalsAsync([me]))[me];
         Assert.Equal(new XpGain(0, total), await Finish(online: false));
         Assert.True((await Finish(online: true, won: true)) is { Won: > 0, FirstToday: 0 }); // online goes on giving
+    }
+
+    [Fact]
+    public async Task A_game_with_bots_gives_a_part_and_is_not_the_first_of_the_day()
+    {
+        using var scope = app.Services.CreateScope();
+        var awards = scope.ServiceProvider.GetRequiredService<XpAwards>();
+        var me = Guid.NewGuid();
+        async Task<XpGain> Finish(BotLevel? bots) => (await awards.GiveAsync("floor", online: true, new Dictionary<Guid, bool> { [me] = true }, bots))[me];
+
+        Assert.Equal(new XpGain(0, 0), await Finish(BotLevel.Easy));
+        var (medium, hard) = (await Finish(BotLevel.Medium), await Finish(BotLevel.Hard));
+        Assert.InRange(medium.Xp, 3, 9); // 10% of 50 and 10, each a quarter more or less
+        Assert.InRange(hard.Xp, 10, 20);
+        Assert.InRange(hard.Coins, 0, 2);
+        Assert.Equal(0, medium.FirstToday + hard.FirstToday);
+        Assert.True((await Finish(null)) is { FirstToday: > 0, Coins: >= 3 }); // the first real one still is
+    }
+
+    [Fact]
+    public async Task Only_the_host_adds_a_bot_through_the_hub()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await ani.Hub.StartAsync();
+        await arman.Hub.StartAsync();
+        var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings with { Floor = new() });
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
+        await ani.Hub.InvokeAsync(nameof(IGameHub.AddBot), BotLevel.Hard);
+        Assert.Equal((BotLevel.Hard, "Bolt"), (await arman.WaitFor(v => v.Players.Length == 3)).Players.Where(p => p.Bot is not null).Select(p => (p.Bot!.Value, p.Name)).Single());
+        await Assert.ThrowsAsync<HubException>(() => arman.Hub.InvokeAsync(nameof(IGameHub.AddBot), BotLevel.Easy));
     }
 
     [Fact]

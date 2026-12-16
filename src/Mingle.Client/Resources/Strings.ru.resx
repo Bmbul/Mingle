@@ -1995,4 +1995,12 @@
   <data name="Bridge_Tap" xml:space="preserve"><value>Какая это была плитка?</value></data>
   <data name="Bridge_Out" xml:space="preserve"><value>Упс, падение 😅 Подскажи остальным вслух… или обмани 😈</value></data>
   <data name="Bridge_Across" xml:space="preserve"><value>Перешли 🎉 Следующий мост длиннее</value></data>
+  <data name="Bot_Add" xml:space="preserve"><value>Добавить бота</value></data>
+  <data name="Bot_Easy" xml:space="preserve"><value>Лёгкий</value></data>
+  <data name="Bot_Medium" xml:space="preserve"><value>Средний</value></data>
+  <data name="Bot_Hard" xml:space="preserve"><value>Сложный</value></data>
+  <data name="Bot_Note" xml:space="preserve"><value>Бот · {0}</value></data>
+  <data name="Bot_Part" xml:space="preserve"><value>С ботами игра даёт {0}% обычных XP и монет</value></data>
+  <data name="Bot_NoXp" xml:space="preserve"><value>С этими ботами игра не даёт XP и монет</value></data>
+  <data name="Floor_PickAsk" xml:space="preserve"><value>Вопрос задаёшь ты 😏 Выбирай</value></data>
 </root>

@@ -385,6 +385,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task RevealClosest() => Change((room, me) => room.ActOnClosest(me, g => g.Reveal(), hostOnly: true));
     public Task NextClosest() => Change((room, me) => room.ActOnClosest(me, g => { if (g.Stage == ClosestStage.Revealed) g.Next(); }));
 
+    public Task AddBot(BotLevel level) => Change((room, me) => room.AddBot(me, level));
+
     public async Task RemovePlayer(string playerId)
     {
         var (room, me) = Seat();

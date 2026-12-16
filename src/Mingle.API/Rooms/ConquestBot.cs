@@ -1,10 +1,8 @@
 using System.Collections.Immutable;
+using Mingle.Contracts;
 using Mingle.Engine;
 
 namespace Mingle.API.Rooms;
-
-/// <summary>How well a bot plays; only the bots of Conquest, Falling Floor and Glass Bridge differ.</summary>
-public enum BotLevel { Easy, Medium, Hard }
 
 /// <summary>
 /// How a bot plays «Նվաճում» (Conquest). It drafts many sensible plans, guesses a few rounds of orders for the others

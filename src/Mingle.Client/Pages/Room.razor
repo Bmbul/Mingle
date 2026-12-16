@@ -123,7 +123,7 @@ else if (room.Stage == RoomStage.Lobby)
                     <span class="lobby-emoji" @key="@($"{player.Id}-{player.EmojiCount}")" aria-label="@player.Emoji">@player.Emoji</span>
                 }
                 <AddFriend @key="@($"add-{player.Id}")" Player="player" OnAsked="s => friendNote = s" />
-                @if (removing != player.Id)
+                @if (removing != player.Id && player.Bot is null)
                 {
                     <span class="lang-tag">@player.Lang.Code().ToUpperInvariant()</span>
                 }
@@ -142,6 +142,7 @@ else if (room.Stage == RoomStage.Lobby)
                 }
             </div>
         }
+        <LobbyBots Room="room" />
         @if (friendNote is not null)
         {
             <p class="small" role="status">@friendNote</p>
@@ -553,6 +554,7 @@ else if (room.Summary is { } summary)
 
     private IEnumerable<string> PlayerNotes(RoomView room, RoomPlayer player)
     {
+        if (player.Bot is { } bot) yield return T["Bot_Note", T[$"Bot_{bot}"]];
         if (player.Level is { } level) yield return T["Level", level];
         if (player.IsHost) yield return T["Lobby_Host"];
         if (!player.Connected) yield return T["Lobby_Offline"];

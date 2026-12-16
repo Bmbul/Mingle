@@ -32,7 +32,7 @@ public sealed class RoomBroadcaster(IHubContext<GameHub, IGameClient> hub, CardP
         if (played.Finished.Count == 0) return;
         try
         {
-            room.SetGains(await xp.GiveAsync(room.Settings.GameId(), online: true, played.Finished, CancellationToken.None));
+            room.SetGains(await xp.GiveAsync(room.Settings.GameId(), online: true, played.Finished, played.Bots, CancellationToken.None));
         }
         catch (Exception ex)
         {

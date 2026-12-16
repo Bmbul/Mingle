@@ -47,7 +47,7 @@ public sealed class CoinStore(MingleDbContext db, HybridCache? cache = null)
             INSERT INTO week_coins (week, account_id, place, coins)
             SELECT {monday}, account_id, place, ({coins})[place] FROM (
                 SELECT account_id, row_number() OVER (ORDER BY count(*) DESC, sum(xp) DESC, max(at), account_id)::int AS place
-                FROM game_finishes WHERE at >= {MingleDay.Start(monday)} AND at < {MingleDay.Start(monday.AddDays(7))}
+                FROM game_finishes WHERE at >= {MingleDay.Start(monday)} AND at < {MingleDay.Start(monday.AddDays(7))} AND NOT bots
                 GROUP BY account_id) ranked
             WHERE place <= {coins.Length} AND ({coins})[place] > 0
               AND NOT EXISTS (SELECT 1 FROM week_coins WHERE week = {monday})

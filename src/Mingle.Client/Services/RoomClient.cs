@@ -99,6 +99,7 @@ public sealed class RoomClient : IAsyncDisposable
     public Task SuggestGame(string? gameId) => Send(nameof(IGameHub.SuggestGame), gameId);
     public Task StartGame() => Send(nameof(IGameHub.StartGame));
     public Task RemovePlayer(string playerId) => Send(nameof(IGameHub.RemovePlayer), playerId);
+    public Task AddBot(BotLevel level) => Send(nameof(IGameHub.AddBot), level);
     public Task SubmitAnswer(Answer answer) => Send(nameof(IGameHub.SubmitAnswer), answer);
     public Task Pass() => Send(nameof(IGameHub.Pass));
     public Task Next() => Send(nameof(IGameHub.Next));

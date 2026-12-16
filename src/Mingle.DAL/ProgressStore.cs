@@ -36,7 +36,7 @@ public sealed class ProgressStore(MingleDbContext db)
                    (SELECT count(*)::int FROM decks WHERE owner_id = {account} AND shared_at IS NOT NULL AND NOT hidden) AS shared_decks,
                    (SELECT count(*)::int FROM deck_likes l JOIN decks d ON d.id = l.deck_id WHERE d.owner_id = {account}) AS likes,
                    (SELECT count(*)::int FROM card_plays WHERE account_id = {account}) AS cards
-            FROM game_finishes WHERE account_id = {account}
+            FROM game_finishes WHERE account_id = {account} AND NOT bots
             """).SingleAsync(ct);
 
     /// <summary>
@@ -50,7 +50,7 @@ public sealed class ProgressStore(MingleDbContext db)
             WITH scores AS (
                 SELECT account_id, sum(v)::int AS value, sum(t) AS tie, max(at) AS last FROM (
                     SELECT account_id, CASE WHEN {games} THEN 1 ELSE xp END AS v, CASE WHEN {games} THEN xp ELSE 1 END AS t, at
-                    FROM game_finishes WHERE NOT {games} OR at >= {since}
+                    FROM game_finishes WHERE NOT {games} OR (at >= {since} AND NOT bots)
                     UNION ALL SELECT account_id, xp, 0, at FROM daily_answers WHERE NOT {games}) x
                 WHERE {everyone} OR account_id = ANY({ids})
                 GROUP BY account_id HAVING sum(v) > 0),

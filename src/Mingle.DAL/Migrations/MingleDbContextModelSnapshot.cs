@@ -1084,6 +1084,12 @@ namespace Mingle.DAL.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("at");
 
+                    b.Property<bool>("Bots")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("bots");
+
                     b.Property<int>("Coins")
                         .HasColumnType("integer")
                         .HasColumnName("coins");

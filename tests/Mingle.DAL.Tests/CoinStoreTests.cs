@@ -90,6 +90,28 @@ public class CoinStoreTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Games_with_bots_give_their_xp_and_coins_but_count_nowhere_else()
+    {
+        await using var db = await postgres.NewDatabaseAsync();
+        var store = new CoinStore(db);
+        var (ani, arman) = (await AccountAsync(db, "ani"), await AccountAsync(db, "arman"));
+        var bots = Game(ani, 0);
+        bots.Bots = true;
+        db.GameFinishes.AddRange(bots, Game(arman, 1));
+        await db.SaveChangesAsync();
+
+        Assert.True((await new XpStore(db).GetAsync([ani], MingleDay.Start(Monday)))[ani] is { Total: > 0, Games: 0 });
+        Assert.True(await store.BalanceAsync(ani) > 0);
+        var progress = new ProgressStore(db);
+        Assert.Equal(0, (await progress.CountsAsync(ani)).Games);
+        Assert.Equal([arman], (await progress.LeadersAsync(ani, MingleDay.Start(Monday), null, 10)).Select(p => p.Id));
+        Assert.Equal(2, (await progress.LeadersAsync(ani, null, null, 10)).Count);
+        Assert.Empty(await new PrizeStore(db).GameDaysAsync(ani, Monday));
+        await store.PayWeekAsync(Monday, [300, 200]);
+        Assert.Null(await store.WeekAsync(ani, Monday));
+    }
+
+    [Fact]
     public async Task Looks_are_put_on_and_taken_off_and_plain_accounts_are_left_out()
     {
         await using var db = await postgres.NewDatabaseAsync();

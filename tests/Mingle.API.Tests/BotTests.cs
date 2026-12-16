@@ -171,6 +171,44 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
+    public void A_host_adds_bots_only_where_they_think_and_they_leave_with_the_game()
+    {
+        var room = new Room("ABCD", new ManualClock());
+        var ani = room.Join("Ani", Lang.En, "c").Id;
+        var arman = room.Join("Arman", Lang.En, "c2").Id;
+        Assert.Throws<RoomException>(() => room.AddBot(ani, BotLevel.Easy)); // questions: bots cannot talk
+        room.UpdateSettings(ani, SettingsFor("floor"));
+        Assert.Throws<RoomException>(() => room.AddBot(arman, BotLevel.Easy));
+        for (var i = 0; i < 8; i++) room.AddBot(ani, BotLevel.Hard);
+        Assert.Throws<RoomException>(() => room.AddBot(ani, BotLevel.Hard)); // ten seats
+
+        room.UpdateSettings(ani, SettingsFor("conquest")); // six seats
+        Assert.Equal(6, room.ViewFor(ani).Players.Length);
+        room.UpdateSettings(ani, SettingsFor("closest"));
+        Assert.Equal(["Ani", "Arman"], room.ViewFor(ani).Players.Select(p => p.Name));
+
+        var off = new Room("ABCE", new ManualClock(), new GameConfig { Features = new() { Bots = false } });
+        var host = off.Join("Ani", Lang.En, "c").Id;
+        off.UpdateSettings(host, SettingsFor("floor"));
+        Assert.Throws<RoomException>(() => off.AddBot(host, BotLevel.Easy));
+    }
+
+    [Fact]
+    public void The_easiest_bot_decides_what_a_game_gives()
+    {
+        var clock = new ManualClock();
+        var room = new Room("ABCD", clock);
+        var ani = room.Join("Ani", Lang.En, "c", Guid.NewGuid()).Id;
+        room.UpdateSettings(ani, SettingsFor("floor"));
+        room.AddBot(ani, BotLevel.Hard);
+        room.AddBot(ani, BotLevel.Medium);
+        room.Start(ani, StarterContent.Current().Decks, 1);
+        Assert.False(room.ViewFor(ani).Standing!.Talk); // nobody to ask
+        room.Act(ani, new EndGame(ani));
+        Assert.Equal(BotLevel.Medium, room.TakePlayedGame()!.Value.Bots);
+    }
+
+    [Fact]
     public void Bots_fill_free_seats_but_are_never_the_host_and_do_not_keep_a_room_open()
     {
         var room = new Room("ABCD", new ManualClock());
@@ -179,7 +217,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         room.Remove(ani.Id, room.ViewFor(ani.Id).Players[1].Id);
         room.AddBots(2);
         var players = room.ViewFor(ani.Id).Players;
-        Assert.Equal(["Ani", "Bot 2", "Bot 1", "Bot 3"], players.Select(p => p.Name));
+        Assert.Equal(["Ani", "Чип", "Винтик", "Батарейка"], players.Select(p => p.Name));
         Assert.All(players, p => Assert.True(p.Connected && p.Lang == Lang.Ru));
         Assert.Throws<RoomException>(() => room.AddBots(0));
         Assert.Throws<RoomException>(() => room.AddBots(9)); // twelve seats

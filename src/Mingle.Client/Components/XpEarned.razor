@@ -54,7 +54,7 @@
 }
 else if (gain is not null)
 {
-    <On If="f => f.Levels"><p class="muted small center">@T["Xp_Enough"]</p></On>
+    <On If="f => f.Levels"><p class="muted small center">@T[Of is null ? "Bot_NoXp" : "Xp_Enough"]</p></On>
 }
 
 @code {

@@ -21,6 +21,7 @@ public enum RoomStage { Lobby, Playing, Ended, Writing }
 /// so a phone shows it for a moment each time it changes.</param>
 /// <param name="Suggestion">The game (games-screen id) this player suggests playing next.</param>
 /// <param name="Level">The level of the player's account; null when it is not known.</param>
+/// <param name="Bot">How well it plays; null for a person.</param>
 /// <param name="AccountId">To ask them to be friends; null for a guest or a bot.</param>
 /// <summary>The emojis players can send in the lobby; nothing else is accepted.</summary>
 public static class LobbyEmojis
@@ -29,7 +30,7 @@ public static class LobbyEmojis
 }
 
 public sealed record RoomPlayer(string Id, string Name, Lang Lang, bool IsHost, bool Connected, string? DeckId = null, bool PickedTopics = false,
-    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null, int? Level = null, string? AccountId = null, Look? Look = null);
+    string? Emoji = null, int EmojiCount = 0, string? Suggestion = null, int? Level = null, string? AccountId = null, Look? Look = null, BotLevel? Bot = null);
 
 /// <summary>Where a room's cards come from.</summary>
 public enum DeckSource
@@ -167,6 +168,8 @@ public interface IGameHub
     Task SuggestGame(string? gameId);
     /// <summary>The host takes a player out of the lobby (before the game starts).</summary>
     Task RemovePlayer(string playerId);
+    /// <summary>The host adds a bot to the lobby, only in <see cref="BotRules.Games"/>.</summary>
+    Task AddBot(BotLevel level);
     Task StartGame();
     Task SubmitAnswer(Answer answer);
     Task Pass();

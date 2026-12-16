@@ -34,7 +34,7 @@ public sealed class PrizeStore(MingleDbContext db, HybridCache? cache = null)
     public Task<List<DateOnly>> GameDaysAsync(Guid account, DateOnly from, CancellationToken ct = default) =>
         db.Database.SqlQuery<DateOnly>($"""
             SELECT DISTINCT (at AT TIME ZONE 'UTC' + {MingleDay.Armenia})::date AS "Value" FROM game_finishes
-            WHERE account_id = {account} AND at >= {MingleDay.Start(from)}
+            WHERE account_id = {account} AND at >= {MingleDay.Start(from)} AND NOT bots
             """).ToListAsync(ct);
 
     /// <summary>Saves a choice; a second one from the same pair changes nothing.</summary>

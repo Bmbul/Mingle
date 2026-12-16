@@ -15,7 +15,7 @@ public sealed record GameCount(string Game, int Online, int Phone, int Players, 
 /// <summary>The games accounts finished, and all the XP they have.</summary>
 public interface IXpStore
 {
-    /// <summary>Each account's XP, counting its games since <paramref name="since"/>; an account without any is left out.</summary>
+    /// <summary>Each account's XP, counting its games since <paramref name="since"/> (those with bots not); an account without any is left out.</summary>
     Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default);
 
     Task AddAsync(IEnumerable<GameFinish> finishes, CancellationToken ct = default);
@@ -29,7 +29,7 @@ public sealed class XpStore(MingleDbContext db) : IXpStore
     public async Task<Dictionary<Guid, XpRow>> GetAsync(IReadOnlyCollection<Guid> accounts, DateTimeOffset since, CancellationToken ct = default)
     {
         var rows = await db.GameFinishes.AsNoTracking().Where(f => accounts.Contains(f.AccountId)).GroupBy(f => f.AccountId)
-            .Select(g => new { g.Key, Row = new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since), g.Count(f => f.At >= since && !f.Online)) })
+            .Select(g => new { g.Key, Row = new XpRow(g.Sum(f => f.Xp), g.Count(f => f.At >= since && !f.Bots), g.Count(f => f.At >= since && !f.Online)) })
             .ToDictionaryAsync(x => x.Key, x => x.Row, ct);
         var daily = await db.DailyAnswers.Where(a => accounts.Contains(a.AccountId)).GroupBy(a => a.AccountId)
             .Select(g => new { g.Key, Xp = g.Sum(a => a.Xp) }).ToListAsync(ct);

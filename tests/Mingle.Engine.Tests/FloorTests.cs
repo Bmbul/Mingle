@@ -184,6 +184,27 @@ public class FloorTests
     }
 
     [Fact]
+    public void Bots_neither_ask_nor_get_a_question()
+    {
+        FloorGame Start(params string[] bots)
+        {
+            var g = new FloorGame(Enumerable.Range(0, 3).Select(i => new Player($"p{i}", $"P{i}", Lang.En, bots.Contains($"p{i}"))), new FloorSettings(1), [Question("q", CardKinds.OpenQuestion)]);
+            g.Begin(Now);
+            Go(g, ("p0", See(g).Options[0])); // the others do not move, and fall
+            g.TimeUp(Now.AddSeconds(60));
+            return g;
+        }
+        var won = Start("p0"); // a bot won: of the two people one asks the other
+        Assert.Equal(StandingStage.Asking, won.Stage);
+        var (asker, other) = See(won).AskerId == "p1" ? ("p1", "p2") : ("p2", "p1");
+        Assert.Equal(asker, See(won).AskerId);
+        Assert.Throws<StandingRuleException>(() => won.Ask(asker, 0, "p0"));
+        won.Leave(other, Now); // nobody left to ask
+        Assert.Equal(StandingStage.Result, won.Stage);
+        Assert.Equal((StandingStage.Result, false), (Start("p1", "p2") is var alone ? alone.Stage : default, See(alone).Talk)); // one person
+    }
+
+    [Fact]
     public void When_the_last_ones_fall_together_they_take_turns_asking()
     {
         var g = new FloorGame(Enumerable.Range(0, 2).Select(i => new Player($"p{i}", $"P{i}", Lang.En)), new FloorSettings(3),

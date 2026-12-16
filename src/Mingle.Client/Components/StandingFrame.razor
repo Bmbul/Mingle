@@ -189,7 +189,7 @@ else
 
     /// <summary>The question has the screen; the last fall is seen first.</summary>
     private bool Talking => Game.Stage == StandingStage.Asking && DateTime.UtcNow >= talkFrom;
-    private List<string> Others => [.. Game.PlayerIds.Where(id => id != Room.YouId)];
+    private List<string> Others => [.. Game.PlayerIds.Where(id => id != Room.YouId && Room.Players.Any(p => p.Id == id && p.Bot is null))];
 
     protected override void OnParametersSet()
     {
@@ -237,7 +237,7 @@ else
 
     private string TalkSay => Game.Question is not null
         ? Game.TargetId == Room.YouId ? WithName("Floor_YouAnswer", Game.AskerId!) : WithName("Floor_Answers", Game.TargetId!)
-        : Game.AskerId == Room.YouId ? T[Game.OutIds.Length == Game.PlayerIds.Length ? "Floor_PickAllFell" : "Floor_PickQuestion"] : WithName("Floor_Asking", Game.AskerId!);
+        : Game.AskerId == Room.YouId ? T[!ImOut ? "Floor_PickQuestion" : Game.OutIds.Length == Game.PlayerIds.Length ? "Floor_PickAllFell" : "Floor_PickAsk"] : WithName("Floor_Asking", Game.AskerId!);
 
     /// <summary>The text with the player's name in it, in Armenian with the ending it needs.</summary>
     private string WithName(string key, string id) => PlayerSlot.Fill(T[key], Text.UiLang, NameOf(id));

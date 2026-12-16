@@ -1,0 +1,37 @@
+@inject Text T
+@inject RoomClient Rooms
+@inject ConfigService Configs
+
+@* In the lobby of a game bots can play: the host adds one with a tap on its level, and everyone sees what the game then gives. *@
+@if (BotRules.Seats(Room.Settings) is > 0 and var seats)
+{
+    @if (Room.YouAreHost)
+    {
+        <On If="f => f.Bots">
+            <button type="button" class="ghost" aria-expanded="@(open ? "true" : "false")" disabled="@(Room.Players.Length >= seats)" @onclick="() => open = !open">🤖 @T["Bot_Add"]</button>
+            @if (open && Room.Players.Length < seats)
+            {
+                <div class="chips" role="group" aria-label="@T["Bot_Add"]">
+                    @foreach (var l in Enum.GetValues<BotLevel>())
+                    {
+                        var level = l;
+                        <button type="button" class="chip" @onclick="() => Rooms.AddBot(level)">@T[$"Bot_{level}"]</button>
+                    }
+                </div>
+            }
+        </On>
+    }
+    @if (config is { Features.Levels: true } c && Room.Players.Min(p => p.Bot) is { } easiest)
+    {
+        <p class="muted small center" role="status">@(c.Bots.Percent(easiest) is > 0 and var percent ? T["Bot_Part", percent] : T["Bot_NoXp"])</p>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+
+    private bool open;
+    private GameConfig? config;
+
+    protected override async Task OnInitializedAsync() => config = await Configs.GetAsync();
+}

@@ -117,8 +117,21 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         }
     }
 
-    /// <summary>Seats that play by themselves, for testing; they speak the language of the people in the room.</summary>
-    public void AddBots(int count, BotLevel level = BotLevel.Medium)
+    /// <summary>The host adds a bot, in the games where bots think.</summary>
+    public void AddBot(string playerId, BotLevel level)
+    {
+        lock (gate)
+        {
+            RequireHost(playerId);
+            var seats = BotRules.Seats(settings);
+            if (!this.config.Features.Bots || seats == 0 || !Enum.IsDefined(level)) throw new RoomException("Bots cannot play this game.");
+            if (members.Count >= seats) throw new RoomException("The room is full.");
+            AddBots(1, level, byHost: true);
+        }
+    }
+
+    /// <summary>Seats that play by themselves, for testing in any game; they speak the host's language.</summary>
+    public void AddBots(int count, BotLevel level = BotLevel.Medium, bool byHost = false)
     {
         lock (gate)
         {
@@ -127,13 +140,12 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             if (count < 1) throw new RoomException("Add at least one bot.");
             if (count > free) throw new RoomException(free == 0 ? "The room is full." : settings.Couple ? "This room is for a couple: add only 1 bot." : $"The room has room for {free} more.");
             var lang = members.FirstOrDefault(m => m.Id == hostId)?.Lang ?? Lang.Hy;
-            for (var n = 1; count > 0; n++)
+            for (; count > 0; count--)
             {
-                if (members.Any(m => m.Name == $"Bot {n}")) continue;
-                var bot = new RoomMember(Guid.NewGuid().ToString("N")[..12], $"Bot {n}", lang, RoomCodes.NewToken()) { Bot = true, BotLevel = level };
+                var bot = new RoomMember(Guid.NewGuid().ToString("N")[..12], BotNames.Next(lang, [.. members.Select(m => m.Name)]), lang, RoomCodes.NewToken())
+                    { Bot = true, BotLevel = level, ByHost = byHost, Look = new Look("robot") };
                 if (!topicPool.IsEmpty) bot.TopicOffer = TopicDeal.Offer(topicPool, topicRandom.Next(), size: this.config.TopicOffer);
                 members.Add(bot);
-                count--;
             }
             Touch();
         }
@@ -174,9 +186,9 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     /// <summary>
     /// Once a game has ended, the cards it showed and the accounts that were seated (left ones too: they saw them),
     /// for the players' history; null before the end and after the first call. Finished: the accounts still here at the
-    /// end of a game nobody stopped, and whether each won.
+    /// end of a game nobody stopped, and whether each won. Bots: the easiest bot that played; null without any.
     /// </summary>
-    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds, IReadOnlyDictionary<Guid, bool> Finished)? TakePlayedGame()
+    public (IReadOnlyList<Guid> Accounts, IReadOnlyList<string> CardIds, IReadOnlyDictionary<Guid, bool> Finished, BotLevel? Bots)? TakePlayedGame()
     {
         lock (gate)
         {
@@ -188,7 +200,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             foreach (var id in cards) shown[id] = Now;
             var finished = stopped ? [] : members.Where(m => !m.Left && m.AccountId is not null)
                 .DistinctBy(m => m.AccountId).ToDictionary(m => m.AccountId!.Value, m => Winners.Won(BuildView(m)));
-            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards, finished);
+            return ([.. members.Where(m => m.AccountId is not null).Select(m => m.AccountId!.Value).Distinct()], cards, finished,
+                members.Where(m => m.Bot).Min(m => (BotLevel?)m.BotLevel));
         }
     }
 
@@ -314,6 +327,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             RequireHost(playerId);
             if (Stage != RoomStage.Lobby) throw new RoomException("Settings can only change before the game starts.");
             settings = config.Apply(newSettings);
+            // The host's bots stay only as far as the new game has seats for them.
+            while (members.Count > BotRules.Seats(settings) && members.FindLastIndex(m => m.ByHost) is >= 0 and var i) members.RemoveAt(i);
             Touch();
         }
     }
@@ -1155,7 +1170,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     {
         var players = members
             .Select(m => new RoomPlayer(m.Id, m.Name, m.Lang, m.Id == hostId, m.Connected, m.DeckId, !m.TopicPicks.IsEmpty,
-                m.Emoji, m.EmojiCount, m.Suggestion, this.config.Features.Levels && m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null, m.AccountId?.ToString(), m.Look))
+                m.Emoji, m.EmojiCount, m.Suggestion, this.config.Features.Levels && m.Xp is { } xp ? this.config.Xp.LevelAt(xp) : null, m.AccountId?.ToString(), m.Look, m.Bot ? m.BotLevel : null))
             .ToImmutableArray();
 
         GameView? gameView = Stage == RoomStage.Playing && game is not null ? GameViews.ForPlayer(game, viewer.Id) : null;
