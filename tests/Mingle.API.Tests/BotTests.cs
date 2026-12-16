@@ -77,6 +77,25 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         catch (RoomException) { }
     }
 
+    /// <summary>One person and the bots play until the game ends; how often a bot moved.</summary>
+    private static int PlayToTheEnd(Room room, string me, ManualClock clock)
+    {
+        var random = new Random(5);
+        // The person plays at random too, and decides for their team.
+        var everyone = room.ViewFor(me).Players.Select(p => p.Id).ToHashSet();
+        var botMoves = 0;
+        for (var i = 0; i < 20_000 && room.Stage == RoomStage.Playing; i++)
+        {
+            clock.Now = clock.Now.AddSeconds(1);
+            if (room.PlayBots(random)) botMoves++;
+            if (room.Stage != RoomStage.Playing) break;
+            try { BotMoves.Move(room, room.ViewFor(me), everyone, random); }
+            catch (RoomException) { }
+            if (room.Stage == RoomStage.Playing) PressOn(room, me, room.ViewFor(me));
+        }
+        return botMoves;
+    }
+
     [Theory]
     [InlineData("questions", 3)]
     [InlineData("onetruth", 3)]
@@ -124,19 +143,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         room.AddBots(players - 1);
         room.Start(me, StarterContent.Current().Decks, 1);
 
-        var random = new Random(5);
-        // The person plays at random too, and decides for their team.
-        var everyone = room.ViewFor(me).Players.Select(p => p.Id).ToHashSet();
-        var botMoves = 0;
-        for (var i = 0; i < 20_000 && room.Stage == RoomStage.Playing; i++)
-        {
-            clock.Now = clock.Now.AddSeconds(1);
-            if (room.PlayBots(random)) botMoves++;
-            if (room.Stage != RoomStage.Playing) break;
-            try { BotMoves.Move(room, room.ViewFor(me), everyone, random); }
-            catch (RoomException) { }
-            if (room.Stage == RoomStage.Playing) PressOn(room, me, room.ViewFor(me));
-        }
+        var botMoves = PlayToTheEnd(room, me, clock);
 
         Assert.Equal(RoomStage.Ended, room.Stage);
         Assert.True(botMoves > 0);
@@ -211,6 +218,29 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         Assert.Equal(25, rewards.Percent([BotLevel.Hard, BotLevel.Medium]));
         Assert.Equal(17, rewards.Percent([BotLevel.Medium, BotLevel.Medium, BotLevel.Easy]));
         Assert.Equal(100, rewards.Percent([]));
+    }
+
+    [Fact]
+    public void Two_people_with_a_bot_play_a_game_like_any_other()
+    {
+        Assert.Empty(Play(friendStays: true));
+        Assert.Equal([BotLevel.Hard], Play(friendStays: false)); // alone at the end
+
+        static IReadOnlyList<BotLevel> Play(bool friendStays)
+        {
+            var clock = new ManualClock();
+            var room = new Room("ABCD", clock);
+            var ani = room.Join("Ani", Lang.En, "c", Guid.NewGuid()).Id;
+            var arman = room.Join("Arman", Lang.En, "d", Guid.NewGuid()).Id;
+            room.UpdateSettings(ani, SettingsFor("floor") with { DeckIds = [] }); // no asking: Arman does nothing here
+            room.AddBot(ani, BotLevel.Hard);
+            room.Start(ani, StarterContent.Current().Decks, 1);
+            if (!friendStays) room.Leave(arman);
+            PlayToTheEnd(room, ani, clock);
+            var played = room.TakePlayedGame()!.Value;
+            Assert.Equal(friendStays ? 2 : 1, played.Finished.Count);
+            return played.Bots;
+        }
     }
 
     [Fact]

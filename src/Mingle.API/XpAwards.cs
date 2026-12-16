@@ -18,7 +18,7 @@ public sealed class XpAwards(IXpStore store, IBadgePayer progress, GameConfigSto
         config.Current.Xp.LevelAt((await TotalsAsync(accounts, ct)).Values.DefaultIfEmpty().Max());
 
     /// <summary>These accounts finished a game: saves what each gets and returns it.</summary>
-    /// <param name="bots">The bots that played along: with any, the game gives only a part, and is not the day's first.</param>
+    /// <param name="bots">The bots one person played with: with any, the game gives only a part, and is not the day's first.</param>
     // shortcut: two one-phone games sent at the same instant can both pass the daily limit, add a lock if XP ever buys something.
     public async Task<Dictionary<Guid, XpGain>> GiveAsync(string game, bool online, IReadOnlyDictionary<Guid, bool> won, IReadOnlyList<BotLevel>? bots = null, CancellationToken ct = default)
     {

@@ -20,7 +20,7 @@ public static class BotRules
     public static int Seats(RoomSettings room) => Math.Min(room.Couple ? 2 : int.MaxValue, Games.GetValueOrDefault(room.GameId()));
 }
 
-/// <summary>What a game with bots gives, in percent of the usual XP and coins; the average of the bots in the room.</summary>
+/// <summary>What a game of one person with bots gives, in percent of the usual XP and coins; the average of the bots in the room.</summary>
 public sealed record BotRewards
 {
     public int Easy { get; set; } = 10;

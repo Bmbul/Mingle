@@ -2,7 +2,8 @@
 @inject RoomClient Rooms
 @inject ConfigService Configs
 
-@* In the lobby of a game bots can play: the host adds one with a tap on its level, and everyone sees what the game then gives. *@
+@* In the lobby of a game bots can play: the host adds one with a tap on its level, and one who plays alone
+   with bots sees what the game then gives. *@
 @if (BotRules.Seats(Room.Settings) is > 0 and var seats)
 {
     @if (Room.YouAreHost)
@@ -21,7 +22,7 @@
             }
         </On>
     }
-    @if (config is { Features.Levels: true } c && Room.Players.Where(p => p.Bot is not null).Select(p => p.Bot!.Value).ToList() is { Count: > 0 } bots)
+    @if (config is { Features.Levels: true } c && Room.Players.Count(p => p.Bot is null) < 2 && Room.Players.Where(p => p.Bot is not null).Select(p => p.Bot!.Value).ToList() is { Count: > 0 } bots)
     {
         <p class="muted small center" role="status">@(c.Bots.Percent(bots) is > 0 and var percent ? T["Bot_Part", percent] : T["Bot_NoXp"])</p>
     }
