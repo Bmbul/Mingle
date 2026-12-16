@@ -79,7 +79,7 @@ public sealed record MapView(
 public sealed class MapRuleException(string message) : Exception(message);
 
 /// <summary>
-/// «Գրավիր քարտեզը» (Capture the map): 2–4 teams fight over a map's districts. Each team starts in
+/// «Քարտեզի վիկտորինա» (Map quiz): 2–4 teams fight over a map's districts. Each team starts in
 /// its capital (worth double); on its turn a team goes for a district next to its land. An empty one is taken with one
 /// right answer. Someone else's is a battle: each side gets its own question (everyone is in one room); attacker right
 /// and defender wrong takes it, a wrong attacker loses, both right brings another pair, and after

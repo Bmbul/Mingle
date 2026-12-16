@@ -121,7 +121,7 @@ public sealed class FloorGame : LastStandingGame
         }
         foreach (var seat in In.Where(s => !Options(s).Any()).ToList()) Drop(seat);
         if (In.Count() > 1) NextStep(now, TurnMore);
-        else FinishRound();
+        else FinishRound(now);
     }
 
     private void Drop(int seat)

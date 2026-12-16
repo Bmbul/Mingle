@@ -124,6 +124,8 @@ public sealed record GameConfig
     public CountChoice FloorRounds { get; set; } = new([1, 3, 5], 3);
     /// <summary>«Ապակե կամուրջ»: rounds in a game.</summary>
     public CountChoice BridgeRounds { get; set; } = new([1, 3, 5], 3);
+    /// <summary>«Կարմիր լույս, կանաչ լույս»: races in a game.</summary>
+    public CountChoice LightRounds { get; set; } = new([3, 5], 3);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -149,6 +151,7 @@ public sealed record GameConfig
     public ConquestSettings Conquest { get; set; } = new();
     public FloorSettings Floor { get; set; } = new();
     public BridgeSettings Bridge { get; set; } = new();
+    public LightSettings Light { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -164,6 +167,7 @@ public sealed record GameConfig
         Mafia = room.Mafia is { } mafia ? Mafia with { SpeechSeconds = mafia.SpeechSeconds } : null,
         Floor = room.Floor is { } floor ? Floor with { Floors = floor.Floors } : null,
         Bridge = room.Bridge is { } bridge ? Bridge with { Rounds = bridge.Rounds } : null,
+        Light = room.Light is { } light ? Light with { Rounds = light.Rounds } : null,
         Conquest = room.Conquest is { } conquest ? Conquest with
         {
             Rounds = conquest.Rounds,
@@ -228,8 +232,8 @@ public sealed record GameConfig
             .. Choice("How you see me turns", MirrorLaps, 1, 15),
             .. Choice("Life auction lots", AuctionLots, 1, 30),
             .. Choice("Closest wins cards", ClosestCards, 1, 40),
-            .. Choice("Capture the map turns", MapTurns, 1, 20),
-            .. Range("Capture the map: seconds to answer", Map.Seconds, 5, 120),
+            .. Choice("Map quiz turns", MapTurns, 1, 20),
+            .. Range("Map quiz: seconds to answer", Map.Seconds, 5, 120),
             .. Choice("Sabotage rounds", SabotageRounds, 1, 30),
             .. Range("Sabotage: seconds to answer", Sabotage.Seconds, 10, 120),
             .. Range("Sabotage: fog", Sabotage.FogMs, 500, 5000),
@@ -252,6 +256,12 @@ public sealed record GameConfig
             .. Range("Glass bridge: rows of the first bridge", Bridge.FirstRows, 4, BridgeGame.MaxRows),
             .. Range("Glass bridge: seconds the path is lit", Bridge.ShowSeconds, 1, 20),
             .. Range("Glass bridge: seconds for a step", Bridge.StepSeconds, 3, 30),
+            .. Choice("Red light rounds", LightRounds, 1, 10),
+            .. Range("Red light: steps to the finish", Light.Length, 10, 60),
+            .. Range("Red light: steps back when caught", Light.Back, 1, 20),
+            .. Range("Red light: time to let go", Light.GraceMs, 200, 1500),
+            .. Range("Red light: the longest race", Light.Seconds, 20, 180),
+            .. Range("Red light: seconds to choose", Light.ChooseSeconds, 5, 60),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),

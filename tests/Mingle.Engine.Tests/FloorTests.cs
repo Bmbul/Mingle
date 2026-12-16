@@ -161,9 +161,9 @@ public class FloorTests
         var text = See(g).Offer[1];
         g.Ask("p0", 1, "p2");
         Assert.Equal((text.Text, "p2"), (See(g, "p1").Question!.Text, See(g, "p1").TargetId));
-        Assert.Throws<StandingRuleException>(() => g.Answered("p1", false));
-        Assert.Throws<StandingRuleException>(() => g.Answered("p0", true)); // only the one asked can skip
-        g.Answered("p2", true);
+        Assert.Throws<StandingRuleException>(() => g.Answered("p1", false, Now));
+        Assert.Throws<StandingRuleException>(() => g.Answered("p0", true, Now)); // only the one asked can skip
+        g.Answered("p2", true, Now);
         Assert.Equal((StandingStage.Result, 3), (g.Stage, See(g).Scores[0].Points));
         Assert.Single(g.PlayedCardIds);
 
@@ -174,7 +174,7 @@ public class FloorTests
         Assert.Equal("p1", See(g).AskerId);
         Assert.DoesNotContain(text.Text, See(g, "p1").Offer.Select(o => o.Text));
         g.Ask("p1", 0, "p0");
-        g.Answered("p1", false);
+        g.Answered("p1", false, Now);
         Assert.Equal(2, See(g).Scores.Single(s => s.PlayerId == "p1").Points);
     }
 
@@ -209,7 +209,7 @@ public class FloorTests
         var first = See(g).AskerId!;
         var other = first == "p0" ? "p1" : "p0";
         g.Ask(first, 0, other);
-        g.Answered(other, true); // a point more, and it has asked already
+        g.Answered(other, true, Now); // a point more, and it has asked already
         g.Next(Now);
         g.TimeUp(Now.AddSeconds(60));
         Assert.Equal((StandingStage.Asking, other), (g.Stage, See(g).AskerId));

@@ -644,6 +644,12 @@
   <data name="Games_Title" xml:space="preserve"><value>Выбери игру</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
+  <data name="GameType_Know" xml:space="preserve"><value>Узнаём друг друга</value></data>
+  <data name="GameType_Quiz" xml:space="preserve"><value>Викторина</value></data>
+  <data name="GameType_Who" xml:space="preserve"><value>Найдите, кто это</value></data>
+  <data name="GameType_Think" xml:space="preserve"><value>Думай и побеждай</value></data>
+  <data name="GameType_Quick" xml:space="preserve"><value>Быстрые игры</value></data>
+  <data name="GameType_Words" xml:space="preserve"><value>Игры со словами</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Есть код?</value></data>
   <data name="Home_Couple" xml:space="preserve"><value>Вдвоём</value></data>
   <data name="Home_CoupleSub" xml:space="preserve"><value>Только ты и он или она</value></data>
@@ -990,8 +996,8 @@
   <data name="Profile_age_25-34" xml:space="preserve"><value>25-34</value></data>
   <data name="Profile_age_35-44" xml:space="preserve"><value>35-44</value></data>
   <data name="Profile_age_45+" xml:space="preserve"><value>45+</value></data>
-  <data name="Map_Game" xml:space="preserve"><value>Захвати карту</value></data>
-  <data name="Tile_map" xml:space="preserve"><value>Команды сражаются за районы карты</value></data>
+  <data name="Map_Game" xml:space="preserve"><value>Викторина на карте</value></data>
+  <data name="Tile_map" xml:space="preserve"><value>Командами отвечайте верно и занимайте районы</value></data>
   <data name="Map_Turns" xml:space="preserve"><value>Ходов на команду</value></data>
   <data name="Map_Teams" xml:space="preserve"><value>Команды</value></data>
   <data name="Map_TeamCount" xml:space="preserve"><value>Сколько команд</value></data>
@@ -1796,8 +1802,8 @@
   <data name="Alias_RuleUnheard" xml:space="preserve"><value>Отгадывающие надевают наушники с громкой музыкой. Скажи слово вслух — пусть читают по губам</value></data>
   <data name="Alias_SayAloud" xml:space="preserve"><value>🎧 Скажи вслух</value></data>
   <data name="Conquest_Game" xml:space="preserve"><value>Завоевание</value></data>
-  <data name="Tile_conquest" xml:space="preserve"><value>Захвати мир без кубиков</value></data>
-  <data name="Conquest_Line" xml:space="preserve"><value>Для 2–6 игроков, у каждого свой телефон. Каждый раунд все одновременно ставят войска и тайно отправляют походы, потом всё открывается. Побеждает сильнейший, без кубиков: звёзды замка помогают защитнику, генерал — своей стороне. В конце побеждает тот, у кого больше замков</value></data>
+  <data name="Tile_conquest" xml:space="preserve"><value>Отправляй войска и захватывай замки</value></data>
+  <data name="Conquest_Line" xml:space="preserve"><value>Для 2–6 игроков, у каждого свой телефон. Каждый раунд все одновременно ставят войска и тайно отправляют походы, потом всё открывается. Побеждает сильнейший: звёзды замка помогают защитнику, генерал — своей стороне. В конце побеждает тот, у кого больше замков</value></data>
   <data name="Conquest_Rounds" xml:space="preserve"><value>Раунды</value></data>
   <data name="Conquest_RoundOf" xml:space="preserve"><value>Раунд {0}/{1}</value></data>
   <data name="Conquest_Winner" xml:space="preserve"><value>Победитель: {0}</value></data>
@@ -1996,6 +2002,37 @@
   <data name="Bridge_Tap" xml:space="preserve"><value>Какая это была плитка?</value></data>
   <data name="Bridge_Out" xml:space="preserve"><value>Упс, падение 😅 Подскажи остальным вслух… или обмани 😈</value></data>
   <data name="Bridge_Across" xml:space="preserve"><value>Перешли 🎉 Следующий мост длиннее</value></data>
+  <data name="Light_Game" xml:space="preserve"><value>Красный свет, зелёный свет</value></data>
+  <data name="Tile_light" xml:space="preserve"><value>На красный стой, а то вернёшься назад</value></data>
+  <data name="Light_Line" xml:space="preserve"><value>Для 2–10 игроков, у каждого свой телефон. Держи палец на экране, чтобы бежать, и отпускай на красный. Победитель раунда решает, что изменить в следующем</value></data>
+  <data name="Light_Rule1" xml:space="preserve"><value>Зелёный свет: держи палец на экране, и ты бежишь.</value></data>
+  <data name="Light_Rule2" xml:space="preserve"><value>Красный свет: сразу отпускай. Не успеешь — вернёшься на несколько шагов назад.</value></data>
+  <data name="Light_Rule3" xml:space="preserve"><value>Чем раньше ты на финише, тем больше очков.</value></data>
+  <data name="Light_Rule4" xml:space="preserve"><value>Победитель решает, что изменить в следующем раунде. Уговаривайте 😏</value></data>
+  <data name="Light_Rule5" xml:space="preserve"><value>Победитель задаёт вопрос кому-то из остальных. Отвечаем вслух.</value></data>
+  <data name="Light_WithDesc" xml:space="preserve"><value>Победитель раунда задаёт вопрос кому-то из остальных</value></data>
+  <data name="Light_PickQuestion" xml:space="preserve"><value>Победа за тобой 🎉 Выбери вопрос</value></data>
+  <data name="Light_Ready" xml:space="preserve"><value>Приготовься…</value></data>
+  <data name="Light_Hold" xml:space="preserve"><value>Держи палец здесь</value></data>
+  <data name="Light_Caught" xml:space="preserve"><value>Поймали 😅 Отпусти и нажми снова</value></data>
+  <data name="Light_Across" xml:space="preserve"><value>Финиш 🎉</value></data>
+  <data name="Light_First" xml:space="preserve"><value>Первое место: {0}</value></data>
+  <data name="Light_Nobody" xml:space="preserve"><value>Никто не побежал 😅</value></data>
+  <data name="Light_Choose" xml:space="preserve"><value>Победа за тобой 🎉 Что изменим в следующем раунде?</value></data>
+  <data name="Light_Choosing" xml:space="preserve"><value>{@ը} решает, что изменить в следующем раунде. Уговаривайте 😏</value></data>
+  <data name="Light_Next" xml:space="preserve"><value>В следующем раунде</value></data>
+  <data name="Light_OnWhom" xml:space="preserve"><value>На кого?</value></data>
+  <data name="Light_OnTwo" xml:space="preserve"><value>Кого двоих?</value></data>
+  <data name="Light_Fake" xml:space="preserve"><value>Жёлтый свет</value></data>
+  <data name="Light_Fake_Desc" xml:space="preserve"><value>Жёлтый обманывает: останавливаемся только на красный</value></data>
+  <data name="Light_Backwards" xml:space="preserve"><value>Всё наоборот</value></data>
+  <data name="Light_Backwards_Desc" xml:space="preserve"><value>На красный бежим, на зелёный стоим</value></data>
+  <data name="Light_Heavy" xml:space="preserve"><value>С самого начала</value></data>
+  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Кто попался, возвращается на старт</value></data>
+  <data name="Light_Weight" xml:space="preserve"><value>Тяжёлая сумка</value></data>
+  <data name="Light_Weight_Desc" xml:space="preserve"><value>Один игрок бежит чуть медленнее</value></data>
+  <data name="Light_Chain" xml:space="preserve"><value>Цепь</value></data>
+  <data name="Light_Chain_Desc" xml:space="preserve"><value>Двое связаны: попался один — назад идут оба</value></data>
   <data name="Bot_Add" xml:space="preserve"><value>Добавить бота</value></data>
   <data name="Bot_Easy" xml:space="preserve"><value>Лёгкий</value></data>
   <data name="Bot_Medium" xml:space="preserve"><value>Средний</value></data>

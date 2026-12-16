@@ -127,9 +127,9 @@
                 c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
             new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
                 c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } }),
-            new Pick("featureFloorQuestions", "Questions, in Falling floor and Glass bridge", "The last one standing asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
+            new Pick("featureFloorQuestions", "Questions, in Falling floor, Glass bridge and Red light", "The winner of a round asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
                 c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } }),
-            new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor and Glass bridge. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
+            new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge and Red light. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
                 c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } })]),
         ("Games with bots", [
             new Number("botsEasy", "XP and coins with an easy bot, in percent", "For one person alone with bots, of what a game usually gives. With several bots, their average. With two or more people it is a normal game. Games alone with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
@@ -219,7 +219,7 @@
                 c => c.PickDeal, (c, v) => c with { PickDeal = v }),
             new Number("pickKeep", "Cards each partner keeps", "The ones both keep go into the tournament. Must be fewer than the cards dealt.",
                 c => c.PickKeep, (c, v) => c with { PickKeep = v })]),
-        ("Capture the map", [
+        ("Map quiz", [
             new Choice("map", "Turns for each team", c => c.MapTurns, (c, v) => c with { MapTurns = v }),
             new Number("mapSec", "Seconds to answer", "For every question.",
                 c => c.Map.Seconds, (c, v) => c with { Map = c.Map with { Seconds = v } })]),
@@ -277,6 +277,20 @@
                 c => c.Bridge.ShowSeconds, (c, v) => c with { Bridge = c.Bridge with { ShowSeconds = v } }),
             new Number("bridgeSec", "Seconds for a step", "Who does not tap a tile in time falls.",
                 c => c.Bridge.StepSeconds, (c, v) => c with { Bridge = c.Bridge with { StepSeconds = v } })]),
+        ("Red light", [
+            new Choice("light", "Number of rounds", c => c.LightRounds, (c, v) => c with { LightRounds = v }),
+            new Pick("lightTwists", "The winner decides", "After a round its winner picks one of three changes for the next: yellow lights, backwards, back to the start, a weight or a chain. Off: every round is the same.", OnOff,
+                c => c.Light.Twists ? "on" : "off", (c, v) => c with { Light = c.Light with { Twists = v == "on" } }),
+            new Number("lightChoose", "Seconds to choose", "Then one is picked at random.",
+                c => c.Light.ChooseSeconds, (c, v) => c with { Light = c.Light with { ChooseSeconds = v } }),
+            new Number("lightLength", "Steps to the finish", "From 10 to 60. A step is 0.8 seconds of running, so 25 steps are 20 seconds without the stops.",
+                c => c.Light.Length, (c, v) => c with { Light = c.Light with { Length = v } }),
+            new Number("lightBack", "Steps back when caught", "",
+                c => c.Light.Back, (c, v) => c with { Light = c.Light with { Back = v } }),
+            new Number("lightGrace", "Time to let go, in milliseconds", "After the light turns red. 500 is half a second; less is harder.",
+                c => c.Light.GraceMs, (c, v) => c with { Light = c.Light with { GraceMs = v } }),
+            new Number("lightSec", "The longest race, in seconds", "Then those who have not finished are placed by how far they got.",
+                c => c.Light.Seconds, (c, v) => c with { Light = c.Light with { Seconds = v } })]),
         ("Pieces", [
             new Choice("pieces", "Number of rounds", c => c.PieceRounds, (c, v) => c with { PieceRounds = v }),
             new Number("pieceSec", "Seconds per round", "To read the pieces and answer.",

@@ -27,6 +27,7 @@ namespace Mingle.Contracts;
 [JsonSerializable(typeof(CodeMove))]
 [JsonSerializable(typeof(Sabotage?))]
 [JsonSerializable(typeof(TraitorPower))]
+[JsonSerializable(typeof(LightTwist))]
 [JsonSerializable(typeof(int?))]
 [JsonSerializable(typeof(GameConfig))]
 public sealed partial class ContractsJsonContext : JsonSerializerContext

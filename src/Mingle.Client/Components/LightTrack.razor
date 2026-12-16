@@ -1,0 +1,179 @@
+@using System.Collections.Immutable
+@using System.Diagnostics
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* The race itself. Each phone runs it on its own clock, from the moment the race reached it, and sends only when its
+   player pressed and let go; everyone's place is counted from that, here and on the server alike. *@
+@{
+    var now = Now;
+    var light = Light(now);
+    var spots = LightRace.At(Seen(now), now);
+    var me = spots.FirstOrDefault(s => s.PlayerId == Room.YouId);
+    var justCaught = me?.CaughtAt is { } c && (now - c < 1200 || holding && me is { Running: false, FinishedAt: null });
+}
+<p class="floor-say" role="status">
+    @if (me?.FinishedAt is not null)
+    {
+        @T["Light_Across"]
+    }
+    else if (me is not null && justCaught && now > Game.Lights[1].At)
+    {
+        @T["Light_Caught"]
+    }
+    else if (Game.Twist is { } twist)
+    {
+        <span>@LightRoom.Emoji(twist) @(Game.TwistIds.IsEmpty ? T[$"Light_{twist}_Desc"] : $"{T[$"Light_{twist}"]}: {string.Join(" + ", Game.TwistIds.Select(Frame.NameOf))}")</span>
+    }
+    else if (now < Game.Lights[1].At)
+    {
+        @T["Light_Ready"]
+    }
+</p>
+<button type="button" class="light-pad @light @(holding ? "held" : "")" aria-label="@T["Light_Hold"]"
+        @onpointerdown="e => Down(e.PointerId)" @onpointerup="e => Up(e.PointerId)" @onpointercancel="e => Up(e.PointerId)" @onpointerleave="e => Up(e.PointerId)"
+        @onkeydown="KeyDown" @onkeyup="KeyUp" @onblur="() => Up(null)" @oncontextmenu:preventDefault>
+    <span class="light-box" role="img" aria-label="@light"><i class="stop"></i><i class="fake"></i><i class="go"></i></span>
+    <span class="light-track" style="--n:@Game.Runs.Length" aria-hidden="true">
+        <span class="light-finish"></span>
+        @for (var i = 0; i < Game.Runs.Length; i++)
+        {
+            var run = Game.Runs[i];
+            var spot = spots[i];
+            var caught = spot.CaughtAt is { } at && now - at < 900;
+            <span @key="run.PlayerId" class="light-lane @(run.PlayerId == Room.YouId ? "me" : "")">
+                <span class="light-runner @(spot.Running ? "run" : "") @(caught ? "caught" : "")" style="--at:@(FormattableString.Invariant($"{(spot.At + LightGame.WinnerBehind) / (Game.Length + LightGame.WinnerBehind):0.###}"))">
+                    <Face Name="@Frame.NameOf(run.PlayerId)" Look="@Frame.LookOf(run.PlayerId)" Class="floor-face" Style="@Frame.Color(run.PlayerId)" />
+                    @if (run.Slow || run.TiedTo is not null)
+                    {
+                        <span class="light-badge">@LightRoom.Emoji(Game.Twist!.Value)</span>
+                    }
+                </span>
+            </span>
+        }
+        <span class="light-start" style="--at:@(FormattableString.Invariant($"{(double)LightGame.WinnerBehind / (Game.Length + LightGame.WinnerBehind):0.###}"))"></span>
+    </span>
+    <span class="light-hold" aria-hidden="true">👆 @T["Light_Hold"]</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public LightView Game { get; set; } = default!;
+    [Parameter, EditorRequired] public StandingFrame Frame { get; set; } = default!;
+
+    /// <summary>The others are shown this much later: their presses take time to come, and without them it would look as if
+    /// they were caught on every red.</summary>
+    private const int OthersLate = 700;
+
+    /// <summary>The server waits at least this long for the last presses before it ends a race.</summary>
+    private const int ServerWaits = 1600;
+
+    private readonly Dictionary<string, ImmutableArray<int>> logs = [];
+    private int turn = -1, baseMs;
+    private long startedAt;
+    private bool holding;
+    private long? pointer;
+    private int? overAt;
+    private DateTime lastTimeUp;
+    private Timer? ticker;
+
+    private int Now => baseMs + (int)Stopwatch.GetElapsedTime(startedAt).TotalMilliseconds;
+
+    protected override void OnInitialized()
+    {
+        Rooms.Ran += Ran;
+        ticker = new Timer(_ => InvokeAsync(Tick), null, 60, 60);
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (turn != Game.Turn)
+        {
+            (turn, baseMs, startedAt, holding, overAt) = (Game.Turn, Game.RaceMs, Stopwatch.GetTimestamp(), false, null);
+            logs.Clear();
+        }
+        foreach (var run in Game.Runs)
+        {
+            var mine = logs.GetValueOrDefault(run.PlayerId, []);
+            if (run.Log.Length > mine.Length) logs[run.PlayerId] = run.Log;
+            // Something was lost on the way while the connection was down.
+            else if (run.PlayerId == Room.YouId && run.Log.Length < mine.Length) _ = Rooms.RunLight(turn, mine);
+        }
+        // The page was loaded again in the middle of a press.
+        if (!holding && MyLog.Length % 2 == 1) Press();
+    }
+
+    private ImmutableArray<int> MyLog => logs.GetValueOrDefault(Room.YouId, []);
+
+    /// <summary>The race as this phone can know it: the others only up to a moment ago.</summary>
+    private LightView Seen(int now) => Game with
+    {
+        Runs = [.. Game.Runs.Select(r => r with { Log = r.PlayerId == Room.YouId ? MyLog : Until(logs.GetValueOrDefault(r.PlayerId, []), now - OthersLate) })]
+    };
+
+    private static ImmutableArray<int> Until(ImmutableArray<int> log, int when)
+    {
+        var known = log.TakeWhile(t => t < when).ToImmutableArray();
+        return known.Length % 2 == 1 ? known.Add(when) : known;
+    }
+
+    /// <summary>The light as it looks: backwards, red and green change places.</summary>
+    private string Light(int now) => Game.Lights.Last(l => l.At <= now).Kind switch
+    {
+        LightKind.Fake => "fake",
+        LightKind.Go => Game.Twist == LightTwist.Backwards ? "stop" : "go",
+        _ => Game.Twist == LightTwist.Backwards ? "go" : "stop",
+    };
+
+    private void Down(long? by)
+    {
+        if (holding || Game.Runs.All(r => r.PlayerId != Room.YouId)) return;
+        (holding, pointer) = (true, by);
+        Press();
+    }
+
+    private void Up(long? by)
+    {
+        if (!holding || by is not null && by != pointer) return;
+        holding = false;
+        Press();
+    }
+
+    private void KeyDown(KeyboardEventArgs e) { if (e is { Key: " ", Repeat: false }) Down(null); }
+    private void KeyUp(KeyboardEventArgs e) { if (e.Key == " ") Up(pointer); }
+
+    private void Press()
+    {
+        logs[Room.YouId] = MyLog.Add(Now);
+        _ = Rooms.RunLight(turn, MyLog);
+    }
+
+    private void Ran(int race, string id, ImmutableArray<int> log)
+    {
+        if (race == turn && id != Room.YouId && log.Length > logs.GetValueOrDefault(id, []).Length) logs[id] = log;
+    }
+
+    private async Task Tick()
+    {
+        StateHasChanged();
+        var now = Now;
+        if (overAt is null && IsOver(now)) overAt = now;
+        // It looks over from here: ask the server to see for itself, again every second in case it was early.
+        if (overAt is not { } over || now < over + ServerWaits || DateTime.UtcNow - lastTimeUp < TimeSpan.FromSeconds(1)) return;
+        lastTimeUp = DateTime.UtcNow;
+        await Rooms.TimeUpStanding();
+    }
+
+    private bool IsOver(int now)
+    {
+        var running = LightRace.At(Seen(now), now).Where(s => s.FinishedAt is null).Select(s => s.PlayerId).ToList();
+        return now >= Game.EndsAt || running.Count < 2 || running.All(id => Room.Players.Any(p => p.Id == id && p.Bot is not null));
+    }
+
+    public void Dispose()
+    {
+        Rooms.Ran -= Ran;
+        ticker?.Dispose();
+    }
+}

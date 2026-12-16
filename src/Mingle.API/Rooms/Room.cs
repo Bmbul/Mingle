@@ -37,7 +37,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private PickGame? pick;
     /// <summary>«Կոդը», when the settings ask for it.</summary>
     private CodeGame? codeGame;
-    /// <summary>«Գրավիր քարտեզը», when the settings ask for it.</summary>
+    /// <summary>«Քարտեզի վիկտորինա», when the settings ask for it.</summary>
     private MapGame? map;
     /// <summary>«Սաբոտաժ», when the settings ask for it.</summary>
     private SabotageGame? sabotage;
@@ -45,7 +45,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private TunnelGame? tunnels;
     /// <summary>«Նվաճում», when the settings ask for it.</summary>
     private ConquestGame? conquest;
-    /// <summary>«Փլվող հատակ» or «Ապակե կամուրջ».</summary>
+    /// <summary>«Փլվող հատակ», «Ապակե կամուրջ» or «Կարմիր լույս, կանաչ լույս».</summary>
     private LastStandingGame? standing;
     /// <summary>«Կտորներ», while that is the game.</summary>
     private PieceGame? pieces;
@@ -538,7 +538,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 Touch();
                 return;
             }
-            if (settings.Floor is not null || settings.Bridge is not null)
+            if (settings.Floor is not null || settings.Bridge is not null || settings.Light is not null)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
                 // Only from decks somebody chose: none chosen, no questions.
@@ -547,7 +547,8 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 try
                 {
                     standing = settings.Floor is { } floor ? new FloorGame(players, floor, questions, seed, fresh)
-                        : new BridgeGame(players, settings.Bridge!, questions, seed, fresh);
+                        : settings.Bridge is { } bridge ? new BridgeGame(players, bridge, questions, seed, fresh)
+                        : new LightGame(players, settings.Light!, questions, seed, fresh);
                 }
                 catch (StandingRuleException ex)
                 {
@@ -952,7 +953,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public void ActOnCode(string playerId, Action<CodeGame> move) =>
         ActOn<CodeGame, CodeRuleException>(playerId, () => codeGame, move, g => g.Stage == CodeStage.Ended, false);
 
-    /// <summary>One move in «Գրավիր քարտեզը»; <paramref name="hostOnly"/> for the host's moves.</summary>
+    /// <summary>One move in «Քարտեզի վիկտորինա»; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnMap(string playerId, Action<MapGame> move, bool hostOnly = false) =>
         ActOn<MapGame, MapRuleException>(playerId, () => map, move, g => g.Stage == MapStage.Ended, hostOnly);
 
@@ -964,7 +965,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     public void ActOnTunnels(string playerId, Action<TunnelGame> move, bool hostOnly = false) =>
         ActOn<TunnelGame, TunnelRuleException>(playerId, () => tunnels, move, g => g.Stage == TunnelStage.Ended, hostOnly);
 
-    /// <summary>One move in «Փլվող հատակ» or «Ապակե կամուրջ»; <paramref name="hostOnly"/> for the host's moves.</summary>
+    /// <summary>One move in «Փլվող հատակ», «Ապակե կամուրջ» or «Կարմիր լույս, կանաչ լույս»; <paramref name="hostOnly"/> for the host's moves.</summary>
     public void ActOnStanding(string playerId, Action<LastStandingGame> move, bool hostOnly = false) =>
         ActOn<LastStandingGame, StandingRuleException>(playerId, () => standing, move, g => g.Stage == StandingStage.Ended, hostOnly);
 
@@ -1154,6 +1155,12 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     }
 
     /// <summary>Every open connection with the view that belongs to it.</summary>
+    /// <summary>Everyone's connections but this player's.</summary>
+    public IReadOnlyList<string> ConnectionsOfOthers(string playerId)
+    {
+        lock (gate) return [.. members.Where(m => m.Id != playerId).SelectMany(m => m.Connections)];
+    }
+
     public IReadOnlyList<(string ConnectionId, RoomView View)> ViewsForEveryone()
     {
         lock (gate)
@@ -1207,6 +1214,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var lastStanding = Stage is RoomStage.Playing or RoomStage.Ended ? standing : null;
         var floorView = (lastStanding as FloorGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
         var bridgeView = (lastStanding as BridgeGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
+        var lightView = (lastStanding as LightGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
         var pieceView = Stage is RoomStage.Playing or RoomStage.Ended ? pieces?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var defuseView = Stage is RoomStage.Playing or RoomStage.Ended ? defuse?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         var haveView = Stage is RoomStage.Playing or RoomStage.Ended ? have?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
@@ -1214,7 +1222,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var spyView = Stage is RoomStage.Playing or RoomStage.Ended ? spy?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var mafiaView = Stage is RoomStage.Playing or RoomStage.Ended ? mafia?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView, lightView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

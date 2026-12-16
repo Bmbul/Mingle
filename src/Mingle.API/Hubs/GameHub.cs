@@ -308,8 +308,16 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task PickStanding(int turn, int tile) => Change((room, me) => room.ActOnStanding(me, g => g.Pick(me, turn, tile, room.Now)));
     public Task TimeUpStanding() => Change((room, me) => room.ActOnStanding(me, g => g.TimeUp(room.Now)));
     public Task AskStanding(int offered, string targetId) => Change((room, me) => room.ActOnStanding(me, g => g.Ask(me, offered, targetId)));
-    public Task AnsweredStanding(bool skip) => Change((room, me) => room.ActOnStanding(me, g => g.Answered(me, skip)));
-    public Task DropStandingQuestion() => Change((room, me) => room.ActOnStanding(me, g => g.DropQuestion(), hostOnly: true));
+    public Task AnsweredStanding(bool skip) => Change((room, me) => room.ActOnStanding(me, g => g.Answered(me, skip, room.Now)));
+    public Task DropStandingQuestion() => Change((room, me) => room.ActOnStanding(me, g => g.DropQuestion(room.Now), hostOnly: true));
+    public async Task RunLight(int turn, ImmutableArray<int> log)
+    {
+        var (room, me) = Seat();
+        var taken = false;
+        Guard(() => room.ActOnStanding(me, g => taken = g is LightGame light && light.Run(me, turn, log, room.Now)));
+        if (taken) await Clients.Clients(room.ConnectionsOfOthers(me)).Ran(turn, me, log);
+    }
+    public Task ChooseLight(LightTwist twist, ImmutableArray<string> targets) => Change((room, me) => room.ActOnStanding(me, g => (g as LightGame)?.Choose(me, twist, targets)));
     public Task NextStanding() => Change((room, me) => room.ActOnStanding(me, g => { if (g.Stage == StandingStage.Result) g.Next(room.Now); }, hostOnly: true));
 
     public Task SendConquest(ConquestOrders orders) =>

@@ -3,7 +3,8 @@
 @inject NavigationManager Nav
 @inject XpService Xp
 
-@* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game. *@
+@* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game,
+   under a heading for each type, so a new player knows what they are about to play. *@
 
 <PageTitle>@T[Couple ? "Home_Couple" : "Home_Group"] · Mingle</PageTitle>
 
@@ -26,8 +27,12 @@
     </div>
     }
 
+    @foreach (var type in GameCatalog.For(Online, Couple).Where(g => can is not null && can.Config.Game(g.Id).State != Access.Hidden).GroupBy(g => g.Type))
+    {
+    <section class="stack-tight game-type">
+    <h2 class="h2">@T[$"GameType_{type.Key}"]</h2>
     <div class="game-grid">
-        @foreach (var game in GameCatalog.For(Online, Couple).Where(g => can is not null && can.Config.Game(g.Id).State != Access.Hidden))
+        @foreach (var game in type)
         {
             if (!can!.Game(game.Id))
             {
@@ -41,7 +46,7 @@
                 </button>
                 continue;
             }
-            @* Each game wears its own colour, the same as in "Recent" and on decks. *@
+            @* Each type of game has its colour, the same as in "Recent" and on decks. *@
             <a class="game-tile" style="--tile:@game.Color"
                href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}{RoomPart}")">
                 <span class="game-tile-top">
@@ -53,6 +58,8 @@
             </a>
         }
     </div>
+    </section>
+    }
 </main>
 
 @if (asked is { } locked && can is not null)

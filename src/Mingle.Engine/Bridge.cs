@@ -109,7 +109,7 @@ public sealed class BridgeGame : LastStandingGame
             Fall(seat);
         }
         row++;
-        if (In.Count() <= 1 || row == path.Length && bridge == MaxBridges) FinishRound();
+        if (In.Count() <= 1 || row == path.Length && bridge == MaxBridges) FinishRound(now);
         else if (row < path.Length) NextTurn(now, settings.StepSeconds + StepMore);
         else
         {

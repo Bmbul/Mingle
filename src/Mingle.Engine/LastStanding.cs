@@ -46,7 +46,7 @@ public abstract record StandingView
 public sealed class StandingRuleException(string message) : Exception(message);
 
 /// <summary>
-/// A game of rounds where players drop out until one is left («Փլվող հատակ», «Ապակե կամուրջ»): in each turn everyone
+/// A game of rounds where players drop out until one is left («Փլվող հատակ», «Ապակե կամուրջ»; «Կարմիր լույս» is a race, see <see cref="LightGame"/>): in each turn everyone
 /// picks a tile at once, against the clock. A round gives a point for every player you outlasted, and the last one
 /// standing asks someone a question, answered out loud or skipped for a point to the one who asked. The games add the
 /// board and what a turn does on it. Not thread-safe: a room calls it under its lock.
@@ -116,6 +116,10 @@ public abstract class LastStandingGame : IPlaysCards
     private IEnumerable<int> People => Enumerable.Range(0, players.Length).Where(i => !bots[i] && !gone.Contains(i));
     protected bool IsIn(int seat) => outAt[seat] is null;
     protected bool IsGone(int seat) => gone.Contains(seat);
+    protected bool IsBot(int seat) => bots[seat];
+    protected bool LastRound => Round >= rounds;
+    protected string PlayerId(int seat) => players[seat];
+    protected int PointsOf(int seat) => points[seat];
 
     /// <summary>Everyone has read the rules: the first turn.</summary>
     public void Begin(DateTimeOffset now)
@@ -142,7 +146,7 @@ public abstract class LastStandingGame : IPlaysCards
     /// <summary>The tile someone who is out has tapped.</summary>
     protected virtual int? OutPick(int seat) => null;
 
-    public void TimeUp(DateTimeOffset now)
+    public virtual void TimeUp(DateTimeOffset now)
     {
         if (Stage != StandingStage.Playing || now < deadline.AddSeconds(-1)) return;
         Settle(now);
@@ -165,7 +169,7 @@ public abstract class LastStandingGame : IPlaysCards
     }
 
     /// <summary>The question was answered out loud, says either of the two; or the one who was asked skips it, for a point to the other.</summary>
-    public void Answered(string playerId, bool skip)
+    public void Answered(string playerId, bool skip, DateTimeOffset now)
     {
         var seat = Seat(playerId);
         if (Stage != StandingStage.Asking || question is null || seat != target && (skip || seat != asker)) throw new StandingRuleException("Not your question.");
@@ -174,22 +178,24 @@ public abstract class LastStandingGame : IPlaysCards
             points[asker!.Value]++;
             roundPoints[asker.Value]++;
         }
-        Stage = StandingStage.Result;
+        ShowResult(now);
     }
 
     /// <summary>On without the question: whoever should ask or answer is not there.</summary>
-    public void DropQuestion()
+    public void DropQuestion(DateTimeOffset now)
     {
-        if (Stage == StandingStage.Asking) Stage = StandingStage.Result;
+        if (Stage == StandingStage.Asking) ShowResult(now);
     }
+
+    protected virtual void ShowResult(DateTimeOffset now) => Stage = StandingStage.Result;
 
     private IEnumerable<Card> Offer => questions.Take(Offered);
 
     /// <summary>Everyone has seen the points: a new round, or the end after the last.</summary>
-    public void Next(DateTimeOffset now)
+    public virtual void Next(DateTimeOffset now)
     {
         if (Stage != StandingStage.Result) throw new StandingRuleException("Not the time for that.");
-        if (Round >= rounds) { Stage = StandingStage.Ended; return; }
+        if (LastRound) { Stage = StandingStage.Ended; return; }
         Round++;
         for (var i = 0; i < Seats; i++) outAt[i] = gone.Contains(i) ? 0 : null;
         Array.Clear(roundPoints);
@@ -199,7 +205,7 @@ public abstract class LastStandingGame : IPlaysCards
     }
 
     /// <summary>A player left for good: they fall, and the next rounds start without them. One player alone ends the game.</summary>
-    public void Leave(string playerId, DateTimeOffset now)
+    public virtual void Leave(string playerId, DateTimeOffset now)
     {
         if (Stage == StandingStage.Ended || players.IndexOf(playerId) is not (var seat and >= 0)) return;
         gone.Add(seat);
@@ -207,7 +213,7 @@ public abstract class LastStandingGame : IPlaysCards
         if (Seats - gone.Count < MinPlayers) Stage = StandingStage.Ended;
         else if (Stage == StandingStage.Playing) SettleWhenPicked(now);
         else if (Stage == StandingStage.Ready) outAt[seat] = 0;
-        else if (seat == asker || seat == target || People.Count() < 2) DropQuestion();
+        else if (seat == asker || seat == target || People.Count() < 2) DropQuestion(now);
     }
 
     public void End() => Stage = StandingStage.Ended;
@@ -231,8 +237,11 @@ public abstract class LastStandingGame : IPlaysCards
 
     protected void Fall(int seat) => outAt[seat] = Turn;
 
+    /// <summary>For a game that ends with everyone in some order: the higher the better, and null for the best.</summary>
+    protected void Place(int seat, int? place) => outAt[seat] = place;
+
     /// <summary>The points, and then the question.</summary>
-    protected void FinishRound()
+    protected void FinishRound(DateTimeOffset now)
     {
         for (var i = 0; i < Seats; i++)
         {
@@ -242,7 +251,8 @@ public abstract class LastStandingGame : IPlaysCards
         // The last few fell together: of them, whoever has asked least, then whoever has fewer points, then by turns.
         asker = People.OrderByDescending(i => outAt[i] ?? int.MaxValue)
             .ThenBy(i => asks[i]).ThenBy(i => points[i]).ThenBy(i => (i + Round) % Seats).Cast<int?>().FirstOrDefault();
-        Stage = People.Count() > 1 && questions.Count > 0 ? StandingStage.Asking : StandingStage.Result;
+        if (People.Count() > 1 && questions.Count > 0) Stage = StandingStage.Asking;
+        else ShowResult(now);
     }
 
     protected int Seat(string playerId) =>

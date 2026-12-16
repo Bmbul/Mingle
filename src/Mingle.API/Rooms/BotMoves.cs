@@ -8,7 +8,7 @@ namespace Mingle.API.Rooms;
 /// <summary>
 /// What a bot does next, decided from its own view only, like a player looking at their phone. Bots are for testing:
 /// they pick at random (only in Conquest and Falling Floor do they think, see <see cref="ConquestBot"/>, and on the Glass Bridge they
-/// remember) and never press "Next", so a
+/// remember, and in Red Light they react as well as their level) and never press "Next", so a
 /// person has time to look at every screen. A wrong random pick is refused by the game's rules, and the bot tries
 /// again at its next turn.
 /// </summary>
@@ -133,6 +133,14 @@ public static class BotMoves
 
             { Bridge: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } =>
                 () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Remembers(level, random) ? ((BridgeGame)g).SafeTile : Pick(v.Options), room.Now)),
+
+            { Light: { Stage: StandingStage.Playing } v } when v.Runs.Any(r => r.PlayerId == me && r.Log.IsEmpty) =>
+                () => room.ActOnStanding(me, g => ((LightGame)g).Run(me, v.Turn, LightBot.Presses(v, random, level), room.Now)),
+            { Light: { Stage: StandingStage.Result, Choosing: true } v } when v.ChooserId == me && Slowly() => () =>
+            {
+                var twist = Pick(v.Twists);
+                room.ActOnStanding(me, g => ((LightGame)g).Choose(me, twist, [.. v.PlayerIds.Where(p => p != me).OrderBy(_ => random.Next()).Take(LightGame.Targets(twist))]));
+            },
 
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),
             { Spy: { Stage: SpyStage.Asking } v } when v.AskerId == me && Slowly() => () => room.ActOnSpy(me, g => g.Asked(me, room.Now)),

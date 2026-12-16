@@ -1,0 +1,138 @@
+@using System.Collections.Immutable
+@implements IDisposable
+@inject Text T
+@inject RoomClient Rooms
+
+@* «Կարմիր լույս, կանաչ լույս» in an online room: a race everyone runs on their own phone, and after it the winner decides
+   something about the next one while the others try to talk them into it. *@
+<StandingFrame Room="Room" Game="Game" GameId="light" ClockFrom="9" Hold="Game.Choosing" WonText="Light_PickQuestion" OnHome="OnHome">
+    <Rules>
+        <ol class="floor-rules">
+            <li><span class="light-mini go" aria-hidden="true">👆</span><span>@T["Light_Rule1"]</span></li>
+            <li><span class="light-mini stop" aria-hidden="true">✋</span><span>@T["Light_Rule2"]</span></li>
+            <li><span class="light-mini" aria-hidden="true">🏁</span><span>@T["Light_Rule3"]</span></li>
+            @if (Game.HasTwists)
+            {
+                <li><span class="light-mini" aria-hidden="true">😈</span><span>@T["Light_Rule4"]</span></li>
+            }
+            @if (Game.Talk)
+            {
+                <li><span class="light-mini" aria-hidden="true">💬</span><span>@T["Light_Rule5"]</span></li>
+            }
+        </ol>
+    </Rules>
+    <Board Context="f">
+        @if (Game.Stage == StandingStage.Playing)
+        {
+            <LightTrack Room="Room" Game="Game" Frame="f" />
+        }
+        else
+        {
+            <p class="floor-say" role="status">@(Game.OutIds.IsEmpty ? T["Light_Nobody"] : T["Light_First", string.Join(", ", Game.PlayerIds.Except(Game.OutIds).Select(f.NameOf))])</p>
+            @if (Game.Stage == StandingStage.Result && Game.Choosing)
+            {
+                var mine = Game.ChooserId == Room.YouId;
+                <section class="stack-tight">
+                    <div class="light-choose">
+                        <h2 class="light-ask">@(mine ? T["Light_Choose"] : f.WithName("Light_Choosing", Game.ChooserId!))</h2>
+                        <span class="map-timer @(SecondsLeft <= 3 ? "low" : "")" aria-live="off">@SecondsLeft</span>
+                    </div>
+                    @foreach (var t in Game.Twists)
+                    {
+                        var twist = t;
+                        <button class="floor-question light-twist @(picked == twist ? "on" : "")" disabled="@(!mine)" aria-pressed="@(picked == twist ? "true" : "false")" @onclick="() => Pick(twist)">@Twist(twist, null)</button>
+                        @if (mine && picked == twist && LightGame.Targets(twist) is > 0 and var count)
+                        {
+                            <h3 class="label">@T[count == 1 ? "Light_OnWhom" : "Light_OnTwo"]</h3>
+                            <div class="chips">
+                                @foreach (var id in Game.PlayerIds.Where(id => id != Room.YouId))
+                                {
+                                    <button class="chip floor-who @(on.Contains(id) ? "on" : "")" aria-pressed="@(on.Contains(id) ? "true" : "false")" @onclick="() => On(id)"><Face Name="@f.NameOf(id)" Look="@f.LookOf(id)" Class="floor-face" Style="@f.Color(id)" />@f.NameOf(id)</button>
+                                }
+                            </div>
+                        }
+                    }
+                </section>
+            }
+            else if (Game.Stage == StandingStage.Result && Game.Twist is { } next)
+            {
+                <section class="stack-tight">
+                    <h2 class="label">@T["Light_Next"]</h2>
+                    <div class="floor-question light-twist on">@Twist(next, string.Join(" + ", Game.TwistIds.Select(f.NameOf)))</div>
+                </section>
+            }
+        }
+    </Board>
+</StandingFrame>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public LightView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private LightTwist? picked;
+    private readonly List<string> on = [];
+    private bool choosing;
+    private DateTime endsAt, lastTimeUp;
+    private Timer? ticker;
+
+    private int SecondsLeft => Math.Max(0, (int)Math.Ceiling((endsAt - DateTime.UtcNow).TotalSeconds));
+
+    public static string Emoji(LightTwist twist) => twist switch
+    {
+        LightTwist.Fake => "🟡",
+        LightTwist.Backwards => "🙃",
+        LightTwist.Heavy => "⏮️",
+        LightTwist.Weight => "🎒",
+        _ => "⛓️",
+    };
+
+    private RenderFragment Twist(LightTwist twist, string? who) => @<text>
+        <span class="light-emoji" aria-hidden="true">@Emoji(twist)</span>
+        <span>@T[$"Light_{twist}"]@(string.IsNullOrEmpty(who) ? "" : $": {who}")<span class="muted small">@T[$"Light_{twist}_Desc"]</span></span>
+    </text>;
+
+    protected override void OnInitialized() =>
+        ticker = new Timer(_ => InvokeAsync(Tick), null, TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500));
+
+    protected override void OnParametersSet()
+    {
+        if (Game.Choosing && !choosing)
+        {
+            (picked, endsAt) = (null, DateTime.UtcNow.AddSeconds(Game.ChooseSeconds));
+            on.Clear();
+        }
+        choosing = Game.Choosing;
+    }
+
+    private async Task Tick()
+    {
+        if (!Game.Choosing) return;
+        StateHasChanged();
+        if (SecondsLeft > 0 || DateTime.UtcNow - lastTimeUp < TimeSpan.FromSeconds(1)) return;
+        lastTimeUp = DateTime.UtcNow;
+        await Rooms.TimeUpStanding();
+    }
+
+    private async Task Pick(LightTwist twist)
+    {
+        picked = twist;
+        on.Clear();
+        var others = Game.PlayerIds.Where(id => id != Room.YouId).ToList();
+        if (LightGame.Targets(twist) is var count && others.Count == count) on.AddRange(others); // nobody to choose between
+        await SendWhenReady();
+    }
+
+    private async Task On(string id)
+    {
+        if (!on.Remove(id)) on.Add(id);
+        await SendWhenReady();
+    }
+
+    private async Task SendWhenReady()
+    {
+        if (picked is { } twist && on.Count == LightGame.Targets(twist)) await Rooms.ChooseLight(twist, [.. on]);
+    }
+
+    public void Dispose() => ticker?.Dispose();
+}

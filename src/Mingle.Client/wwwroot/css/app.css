@@ -940,6 +940,7 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 }
 .mode-switch button.on { background: var(--text); color: var(--bg); }
 .mode-switch button .ic { flex-shrink: 0; }
+.game-type + .game-type { margin-top: 12px; }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .game-tile {
     display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 16px 12px; border-radius: 24px;
@@ -1413,7 +1414,7 @@ button.link-row { width: 100%; text-align: left; font-family: inherit; cursor: p
 .profile-bar > span { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.3s; }
 .big-chip { min-height: 48px; padding: 0 18px; font-size: 16px; }
 
-/* «Գրավիր քարտեզը»: the map, team chips and the team questions. */
+/* «Քարտեզի վիկտորինա»: the map, team chips and the team questions. */
 .map { width: 100%; max-width: 420px; align-self: center; display: block; padding: 6px; box-sizing: border-box; border-radius: 22px; border: 1px solid var(--border);
   background: radial-gradient(circle at 50% 40%, var(--surface-2), var(--surface) 70%); }
 .map-road { stroke: var(--text); stroke-width: 3.5; stroke-linecap: round; opacity: 0.35; }
@@ -2468,6 +2469,47 @@ button.daily-option:active { transform: scale(.98); }
     .floor-tile, .floor-piece { transition: none; }
     .floor-piece .bump { animation: none; }
     .floor-piece.fell { animation-duration: .01s; }
+}
+
+/* «Կարմիր լույս, կանաչ լույս» (Red Light, Green Light); the faces, people and rules are the floor's */
+.light-pad { --light: #FF5A5F; flex: none; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; height: max(330px, 100dvh - 270px); width: 100%; padding: 12px; border: 3px solid var(--light); border-radius: 24px; background: color-mix(in srgb, var(--light) 16%, var(--surface)); color: var(--text); font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.light-pad.go { --light: #3DDC97; }
+.light-pad.fake { --light: #FFD23F; }
+.light-pad.held { background: color-mix(in srgb, var(--light) 30%, var(--surface)); }
+.light-box { justify-self: center; display: flex; gap: 10px; padding: 8px 14px; border-radius: 99px; background: #14110F; }
+.light-box i { width: 34px; height: 34px; border-radius: 50%; background: var(--light); opacity: .16; }
+.light-box .stop { --light: #FF5A5F; }
+.light-box .fake { --light: #FFD23F; }
+.light-box .go { --light: #3DDC97; }
+.light-pad.stop .light-box .stop, .light-pad.fake .light-box .fake, .light-pad.go .light-box .go { opacity: 1; box-shadow: 0 0 18px var(--light); }
+.light-track { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); }
+.light-finish { position: absolute; inset: 0 0 auto; height: 14px; border-radius: 4px; background: repeating-conic-gradient(#fff 0 25%, #14110F 0 50%) 0 0 / 14px 14px; }
+.light-start { position: absolute; left: 0; right: 0; bottom: calc((100% - 34px) * var(--at)); border-bottom: 2px dashed color-mix(in srgb, var(--text) 45%, transparent); }
+.light-lane { position: relative; }
+.light-lane.me { background: linear-gradient(to top, color-mix(in srgb, var(--text) 12%, transparent), transparent); border-radius: 12px; }
+.light-runner { position: absolute; left: 50%; bottom: calc((100% - 34px) * var(--at)); width: 28px; height: 28px; margin-left: -14px; transition: bottom .08s linear; }
+.light-runner.caught { transition: bottom .4s ease-out; }
+.light-runner .floor-face { width: 100%; height: 100%; font-size: 13px; box-shadow: 0 2px 5px #0007; }
+.light-lane.me .floor-face { outline: 3px solid #fff; }
+.light .light-lane.me .floor-face { outline-color: #14110F; }
+.light-runner.run .floor-face { animation: light-run .32s ease-in-out infinite alternate; }
+.light-runner.caught .floor-face { animation: light-caught .4s ease-in-out; }
+.light-badge { position: absolute; right: -8px; top: -8px; font-size: 14px; line-height: 1; }
+.light-hold { font-size: 17px; font-weight: 800; padding: 14px 0 10px; }
+.light-mini { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 16px; background: var(--surface-2); font-size: 38px; }
+.light-mini.go { background: #3DDC97; }
+.light-mini.stop { background: #FF5A5F; }
+.light-choose { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.light-ask { margin: 0; min-width: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
+.light-twist { grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 12px 16px; cursor: default; }
+.light-twist:enabled { cursor: pointer; }
+.light-twist:disabled { opacity: 1; }
+.light-twist > span { display: grid; gap: 2px; }
+.light-emoji { font-size: 28px; }
+@keyframes light-run { from { transform: rotate(-10deg) translateY(0); } to { transform: rotate(10deg) translateY(-3px); } }
+@keyframes light-caught { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) {
+    .light-runner.run .floor-face, .light-runner.caught .floor-face { animation: none; }
 }
 
 /* «Ապակե կամուրջ» (Glass Bridge); the faces, people and rules are the floor's */

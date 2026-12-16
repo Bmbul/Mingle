@@ -2,7 +2,7 @@
 @inject Text T
 @inject RoomClient Rooms
 
-@* The frame of the games of the last one standing («Փլվող հատակ», «Ապակե կամուրջ»): the rules, the clock, the question of
+@* The frame of the games of the last one standing («Փլվող հատակ», «Ապակե կամուրջ») and of the race («Կարմիր լույս»): the rules, the clock, the question of
    the last one standing, the points and the end. Each game draws its own board. A tap is sent at once, with no button
    to confirm it. *@
 @{
@@ -24,7 +24,7 @@ else
 {
     <header class="top spread">
         <span class="muted">@T["Conquest_RoundOf", view.Round, view.Rounds]</span>
-        @if (view.Stage == StandingStage.Playing && Clock)
+        @if (view.Stage == StandingStage.Playing && Clock && SecondsLeft <= ClockFrom)
         {
             <span class="map-timer @(SecondsLeft <= 3 ? "low" : "")" aria-live="off">@SecondsLeft</span>
         }
@@ -137,7 +137,7 @@ else
             </footer>
         }
     }
-    else if (view.Stage != StandingStage.Playing)
+    else if (view.Stage != StandingStage.Playing && !Hold)
     {
         <footer class="foot">
             @if (!Room.YouAreHost)
@@ -165,6 +165,12 @@ else
     [Parameter, EditorRequired] public RenderFragment<StandingFrame> Board { get; set; } = default!;
     /// <summary>Off while there is nothing to hurry for.</summary>
     [Parameter] public bool Clock { get; set; } = true;
+    /// <summary>In a long race, only the last seconds are counted.</summary>
+    [Parameter] public int ClockFrom { get; set; } = int.MaxValue;
+    /// <summary>The winner has something to do before the game goes on.</summary>
+    [Parameter] public bool Hold { get; set; }
+    /// <summary>What the winner of a round reads before picking a question.</summary>
+    [Parameter] public string WonText { get; set; } = "Floor_PickQuestion";
     [Parameter] public EventCallback OnHome { get; set; }
 
     // By seat, so no two players share a colour; a colour bought in the shop still wins.
@@ -237,10 +243,10 @@ else
 
     private string TalkSay => Game.Question is not null
         ? Game.TargetId == Room.YouId ? WithName("Floor_YouAnswer", Game.AskerId!) : WithName("Floor_Answers", Game.TargetId!)
-        : Game.AskerId == Room.YouId ? T[!ImOut ? "Floor_PickQuestion" : Game.OutIds.Length == Game.PlayerIds.Length ? "Floor_PickAllFell" : "Floor_PickAsk"] : WithName("Floor_Asking", Game.AskerId!);
+        : Game.AskerId == Room.YouId ? T[!ImOut ? WonText : Game.OutIds.Length == Game.PlayerIds.Length ? "Floor_PickAllFell" : "Floor_PickAsk"] : WithName("Floor_Asking", Game.AskerId!);
 
     /// <summary>The text with the player's name in it, in Armenian with the ending it needs.</summary>
-    private string WithName(string key, string id) => PlayerSlot.Fill(T[key], Text.UiLang, NameOf(id));
+    public string WithName(string key, string id) => PlayerSlot.Fill(T[key], Text.UiLang, NameOf(id));
 
     public string NameOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Name ?? "?";
     public Look? LookOf(string id) => Room.Players.FirstOrDefault(p => p.Id == id)?.Look;

@@ -35,6 +35,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         "conquest" => Base with { Conquest = new() },
         "floor" => Base with { Floor = new(), DeckIds = Questions },
         "bridge" => Base with { Bridge = new(), DeckIds = Questions },
+        "light" => Base with { Light = new(), DeckIds = Questions },
         "pieces" => Base with { Pieces = new() },
         "have" => Base with { Have = new() },
         "top" => Base with { Top = new() },
@@ -66,7 +67,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
             if (v.Sabotage is { } s) room.ActOnSabotage(me, g => { if (s.Stage == SabotageStage.Teams) g.Begin(room.Now); else if (s.Stage == SabotageStage.Result) g.Next(); else g.TimeUp(room.Now); });
             if (v.Pieces is { } p) room.ActOnPieces(me, g => { if (p.Stage == PieceStage.Teams) g.Begin(room.Now); else if (p.Stage == PieceStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Conquest is { } c) room.ActOnConquest(me, g => { if (c.Stage == ConquestStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
-            if (v.Standing is { } f) room.ActOnStanding(me, g => { if (f.Stage == StandingStage.Ready) g.Begin(room.Now); else if (f.Stage == StandingStage.Result) g.Next(room.Now); else if (f.Question is not null) g.Answered(me, false); else g.TimeUp(room.Now); });
+            if (v.Standing is { } f) room.ActOnStanding(me, g => { if (f.Stage == StandingStage.Ready) g.Begin(room.Now); else if (f.Stage == StandingStage.Result) g.Next(room.Now); else if (f.Question is not null) g.Answered(me, false, room.Now); else g.TimeUp(room.Now); });
             if (v.Tunnels is { } t) room.ActOnTunnels(me, g => { if (t.Stage == TunnelStage.Reveal) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Have is { } h) room.ActOnHave(me, g => { if (h.Stage == HaveStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
             if (v.Top is { } q) room.ActOnTop(me, g => { if (q.Stage == TopStage.Teams) g.Begin(room.Now); else if (q.Stage == TopStage.Result) g.Next(room.Now); else g.TimeUp(room.Now); });
@@ -120,6 +121,8 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     [InlineData("floor", 7)]
     [InlineData("bridge", 2)]
     [InlineData("bridge", 10)]
+    [InlineData("light", 2)]
+    [InlineData("light", 10)]
     [InlineData("pieces", 6)]
     [InlineData("top", 2)]
     [InlineData("top", 3)]

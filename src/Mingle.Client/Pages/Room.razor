@@ -174,10 +174,10 @@ else if (room.Stage == RoomStage.Lobby)
                         <button class="icon" aria-label="@T["End_Close"]" @onclick="() => suggesting = false"><Icon Name="close" /></button>
                     </div>
                     <div class="game-grid">
-                        @foreach (var (choice, i) in GameCatalog.For(online: true, couple: room.Settings.Couple).Where(g => can.Game(g.Id)).Select((g, i) => (g, i)))
+                        @foreach (var choice in GameCatalog.For(online: true, couple: room.Settings.Couple).Where(g => can.Game(g.Id)))
                         {
                             var id = choice.Id;
-                            <button type="button" class="game-tile suggest-tile @(mine == id ? "picked" : "")" style="--tile:@GameCatalog.Palette[i % GameCatalog.Palette.Count]"
+                            <button type="button" class="game-tile suggest-tile @(mine == id ? "picked" : "")" style="--tile:@choice.Color"
                                     aria-pressed="@(mine == id ? "true" : "false")"
                                     @onclick="async () => { suggesting = false; await Rooms.SuggestGame(mine == id ? null : id); }">
                                 <span class="game-tile-top"><Icon Name="@choice.Icon" Size="26" />@if (mine == id) { <span class="game-tile-players">✓</span> }</span>
@@ -272,6 +272,10 @@ else if (room.Floor is { } floorView)
 else if (room.Bridge is { } bridgeView)
 {
     <BridgeRoom Room="room" Game="bridgeView" OnHome="LeaveRoom" />
+}
+else if (room.Light is { } lightView)
+{
+    <LightRoom Room="room" Game="lightView" OnHome="LeaveRoom" />
 }
 else if (room.Conquest is { } conquestView)
 {
@@ -542,7 +546,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Conquest is not null ? ConquestGame.MinPlayers
-        : room.Settings.Floor is not null || room.Settings.Bridge is not null ? LastStandingGame.MinPlayers
+        : room.Settings.Floor is not null || room.Settings.Bridge is not null || room.Settings.Light is not null ? LastStandingGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
         : room.Settings.Spy is not null ? SpyGame.MinPlayers
         : room.Settings.Mafia is not null ? MafiaGame.MinPlayers

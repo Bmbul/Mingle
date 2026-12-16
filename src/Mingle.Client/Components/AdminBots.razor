@@ -4,12 +4,12 @@
 @* Players that play by themselves, put into a waiting room to test a game alone; English only, like the panel. *@
 
 <form class="stack admin-signin" @onsubmit="Add" @onsubmit:preventDefault>
-    <p class="muted">Bots join a room that has not started yet. They play by themselves, at random in most games; in Conquest, Falling floor and Glass bridge they think, as well as their level; the host can remove them in the room.</p>
+    <p class="muted">Bots join a room that has not started yet. They play by themselves, at random in most games; in Conquest, Falling floor, Glass bridge and Red light they think, as well as their level; the host can remove them in the room.</p>
     <label class="label" for="bot-room">Room code</label>
     <input id="bot-room" class="field" autocomplete="off" autocapitalize="characters" @bind="code" @bind:event="oninput" />
     <label class="label" for="bot-count">How many bots</label>
     <input id="bot-count" class="field" type="number" inputmode="numeric" min="1" max="30" @bind="count" />
-    <span class="label">Level (Conquest, Falling floor, Glass bridge)</span>
+    <span class="label">Level (Conquest, Falling floor, Glass bridge, Red light)</span>
     <div class="chips">
         @foreach (var l in new[] { "Easy", "Medium", "Hard" })
         {

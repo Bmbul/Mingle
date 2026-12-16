@@ -58,7 +58,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
     ImmutableArray<int> Depths = default, FactSettings? Facts = null, GuessSettings? Guess = null, OddSettings? Odd = null,
     MatchSettings? Match = null, NeverSettings? Never = null, MirrorSettings? Mirror = null, AuctionSettings? Auction = null,
     ClosestSettings? Closest = null, HigherSettings? Higher = null,
-    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null, ConquestSettings? Conquest = null, FloorSettings? Floor = null, BridgeSettings? Bridge = null)
+    MeYouSettings? MeYou = null, PickSettings? Pick = null, CodeSettings? CodeGame = null, MapSettings? Map = null, SabotageSettings? Sabotage = null, TunnelSettings? Tunnels = null, bool Couple = false, PieceSettings? Pieces = null, SpySettings? Spy = null, MafiaSettings? Mafia = null, DefuseSettings? Defuse = null, HaveSettings? Have = null, TopSettings? Top = null, ConquestSettings? Conquest = null, FloorSettings? Floor = null, BridgeSettings? Bridge = null, LightSettings? Light = null)
 {
     // Missing from older clients: an empty list, since a default ImmutableArray cannot be serialized.
     public ImmutableArray<int> Depths { get; init; } = Depths.IsDefault ? [] : Depths;
@@ -87,6 +87,7 @@ public sealed record RoomSettings(GameSettings Game, ImmutableArray<string> Deck
         : Conquest is not null ? "conquest"
         : Floor is not null ? "floor"
         : Bridge is not null ? "bridge"
+        : Light is not null ? "light"
         : Auction is not null ? "auction"
         : Match is not null ? "match"
         : "questions";
@@ -141,10 +142,11 @@ public sealed record RoomView(
     TopView? Top = null,
     ConquestView? Conquest = null,
     FloorView? Floor = null,
-    BridgeView? Bridge = null)
+    BridgeView? Bridge = null,
+    LightView? Light = null)
 {
     /// <summary>The game of the last one standing, whichever it is.</summary>
-    [JsonIgnore] public StandingView? Standing => (StandingView?)Floor ?? Bridge;
+    [JsonIgnore] public StandingView? Standing => (StandingView?)Floor ?? (StandingView?)Bridge ?? Light;
     [JsonIgnore] public RoomPlayer? You => Players.FirstOrDefault(p => p.Id == YouId);
     [JsonIgnore] public bool YouAreHost => You?.IsHost == true;
 }
@@ -266,7 +268,7 @@ public interface IGameHub
     Task MoveCode(CodeMove move);
     Task NextCode();
 
-    // «Գրավիր քարտեզը» (Capture the map).
+    // «Քարտեզի վիկտորինա» (Map quiz).
     /// <summary>Host, before the start: split everyone into this many teams again.</summary>
     Task ShuffleMap(int teams);
     /// <summary>Host: the teams are good, start.</summary>
@@ -320,7 +322,8 @@ public interface IGameHub
     /// <summary>Host: end the vote without waiting for everyone.</summary>
     Task CloseTunnelVote();
 
-    // Games of the last one standing: «Փլվող հատակ» (Falling Floor) and «Ապակե կամուրջ» (Glass Bridge).
+    // Games of the last one standing: «Փլվող հատակ» (Falling Floor) and «Ապակե կամուրջ» (Glass Bridge); and the race
+    // «Կարմիր լույս, կանաչ լույս» (Red Light, Green Light).
     /// <summary>Host: everyone has read the rules, start.</summary>
     Task BeginStanding();
     /// <summary>The tile I step on, or break once I am out, in the turn my screen shows.</summary>
@@ -335,6 +338,10 @@ public interface IGameHub
     Task DropStandingQuestion();
     /// <summary>Host: everyone has seen the points, go on.</summary>
     Task NextStanding();
+    /// <summary>When I pressed and let go in the race my screen shows, all of it so far; the others hear it in <see cref="IGameClient.Ran"/>.</summary>
+    Task RunLight(int turn, ImmutableArray<int> log);
+    /// <summary>I won the race: what I decide about the next one, and on whom.</summary>
+    Task ChooseLight(LightTwist twist, ImmutableArray<string> targets);
 
     // «Նվաճում» (Conquest).
     /// <summary>My new armies, a new general and my moves for this round, all at once.</summary>
@@ -466,6 +473,9 @@ public interface IGameHub
 public interface IGameClient
 {
     Task RoomUpdated(RoomView view);
+
+    /// <summary>A player pressed or let go in the race: only that, since it happens all the time.</summary>
+    Task Ran(int turn, string playerId, ImmutableArray<int> log);
 
     /// <summary>The host took this player out of the lobby of room <paramref name="code"/>.</summary>
     Task RemovedFromRoom(string code);

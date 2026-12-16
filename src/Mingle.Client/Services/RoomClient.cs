@@ -51,6 +51,9 @@ public sealed class RoomClient : IAsyncDisposable
 
     public event Action? Changed;
 
+    /// <summary>Another player pressed or let go in the race: its turn, who, and all their presses so far.</summary>
+    public event Action<int, string, ImmutableArray<int>>? Ran;
+
     public async Task<JoinResult> CreateRoom(string name, Lang lang, RoomSettings settings)
     {
         var result = await (await Hub()).InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), name, lang, settings);
@@ -166,6 +169,13 @@ public sealed class RoomClient : IAsyncDisposable
     public Task AskStanding(int offered, string targetId) => Send(nameof(IGameHub.AskStanding), offered, targetId);
     public Task AnsweredStanding(bool skip) => Send(nameof(IGameHub.AnsweredStanding), skip);
     public Task DropStandingQuestion() => Send(nameof(IGameHub.DropStandingQuestion));
+    /// <summary>My presses in the race. One that does not get through comes with the next, so there is no error to show.</summary>
+    public async Task RunLight(int turn, ImmutableArray<int> log)
+    {
+        try { await (await Hub()).InvokeAsync(nameof(IGameHub.RunLight), turn, log); }
+        catch (Exception ex) when (ex is HubException or InvalidOperationException or OperationCanceledException) { }
+    }
+    public Task ChooseLight(LightTwist twist, ImmutableArray<string> targets) => Send(nameof(IGameHub.ChooseLight), twist, targets);
     public Task NextStanding() => Send(nameof(IGameHub.NextStanding));
 
     public Task SendConquest(ConquestOrders orders) => Send(nameof(IGameHub.SendConquest), orders);
@@ -299,6 +309,7 @@ public sealed class RoomClient : IAsyncDisposable
             views[view.Code] = view;
             if (view.Code == currentCode) Changed?.Invoke();
         });
+        hub.On<int, string, ImmutableArray<int>>(nameof(IGameClient.Ran), (turn, playerId, log) => Ran?.Invoke(turn, playerId, log));
         hub.On<string>(nameof(IGameClient.RemovedFromRoom), async code =>
         {
             views.Remove(code);

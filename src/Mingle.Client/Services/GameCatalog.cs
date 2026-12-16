@@ -1,13 +1,22 @@
 namespace Mingle.Client.Services;
 
 /// <summary>
+/// What kind of evening a game is, so a new player knows what they are about to play. Know: talking and getting to know
+/// each other. Who: someone hides something. Words: one phone only. The games screen has a heading for each
+/// (<c>GameType_Know</c>…).
+/// </summary>
+public enum GameType { Quick, Quiz, Know, Think, Who, Words }
+
+/// <summary>
 /// A game as the home and games screens show it: its tile colour and icon, how many players it needs, and whether
 /// it plays on one phone, online, or both. <see cref="Id"/> is the game id the setup page takes (<c>setup?game=…</c>).
 /// </summary>
 /// <param name="NameKey">Text key of the game's name.</param>
-/// <param name="Color">The tile's colour; tile text is dark on every one of them.</param>
-public sealed record GameInfo(string Id, string NameKey, string Icon, string Color, string Players, bool Phone, bool Online)
+public sealed record GameInfo(string Id, string NameKey, string Icon, GameType Type, string Players, bool Phone, bool Online)
 {
+    /// <summary>The tile's colour, the same for every game of its type; tile text is dark on every one of them.</summary>
+    public string Color => GameCatalog.Palette[(int)Type];
+
     /// <summary>Text key of the one-line description on the tile.</summary>
     public string LineKey => $"Tile_{Id}";
 
@@ -24,43 +33,44 @@ public static class GameCatalog
 {
     private const string Green = "#3DDC97", Yellow = "#FFD23F", Pink = "#FF6FB5", Sky = "#4CC9F0", Violet = "#A78BFA", Coral = "#FF7A59";
 
-    /// <summary>The tile colours in turn, for lists whose items have no colour of their own (decks in setup).</summary>
+    /// <summary>The tile colours in turn, one for each <see cref="GameType"/>, and for lists whose items have no colour of their own (decks in setup).</summary>
     public static readonly IReadOnlyList<string> Palette = [Green, Yellow, Pink, Sky, Violet, Coral];
 
     /// <summary>Every game, in the order the games screen lists them.</summary>
     public static readonly IReadOnlyList<GameInfo> All =
     [
-        new("questions", "Setup_Questions", "chat", Green, "2+", Phone: true, Online: true),
-        new("closest", "Closest_Game", "hash", Yellow, "2+", Phone: true, Online: true),
-        new("never", "Never_Game", "flame", Pink, "2+", Phone: true, Online: true),
-        new("blitz", "Setup_Blitz", "bolt", Sky, "2+", Phone: true, Online: false),
-        new("guess", "Guess_Game", "target", Violet, "2+", Phone: true, Online: true),
-        new("handoff", "Setup_Handoff", "secret", Coral, "3+", Phone: true, Online: false),
-        new("odd", "Odd_Game", "eye", Green, "3+", Phone: true, Online: true),
-        new("onetruth", "Facts_OneTruth", "idea", Yellow, "2+", Phone: true, Online: true),
-        new("whosefact", "Facts_WhoseFact", "people", Violet, "3+", Phone: true, Online: true),
-        new("trueorfalse", "Facts_TrueOrFalse", "check", Sky, "2+", Phone: true, Online: true),
-        new("stories", "Setup_Stories", "book", Violet, "2+", Phone: true, Online: false),
-        new("match", "Match_Game", "layers", Sky, "3+", Phone: false, Online: true),
-        new("mirror", "Mirror_Game", "scale", Violet, "2+", Phone: false, Online: true),
-        new("auction", "Auction_Game", "coin", Coral, "2+", Phone: false, Online: true),
-        new("higher", "Higher_Game", "updown", Yellow, "2+", Phone: false, Online: true),
-        new("meyou", "MeYou_Game", "heart", Pink, "2", Phone: false, Online: true),
-        new("pick", "Pick_Game", "trophy", Green, "2", Phone: false, Online: true),
-        new("code", "Code_Game", "lock", Violet, "2", Phone: false, Online: true),
-        new("map", "Map_Game", "flag", Coral, "2+", Phone: false, Online: true),
-        new("sabotage", "Sabotage_Game", "bomb", Pink, "2+", Phone: false, Online: true),
-        new("tunnels", "Tunnels_Game", "door", Violet, "4+", Phone: false, Online: true),
-        new("conquest", "Conquest_Game", "castle", Sky, "2–6", Phone: false, Online: true),
-        new("floor", "Floor_Game", "grid", Yellow, "2–10", Phone: false, Online: true),
-        new("bridge", "Bridge_Game", "bridge", Pink, "2–10", Phone: false, Online: true),
-        new("pieces", "Pieces_Game", "puzzle", Green, "2+", Phone: false, Online: true),
-        new("defuse", "Defuse_Game", "timer", Coral, "2+", Phone: false, Online: true),
-        new("have", "Have_Game", "qcard", Pink, "2+", Phone: false, Online: true),
-        new("top", "Top_Game", "ranked", Yellow, "2+", Phone: false, Online: true),
-        new("spy", "Spy_Game", "spy", Sky, "3+", Phone: true, Online: true),
-        new("mafia", "Mafia_Game", "moon", Coral, "6+", Phone: true, Online: true),
-        new("alias", "Alias_Game", "speaker", Yellow, "2+", Phone: true, Online: false),
+        new("questions", "Setup_Questions", "chat", GameType.Know, "2+", Phone: true, Online: true),
+        new("closest", "Closest_Game", "hash", GameType.Quiz, "2+", Phone: true, Online: true),
+        new("never", "Never_Game", "flame", GameType.Know, "2+", Phone: true, Online: true),
+        new("blitz", "Setup_Blitz", "bolt", GameType.Quick, "2+", Phone: true, Online: false),
+        new("guess", "Guess_Game", "target", GameType.Know, "2+", Phone: true, Online: true),
+        new("handoff", "Setup_Handoff", "secret", GameType.Know, "3+", Phone: true, Online: false),
+        new("odd", "Odd_Game", "eye", GameType.Who, "3+", Phone: true, Online: true),
+        new("onetruth", "Facts_OneTruth", "idea", GameType.Know, "2+", Phone: true, Online: true),
+        new("whosefact", "Facts_WhoseFact", "people", GameType.Know, "3+", Phone: true, Online: true),
+        new("trueorfalse", "Facts_TrueOrFalse", "check", GameType.Know, "2+", Phone: true, Online: true),
+        new("stories", "Setup_Stories", "book", GameType.Words, "2+", Phone: true, Online: false),
+        new("match", "Match_Game", "layers", GameType.Know, "3+", Phone: false, Online: true),
+        new("mirror", "Mirror_Game", "scale", GameType.Know, "2+", Phone: false, Online: true),
+        new("auction", "Auction_Game", "coin", GameType.Know, "2+", Phone: false, Online: true),
+        new("higher", "Higher_Game", "updown", GameType.Know, "2+", Phone: false, Online: true),
+        new("meyou", "MeYou_Game", "heart", GameType.Know, "2", Phone: false, Online: true),
+        new("pick", "Pick_Game", "trophy", GameType.Know, "2", Phone: false, Online: true),
+        new("code", "Code_Game", "lock", GameType.Think, "2", Phone: false, Online: true),
+        new("map", "Map_Game", "flag", GameType.Quiz, "2+", Phone: false, Online: true),
+        new("sabotage", "Sabotage_Game", "bomb", GameType.Quiz, "2+", Phone: false, Online: true),
+        new("tunnels", "Tunnels_Game", "door", GameType.Who, "4+", Phone: false, Online: true),
+        new("conquest", "Conquest_Game", "castle", GameType.Think, "2–6", Phone: false, Online: true),
+        new("floor", "Floor_Game", "grid", GameType.Quick, "2–10", Phone: false, Online: true),
+        new("bridge", "Bridge_Game", "bridge", GameType.Quick, "2–10", Phone: false, Online: true),
+        new("light", "Light_Game", "light", GameType.Quick, "2–10", Phone: false, Online: true),
+        new("pieces", "Pieces_Game", "puzzle", GameType.Quiz, "2+", Phone: false, Online: true),
+        new("defuse", "Defuse_Game", "timer", GameType.Think, "2+", Phone: false, Online: true),
+        new("have", "Have_Game", "qcard", GameType.Think, "2+", Phone: false, Online: true),
+        new("top", "Top_Game", "ranked", GameType.Quiz, "2+", Phone: false, Online: true),
+        new("spy", "Spy_Game", "spy", GameType.Who, "3+", Phone: true, Online: true),
+        new("mafia", "Mafia_Game", "moon", GameType.Who, "6+", Phone: true, Online: true),
+        new("alias", "Alias_Game", "speaker", GameType.Words, "2+", Phone: true, Online: false),
     ];
 
     public static GameInfo? Find(string? id) => All.FirstOrDefault(g => g.Id == id);
@@ -97,17 +107,19 @@ public static class GameCatalog
     internal static readonly HashSet<string> CoupleLines = ["defuse", "questions", "guess", "mirror", "auction", "alias"];
 
     // Who is playing comes first: a couple sees no 3+ games and the best games for two on top; a group sees the party
-    // games on top. Each list is in the order its screen shows it.
+    // games on top. Each list is in the order its screen shows it, with the games of
+    // one type put together.
     private static readonly string[] CouplePhone = ["questions", "guess", "alias", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
-    private static readonly string[] CoupleOnline = ["top", "have", "defuse", "code", "meyou", "pick", "conquest", "floor", "bridge", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
+    private static readonly string[] CoupleOnline = ["top", "have", "defuse", "code", "meyou", "pick", "conquest", "light", "floor", "bridge", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
         ["alias", "spy", "mafia", "handoff", "odd", "whosefact", "never", "closest", "blitz", "questions", "guess", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] GroupOnline =
-        ["top", "spy", "mafia", "have", "defuse", "tunnels", "conquest", "floor", "bridge", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
+        ["top", "spy", "mafia", "have", "defuse", "tunnels", "conquest", "light", "floor", "bridge", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
-    /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
+    /// <summary>The games for a couple or a group, on one phone or online, type by type, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>
-        (couple ? online ? CoupleOnline : CouplePhone : online ? GroupOnline : GroupPhone).Select(id => Find(id)!).Where(g => g.Plays(online));
+        (couple ? online ? CoupleOnline : CouplePhone : online ? GroupOnline : GroupPhone).Select(id => Find(id)!).Where(g => g.Plays(online))
+            .GroupBy(g => g.Type).SelectMany(g => g);
 
     /// <summary>The <c>who</c> query value: "couple" or "group".</summary>
     public static bool IsCouple(string? who) => who == "couple";
