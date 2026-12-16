@@ -154,12 +154,14 @@
         pages?.scrollTo({ left: Number(dot.dataset.page) * pages.clientWidth, behavior: 'smooth' });
     });
 
-    // A mouse drags the pages and the tabs row sideways, as a finger does (touch scrolls them on its own).
+    // A mouse drags the pages and every row that slides sideways (tabs, friends, decks), as a finger does
+    // (touch scrolls them on its own).
+    const rows = '.pager-pages, .pager-tabs, .shop-kinds, .recent-row, .you-faces, .invite-scroll, .chips-row';
     let el = null, startX = 0, startY = 0, startLeft = 0, pointerId = null, dragging = false, suppressUntil = 0;
 
     document.addEventListener('pointerdown', e => {
         if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('input, textarea, select, .swipe-row')) return;
-        el = e.target.closest('.pager-pages, .pager-tabs, .shop-kinds');
+        el = e.target.closest(rows);
         if (!el) return;
         startX = e.clientX; startY = e.clientY; startLeft = el.scrollLeft; pointerId = e.pointerId; dragging = false;
     });
@@ -180,7 +182,11 @@
         el = null;
         if (!dragging) return;
         suppressUntil = Date.now() + 100;
-        if (!row.classList.contains('pager-pages')) { row.classList.remove('mouse-drag'); return; }
+        if (!row.classList.contains('pager-pages')) {
+            row.style.scrollSnapType = 'none'; // it stays where it was dropped; snapping back on would make it jump
+            row.classList.remove('mouse-drag');
+            return;
+        }
         // A short drag is enough to turn the page. Snapping comes back after the slide, or it would cut it short.
         const page = Math.round(startLeft / width) + (Math.abs(moved) > Math.min(60, width / 4) ? Math.sign(moved) : 0);
         row.scrollTo({ left: page * width, behavior: 'smooth' });
