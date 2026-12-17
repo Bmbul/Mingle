@@ -3,9 +3,7 @@
 
 @* The shop's looks: what each costs, its order and whether it is for sale. English only, like the panel. *@
 
-<p class="muted">Players buy these with coins (Settings, "Coins") and put them on: an icon in their circle, its colour, a frame around it, a background on their profile. Prize decks come to the shop by themselves (Prizes).</p>
-<p class="muted small">Our drawn icons: @string.Join(", ", ShopArt.Icons.Keys.Order()). An emoji works too, but it looks different on every phone.</p>
-<p class="muted small">Hide an item to stop selling it; those who bought it keep it. «Coming soon» shows only a grey shape; one switch in Settings hides all of those. Only items nobody bought can be deleted.</p>
+<p class="muted small">Hide an item to stop selling it; those who bought it keep it. «Coming soon» shows only a grey shape; one switch in Settings, "Weekly prize and shop", hides all of those. Only items nobody bought can be deleted. Changes save at once.</p>
 @if (error is not null)
 {
     <p class="error-inline" role="alert">@error</p>
@@ -16,54 +14,81 @@
 }
 else
 {
-    <form class="admin-row admin-shop-row" @onsubmit="Add" @onsubmit:preventDefault>
-        <select class="field" aria-label="Kind" @bind="kind">
-            @foreach (var k in ShopRules.Kinds)
-            {
-                <option value="@k">@k</option>
-            }
-        </select>
-        <input class="field grow admin-shop-name" aria-label="Value" placeholder="@Example(kind)" maxlength="16" @bind="value" />
-        <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" @bind="price" />
-        <select class="field" aria-label="Rarity" @bind="rarity">@Rarities</select>
-        <button class="btn small-btn" type="submit" disabled="@(busy || value.Length == 0)">Add</button>
-    </form>
-    @foreach (var group in items.GroupBy(i => i.Kind))
-    {
-        <h3 class="label">@group.Key (@group.Count())</h3>
-        <div class="stack-tight">
-            @foreach (var item in group)
-            {
-                var it = item;
-                <div class="admin-row admin-shop-row @(it.Hidden ? "muted" : "")" @key="it.Id">
-                    @if (it.Kind == ShopRules.Background)
+    <div class="admin-panels admin-shop">
+        <AdminPanel Title="Add an item">
+            <form class="admin-shop-form" @onsubmit="Add" @onsubmit:preventDefault>
+                <div class="admin-edit-row">
+                    <label>Kind
+                        <select class="field" @bind="kind">
+                            @foreach (var k in ShopRules.Kinds)
+                            {
+                                <option value="@k">@k</option>
+                            }
+                        </select>
+                    </label>
+                    <label>Value <input class="field" placeholder="@Example(kind)" maxlength="16" @bind="value" @bind:event="oninput" /></label>
+                    <label>Price <input class="field" inputmode="numeric" maxlength="6" @bind="price" /></label>
+                    <label>Rarity <select class="field" @bind="rarity">@Rarities</select></label>
+                </div>
+                @if (kind == ShopRules.Icon)
+                {
+                    <p class="muted small">Our drawn icons: @string.Join(", ", ShopArt.Icons.Keys.Order()). An emoji works too, but it looks different on every phone.</p>
+                }
+                <button class="btn small-btn" type="submit" disabled="@(busy || value.Length == 0)">Add</button>
+            </form>
+        </AdminPanel>
+        @foreach (var group in items.GroupBy(i => i.Kind))
+        {
+            <AdminPanel @key="group.Key" Title="@Kinds(group.Key)" Side="@Count(group)">
+                <div class="admin-panels">
+                    @foreach (var item in group)
                     {
-                        <span class="shop-bg" style="max-width:44px;height:32px;--bg1:@it.Value.Split(' ')[0];--bg2:@it.Value.Split(' ')[^1]"></span>
-                    }
-                    else
-                    {
-                        <Face Name="A" Look="@(it.Kind switch { ShopRules.Icon => new Look(Icon: it.Value), ShopRules.Color => new Look(Color: it.Value), _ => new Look(Frame: it.Value) })" Class="friend-initial" />
-                    }
-                    <span class="grow small admin-shop-name">@it.Value · bought by @it.Bought</span>
-                    <input class="field admin-setting-num" aria-label="Price" inputmode="numeric" maxlength="6" value="@it.Price"
-                           @onchange="e => Save(it with { Price = int.TryParse(e.Value?.ToString(), out var p) ? p : it.Price })" />
-                    <select class="field" aria-label="Rarity" value="@it.Rarity" @onchange="e => SetRarity(it, e)">@Rarities</select>
-                    <input class="field admin-setting-num" aria-label="Order" inputmode="numeric" maxlength="3" value="@it.Order"
-                           @onchange="e => Save(it with { Order = int.TryParse(e.Value?.ToString(), out var o) ? o : it.Order })" />
-                    <select class="field" aria-label="State" disabled="@busy" value="@(!it.Hidden ? "sale" : it.Soon ? "soon" : "hidden")"
-                            @onchange="@(e => Save(it with { Hidden = e.Value as string != "sale", Soon = e.Value as string == "soon" }))">
-                        <option value="sale">for sale</option>
-                        <option value="soon">coming soon</option>
-                        <option value="hidden">hidden</option>
-                    </select>
-                    @if (it.Bought == 0)
-                    {
-                        <button class="text-btn" disabled="@busy" @onclick="() => Delete(it)">@(sure == it.Id ? "Sure?" : "Delete")</button>
+                        var it = item;
+                        <AdminPanel @key="it.Id" Title="@it.Value" Side="@($"{it.Price}{(it.Hidden ? it.Soon ? " · soon" : " · hidden" : "")}")" Marked="it.Hidden">
+                            <Head>
+                                @if (it.Kind == ShopRules.Background)
+                                {
+                                    <span class="shop-bg" style="max-width:44px;height:32px;--bg1:@it.Value.Split(' ')[0];--bg2:@it.Value.Split(' ')[^1]"></span>
+                                }
+                                else
+                                {
+                                    <Face Name="A" Look="@(it.Kind switch { ShopRules.Icon => new Look(Icon: it.Value), ShopRules.Color => new Look(Color: it.Value), _ => new Look(Frame: it.Value) })" Class="friend-initial" />
+                                }
+                            </Head>
+                            <ChildContent>
+                                <div class="admin-edit-row admin-shop-form">
+                                    <label>Price
+                                        <input class="field" inputmode="numeric" maxlength="6" value="@it.Price" @onchange="e => Save(it with { Price = int.TryParse(e.Value?.ToString(), out var p) ? p : it.Price })" />
+                                    </label>
+                                    <label>Rarity
+                                        <select class="field" value="@it.Rarity" @onchange="e => SetRarity(it, e)">@Rarities</select>
+                                    </label>
+                                    <label>Place in the list
+                                        <input class="field" inputmode="numeric" maxlength="3" value="@it.Order" @onchange="e => Save(it with { Order = int.TryParse(e.Value?.ToString(), out var o) ? o : it.Order })" />
+                                    </label>
+                                    <label>State
+                                        <select class="field" disabled="@busy" value="@(!it.Hidden ? "sale" : it.Soon ? "soon" : "hidden")"
+                                                @onchange="@(e => Save(it with { Hidden = e.Value as string != "sale", Soon = e.Value as string == "soon" }))">
+                                            <option value="sale">for sale</option>
+                                            <option value="soon">coming soon</option>
+                                            <option value="hidden">hidden</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <div class="spread">
+                                    <span class="muted small">Bought by @it.Bought</span>
+                                    @if (it.Bought == 0)
+                                    {
+                                        <button class="text-btn" disabled="@busy" @onclick="() => Delete(it)">@(sure == it.Id ? "Sure?" : "Delete")</button>
+                                    }
+                                </div>
+                            </ChildContent>
+                        </AdminPanel>
                     }
                 </div>
-            }
-        </div>
-    }
+            </AdminPanel>
+        }
+    </div>
 }
 
 @code {
@@ -74,6 +99,13 @@ else
 
     private static RenderFragment Rarities => @<text>@for (var r = 0; r < ShopRules.Rarities.Length; r++) { <option value="@r">@ShopRules.Rarities[r]</option> }</text>;
     private bool busy;
+
+    private static string Kinds(string kind) => char.ToUpperInvariant(kind[0]) + kind[1..] + "s";
+
+    /// <summary>«40 for sale · 6 soon · 2 hidden», only what there is.</summary>
+    private static string Count(IEnumerable<AdminShopItem> items) => string.Join(" · ",
+        new (int N, string Text)[] { (items.Count(i => !i.Hidden), "for sale"), (items.Count(i => i.Hidden && i.Soon), "soon"), (items.Count(i => i.Hidden && !i.Soon), "hidden") }
+            .Where(c => c.N > 0).Select(c => $"{c.N} {c.Text}"));
 
     private static string Example(string kind) => kind switch
     {

@@ -1335,7 +1335,7 @@ a.lobby-suggestion { text-decoration: underline; }
 .admin-panel summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; cursor: pointer; font-weight: 700; list-style: none; }
 .admin-panel summary::-webkit-details-marker { display: none; }
 .admin-panel summary > svg { flex: none; color: var(--muted); transition: transform .15s; }
-.admin-panel[open] summary > svg { transform: rotate(90deg); }
+.admin-panel[open] > summary > svg { transform: rotate(90deg); }
 .admin-panel-body { padding: 0 14px 8px; border-top: 1px solid var(--border); }
 /* Always in reach, however long an open panel is. */
 .admin-save { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); border-radius: 0 0 20px 20px; background: var(--surface); }
@@ -2358,11 +2358,16 @@ button.daily-option:active { transform: scale(.98); }
 @keyframes star-in { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.5); } 100% { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .badge-up .badge-medal, .badge-up .badge-stars .got, .badge-up-coins { animation: none; } }
 
-/* Admin shop: the name takes the first line, the boxes and buttons wrap under it (a phone is too narrow for all in one). */
-.admin-shop-row { flex-wrap: wrap; }
-.admin-shop-row .admin-shop-name { flex: 1 1 calc(100% - 60px); min-width: 0; overflow-wrap: anywhere; }
-.admin-shop-row .admin-setting-num { width: 62px; padding-inline: 10px; }
-.admin-shop-row select.field { width: auto; flex: 1 1 120px; min-width: 120px; }
+/* Admin shop: a panel for each kind, and in it one short line for each item, which opens too. */
+.admin-shop > .admin-panel[open] { max-width: none; }
+.admin-shop .admin-panels { padding-top: 12px; }
+.admin-shop .admin-panels .admin-panel { background: var(--surface); }
+.admin-shop summary > .grow { min-width: 0; overflow-wrap: anywhere; }
+.admin-shop-form { padding: 12px 0; }
+.admin-shop .admin-edit-row { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.admin-shop-form .field { min-height: 40px; padding: 8px 10px; font-size: 15px; }
+form.admin-shop-form { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+form.admin-shop-form .admin-edit-row { width: 100%; }
 
 /* «Նվաճում»: castles on roads; your own castles ringed, the one you march from glowing, its neighbours dashed. */
 .conq-map { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
