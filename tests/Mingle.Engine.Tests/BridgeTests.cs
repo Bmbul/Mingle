@@ -74,9 +74,9 @@ public class BridgeTests
         TimePasses(g);
         Step(g, "p2");
         while (See(g).Phase == BridgePhase.Crossing) Step(g);
-        Assert.Equal((BridgePhase.Across, 1, 10), (See(g).Phase, See(g).Bridge, See(g).Rows));
+        Assert.Equal((BridgePhase.Across, 1, 7), (See(g).Phase, See(g).Bridge, See(g).Rows));
         TimePasses(g);
-        Assert.Equal((BridgePhase.Showing, 2, 11), (See(g).Phase, See(g).Bridge, See(g).Rows));
+        Assert.Equal((BridgePhase.Showing, 2, 8), (See(g).Phase, See(g).Bridge, See(g).Rows));
         Assert.All(See(g).Pieces, p => Assert.Null(p.Tile));
         TimePasses(g);
         Step(g, "p1");

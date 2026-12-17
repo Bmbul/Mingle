@@ -5,7 +5,7 @@ namespace Mingle.Engine;
 /// <param name="FirstRows">Length of a round's first bridge.</param>
 /// <param name="ShowSeconds">How long the safe path is lit before everyone has to remember it.</param>
 /// <param name="StepSeconds">Time to pick a tile for each step.</param>
-public sealed record BridgeSettings(int Rounds = 3, int ShowSeconds = 4, int StepSeconds = 6, int FirstRows = 10);
+public sealed record BridgeSettings(int Rounds = 3, int ShowSeconds = 4, int StepSeconds = 6, int FirstRows = 7);
 
 /// <summary>Showing: the path is lit. Crossing: step by step from memory. Across: who is left made it, a longer bridge is next.</summary>
 public enum BridgePhase { Showing, Crossing, Across }
