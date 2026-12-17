@@ -258,6 +258,7 @@ public sealed record GameConfig
             .. Range("Glass bridge: seconds for a step", Bridge.StepSeconds, 3, 30),
             .. Choice("Red light rounds", LightRounds, 1, 10),
             .. Range("Red light: steps to the finish", Light.Length, 10, 60),
+            .. Range("Red light: time for a step", Light.StepMs, 300, 1500),
             .. Range("Red light: steps back when caught", Light.Back, 1, 20),
             .. Range("Red light: time to let go", Light.GraceMs, 200, 1500),
             .. Range("Red light: the longest race", Light.Seconds, 20, 180),

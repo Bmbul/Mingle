@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Mingle.Engine;
 
-/// <param name="Length">Steps from the start to the finish; a step is <see cref="LightRace.StepMs"/> of running.</param>
+/// <param name="Length">Steps from the start to the finish; a step is <paramref name="StepMs"/> of running.</param>
 /// <param name="Back">Steps back for who still runs on red.</param>
 /// <param name="GraceMs">Time to let go after the light turns red.</param>
 /// <param name="Seconds">A race lasts no longer than this.</param>
@@ -10,7 +10,7 @@ namespace Mingle.Engine;
 /// <param name="ChooseSeconds">How long the winner may think about it.</param>
 /// <param name="StaySeconds">How long after the first green light a player told to stay stands still.</param>
 /// <param name="Comeback">Who was last in a round starts the next one ahead, with no twist put on them; the last round counts double.</param>
-public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 400, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15, int StaySeconds = 4, bool Comeback = true);
+public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 400, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15, int StaySeconds = 4, bool Comeback = true, int StepMs = 600);
 
 /// <summary>Fake is yellow: it stops nobody.</summary>
 public enum LightKind { Stop, Go, Fake }
@@ -49,6 +49,9 @@ public sealed record LightView(ImmutableArray<LightChange> Lights, ImmutableArra
     /// <summary>The winner of a round decides something about the next one.</summary>
     public bool HasTwists { get; init; }
 
+    /// <summary>How long a step takes.</summary>
+    public int StepMs { get; init; } = 600;
+
     /// <summary>The winner is still choosing.</summary>
     public bool Choosing => ChooserId is not null && Picks.Length < ToPick;
 
@@ -74,8 +77,6 @@ public sealed record LightView(ImmutableArray<LightChange> Lights, ImmutableArra
 /// </summary>
 public static class LightRace
 {
-    public const int StepMs = 800;
-
     /// <summary>A player with the weight on takes this much longer for a step.</summary>
     private const double Slower = 1.2;
 
@@ -148,7 +149,7 @@ public static class LightRace
         public Runner(LightRun run, LightView view, int now)
         {
             (Run, this.view, at) = (run, view, run.Start);
-            var stepMs = StepMs * (run.Slow ? Slower : 1);
+            var stepMs = view.StepMs * (run.Slow ? Slower : 1);
             for (var i = 0; i < run.Log.Length && run.Log[i] < now; i += 2)
             {
                 var to = i + 1 < run.Log.Length ? Math.Min(run.Log[i + 1], now) : now;
@@ -401,6 +402,7 @@ public sealed class LightGame : LastStandingGame
             [.. (racing ? picks : next).Select(p => new LightPick(p.Twist, [.. p.On.Where(s => !IsGone(s)).Select(PlayerId)]))], Stage == StandingStage.Result && chooser is { } c ? PlayerId(c) : null, offer,
             Choosing ? Math.Max(0, (int)Math.Ceiling((chooseUntil - now).TotalSeconds)) : 0)
         {
+            StepMs = settings.StepMs,
             HasTwists = settings.Twists,
             ToPick = Math.Max(1, toPick),
             HeadStart = HeadStart,

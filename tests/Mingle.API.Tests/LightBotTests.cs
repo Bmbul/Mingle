@@ -24,7 +24,7 @@ public class LightBotTests
             if (spots[2].FinishedAt == spots[3].FinishedAt) ties++;
         }
         Assert.True(seconds[0] > seconds[1] + 2 && seconds[1] > seconds[2] + 1, string.Join(" ", seconds));
-        Assert.InRange(seconds[2], 30, 45);
+        Assert.InRange(seconds[2], 24, 36);
         Assert.InRange(ties, 0, 5);
     }
 

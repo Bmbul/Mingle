@@ -12,7 +12,7 @@ public class LightTests
         [new(0, LightKind.Stop), new(1000, LightKind.Go), new(5000, LightKind.Stop), new(7000, LightKind.Fake), new(8000, LightKind.Go)];
 
     private static LightRun Runner(string id, params int[] log) => new(id, [.. log], 0, false, null);
-    private static LightView Race(LightTwist? twist, params LightRun[] runs) => new(Lights, [.. runs], 10, 3, 500, 60_000, 0, twist is { } t ? [new(t, [])] : [], null, [], 0);
+    private static LightView Race(LightTwist? twist, params LightRun[] runs) => new(Lights, [.. runs], 10, 3, 500, 60_000, 0, twist is { } t ? [new(t, [])] : [], null, [], 0) { StepMs = 800 };
     private static LightSpot At(int ms, LightTwist? twist, params int[] log) => LightRace.At(Race(twist, Runner("a", log)), ms)[0];
 
     [Fact]
