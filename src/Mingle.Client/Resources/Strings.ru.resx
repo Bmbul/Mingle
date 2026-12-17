@@ -2059,8 +2059,7 @@
   <data name="Doors_Game" xml:space="preserve"><value>Три двери</value></data>
   <data name="Tile_doors" xml:space="preserve"><value>Не иди туда, куда идут все</value></data>
   <data name="Doors_Line" xml:space="preserve"><value>Для 2–10 игроков, у каждого свой телефон. Говорите, в какую дверь пойдёте, честно или нет, а потом тайно выбираете. Где больше всего людей, там пол рушится. Побеждает тот, кто устоит последним</value></data>
-  <data name="Doors_Rule1" xml:space="preserve"><value>Сначала разговор. Нажми на дверь, в которую якобы пойдёшь. Все увидят, но можно и соврать 😏</value></data>
-  <data name="Doors_Rule2" xml:space="preserve"><value>Потом каждый тайно выбирает дверь по-настоящему.</value></data>
+  <data name="Doors_Rule1" xml:space="preserve"><value>Скажи, в какую дверь пойдёшь, честно или нет 😏 Потом тайно выбери по-настоящему.</value></data>
   <data name="Doors_Rule3" xml:space="preserve"><value>За дверью, где больше всего людей, рушится пол, и все там падают. Если это вы все, не падает никто.</value></data>
   <data name="Doors_Rule4" xml:space="preserve"><value>Остались вдвоём? Один тайно ставит ловушку за дверью, другой должен пройти в одну из дверей. Потом меняетесь.</value></data>
   <data name="Doors_Duel1" xml:space="preserve"><value>Один из вас тайно ставит ловушку за дверью.</value></data>
@@ -2068,7 +2067,6 @@
   <data name="Doors_Duel3" xml:space="preserve"><value>Ловушка не сработала? Меняетесь, пока кто-то не упадёт.</value></data>
   <data name="Doors_Red" xml:space="preserve"><value>Красная</value></data>
   <data name="Doors_Blue" xml:space="preserve"><value>Синяя</value></data>
-  <data name="Doors_Yellow" xml:space="preserve"><value>Жёлтая</value></data>
   <data name="Doors_Say" xml:space="preserve"><value>Скажи, в какую дверь пойдёшь. Можно и соврать 😏</value></data>
   <data name="Doors_Now" xml:space="preserve"><value>Теперь по-настоящему</value></data>
   <data name="Doors_Choose" xml:space="preserve"><value>Теперь выбирай по-настоящему. Никто не видит 🤫</value></data>
@@ -2082,4 +2080,9 @@
   <data name="Doors_Out" xml:space="preserve"><value>Упс, падение 😅 Теперь смотри, кто врёт</value></data>
   <data name="Doors_Lied" xml:space="preserve"><value>Неправда</value></data>
   <data name="Doors_Trap" xml:space="preserve"><value>Ловушка</value></data>
+  <data name="Doors_RuleStar" xml:space="preserve"><value>Пройди в дверь со звездой и не упади: +1 очко.</value></data>
+  <data name="Doors_RuleWord" xml:space="preserve"><value>Сдержи слово и не упади: +1 очко.</value></data>
+  <data name="Doors_Green" xml:space="preserve"><value>Зелёная</value></data>
+  <data name="Doors_Star" xml:space="preserve"><value>Звезда</value></data>
+  <data name="Doors_Kept" xml:space="preserve"><value>Слово сдержано</value></data>
 </root>

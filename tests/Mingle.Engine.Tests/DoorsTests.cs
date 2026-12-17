@@ -6,9 +6,10 @@ public class DoorsTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 17, 12, 0, 0, TimeSpan.Zero);
 
-    private static DoorsGame Started(int players, int rounds = 1)
+    /// <summary>Without the star and the points for a kept word, unless asked.</summary>
+    private static DoorsGame Started(int players, int rounds = 1, bool star = false, bool word = false)
     {
-        var g = new DoorsGame(Enumerable.Range(0, players).Select(i => new Player($"p{i}", $"P{i}", Lang.En)), new DoorsSettings(rounds));
+        var g = new DoorsGame(Enumerable.Range(0, players).Select(i => new Player($"p{i}", $"P{i}", Lang.En)), new DoorsSettings(rounds, Star: star, Word: word));
         g.Begin(Now);
         return g;
     }
@@ -145,6 +146,44 @@ public class DoorsTests
         g.Leave(See(g).WalkerId!, Now);
         Assert.Equal(StandingStage.Result, g.Stage);
         Assert.Equal(left, See(g).Scores[0].PlayerId);
+    }
+
+    [Fact]
+    public void The_star_and_a_kept_word_give_a_point_to_who_is_left_when_a_floor_breaks()
+    {
+        var g = Started(5, star: true, word: true);
+        var star = See(g).Star!.Value;
+        var (a, b) = ((star + 1) % 3, (star + 2) % 3);
+        void Say(params int[] doors) { foreach (var (i, d) in doors.Index()) g.Pick($"p{i}", g.Turn, d, Now); }
+        Say(star, a, star, b, b);
+        Say(star, b, b, a, b); // three behind b fall; p0 kept their word and has the star, p3 did not
+        Assert.Equal(b, Assert.Single(See(g).Broken));
+        Assert.Equal([2, 0, 0, 0, 0], See(g).Pieces.Select(p => p.Bonus));
+        Assert.Equal(2, See(g).Scores.Single(s => s.PlayerId == "p0").Points);
+    }
+
+    [Fact]
+    public void Everyone_through_the_star_door_together_gets_nothing()
+    {
+        var g = Started(3, star: true, word: true);
+        var star = See(g).Star!.Value;
+        for (var i = 0; i < 2; i++) foreach (var p in new[] { "p0", "p1", "p2" }) g.Pick(p, g.Turn, star, Now);
+        Assert.Equal(DoorsPhase.Open, See(g).Phase);
+        Assert.All(See(g).Pieces, p => Assert.Equal(0, p.Bonus));
+    }
+
+    [Fact]
+    public void In_the_duel_the_star_counts_for_who_walks_and_adds_to_the_round()
+    {
+        var g = Started(2, star: true, word: true);
+        var (trapper, walker, star) = (See(g).TrapperId!, See(g).WalkerId!, See(g).Star!.Value);
+        g.Pick(trapper, g.Turn, (star + 1) % 3, Now);
+        g.Pick(walker, g.Turn, star, Now);
+        Assert.Equal(1, See(g).Scores.Single(s => s.PlayerId == walker).Points);
+        TimePasses(g);
+        g.Pick(walker, g.Turn, 0, Now); // now they set the trap, and it works
+        g.Pick(trapper, g.Turn, 0, Now);
+        Assert.Equal((2, 2), (See(g).Scores[0].Points, See(g).Scores[0].Round));
     }
 
     [Fact]

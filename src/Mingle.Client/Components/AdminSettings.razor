@@ -419,6 +419,10 @@
                     c => c.Tunnels.CollapseSeconds, (c, v) => c with { Tunnels = c.Tunnels with { CollapseSeconds = v } })]),
             new("Three doors", [
                 new Choice("doors", "Number of rounds", c => c.DoorsRounds, (c, v) => c with { DoorsRounds = v }),
+                new Pick("doorsStar", "A door with a star", "Each time one of the doors has a star: getting through it gives a point. Off: all doors are the same.", OnOff,
+                    c => c.Doors.Star ? "on" : "off", (c, v) => c with { Doors = c.Doors with { Star = v == "on" } }),
+                new Pick("doorsWord", "Points for a kept word", "Who goes through the door they said, and does not fall, gets a point. Not in the duel of the last two.", OnOff,
+                    c => c.Doors.Word ? "on" : "off", (c, v) => c with { Doors = c.Doors with { Word = v == "on" } }),
                 new Number("doorsTalk", "Seconds to talk", "Everyone says which door they take, true or not. It ends earlier when all have said one.",
                     c => c.Doors.TalkSeconds, (c, v) => c with { Doors = c.Doors with { TalkSeconds = v } }),
                 new Number("doorsChoose", "Seconds to choose", "Who does not choose a door in time falls. The last two get both times together to walk through one.",

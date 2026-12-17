@@ -244,13 +244,19 @@ public abstract class LastStandingGame : IPlaysCards
     /// <summary>For a game that ends with everyone in some order: the higher the better, and null for the best.</summary>
     protected void Place(int seat, int? place) => outAt[seat] = place;
 
+    /// <summary>Points in this round; a game may give some before it is over.</summary>
+    protected void Give(int seat, int count)
+    {
+        roundPoints[seat] += count;
+        points[seat] += count;
+    }
+
     /// <summary>The points, and then the question.</summary>
     protected void FinishRound(DateTimeOffset now)
     {
         for (var i = 0; i < Seats; i++)
         {
-            roundPoints[i] = Worth * outAt.Count(o => o < (outAt[i] ?? int.MaxValue));
-            points[i] += roundPoints[i];
+            Give(i, Worth * outAt.Count(o => o < (outAt[i] ?? int.MaxValue)));
         }
         // The last few fell together: of them, whoever has asked least, then whoever has fewer points, then by turns.
         asker = People.OrderByDescending(i => outAt[i] ?? int.MaxValue)

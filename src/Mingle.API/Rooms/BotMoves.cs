@@ -214,7 +214,8 @@ public static class BotMoves
     /// </summary>
     private static int Door(DoorsView v, string me, BotLevel level, Random random)
     {
-        var any = random.Next(v.Doors);
+        // The star pulls bots too, the easy ones most; pulled harder, they would all meet there.
+        var any = v.Star is { } star && random.NextDouble() < (level == BotLevel.Easy ? .35 : .15) ? star : random.Next(v.Doors);
         if (random.NextDouble() >= level switch { BotLevel.Easy => .8, BotLevel.Hard => 0, _ => .4 }) return any;
         return v.Phase switch
         {

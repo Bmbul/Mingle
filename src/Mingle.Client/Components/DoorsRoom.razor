@@ -4,8 +4,8 @@
    What each one said stands over the doors, so when they open everyone sees who lied. *@
 <StandingFrame Room="Room" Game="Game" GameId="doors" Clock="@(Game.Phase != DoorsPhase.Open)" OnHome="OnHome">
     <Rules>
-        <ol class="floor-rules">
-            @foreach (var (emoji, key) in Game.Pieces.Length == 2 ? Duel : Group)
+        <ol class="floor-rules tight">
+            @foreach (var (emoji, key) in Rules)
             {
                 <li><span class="light-mini" aria-hidden="true">@emoji</span><span>@T[key]</span></li>
             }
@@ -39,6 +39,10 @@
                                 {
                                     <i role="img" aria-label="@T["Doors_Lied"]">😈</i>
                                 }
+                                else if (Open && Game.WordCounts && p.Bonus > 0 && p.Door == p.Said)
+                                {
+                                    <i role="img" aria-label="@T["Doors_Kept"]">😇</i>
+                                }
                             </span>
                         }
                     </span>
@@ -48,6 +52,10 @@
                             {
                                 <span @key="p.PlayerId" class="door-face @(p.Fell ? "fell" : "") @(p.PlayerId == Room.YouId ? "me" : "")">
                                     <Face Name="@f.NameOf(p.PlayerId)" Look="@f.LookOf(p.PlayerId)" Class="floor-face" Style="@f.Color(p.PlayerId)" />
+                                    @if (p.Bonus > 0)
+                                    {
+                                        <b class="door-bonus">+@p.Bonus</b>
+                                    }
                                 </span>
                             }
                         </span>
@@ -57,6 +65,10 @@
                                 <span role="img" aria-label="@T["Doors_Trap"]">🕳️</span>
                             }
                         </span>
+                        @if (Game.Star == door && Game.Stage != StandingStage.Ready)
+                        {
+                            <span class="door-star" role="img" aria-label="@T["Doors_Star"]">⭐</span>
+                        }
                     </span>
                     <span class="door-name">@T[Names[door]]</span>
                 </button>
@@ -70,9 +82,29 @@
     [Parameter, EditorRequired] public DoorsView Game { get; set; } = default!;
     [Parameter] public EventCallback OnHome { get; set; }
 
-    private static readonly string[] Names = ["Doors_Red", "Doors_Blue", "Doors_Yellow"];
-    private static readonly (string, string)[] Group = [("🗣️", "Doors_Rule1"), ("🤫", "Doors_Rule2"), ("💥", "Doors_Rule3"), ("🕳️", "Doors_Rule4")];
-    private static readonly (string, string)[] Duel = [("🕳️", "Doors_Duel1"), ("🚪", "Doors_Duel2"), ("🔄", "Doors_Duel3")];
+    private static readonly string[] Names = ["Doors_Red", "Doors_Blue", "Doors_Green"];
+    private IEnumerable<(string Emoji, string Key)> Rules
+    {
+        get
+        {
+            var two = Game.Pieces.Length == 2;
+            if (two)
+            {
+                yield return ("🕳️", "Doors_Duel1");
+                yield return ("🚪", "Doors_Duel2");
+                yield return ("🔄", "Doors_Duel3");
+            }
+            else
+            {
+                yield return ("🤫", "Doors_Rule1");
+                yield return ("💥", "Doors_Rule3");
+            }
+            if (Game.Star is not null) yield return ("⭐", "Doors_RuleStar");
+            if (two) yield break;
+            if (Game.WordCounts) yield return ("😇", "Doors_RuleWord");
+            yield return ("🕳️", "Doors_Rule4");
+        }
+    }
 
     /// <summary>My tap now counts: it is not only what I say.</summary>
     private bool ForReal => !Game.Options.IsEmpty && Game.Phase != DoorsPhase.Talking && !(Game.Phase == DoorsPhase.Walking && Game.TrapperId == Room.YouId);

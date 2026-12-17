@@ -2043,8 +2043,7 @@
   <data name="Doors_Game" xml:space="preserve"><value>Three Doors</value></data>
   <data name="Tile_doors" xml:space="preserve"><value>Don’t go where everyone goes</value></data>
   <data name="Doors_Line" xml:space="preserve"><value>2–10 players, each on their own phone. Say which door you take, true or not, then choose in secret. The floor breaks behind the fullest door. The last one standing wins</value></data>
-  <data name="Doors_Rule1" xml:space="preserve"><value>First you talk. Tap the door you say you’ll take. Everyone sees it, but you can lie 😏</value></data>
-  <data name="Doors_Rule2" xml:space="preserve"><value>Then everyone chooses a door for real, in secret.</value></data>
+  <data name="Doors_Rule1" xml:space="preserve"><value>Say which door you’ll take, true or not 😏 Then choose for real, in secret.</value></data>
   <data name="Doors_Rule3" xml:space="preserve"><value>The floor breaks behind the fullest door, and everyone there falls. If that’s all of you, nobody falls.</value></data>
   <data name="Doors_Rule4" xml:space="preserve"><value>Down to two? One secretly sets a trap behind a door, the other has to go through one. Then you swap.</value></data>
   <data name="Doors_Duel1" xml:space="preserve"><value>One of you secretly sets a trap behind a door.</value></data>
@@ -2052,7 +2051,6 @@
   <data name="Doors_Duel3" xml:space="preserve"><value>Made it through? You swap, until one of you falls.</value></data>
   <data name="Doors_Red" xml:space="preserve"><value>Red</value></data>
   <data name="Doors_Blue" xml:space="preserve"><value>Blue</value></data>
-  <data name="Doors_Yellow" xml:space="preserve"><value>Yellow</value></data>
   <data name="Doors_Say" xml:space="preserve"><value>Which door do you say you’ll take? You can lie 😏</value></data>
   <data name="Doors_Now" xml:space="preserve"><value>For real now!</value></data>
   <data name="Doors_Choose" xml:space="preserve"><value>Now choose for real. Nobody sees it 🤫</value></data>
@@ -2066,4 +2064,9 @@
   <data name="Doors_Out" xml:space="preserve"><value>You fell 😅 Now watch who is lying</value></data>
   <data name="Doors_Lied" xml:space="preserve"><value>Lied</value></data>
   <data name="Doors_Trap" xml:space="preserve"><value>Trap</value></data>
+  <data name="Doors_RuleStar" xml:space="preserve"><value>Get through the star door without falling: +1 point.</value></data>
+  <data name="Doors_RuleWord" xml:space="preserve"><value>Go where you said and don’t fall: +1 point.</value></data>
+  <data name="Doors_Green" xml:space="preserve"><value>Green</value></data>
+  <data name="Doors_Star" xml:space="preserve"><value>Star</value></data>
+  <data name="Doors_Kept" xml:space="preserve"><value>Kept their word</value></data>
 </root>

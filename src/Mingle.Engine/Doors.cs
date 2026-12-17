@@ -4,7 +4,9 @@ namespace Mingle.Engine;
 
 /// <param name="TalkSeconds">To say which door you take, true or not.</param>
 /// <param name="ChooseSeconds">To choose a door in secret, or to set the trap; the last two walk with both times together.</param>
-public sealed record DoorsSettings(int Rounds = 3, int TalkSeconds = 10, int ChooseSeconds = 8);
+/// <param name="Star">Each time one door has a star: a point for getting through it.</param>
+/// <param name="Word">A point for getting through the door you said.</param>
+public sealed record DoorsSettings(int Rounds = 3, int TalkSeconds = 10, int ChooseSeconds = 8, bool Star = true, bool Word = true);
 
 /// <summary>
 /// Talking: everyone says a door. Choosing: everyone takes one in secret. Trapping and Walking: the last two, one sets a
@@ -15,14 +17,16 @@ public enum DoorsPhase { Talking, Choosing, Trapping, Walking, Open }
 /// <param name="Said">The door they said, for everyone to see; from the one who set the trap, the door they call safe.</param>
 /// <param name="Door">The door they took, once the doors are open.</param>
 /// <param name="Fell">They fell just now.</param>
-public sealed record DoorsPiece(string PlayerId, int? Said, int? Door, bool Out, bool Fell);
+/// <param name="Bonus">Points they got just now, for the star and for keeping their word.</param>
+public sealed record DoorsPiece(string PlayerId, int? Said, int? Door, bool Out, bool Fell, int Bonus);
 
 /// <param name="Broken">The doors nobody gets through: once open, and before that the trap, only for the one who set it.</param>
-public sealed record DoorsView(DoorsPhase Phase, int Doors, string? TrapperId, string? WalkerId, ImmutableArray<int> Broken, ImmutableArray<DoorsPiece> Pieces) : StandingView;
+public sealed record DoorsView(DoorsPhase Phase, int Doors, string? TrapperId, string? WalkerId, int? Star, bool WordCounts, ImmutableArray<int> Broken, ImmutableArray<DoorsPiece> Pieces) : StandingView;
 
 /// <summary>
 /// «Երեք դուռ» (Three Doors): everyone says which door they take, true or not, then takes one in secret. The floor
-/// behind the fullest door breaks under them; when that would be everyone, nobody falls. The last two play a duel: one
+/// behind the fullest door breaks under them; when that would be everyone, nobody falls. Who is left when a floor broke
+/// gets a point for the door with the star, which is why everyone wants it, and one for going where they said. The last two play a duel: one
 /// sets a trap behind a door and says which is safe, the other walks through one, then they change places.
 /// </summary>
 public sealed class DoorsGame : LastStandingGame
@@ -35,18 +39,23 @@ public sealed class DoorsGame : LastStandingGame
     private const int OpenSeconds = 4;
 
     private readonly DoorsSettings settings;
+    private readonly Random random;
     private readonly int?[] said, took;
+    private readonly int[] bonus;
     private readonly HashSet<int> broken = [];
     private readonly HashSet<int> fell = [];
     private int? trapper;
     private int openings;
+    private int? star;
     private DoorsPhase phase;
 
     public DoorsGame(IEnumerable<Player> players, DoorsSettings settings, IEnumerable<Card>? cards = null, int seed = 0, CardFreshness? fresh = null)
         : base(players, settings.Rounds, cards, seed, fresh)
     {
         this.settings = settings;
-        (said, took) = (new int?[Seats], new int?[Seats]);
+        random = new Random(seed);
+        (said, took, bonus) = (new int?[Seats], new int?[Seats], new int[Seats]);
+        Shine(); // the rules speak of it before the first turn
     }
 
     private bool Duel => phase is DoorsPhase.Trapping or DoorsPhase.Walking;
@@ -58,10 +67,13 @@ public sealed class DoorsGame : LastStandingGame
         Close();
     }
 
+    private void Shine() => star = settings.Star ? random.Next(Doors) : null;
+
     private void Close()
     {
         Array.Clear(said);
         Array.Clear(took);
+        Array.Clear(bonus);
         broken.Clear();
         fell.Clear();
     }
@@ -69,6 +81,7 @@ public sealed class DoorsGame : LastStandingGame
     protected override void FirstTurn(DateTimeOffset now)
     {
         Close();
+        if (Turn > 0) Shine();
         if (In.Count() > 2)
         {
             phase = DoorsPhase.Talking;
@@ -124,6 +137,7 @@ public sealed class DoorsGame : LastStandingGame
                 if (Picks.TryGetValue(trapper!.Value, out var word)) said[trapper.Value] = word;
                 if (Picks.TryGetValue(walker, out var way)) took[walker] = way;
                 if (took[walker] is not { } w || broken.Contains(w)) Drop(walker);
+                else if (w == star) bonus[walker]++;
                 break;
             case DoorsPhase.Choosing:
                 foreach (var seat in In.ToList())
@@ -139,10 +153,13 @@ public sealed class DoorsGame : LastStandingGame
                     broken.Add(g.Key);
                     foreach (var seat in g.ToList()) Drop(seat);
                 }
+                // Only when a floor broke: all together through one door must not be a way to collect points.
+                foreach (var seat in In) bonus[seat] = (took[seat] == star ? 1 : 0) + (settings.Word && took[seat] == said[seat] ? 1 : 0);
                 break;
         }
         phase = DoorsPhase.Open;
         openings++;
+        for (var i = 0; i < Seats; i++) Give(i, bonus[i]);
         if (In.Count() <= 1) { FinishRound(now); return; }
         if (duel) trapper = Walker;
         NextTurn(now, OpenSeconds);
@@ -162,7 +179,8 @@ public sealed class DoorsGame : LastStandingGame
             ? Picks.TryGetValue(seat, out var door) ? door : null : said[seat];
         var me = SeatOrWatcher(playerId);
         return Fill(new DoorsView(phase, Doors, Duel ? PlayerId(trapper!.Value) : null, Duel && Walker is { } w ? PlayerId(w) : null,
+            star, settings.Word,
             open || Duel && me == trapper ? [.. broken] : [],
-            ForEachHere((p, i) => new DoorsPiece(p, Says(i), open ? took[i] : null, !IsIn(i), fell.Contains(i)))), playerId, lang, now);
+            ForEachHere((p, i) => new DoorsPiece(p, Says(i), open ? took[i] : null, !IsIn(i), fell.Contains(i), bonus[i]))), playerId, lang, now);
     }
 }
