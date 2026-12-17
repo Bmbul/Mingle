@@ -644,6 +644,8 @@
   <data name="Games_Title" xml:space="preserve"><value>Выбери игру</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Один телефон</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Онлайн</value></data>
+  <data name="Games_ByType" xml:space="preserve"><value>По типу</value></data>
+  <data name="Games_Mixed" xml:space="preserve"><value>Вперемешку</value></data>
   <data name="GameType_Know" xml:space="preserve"><value>Разговор</value></data>
   <data name="GameType_Quiz" xml:space="preserve"><value>Викторина</value></data>
   <data name="GameType_Who" xml:space="preserve"><value>Найди, кто</value></data>

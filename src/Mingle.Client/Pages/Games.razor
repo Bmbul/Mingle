@@ -4,7 +4,7 @@
 @inject XpService Xp
 
 @* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game
-   in its type's colour. All of them are mixed, in two lines that slide sideways; a button on top shows one type alone. *@
+   in its type's colour. All of them are mixed, in two lines that slide sideways; a button sorts them by type, and then a button per type slides to its games (swipe.js). *@
 
 <PageTitle>@T[Couple ? "Home_Couple" : "Home_Group"] · Mingle</PageTitle>
 
@@ -18,10 +18,10 @@
     @if (RoomCode is not { Length: > 0 })
     {
     <div class="mode-switch" role="group" aria-label="@T["Games_Title"]">
-        <button type="button" class="@(Online ? "" : "on")" aria-pressed="@(Online ? "false" : "true")" @onclick="() => Show(false)">
+        <button type="button" class="@(Online ? "" : "on")" aria-pressed="@(Online ? "false" : "true")" @onclick="() => Show(false, Sorted)">
             <Icon Name="phone" Size="18" />@T["Games_Phone"]
         </button>
-        <button type="button" class="@(Online ? "on" : "")" aria-pressed="@(Online ? "true" : "false")" @onclick="() => Show(true)">
+        <button type="button" class="@(Online ? "on" : "")" aria-pressed="@(Online ? "true" : "false")" @onclick="() => Show(true, Sorted)">
             <Icon Name="people" Size="18" />@T["Games_Online"]
         </button>
     </div>
@@ -30,28 +30,36 @@
     @{
         var games = GameCatalog.For(Online, Couple).Where(g => can is not null && can.Config.Game(g.Id).State != Access.Hidden).ToList();
         var types = games.Select(g => g.Type).Distinct().ToList();
-        // The other kind of list may not have the chosen type.
-        GameType? only = Enum.TryParse<GameType>(TypeParam, true, out var type) && types.Contains(type) ? type : null;
+        var sorted = Sorted && types.Count > 1;
+        var firsts = games.GroupBy(g => g.Type).Select(type => type.First()).ToHashSet();
     }
     @if (types.Count > 1)
     {
-    <div class="chips chips-row game-types" role="group" aria-label="@T["Games_Title"]">
-        <button type="button" class="chip @(only is null ? "on" : "")" aria-pressed="@(only is null ? "true" : "false")" @onclick="() => Show(Online)">@T["Shared_All"]</button>
-        @foreach (var t in types)
+    <div class="chips chips-row game-types" @key='("types", Online, sorted)' role="group" aria-label="@T["Games_Title"]">
+        <button type="button" class="chip" @onclick="() => Show(Online, !sorted)">
+            <Icon Name="@(sorted ? "shuffle" : "sort")" Size="18" />@T[sorted ? "Games_Mixed" : "Games_ByType"]
+        </button>
+        @if (sorted)
         {
-            <button type="button" class="chip @(only == t ? "on" : "")" style="--tile:@GameCatalog.ColorOf(t)" aria-pressed="@(only == t ? "true" : "false")" @onclick="() => Show(Online, t)">
-                <Icon Name="@GameCatalog.IconOf(t)" Size="18" />@T[$"GameType_{t}"]
-            </button>
+            @* swipe.js moves "on" to the type in view. *@
+            @foreach (var t in types)
+            {
+                <button type="button" class="chip @(t == types[0] ? "on" : "")" style="--tile:@GameCatalog.ColorOf(t)" data-type="@t">
+                    <Icon Name="@GameCatalog.IconOf(t)" Size="18" />@T[$"GameType_{t}"]
+                </button>
+            }
         }
     </div>
     }
-    @* A new list starts from its beginning. *@
-    <div class="recent-row game-lines" @key="(Online, only)">
-        @foreach (var game in only is null ? games.Mixed() : games.Where(g => g.Type == only))
+    @* A new list starts from its beginning. Types begin in a new column, unless they are so small that the second line would be empty. *@
+    <div class="recent-row game-lines @(games.Count > types.Count * 2 ? "apart" : "")" @key="(Online, sorted)">
+        @foreach (var game in sorted ? games.GroupBy(g => g.Type).SelectMany(type => type) : games.Mixed())
         {
+            // Where a type starts: its button slides there.
+            var start = sorted && firsts.Contains(game) ? game.Type.ToString() : null;
             if (!can!.Game(game.Id))
             {
-                <button type="button" class="game-tile locked" style="--tile:@game.Color" @onclick="() => asked = game">
+                <button type="button" class="game-tile locked" data-type="@start" style="--tile:@game.Color" @onclick="() => asked = game">
                     <span class="game-tile-top">
                         <Icon Name="@game.Icon" Size="30" />
                         <span class="game-tile-players"><Icon Name="lock" Size="16" /></span>
@@ -63,7 +71,7 @@
                 continue;
             }
             @* Each type of game has its colour, the same as in "Recent" and on decks. *@
-            <a class="game-tile" style="--tile:@game.Color"
+            <a class="game-tile" data-type="@start" style="--tile:@game.Color"
                href="@($"setup?game={game.Id}&who={Who}{(Online ? "&online=true" : "")}{RoomPart}")">
                 <span class="game-tile-top">
                     <Icon Name="@game.Icon" Size="30" />
@@ -104,12 +112,12 @@
     private bool Couple => GameCatalog.IsCouple(WhoParam);
     private string Who => Couple ? "couple" : "group";
 
-    /// <summary>The only type of game shown; without it, all of them.</summary>
-    [SupplyParameterFromQuery(Name = "type")] public string? TypeParam { get; set; }
+    /// <summary>The games type after type instead of mixed.</summary>
+    [SupplyParameterFromQuery] public bool Sorted { get; set; }
 
     /// <summary>Switching keeps the choice in the address, so Back returns to the same list.</summary>
-    private void Show(bool online, GameType? type = null) =>
-        Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}{(type is null ? "" : $"&type={type}")}{RoomPart}", replace: true);
+    private void Show(bool online, bool sorted) =>
+        Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}{(sorted ? "&sorted=true" : "")}{RoomPart}", replace: true);
 
     /// <summary>A room's host picking its next game: the choice goes back to that room.</summary>
     [SupplyParameterFromQuery(Name = "room")] public string? RoomCode { get; set; }

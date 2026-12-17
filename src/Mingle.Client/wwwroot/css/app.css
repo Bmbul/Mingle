@@ -943,14 +943,14 @@ html.swipe-page .foot:not(:has(*)) { display: flex; border-top-color: transparen
 .game-types { flex-shrink: 0; }
 .game-types .chip { gap: 6px; min-height: 40px; padding: 0 14px; font-size: 14px; }
 .game-types .chip .ic { color: color-mix(in srgb, var(--tile), #000 var(--deep)); stroke-width: 2.2; }
-/* The chosen type stays in view however far the row is scrolled. */
-.game-types .chip[style].on { position: sticky; left: 0; right: 0; z-index: 1; box-shadow: 0 0 0 6px var(--bg); background: var(--tile); border-color: var(--tile); color: #14110F; }
+.game-types .chip.on { background: var(--tile); border-color: var(--tile); color: #14110F; }
 .game-types .chip.on .ic { color: inherit; }
 /* All games in two lines that slide together; two tiles and a piece of the third, which says there is more. */
 .game-lines { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: clamp(140px, 41.5vw, 172px); gap: 10px; flex-shrink: 0; }
 /* svh, and the page a little shorter than the screen: with dvh the tiles grew and shrank with the address bar, a few
    pixels too tall each time, and the bottom bar shook. */
 .game-lines .game-tile { min-height: clamp(190px, 50svh - 162px, 250px); scroll-snap-align: start; }
+.game-lines.apart .game-tile[data-type] { grid-row: 1; }
 .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .game-tile {
     display: flex; flex-direction: column; gap: 8px; min-height: 168px; padding: 16px 12px; border-radius: 24px;

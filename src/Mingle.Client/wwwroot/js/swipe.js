@@ -203,3 +203,44 @@
         if (Date.now() < suppressUntil) { e.stopPropagation(); e.preventDefault(); }
     }, true);
 })();
+
+// The games sorted by type: a type's button slides the list to its games, and the lit button follows the list.
+(function () {
+    let tapped = false; // the last types may be too short to reach the edge, so a tapped one stays lit until the next slide
+    const edge = list => list.getBoundingClientRect().left + parseFloat(getComputedStyle(list).paddingLeft);
+
+    const light = button => {
+        if (button.classList.contains('on')) return;
+        const row = button.parentElement;
+        row.querySelector('.on')?.classList.remove('on');
+        button.classList.add('on');
+        const b = button.getBoundingClientRect(), r = row.getBoundingClientRect();
+        row.scrollTo({ left: row.scrollLeft + b.left + b.width / 2 - r.left - r.width / 2, behavior: 'smooth' });
+    };
+
+    document.addEventListener('click', e => {
+        const button = e.target.closest?.('.game-types [data-type]');
+        const list = button && document.querySelector('.game-lines');
+        const tile = list?.querySelector(`[data-type="${button.dataset.type}"]`);
+        if (!tile) return;
+        tapped = true;
+        light(button);
+        list.scrollTo({ left: list.scrollLeft + tile.getBoundingClientRect().left - edge(list), behavior: 'smooth' });
+    });
+
+    const slid = e => { if (e.target.closest?.('.game-lines')) tapped = false; };
+    document.addEventListener('pointerdown', slid);
+    document.addEventListener('wheel', slid, { passive: true });
+
+    document.addEventListener('scroll', e => {
+        const list = e.target;
+        if (tapped || !(list instanceof Element) || !list.classList.contains('game-lines')) return;
+        const starts = [...list.querySelectorAll('[data-type]')];
+        if (!starts.length) return;
+        const end = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2;
+        const line = edge(list) + starts[0].offsetWidth / 2;
+        const now = end ? starts.at(-1) : starts.findLast(t => t.getBoundingClientRect().left <= line) ?? starts[0];
+        const button = document.querySelector(`.game-types [data-type="${now.dataset.type}"]`);
+        if (button) light(button);
+    }, true);
+})();

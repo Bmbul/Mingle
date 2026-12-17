@@ -635,6 +635,8 @@
   <data name="Games_Title" xml:space="preserve"><value>Choose a game</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>One phone</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Online</value></data>
+  <data name="Games_ByType" xml:space="preserve"><value>By type</value></data>
+  <data name="Games_Mixed" xml:space="preserve"><value>Mixed</value></data>
   <data name="GameType_Know" xml:space="preserve"><value>Talk</value></data>
   <data name="GameType_Quiz" xml:space="preserve"><value>Quiz</value></data>
   <data name="GameType_Who" xml:space="preserve"><value>Find who</value></data>

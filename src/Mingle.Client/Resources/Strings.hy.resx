@@ -635,6 +635,8 @@
   <data name="Games_Title" xml:space="preserve"><value>Ընտրիր խաղը</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>Մեկ հեռախոսով</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Առցանց</value></data>
+  <data name="Games_ByType" xml:space="preserve"><value>Ըստ տեսակի</value></data>
+  <data name="Games_Mixed" xml:space="preserve"><value>Խառը</value></data>
   <data name="GameType_Know" xml:space="preserve"><value>Զրույց</value></data>
   <data name="GameType_Quiz" xml:space="preserve"><value>Վիկտորինա</value></data>
   <data name="GameType_Who" xml:space="preserve"><value>Գտեք՝ ով է</value></data>
