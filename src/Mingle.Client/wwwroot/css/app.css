@@ -2489,6 +2489,7 @@ button.daily-option:active { transform: scale(.98); }
 .light-lane.me { background: linear-gradient(to top, color-mix(in srgb, var(--text) 12%, transparent), transparent); border-radius: 12px; }
 .light-runner { position: absolute; left: 50%; bottom: calc((100% - 34px) * var(--at)); width: 28px; height: 28px; margin-left: -14px; transition: bottom .08s linear; }
 .light-runner.caught { transition: bottom .4s ease-out; }
+.light-track.dark .light-lane:not(.me) { visibility: hidden; }
 .light-runner .floor-face { width: 100%; height: 100%; font-size: 13px; box-shadow: 0 2px 5px #0007; }
 .light-lane.me .floor-face { outline: 3px solid #fff; }
 .light .light-lane.me .floor-face { outline-color: #14110F; }
@@ -2501,6 +2502,11 @@ button.daily-option:active { transform: scale(.98); }
 .light-mini.stop { background: #FF5A5F; }
 .light-choose { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .light-ask { margin: 0; min-width: 0; font-size: 17px; font-weight: 800; line-height: 1.3; }
+/* slim, so that all of them and the names are on the screen of a small phone */
+.light-twists { display: grid; gap: 5px; }
+.light-twists .light-twist { padding: 7px 14px; font-size: 16px; line-height: 1.25; }
+.light-twists .light-twist .small { font-size: 13px; }
+.light-twists .light-emoji { font-size: 24px; }
 .light-twist { grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 12px 16px; cursor: default; }
 .light-twist:enabled { cursor: pointer; }
 .light-twist:disabled { opacity: 1; }

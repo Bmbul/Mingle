@@ -2011,6 +2011,9 @@
   <data name="Light_Rule4" xml:space="preserve"><value>Победитель решает, что изменить в следующем раунде. Уговаривайте 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>Победитель задаёт вопрос кому-то из остальных. Отвечаем вслух.</value></data>
   <data name="Light_Rule6" xml:space="preserve"><value>Победитель начинает следующий раунд чуть позади.</value></data>
+  <data name="Light_Rule3Double" xml:space="preserve"><value>Последний раунд — вдвойне.</value></data>
+  <data name="Light_Rule6Last" xml:space="preserve"><value>Последний — чуть впереди.</value></data>
+  <data name="Light_Ahead" xml:space="preserve"><value>Стартует впереди: {0}</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>Победитель раунда задаёт вопрос кому-то из остальных</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>Победа за тобой 🎉 Выбери вопрос</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Приготовься…</value></data>
@@ -2020,20 +2023,28 @@
   <data name="Light_First" xml:space="preserve"><value>Первое место: {0}</value></data>
   <data name="Light_Nobody" xml:space="preserve"><value>Никто не побежал 😅</value></data>
   <data name="Light_Choose" xml:space="preserve"><value>Победа за тобой 🎉 Что изменим в следующем раунде?</value></data>
+  <data name="Light_ChooseTwo" xml:space="preserve"><value>Победа 🎉 Выбери два изменения ({0}/2)</value></data>
   <data name="Light_Choosing" xml:space="preserve"><value>{@ը} решает, что изменить в следующем раунде. Уговаривайте 😏</value></data>
   <data name="Light_Next" xml:space="preserve"><value>В следующем раунде</value></data>
   <data name="Light_OnWhom" xml:space="preserve"><value>На кого?</value></data>
   <data name="Light_OnTwo" xml:space="preserve"><value>Кого двоих?</value></data>
   <data name="Light_Fake" xml:space="preserve"><value>Жёлтый свет</value></data>
-  <data name="Light_Fake_Desc" xml:space="preserve"><value>Жёлтый обманывает: останавливаемся только на красный</value></data>
+  <data name="Light_Fake_Desc" xml:space="preserve"><value>Жёлтый врёт: не останавливайся</value></data>
   <data name="Light_Backwards" xml:space="preserve"><value>Всё наоборот</value></data>
-  <data name="Light_Backwards_Desc" xml:space="preserve"><value>На красный бежим, на зелёный стоим</value></data>
+  <data name="Light_Backwards_Desc" xml:space="preserve"><value>Бежим на красный</value></data>
   <data name="Light_Heavy" xml:space="preserve"><value>С самого начала</value></data>
-  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Кто попался, возвращается на старт</value></data>
+  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Попался — назад на старт</value></data>
   <data name="Light_Weight" xml:space="preserve"><value>Тяжёлая сумка</value></data>
   <data name="Light_Weight_Desc" xml:space="preserve"><value>Один игрок бежит чуть медленнее</value></data>
   <data name="Light_Chain" xml:space="preserve"><value>Цепь</value></data>
-  <data name="Light_Chain_Desc" xml:space="preserve"><value>Двое связаны: попался один — назад идут оба</value></data>
+  <data name="Light_Chain_Desc" xml:space="preserve"><value>Попался один — назад оба</value></data>
+  <data name="Light_Stay" xml:space="preserve"><value>Подожди немного</value></data>
+  <data name="Light_Stay_Desc" xml:space="preserve"><value>Один стартует позже</value></data>
+  <data name="Light_Wait" xml:space="preserve"><value>Подожди… {0}</value></data>
+  <data name="Light_Dark" xml:space="preserve"><value>В темноте</value></data>
+  <data name="Light_Dark_Desc" xml:space="preserve"><value>Других не видно</value></data>
+  <data name="Light_Fast" xml:space="preserve"><value>Быстрые огни</value></data>
+  <data name="Light_Fast_Desc" xml:space="preserve"><value>Свет меняется чаще</value></data>
   <data name="Bot_Add" xml:space="preserve"><value>Добавить бота</value></data>
   <data name="Bot_Easy" xml:space="preserve"><value>Лёгкий</value></data>
   <data name="Bot_Medium" xml:space="preserve"><value>Средний</value></data>

@@ -8,7 +8,9 @@ namespace Mingle.Engine;
 /// <param name="Seconds">A race lasts no longer than this.</param>
 /// <param name="Twists">The winner of a round decides something about the next one.</param>
 /// <param name="ChooseSeconds">How long the winner may think about it.</param>
-public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 400, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15);
+/// <param name="StaySeconds">How long after the first green light a player told to stay stands still.</param>
+/// <param name="Comeback">Who was last in a round starts the next one ahead, with no twist put on them; the last round counts double.</param>
+public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 400, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15, int StaySeconds = 4, bool Comeback = true);
 
 /// <summary>Fake is yellow: it stops nobody.</summary>
 public enum LightKind { Stop, Go, Fake }
@@ -18,15 +20,17 @@ public sealed record LightChange(int At, LightKind Kind);
 
 /// <summary>
 /// What the winner of a round picks for the next. For everyone — Fake: yellow lights that mean nothing. Backwards: run on
-/// red, stop on green. Heavy: who is caught goes back to the start. On somebody — Weight: one player runs slower.
-/// Chain: two are tied, and when one is caught both go back.
+/// red, stop on green. Heavy: who is caught goes back to the start. Dark: nobody sees the others until someone is at the
+/// finish. Fast: the lights change more often. On somebody — Weight: one player runs slower.
+/// Chain: two are tied, and when one is caught both go back. Stay: one stands still for the first seconds.
 /// </summary>
-public enum LightTwist { Fake, Backwards, Heavy, Weight, Chain }
+public enum LightTwist { Fake, Backwards, Heavy, Weight, Chain, Stay, Dark, Fast }
 
 /// <param name="Log">When they pressed, let go, pressed again…, in milliseconds of the race.</param>
-/// <param name="Start">Where they start; the last round's winner is behind the line.</param>
+/// <param name="Start">Where they start; the last round's winner is behind the line, and who was last is past it.</param>
 /// <param name="TiedTo">The other one on the chain.</param>
-public sealed record LightRun(string PlayerId, ImmutableArray<int> Log, int Start, bool Slow, string? TiedTo);
+/// <param name="StayUntil">Until this moment they stand still, whatever they press.</param>
+public sealed record LightRun(string PlayerId, ImmutableArray<int> Log, int Start, bool Slow, string? TiedTo, int StayUntil = 0);
 
 /// <summary>Where a player is at some moment.</summary>
 /// <param name="CaughtAt">When they were last sent back, by their own hand or by the one they are tied to.</param>
@@ -35,15 +39,32 @@ public sealed record LightSpot(string PlayerId, double At, int? FinishedAt, int?
 /// <param name="Lights">The whole race's lights: each phone runs the race on its own clock, from the moment this reaches it.</param>
 /// <param name="RaceMs">How far the race was when this was sent.</param>
 /// <param name="Offer">Between rounds: the twists the winner picks from; everyone sees them, to talk them into one.</param>
-/// <param name="Twist">This round's; between rounds, the next one's once it is picked.</param>
+/// <param name="Picks">This round's; between rounds, the next one's, as they are picked.</param>
+/// <param name="Ids">The players it is put on; none when it is for everyone.</param>
+public sealed record LightPick(LightTwist Twist, ImmutableArray<string> Ids);
+
 public sealed record LightView(ImmutableArray<LightChange> Lights, ImmutableArray<LightRun> Runs, int Length, int Back, int GraceMs, int EndsAt, int RaceMs,
-    LightTwist? Twist, ImmutableArray<string> TwistIds, string? ChooserId, ImmutableArray<LightTwist> Twists, int ChooseSeconds) : StandingView
+    ImmutableArray<LightPick> Picks, string? ChooserId, ImmutableArray<LightTwist> Twists, int ChooseSeconds) : StandingView
 {
     /// <summary>The winner of a round decides something about the next one.</summary>
     public bool HasTwists { get; init; }
 
     /// <summary>The winner is still choosing.</summary>
-    public bool Choosing => ChooserId is not null && Twist is null;
+    public bool Choosing => ChooserId is not null && Picks.Length < ToPick;
+
+    /// <summary>How many the winner picks: two in a bigger group.</summary>
+    public int ToPick { get; init; } = 1;
+
+    /// <summary>Who was last in a round gets a head start in the next one.</summary>
+    public bool HeadStart { get; init; }
+
+    /// <summary>Between rounds: who gets it. No twist can be put on them.</summary>
+    public string? AheadId { get; init; }
+
+    /// <summary>The last round gives double points.</summary>
+    public bool LastDoubles { get; init; }
+
+    public bool Has(LightTwist twist) => Picks.Any(p => p.Twist == twist);
 }
 
 /// <summary>
@@ -83,11 +104,15 @@ public static class LightRace
     /// </summary>
     public static LightView Shown(LightView v, int now, int late) => v with
     {
-        Runs = [.. v.Runs.Select(r => r.Log.Length % 2 == 1 && CaughtIn(v, r.Log[^1], now) is { } at && now < at + late ? r with { Log = r.Log.Add(at) } : r)]
+        Runs = [.. v.Runs.Select(r => CaughtHolding(v, r, now) is { } at && now < at + late ? r with { Log = r.Log.Add(at) } : r)]
     };
 
+    /// <summary>When the press a player still holds was caught, if it was.</summary>
+    public static int? CaughtHolding(LightView v, LightRun run, int now) =>
+        run.Log.Length % 2 == 1 ? CaughtIn(v, Math.Max(run.Log[^1], run.StayUntil), now) : null;
+
     /// <summary>When this press is caught: still held once the time to let go has passed, or made after it.</summary>
-    public static int? CaughtIn(LightView v, int from, int to)
+    private static int? CaughtIn(LightView v, int from, int to)
     {
         for (var i = 0; i < v.Lights.Length && v.Lights[i].At < to; i++)
         {
@@ -127,12 +152,14 @@ public static class LightRace
             for (var i = 0; i < run.Log.Length && run.Log[i] < now; i += 2)
             {
                 var to = i + 1 < run.Log.Length ? Math.Min(run.Log[i + 1], now) : now;
+                var from = Math.Max(run.Log[i], run.StayUntil);
+                if (from >= to) continue;
                 // Caught, they stand until they let go and press again.
-                var caught = CaughtIn(view, run.Log[i], to);
+                var caught = CaughtIn(view, from, to);
                 if (caught is { } c) Caught.Add(c);
-                var red = RedAfter(view, run.Log[i]);
-                spans.Add((run.Log[i], Math.Min(to, red), stepMs));
-                spans.Add((Math.Max(run.Log[i], red), caught ?? to, stepMs * Braking));
+                var red = RedAfter(view, from);
+                spans.Add((from, Math.Min(to, red), stepMs));
+                spans.Add((Math.Max(from, red), caught ?? to, stepMs * Braking));
                 holding = caught is null && to == now && now <= red;
             }
         }
@@ -153,7 +180,9 @@ public static class LightRace
 
         public void GoBack(int when)
         {
-            at = view.Twist == LightTwist.Heavy ? Run.Start : Math.Max(Run.Start, at - view.Back);
+            // On fast lights a green is too short to win all the steps back.
+            var back = view.Has(LightTwist.Fast) ? view.Back / 2.0 : view.Back;
+            at = view.Has(LightTwist.Heavy) ? Run.Start : Math.Max(Run.Start, at - back);
             caughtAt = when;
         }
     }
@@ -169,8 +198,14 @@ public sealed class LightGame : LastStandingGame
     /// <summary>The winner of a round starts the next one this many steps behind.</summary>
     public const int WinnerBehind = 3;
 
+    /// <summary>The last one of a round starts the next one this many steps ahead.</summary>
+    public const int LastAhead = 3;
+
     /// <summary>Twists to pick from.</summary>
-    private const int Offered = 3;
+    private const int Offered = 5;
+
+    /// <summary>From this many players on, the winner picks two.</summary>
+    private const int ManyPlayers = 4;
 
     /// <summary>How long the race waits for presses that are still on their way: at least and at most.</summary>
     private const int MinLate = 1500, MaxLate = 4000;
@@ -187,9 +222,9 @@ public sealed class LightGame : LastStandingGame
     private readonly int[] late; // how long each phone's presses take to get here, with its own start of the race
     private ImmutableArray<LightChange> lights = [];
     private ImmutableArray<LightTwist> offer = [];
-    private LightTwist? twist, next;
-    private ImmutableArray<int> on = [], nextOn = []; // the seats the twist is for
-    private int? chooser, behind;
+    private ImmutableArray<(LightTwist Twist, ImmutableArray<int> On)> picks = [], next = []; // with the seats each is for
+    private int toPick;
+    private int? chooser, behind, last, ahead;
     private int endsAt;
     private DateTimeOffset start, chooseUntil;
 
@@ -203,13 +238,23 @@ public sealed class LightGame : LastStandingGame
         Lay();
     }
 
+    /// <summary>With two, the winner starting behind is enough.</summary>
+    private bool HeadStart => settings.Comeback && Here.Count() > 2;
+    private bool LastDoubles => settings.Comeback && settings.Rounds > 1;
+    protected override int Worth => LastDoubles && LastRound ? 2 : 1;
+
+    /// <summary>Those the winner can put a twist on.</summary>
+    private IEnumerable<int> Targetable => Here.Where(s => s != chooser && s != last);
+
     private IEnumerable<int> Here => Enumerable.Range(0, Seats).Where(s => !IsGone(s));
-    private bool Choosing => Stage == StandingStage.Result && chooser is not null && next is null;
+    private bool Choosing => Stage == StandingStage.Result && chooser is not null && next.Length < toPick;
+    private bool Has(LightTwist twist) => picks.Any(p => p.Twist == twist);
+    private bool Has(LightTwist twist, int seat) => picks.Any(p => p.Twist == twist && p.On.Contains(seat));
 
     protected override void Lay()
     {
-        (twist, on, behind) = (next, nextOn, chooser);
-        (next, nextOn, chooser, offer) = (null, [], null, []);
+        (picks, behind, ahead) = (next, chooser, last);
+        (next, chooser, last, offer) = ([], null, null, []);
         Array.Fill(logs, []);
         Array.Clear(late);
 
@@ -220,8 +265,8 @@ public sealed class LightGame : LastStandingGame
         while (at < endsAt + MaxLate)
         {
             all.Add(new(at, LightKind.Go));
-            at += random.Next(1300, 4300);
-            if (twist == LightTwist.Fake && random.Next(5) < 3)
+            at += Has(LightTwist.Fast) ? random.Next(1000, 2600) : random.Next(1300, 4300);
+            if (Has(LightTwist.Fake) && random.Next(5) < 3)
             {
                 all.Add(new(at, LightKind.Fake));
                 at += random.Next(500, 1300);
@@ -232,7 +277,7 @@ public sealed class LightGame : LastStandingGame
                 }
             }
             all.Add(new(at, LightKind.Stop));
-            at += settings.GraceMs + random.Next(600, 2000);
+            at += settings.GraceMs + (Has(LightTwist.Fast) ? random.Next(200, 600) : random.Next(600, 2000));
         }
         lights = all.ToImmutable();
     }
@@ -293,31 +338,39 @@ public sealed class LightGame : LastStandingGame
     protected override void ShowResult(DateTimeOffset now)
     {
         base.ShowResult(now);
-        if (!settings.Twists || LastRound) return;
+        if (LastRound) return;
+        if (HeadStart) last = Here.Where(s => !IsIn(s)).OrderBy(RoundPointsOf).ThenBy(PointsOf).ThenBy(s => (s + Round) % Seats).Cast<int?>().FirstOrDefault();
+        if (!settings.Twists) return;
         // Level at the top, so nobody ran: the one with fewer points, then by turns.
         chooser = Here.Where(IsIn).OrderBy(PointsOf).ThenBy(s => (s + Round) % Seats).Cast<int?>().FirstOrDefault();
-        offer = [.. Enum.GetValues<LightTwist>().Where(t => t != twist && (t != LightTwist.Chain || Here.Count() > 2)).OrderBy(_ => random.Next()).Take(Offered).Order()];
+        // A few, never one just played. With two, standing still would decide the race.
+        offer = [.. Enum.GetValues<LightTwist>().Where(t => !Has(t) && Targets(t) <= Targetable.Count() && (t != LightTwist.Stay || Here.Count() > 2))
+            .OrderBy(_ => random.Next()).Take(Offered).Order()];
+        toPick = Here.Count() >= ManyPlayers ? 2 : 1;
         chooseUntil = now.AddSeconds(settings.ChooseSeconds);
     }
 
     /// <summary>How many players a twist is put on; 0 is for everyone.</summary>
-    public static int Targets(LightTwist twist) => twist switch { LightTwist.Weight => 1, LightTwist.Chain => 2, _ => 0 };
+    public static int Targets(LightTwist twist) => twist switch { LightTwist.Weight or LightTwist.Stay => 1, LightTwist.Chain => 2, _ => 0 };
 
-    /// <summary>The winner's pick. Never on themselves: it would only ever be to look fair.</summary>
+    /// <summary>The winner's pick, one at a time. Never on themselves, which would only ever be to look fair, and not on who was last.</summary>
     public void Choose(string playerId, LightTwist pick, ImmutableArray<string> targets)
     {
         if (!Choosing || Seat(playerId) != chooser) throw new StandingRuleException("Not yours to choose.");
         var seats = (targets.IsDefault ? [] : targets).Select(Seat).Distinct().ToImmutableArray();
-        if (!offer.Contains(pick) || seats.Length != Targets(pick) || seats.Any(s => s == chooser || IsGone(s))) throw new StandingRuleException("Not that one.");
-        (next, nextOn) = (pick, seats);
+        if (!offer.Contains(pick) || next.Any(p => p.Twist == pick) || seats.Length != Targets(pick) || !seats.All(Targetable.Contains)) throw new StandingRuleException("Not that one.");
+        next = next.Add((pick, seats));
     }
 
     private void ChooseAny()
     {
-        var others = Here.Where(s => s != chooser).OrderBy(_ => random.Next()).ToList();
-        var can = offer.Where(t => Targets(t) <= others.Count).ToList();
-        next = can[random.Next(can.Count)];
-        nextOn = [.. others.Take(Targets(next.Value))];
+        while (next.Length < toPick)
+        {
+            var others = Targetable.OrderBy(_ => random.Next()).ToList();
+            var can = offer.Where(t => Targets(t) <= others.Count && next.All(p => p.Twist != t)).ToList();
+            var pick = can[random.Next(can.Count)];
+            next = next.Add((pick, [.. others.Take(Targets(pick))]));
+        }
     }
 
     public override void Next(DateTimeOffset now)
@@ -340,15 +393,19 @@ public sealed class LightGame : LastStandingGame
     private LightView Race(DateTimeOffset now)
     {
         var racing = Stage == StandingStage.Playing;
-        var (shown, onSeats) = racing ? (twist, on) : (next, nextOn);
-        string? TiedTo(int seat) => racing && twist == LightTwist.Chain && on.Contains(seat) && on.First(s => s != seat) is var other && !IsGone(other) ? PlayerId(other) : null;
+        string? TiedTo(int seat) => Has(LightTwist.Chain, seat) && picks.First(p => p.Twist == LightTwist.Chain).On.First(s => s != seat) is var other && !IsGone(other) ? PlayerId(other) : null;
         return new(racing ? lights : [],
-            racing ? ForEachHere((p, i) => new LightRun(p, logs[i], i == behind ? -WinnerBehind : 0, twist == LightTwist.Weight && on.Contains(i), TiedTo(i))) : [],
+            racing ? ForEachHere((p, i) => new LightRun(p, logs[i], i == behind ? -WinnerBehind : i == ahead ? LastAhead : 0, Has(LightTwist.Weight, i), TiedTo(i),
+                Has(LightTwist.Stay, i) ? lights[1].At + settings.StaySeconds * 1000 : 0)) : [],
             settings.Length, settings.Back, settings.GraceMs, endsAt, RaceMs(now),
-            shown, [.. onSeats.Where(s => !IsGone(s)).Select(PlayerId)], Stage == StandingStage.Result && chooser is { } c ? PlayerId(c) : null, offer,
+            [.. (racing ? picks : next).Select(p => new LightPick(p.Twist, [.. p.On.Where(s => !IsGone(s)).Select(PlayerId)]))], Stage == StandingStage.Result && chooser is { } c ? PlayerId(c) : null, offer,
             Choosing ? Math.Max(0, (int)Math.Ceiling((chooseUntil - now).TotalSeconds)) : 0)
         {
             HasTwists = settings.Twists,
+            ToPick = Math.Max(1, toPick),
+            HeadStart = HeadStart,
+            AheadId = last is { } l && !IsGone(l) ? PlayerId(l) : null,
+            LastDoubles = LastDoubles,
         };
     }
 

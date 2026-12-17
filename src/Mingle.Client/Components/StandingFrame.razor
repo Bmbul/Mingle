@@ -23,7 +23,7 @@
 else
 {
     <header class="top spread">
-        <span class="muted">@T["Conquest_RoundOf", view.Round, view.Rounds]</span>
+        <span class="muted">@T["Conquest_RoundOf", view.Round, view.Rounds]@(RoundNote)</span>
         @if (view.Stage == StandingStage.Playing && Clock && SecondsLeft <= ClockFrom)
         {
             <span class="map-timer @(SecondsLeft <= 3 ? "low" : "")" aria-live="off">@SecondsLeft</span>
@@ -157,6 +157,8 @@ else
 }
 
 @code {
+    /// <summary>Something about this round, after its number.</summary>
+    [Parameter] public string? RoundNote { get; set; }
     [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
     [Parameter, EditorRequired] public StandingView Game { get; set; } = default!;
     [Parameter, EditorRequired] public string GameId { get; set; } = "";

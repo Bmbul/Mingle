@@ -12,7 +12,7 @@ public class LightTests
         [new(0, LightKind.Stop), new(1000, LightKind.Go), new(5000, LightKind.Stop), new(7000, LightKind.Fake), new(8000, LightKind.Go)];
 
     private static LightRun Runner(string id, params int[] log) => new(id, [.. log], 0, false, null);
-    private static LightView Race(LightTwist? twist, params LightRun[] runs) => new(Lights, [.. runs], 10, 3, 500, 60_000, 0, twist, [], null, [], 0);
+    private static LightView Race(LightTwist? twist, params LightRun[] runs) => new(Lights, [.. runs], 10, 3, 500, 60_000, 0, twist is { } t ? [new(t, [])] : [], null, [], 0);
     private static LightSpot At(int ms, LightTwist? twist, params int[] log) => LightRace.At(Race(twist, Runner("a", log)), ms)[0];
 
     [Fact]
@@ -60,6 +60,18 @@ public class LightTests
         Assert.Null(At(11_999, null, log).FinishedAt);
         Assert.Equal(12_000, At(60_000, null, log).FinishedAt);
         Assert.Equal((10, false), (At(60_000, null, log).At, At(60_000, null, log).Running));
+    }
+
+    [Fact]
+    public void Told_to_stay_they_stand_still_and_then_run_if_they_hold()
+    {
+        LightSpot Stay(int ms, int until, params int[] log) => LightRace.At(Race(LightTwist.Stay, Runner("a", log) with { StayUntil = until }), ms)[0];
+
+        Assert.Equal((0, false), (Stay(2900, 3000, 1000).At, Stay(2900, 3000, 1000).Running));
+        Assert.Equal((1, true), (Stay(3800, 3000, 1000).At, Stay(3800, 3000, 1000).Running));
+        Assert.Null(Stay(3800, 3000, 500).CaughtAt); // pressing too early does no harm
+        Assert.Equal(6000, Stay(6100, 6000, 1000).CaughtAt); // it ends on red, and they still hold
+        Assert.Equal(1, Stay(8800, 6000, 1000, 5200, 8000).At);
     }
 
     [Fact]
@@ -170,51 +182,102 @@ public class LightTests
     }
 
     [Fact]
-    public void The_winner_picks_one_of_three_for_the_next_round_and_starts_it_behind()
+    public void The_winner_picks_one_of_five_for_the_next_round_and_starts_it_behind()
     {
-        var g = Started(4);
+        var g = Started(3);
         var over = Win(g, "p1", Now);
         var v = See(g, over);
         Assert.True(v.Choosing);
-        Assert.Equal((3, 15), (v.Twists.Length, v.ChooseSeconds));
+        Assert.Equal((5, 15), (v.Twists.Length, v.ChooseSeconds));
         Assert.Throws<StandingRuleException>(() => g.Next(over));
 
         foreach (var twist in v.Twists)
         {
             var n = LightGame.Targets(twist);
-            Assert.Throws<StandingRuleException>(() => g.Choose("p0", twist, [.. new[] { "p2", "p3" }.Take(n)])); // not the winner
-            Assert.Throws<StandingRuleException>(() => g.Choose("p1", twist, [.. new[] { "p0", "p2", "p3" }.Take(n + 1)]));
+            Assert.Throws<StandingRuleException>(() => g.Choose("p0", twist, [.. new[] { "p0", "p2" }.Take(n)])); // not the winner
+            Assert.Throws<StandingRuleException>(() => g.Choose("p1", twist, n == 0 ? ["p0"] : [.. new[] { "p0", "p2" }.Take(3 - n)]));
             if (n > 0) Assert.Throws<StandingRuleException>(() => g.Choose("p1", twist, [.. new[] { "p1", "p2" }.Take(n)])); // on themselves
         }
-        Assert.Throws<StandingRuleException>(() => g.Choose("p1", Enum.GetValues<LightTwist>().Except(v.Twists).First(), []));
 
         var pick = v.Twists.First(t => LightGame.Targets(t) > 0);
-        ImmutableArray<string> on = [.. new[] { "p0", "p3" }.Take(LightGame.Targets(pick))];
+        Assert.Equal("p2", v.AheadId); // level with p0, and after them by turns
+        if (LightGame.Targets(pick) == 1) Assert.Throws<StandingRuleException>(() => g.Choose("p1", pick, ["p2"]));
+        ImmutableArray<string> on = [.. new[] { "p0", "p2" }.Take(LightGame.Targets(pick))];
         g.Choose("p1", pick, on);
         Assert.Throws<StandingRuleException>(() => g.Choose("p1", pick, on)); // once
         Assert.False(See(g).Choosing);
-        Assert.Equal(pick, See(g).Twist);
+        Assert.Equal(pick, See(g).Picks.Single().Twist);
         g.Next(over);
         v = See(g, over);
-        Assert.Equal((pick, 2), (v.Twist, v.Round));
-        Assert.Equal(on, v.TwistIds.ToArray());
-        Assert.Equal([0, -LightGame.WinnerBehind, 0, 0], v.Runs.Select(r => r.Start));
+        Assert.Equal((pick, 2), (v.Picks.Single().Twist, v.Round));
+        Assert.Equal(on, v.Picks[0].Ids.ToArray());
+        Assert.Equal([0, -LightGame.WinnerBehind, LightGame.LastAhead], v.Runs.Select(r => r.Start));
         Assert.Equal(pick == LightTwist.Weight ? 1 : 0, v.Runs.Count(r => r.Slow));
-        Assert.Equal(pick == LightTwist.Chain ? "p3" : null, v.Runs[0].TiedTo);
+        Assert.Equal(pick == LightTwist.Chain ? "p2" : null, v.Runs[0].TiedTo);
+        Assert.Equal(pick == LightTwist.Stay ? v.Lights[1].At + 4000 : 0, v.Runs[0].StayUntil);
 
         // The same one is not offered twice in a row, and after the last round there is nothing to decide.
         over = Win(g, "p2", over);
+        Assert.Equal(5, See(g).Twists.Length);
         Assert.DoesNotContain(pick, See(g).Twists);
+        Assert.Throws<StandingRuleException>(() => g.Choose("p2", pick, on));
         g.TimeUp(over.AddSeconds(5));
         Assert.True(See(g).Choosing);
         g.TimeUp(over.AddSeconds(15)); // out of time: anything
-        Assert.Contains(See(g).Twist!.Value, See(g).Twists);
-        Assert.Equal(LightGame.Targets(See(g).Twist!.Value), See(g).TwistIds.Length);
+        var any = See(g).Picks.Single();
+        Assert.Contains(any.Twist, See(g).Twists);
+        Assert.Equal(LightGame.Targets(any.Twist), any.Ids.Length);
         g.Next(over);
         over = Win(g, "p0", over);
         Assert.Null(See(g).ChooserId);
         g.Next(over);
         Assert.Equal(StandingStage.Ended, g.Stage);
+    }
+
+    [Fact]
+    public void From_four_players_on_the_winner_picks_two_and_both_count()
+    {
+        var g = Started(4);
+        var over = Win(g, "p1", Now);
+        Assert.Equal(2, See(g).ToPick);
+        void Pick(LightTwist t) => g.Choose("p1", t, [.. See(g).PlayerIds.Where(p => p != "p1" && p != See(g).AheadId).Take(LightGame.Targets(t))]);
+        var (first, second) = (See(g).Twists[0], See(g).Twists[^1]);
+        Pick(first);
+        Assert.True(See(g).Choosing);
+        Assert.Throws<StandingRuleException>(() => Pick(first));
+        Assert.Throws<StandingRuleException>(() => g.Next(over));
+        Pick(second);
+        Assert.False(See(g).Choosing);
+        g.Next(over);
+        Assert.True(See(g, over).Has(first) && See(g, over).Has(second));
+
+        // Neither comes again at once; out of time, the missing one is picked for them.
+        over = Win(g, "p1", over);
+        Assert.DoesNotContain(first, See(g).Twists);
+        Assert.DoesNotContain(second, See(g).Twists);
+        var one = See(g).Twists[0];
+        Pick(one);
+        g.TimeUp(over.AddSeconds(15));
+        Assert.Equal(2, See(g).Picks.Select(p => p.Twist).Distinct().Count());
+        Assert.Equal(one, See(g).Picks[0].Twist);
+    }
+
+    [Fact]
+    public void Who_is_behind_can_come_back()
+    {
+        var g = new LightGame(Enumerable.Range(0, 3).Select(i => new Player($"p{i}", "P", Lang.En)), new LightSettings(2, Twists: false), seed: 4);
+        g.Begin(Now);
+        var v = See(g);
+        Send(g, "p2", [v.Lights[1].At, v.Lights[1].At + 800], v.EndsAt); // a step, and p0 none
+        var over = Win(g, "p1", Now);
+        Assert.Equal([("p1", 2), ("p2", 1), ("p0", 0)], See(g).Scores.Select(s => (s.PlayerId, s.Points)));
+        Assert.Equal("p0", See(g).AheadId);
+        g.Next(over);
+        Assert.Equal([3, 0, 0], See(g, over).Runs.Select(r => r.Start));
+        Win(g, "p0", over); // twice two points
+        Assert.Equal(("p0", 4, 4), See(g).Scores.Select(s => (s.PlayerId, s.Points, s.Round)).First());
+
+        Assert.False(See(Started(2)).HeadStart);
     }
 
     [Fact]
@@ -225,8 +288,9 @@ public class LightTests
             var two = new LightGame([new("p0", "A", Lang.En), new("p1", "B", Lang.En)], new LightSettings(), seed: seed);
             two.Begin(Now);
             Win(two, "p1", Now);
-            Assert.Equal(3, See(two).Twists.Length);
+            Assert.Equal(5, See(two).Twists.Length);
             Assert.DoesNotContain(LightTwist.Chain, See(two).Twists);
+            Assert.DoesNotContain(LightTwist.Stay, See(two).Twists);
         }
 
         var g = Started(3);

@@ -138,8 +138,9 @@ public static class BotMoves
                 () => room.ActOnStanding(me, g => ((LightGame)g).Run(me, v.Turn, LightBot.Presses(v, random, level), room.Now)),
             { Light: { Stage: StandingStage.Result, Choosing: true } v } when v.ChooserId == me && Slowly() => () =>
             {
-                var twist = Pick(v.Twists);
-                room.ActOnStanding(me, g => ((LightGame)g).Choose(me, twist, [.. v.PlayerIds.Where(p => p != me).OrderBy(_ => random.Next()).Take(LightGame.Targets(twist))]));
+                var others = v.PlayerIds.Where(p => p != me && p != v.AheadId).OrderBy(_ => random.Next()).ToList();
+                var twist = Pick(v.Twists.Where(t => !v.Has(t) && LightGame.Targets(t) <= others.Count));
+                room.ActOnStanding(me, g => ((LightGame)g).Choose(me, twist, [.. others.Take(LightGame.Targets(twist))]));
             },
 
             { Spy: { Stage: SpyStage.Roles } v } when !v.ReadyIds.Contains(me) => () => room.ActOnSpy(me, g => g.Ready(me, room.Now)),

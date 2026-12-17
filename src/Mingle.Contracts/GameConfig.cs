@@ -262,6 +262,7 @@ public sealed record GameConfig
             .. Range("Red light: time to let go", Light.GraceMs, 200, 1500),
             .. Range("Red light: the longest race", Light.Seconds, 20, 180),
             .. Range("Red light: seconds to choose", Light.ChooseSeconds, 5, 60),
+            .. Range("Red light: seconds to stand still", Light.StaySeconds, 1, 15),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),

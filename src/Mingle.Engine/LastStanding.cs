@@ -120,6 +120,10 @@ public abstract class LastStandingGame : IPlaysCards
     protected bool LastRound => Round >= rounds;
     protected string PlayerId(int seat) => players[seat];
     protected int PointsOf(int seat) => points[seat];
+    protected int RoundPointsOf(int seat) => roundPoints[seat];
+
+    /// <summary>How many points each player behind you gives in this round.</summary>
+    protected virtual int Worth => 1;
 
     /// <summary>Everyone has read the rules: the first turn.</summary>
     public void Begin(DateTimeOffset now)
@@ -245,7 +249,7 @@ public abstract class LastStandingGame : IPlaysCards
     {
         for (var i = 0; i < Seats; i++)
         {
-            roundPoints[i] = outAt.Count(o => o < (outAt[i] ?? int.MaxValue));
+            roundPoints[i] = Worth * outAt.Count(o => o < (outAt[i] ?? int.MaxValue));
             points[i] += roundPoints[i];
         }
         // The last few fell together: of them, whoever has asked least, then whoever has fewer points, then by turns.

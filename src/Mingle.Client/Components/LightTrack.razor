@@ -10,8 +10,9 @@
     var now = Now;
     var light = Light(now);
     var spots = LightRace.At(Seen(now), now);
+    var mine = Game.Runs.FirstOrDefault(r => r.PlayerId == Room.YouId);
     var me = spots.FirstOrDefault(s => s.PlayerId == Room.YouId);
-    var justCaught = me?.CaughtAt is { } c && (now - c < 1200 || holding && me.FinishedAt is null && LightRace.CaughtIn(Game, MyLog[^1], now) is not null);
+    var justCaught = me?.CaughtAt is { } c && (now - c < 1200 || holding && me.FinishedAt is null && LightRace.CaughtHolding(Game, mine! with { Log = MyLog }, now) is not null);
 }
 <p class="floor-say" role="status">
     @if (me?.FinishedAt is not null)
@@ -22,9 +23,13 @@
     {
         @T["Light_Caught"]
     }
-    else if (Game.Twist is { } twist)
+    else if (mine is not null && now < mine.StayUntil && now > Game.Lights[1].At)
     {
-        <span>@LightRoom.Emoji(twist) @(Game.TwistIds.IsEmpty ? T[$"Light_{twist}_Desc"] : $"{T[$"Light_{twist}"]}: {string.Join(" + ", Game.TwistIds.Select(Frame.NameOf))}")</span>
+        <span>🧊 @T["Light_Wait", (mine.StayUntil - now + 999) / 1000]</span>
+    }
+    else if (!Game.Picks.IsEmpty)
+    {
+        <span style="white-space: pre-line">@string.Join("\n", Game.Picks.Select(p => $"{LightRoom.Emoji(p.Twist)} {(!p.Ids.IsEmpty ? $"{T[$"Light_{p.Twist}"]}: {string.Join(" + ", p.Ids.Select(Frame.NameOf))}" : T[Game.Picks.Length > 1 ? $"Light_{p.Twist}" : $"Light_{p.Twist}_Desc"])}"))</span>
     }
     else if (now < Game.Lights[1].At)
     {
@@ -35,7 +40,7 @@
         @onpointerdown="e => Down(e.PointerId)" @onpointerup="e => Up(e.PointerId)" @onpointercancel="e => Up(e.PointerId)" @onpointerleave="e => Up(e.PointerId)"
         @onkeydown="KeyDown" @onkeyup="KeyUp" @onblur="() => Up(null)" @oncontextmenu:preventDefault>
     <span class="light-box" role="img" aria-label="@light"><i class="stop"></i><i class="fake"></i><i class="go"></i></span>
-    <span class="light-track" style="--n:@Game.Runs.Length" aria-hidden="true">
+    <span class="light-track @(Game.Has(LightTwist.Dark) && spots.All(s => s.FinishedAt is null) ? "dark" : "")" style="--n:@Game.Runs.Length" aria-hidden="true">
         <span class="light-finish"></span>
         @for (var i = 0; i < Game.Runs.Length; i++)
         {
@@ -45,9 +50,9 @@
             <span @key="run.PlayerId" class="light-lane @(run.PlayerId == Room.YouId ? "me" : "")">
                 <span class="light-runner @(spot.Running ? "run" : "") @(caught ? "caught" : "")" style="--at:@(FormattableString.Invariant($"{(spot.At + LightGame.WinnerBehind) / (Game.Length + LightGame.WinnerBehind):0.###}"))">
                     <Face Name="@Frame.NameOf(run.PlayerId)" Look="@Frame.LookOf(run.PlayerId)" Class="floor-face" Style="@Frame.Color(run.PlayerId)" />
-                    @if (run.Slow || run.TiedTo is not null)
+                    @if (run.Slow || run.TiedTo is not null || now < run.StayUntil)
                     {
-                        <span class="light-badge">@LightRoom.Emoji(Game.Twist!.Value)</span>
+                        <span class="light-badge">@(run.Slow ? LightRoom.Emoji(LightTwist.Weight) : "")@(run.TiedTo is not null ? LightRoom.Emoji(LightTwist.Chain) : "")@(now < run.StayUntil ? LightRoom.Emoji(LightTwist.Stay) : "")</span>
                     }
                 </span>
             </span>
@@ -116,8 +121,8 @@
     private string Light(int now) => Game.Lights.Last(l => l.At <= now).Kind switch
     {
         LightKind.Fake => "fake",
-        LightKind.Go => Game.Twist == LightTwist.Backwards ? "stop" : "go",
-        _ => Game.Twist == LightTwist.Backwards ? "go" : "stop",
+        LightKind.Go => Game.Has(LightTwist.Backwards) ? "stop" : "go",
+        _ => Game.Has(LightTwist.Backwards) ? "go" : "stop",
     };
 
     private void Down(long? by)

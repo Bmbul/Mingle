@@ -1996,6 +1996,9 @@
   <data name="Light_Rule4" xml:space="preserve"><value>Հաղթողը որոշում է՝ ինչ փոխել հաջորդ ռաունդում։ Փորձեք համոզել նրան 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>Հաղթողը հարց է տալիս մյուսներից մեկին։ Պատասխանում ենք բարձրաձայն։</value></data>
   <data name="Light_Rule6" xml:space="preserve"><value>Հաղթողը հաջորդ ռաունդը սկսում է մի քիչ հետևից։</value></data>
+  <data name="Light_Rule3Double" xml:space="preserve"><value>Վերջին ռաունդը կրկնակի է։</value></data>
+  <data name="Light_Rule6Last" xml:space="preserve"><value>Վերջինը՝ մի քիչ առջևից։</value></data>
+  <data name="Light_Ahead" xml:space="preserve"><value>Առջևից է սկսում՝ {0}</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>Ռաունդի հաղթողը հարց է տալիս մյուսներից մեկին</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>Հաղթեցիր 🎉 Ընտրիր հարցը</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Պատրաստվիր…</value></data>
@@ -2005,20 +2008,28 @@
   <data name="Light_First" xml:space="preserve"><value>Առաջինը՝ {0}</value></data>
   <data name="Light_Nobody" xml:space="preserve"><value>Ոչ ոք չվազեց 😅</value></data>
   <data name="Light_Choose" xml:space="preserve"><value>Հաղթեցիր 🎉 Ի՞նչ փոխենք հաջորդ ռաունդում</value></data>
+  <data name="Light_ChooseTwo" xml:space="preserve"><value>Հաղթեցիր 🎉 Ընտրիր երկուսը ({0}/2)</value></data>
   <data name="Light_Choosing" xml:space="preserve"><value>{@ը} որոշում է՝ ինչ փոխել հաջորդ ռաունդում։ Փորձեք համոզել 😏</value></data>
   <data name="Light_Next" xml:space="preserve"><value>Հաջորդ ռաունդում</value></data>
   <data name="Light_OnWhom" xml:space="preserve"><value>Ո՞ւմ վրա</value></data>
   <data name="Light_OnTwo" xml:space="preserve"><value>Ո՞ր երկուսին</value></data>
   <data name="Light_Fake" xml:space="preserve"><value>Դեղին լույսեր</value></data>
-  <data name="Light_Fake_Desc" xml:space="preserve"><value>Դեղինը խաբում է. միայն կարմիրի վրա ենք կանգնում</value></data>
+  <data name="Light_Fake_Desc" xml:space="preserve"><value>Դեղինը խաբում է, մի՛ կանգնիր</value></data>
   <data name="Light_Backwards" xml:space="preserve"><value>Ամեն ինչ հակառակ</value></data>
-  <data name="Light_Backwards_Desc" xml:space="preserve"><value>Կարմիրի վրա վազում ենք, կանաչի վրա կանգնում</value></data>
+  <data name="Light_Backwards_Desc" xml:space="preserve"><value>Վազում ենք կարմիրի վրա</value></data>
   <data name="Light_Heavy" xml:space="preserve"><value>Նորից սկզբից</value></data>
-  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Ով բռնվեց, հետ է գնում մինչև սկիզբ</value></data>
+  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Ով բռնվեց, գնում է սկիզբ</value></data>
   <data name="Light_Weight" xml:space="preserve"><value>Ծանր պայուսակ</value></data>
   <data name="Light_Weight_Desc" xml:space="preserve"><value>Մեկն ավելի դանդաղ է վազում</value></data>
   <data name="Light_Chain" xml:space="preserve"><value>Շղթա</value></data>
-  <data name="Light_Chain_Desc" xml:space="preserve"><value>Երկուսին կապում ենք իրար. մեկը բռնվեց՝ երկուսն էլ հետ են գնում</value></data>
+  <data name="Light_Chain_Desc" xml:space="preserve"><value>Մեկը բռնվեց, երկուսն էլ՝ հետ</value></data>
+  <data name="Light_Stay" xml:space="preserve"><value>Մի քիչ սպասիր</value></data>
+  <data name="Light_Stay_Desc" xml:space="preserve"><value>Մեկն ուշ է սկսում</value></data>
+  <data name="Light_Wait" xml:space="preserve"><value>Սպասիր… {0}</value></data>
+  <data name="Light_Dark" xml:space="preserve"><value>Մթության մեջ</value></data>
+  <data name="Light_Dark_Desc" xml:space="preserve"><value>Մյուսներին չես տեսնում</value></data>
+  <data name="Light_Fast" xml:space="preserve"><value>Արագ լույսեր</value></data>
+  <data name="Light_Fast_Desc" xml:space="preserve"><value>Լույսերն արագ են փոխվում</value></data>
   <data name="Bot_Add" xml:space="preserve"><value>Ավելացնել բոտ</value></data>
   <data name="Bot_Easy" xml:space="preserve"><value>Հեշտ</value></data>
   <data name="Bot_Medium" xml:space="preserve"><value>Միջին</value></data>

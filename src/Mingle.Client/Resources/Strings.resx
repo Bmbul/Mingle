@@ -1996,6 +1996,9 @@
   <data name="Light_Rule4" xml:space="preserve"><value>The winner decides what changes in the next round. Talk them into it 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>The winner asks one of the others a question. Answer out loud.</value></data>
   <data name="Light_Rule6" xml:space="preserve"><value>The winner starts the next round a little behind.</value></data>
+  <data name="Light_Rule3Double" xml:space="preserve"><value>The last round gives double.</value></data>
+  <data name="Light_Rule6Last" xml:space="preserve"><value>Whoever was last starts a little ahead.</value></data>
+  <data name="Light_Ahead" xml:space="preserve"><value>Starts ahead: {0}</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>The winner of a round asks one of the others</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>You won 🎉 Pick a question</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Get ready…</value></data>
@@ -2005,20 +2008,28 @@
   <data name="Light_First" xml:space="preserve"><value>First: {0}</value></data>
   <data name="Light_Nobody" xml:space="preserve"><value>Nobody ran 😅</value></data>
   <data name="Light_Choose" xml:space="preserve"><value>You won 🎉 What changes in the next round?</value></data>
+  <data name="Light_ChooseTwo" xml:space="preserve"><value>You won 🎉 Pick two changes ({0}/2)</value></data>
   <data name="Light_Choosing" xml:space="preserve"><value>{@ը} is choosing what changes next. Talk them into it 😏</value></data>
   <data name="Light_Next" xml:space="preserve"><value>In the next round</value></data>
   <data name="Light_OnWhom" xml:space="preserve"><value>On whom?</value></data>
   <data name="Light_OnTwo" xml:space="preserve"><value>Which two?</value></data>
   <data name="Light_Fake" xml:space="preserve"><value>Yellow lights</value></data>
-  <data name="Light_Fake_Desc" xml:space="preserve"><value>Yellow means nothing: only red stops you</value></data>
+  <data name="Light_Fake_Desc" xml:space="preserve"><value>Yellow lies: only red stops you</value></data>
   <data name="Light_Backwards" xml:space="preserve"><value>Backwards</value></data>
   <data name="Light_Backwards_Desc" xml:space="preserve"><value>Run on red, stop on green</value></data>
   <data name="Light_Heavy" xml:space="preserve"><value>From the start</value></data>
-  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Caught? All the way back to the start</value></data>
+  <data name="Light_Heavy_Desc" xml:space="preserve"><value>Caught? Back to the start</value></data>
   <data name="Light_Weight" xml:space="preserve"><value>Heavy bag</value></data>
   <data name="Light_Weight_Desc" xml:space="preserve"><value>One player runs a little slower</value></data>
   <data name="Light_Chain" xml:space="preserve"><value>Chain</value></data>
-  <data name="Light_Chain_Desc" xml:space="preserve"><value>Two players are tied: one is caught, both go back</value></data>
+  <data name="Light_Chain_Desc" xml:space="preserve"><value>One is caught, both go back</value></data>
+  <data name="Light_Stay" xml:space="preserve"><value>Late start</value></data>
+  <data name="Light_Stay_Desc" xml:space="preserve"><value>One player starts late</value></data>
+  <data name="Light_Wait" xml:space="preserve"><value>Wait… {0}</value></data>
+  <data name="Light_Dark" xml:space="preserve"><value>In the dark</value></data>
+  <data name="Light_Dark_Desc" xml:space="preserve"><value>You can't see the others</value></data>
+  <data name="Light_Fast" xml:space="preserve"><value>Fast lights</value></data>
+  <data name="Light_Fast_Desc" xml:space="preserve"><value>The lights change more often</value></data>
   <data name="Bot_Add" xml:space="preserve"><value>Add a bot</value></data>
   <data name="Bot_Easy" xml:space="preserve"><value>Easy</value></data>
   <data name="Bot_Medium" xml:space="preserve"><value>Medium</value></data>

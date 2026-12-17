@@ -5,16 +5,19 @@
 
 @* «Կարմիր լույս, կանաչ լույս» in an online room: a race everyone runs on their own phone, and after it the winner decides
    something about the next one while the others try to talk them into it. *@
-<StandingFrame Room="Room" Game="Game" GameId="light" ClockFrom="9" Hold="Game.Choosing" WonText="Light_PickQuestion" OnHome="OnHome">
+<StandingFrame Room="Room" Game="Game" GameId="light" ClockFrom="9" RoundNote="@(Game.LastDoubles && Game.Round == Game.Rounds ? " · ×2" : null)" Hold="Game.Choosing" WonText="Light_PickQuestion" OnHome="OnHome">
     <Rules>
         <ol class="floor-rules">
             <li><span class="light-mini go" aria-hidden="true">👆</span><span>@T["Light_Rule1"]</span></li>
             <li><span class="light-mini stop" aria-hidden="true">✋</span><span>@T["Light_Rule2"]</span></li>
-            <li><span class="light-mini" aria-hidden="true">🏁</span><span>@T["Light_Rule3"]</span></li>
+            <li><span class="light-mini" aria-hidden="true">🏁</span><span>@T["Light_Rule3"]@(Game.LastDoubles ? " " + T["Light_Rule3Double"] : "")</span></li>
             @if (Game.HasTwists)
             {
                 <li><span class="light-mini" aria-hidden="true">😈</span><span>@T["Light_Rule4"]</span></li>
-                <li><span class="light-mini" aria-hidden="true">🥇</span><span>@T["Light_Rule6"]</span></li>
+            }
+            @if (Game.HasTwists || Game.HeadStart)
+            {
+                <li><span class="light-mini" aria-hidden="true">@(Game.HeadStart ? "💪" : "🥇")</span><span>@(Game.HasTwists ? T["Light_Rule6"] : "") @(Game.HeadStart ? T["Light_Rule6Last"] : "")</span></li>
             }
             @if (Game.Talk)
             {
@@ -30,36 +33,48 @@
         else
         {
             <p class="floor-say" role="status">@(Game.OutIds.IsEmpty ? T["Light_Nobody"] : T["Light_First", string.Join(", ", Game.PlayerIds.Except(Game.OutIds).Select(f.NameOf))])</p>
+            @if (Game.AheadId is { } ahead)
+            {
+                <p class="muted small center">💪 @T["Light_Ahead", f.NameOf(ahead)]</p>
+            }
             @if (Game.Stage == StandingStage.Result && Game.Choosing)
             {
                 var mine = Game.ChooserId == Room.YouId;
                 <section class="stack-tight">
                     <div class="light-choose">
-                        <h2 class="light-ask">@(mine ? T["Light_Choose"] : f.WithName("Light_Choosing", Game.ChooserId!))</h2>
+                        <h2 class="light-ask">@(mine ? Game.ToPick > 1 ? T["Light_ChooseTwo", Game.Picks.Length] : T["Light_Choose"] : f.WithName("Light_Choosing", Game.ChooserId!))</h2>
                         <span class="map-timer @(SecondsLeft <= 3 ? "low" : "")" aria-live="off">@SecondsLeft</span>
                     </div>
-                    @foreach (var t in Game.Twists)
+                    <div class="light-twists">
+                    @* Those that need a player first, so the names open within the screen. *@
+                    @foreach (var t in Game.Twists.OrderBy(t => LightGame.Targets(t) == 0))
                     {
                         var twist = t;
-                        <button class="floor-question light-twist @(picked == twist ? "on" : "")" disabled="@(!mine)" aria-pressed="@(picked == twist ? "true" : "false")" @onclick="() => Pick(twist)">@Twist(twist, null)</button>
-                        @if (mine && picked == twist && LightGame.Targets(twist) is > 0 and var count)
+                        var taken = Game.Picks.FirstOrDefault(p => p.Twist == twist);
+                        var lit = taken is not null || picked == twist;
+                        <button class="floor-question light-twist @(lit ? "on" : "")" disabled="@(!mine || taken is not null)" aria-pressed="@(lit ? "true" : "false")" @onclick="() => Pick(twist)">@Twist(twist, string.Join(" + ", (taken?.Ids ?? []).Select(f.NameOf)))</button>
+                        @if (mine && picked == twist && taken is null && LightGame.Targets(twist) is > 0 and var count)
                         {
                             <h3 class="label">@T[count == 1 ? "Light_OnWhom" : "Light_OnTwo"]</h3>
                             <div class="chips">
-                                @foreach (var id in Game.PlayerIds.Where(id => id != Room.YouId))
+                                @foreach (var id in Targetable)
                                 {
                                     <button class="chip floor-who @(on.Contains(id) ? "on" : "")" aria-pressed="@(on.Contains(id) ? "true" : "false")" @onclick="() => On(id)"><Face Name="@f.NameOf(id)" Look="@f.LookOf(id)" Class="floor-face" Style="@f.Color(id)" />@f.NameOf(id)</button>
                                 }
                             </div>
                         }
                     }
+                    </div>
                 </section>
             }
-            else if (Game.Stage == StandingStage.Result && Game.Twist is { } next)
+            else if (Game.Stage == StandingStage.Result && !Game.Picks.IsEmpty)
             {
                 <section class="stack-tight">
                     <h2 class="label">@T["Light_Next"]</h2>
-                    <div class="floor-question light-twist on">@Twist(next, string.Join(" + ", Game.TwistIds.Select(f.NameOf)))</div>
+                    @foreach (var next in Game.Picks)
+                    {
+                        <div class="floor-question light-twist on">@Twist(next.Twist, string.Join(" + ", next.Ids.Select(f.NameOf)))</div>
+                    }
                 </section>
             }
         }
@@ -72,6 +87,7 @@
     [Parameter] public EventCallback OnHome { get; set; }
 
     private LightTwist? picked;
+    private IEnumerable<string> Targetable => Game.PlayerIds.Where(id => id != Room.YouId && id != Game.AheadId);
     private readonly List<string> on = [];
     private bool choosing;
     private DateTime endsAt, lastTimeUp;
@@ -85,6 +101,9 @@
         LightTwist.Backwards => "🙃",
         LightTwist.Heavy => "⏮️",
         LightTwist.Weight => "🎒",
+        LightTwist.Stay => "🧊",
+        LightTwist.Dark => "🌑",
+        LightTwist.Fast => "⚡",
         _ => "⛓️",
     };
 
@@ -119,8 +138,7 @@
     {
         picked = twist;
         on.Clear();
-        var others = Game.PlayerIds.Where(id => id != Room.YouId).ToList();
-        if (LightGame.Targets(twist) is var count && others.Count == count) on.AddRange(others); // nobody to choose between
+        if (LightGame.Targets(twist) is var count && Targetable.Count() == count) on.AddRange(Targetable); // nobody to choose between
         await SendWhenReady();
     }
 

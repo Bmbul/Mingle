@@ -22,7 +22,7 @@ public static class LightBot
             _ => ((320, 650), (230, 530)),
         };
         // A light that means something else than usual takes longer to read.
-        var confused = v.Twist is LightTwist.Fake or LightTwist.Backwards ? 30 : 0;
+        var confused = v.Has(LightTwist.Fake) || v.Has(LightTwist.Backwards) ? 30 : 0;
         var log = ImmutableArray.CreateBuilder<int>();
         for (var i = 1; i < v.Lights.Length; i++)
         {
