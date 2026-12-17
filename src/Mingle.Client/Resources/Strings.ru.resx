@@ -2010,6 +2010,7 @@
   <data name="Light_Rule3" xml:space="preserve"><value>Чем раньше ты на финише, тем больше очков.</value></data>
   <data name="Light_Rule4" xml:space="preserve"><value>Победитель решает, что изменить в следующем раунде. Уговаривайте 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>Победитель задаёт вопрос кому-то из остальных. Отвечаем вслух.</value></data>
+  <data name="Light_Rule6" xml:space="preserve"><value>Победитель начинает следующий раунд чуть позади.</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>Победитель раунда задаёт вопрос кому-то из остальных</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>Победа за тобой 🎉 Выбери вопрос</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Приготовься…</value></data>

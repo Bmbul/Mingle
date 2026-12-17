@@ -8,7 +8,7 @@ namespace Mingle.Engine;
 /// <param name="Seconds">A race lasts no longer than this.</param>
 /// <param name="Twists">The winner of a round decides something about the next one.</param>
 /// <param name="ChooseSeconds">How long the winner may think about it.</param>
-public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 500, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15);
+public sealed record LightSettings(int Rounds = 3, int Length = 25, int Back = 4, int GraceMs = 400, int Seconds = 60, bool Twists = true, int ChooseSeconds = 15);
 
 /// <summary>Fake is yellow: it stops nobody.</summary>
 public enum LightKind { Stop, Go, Fake }
@@ -58,6 +58,9 @@ public static class LightRace
     /// <summary>A player with the weight on takes this much longer for a step.</summary>
     private const double Slower = 1.2;
 
+    /// <summary>Still holding after the light turned red, a player brakes: each step takes this much longer.</summary>
+    private const double Braking = 3;
+
     public static ImmutableArray<LightSpot> At(LightView v, int now)
     {
         var runners = v.Runs.Select(r => new Runner(r, v, now)).ToList();
@@ -74,8 +77,17 @@ public static class LightRace
         return [.. runners.Select(r => r.Spot)];
     }
 
+    /// <summary>
+    /// The race as a phone shows it while presses are still on their way: who was running when the light turned red is
+    /// taken to have let go in time, and counts as caught only when nothing else came for <paramref name="late"/> ms.
+    /// </summary>
+    public static LightView Shown(LightView v, int now, int late) => v with
+    {
+        Runs = [.. v.Runs.Select(r => r.Log.Length % 2 == 1 && CaughtIn(v, r.Log[^1], now) is { } at && now < at + late ? r with { Log = r.Log.Add(at) } : r)]
+    };
+
     /// <summary>When this press is caught: still held once the time to let go has passed, or made after it.</summary>
-    private static int? CaughtIn(LightView v, int from, int to)
+    public static int? CaughtIn(LightView v, int from, int to)
     {
         for (var i = 0; i < v.Lights.Length && v.Lights[i].At < to; i++)
         {
@@ -86,11 +98,18 @@ public static class LightRace
         return null;
     }
 
+    /// <summary>When the first red light after this moment starts; earlier than it, if it is on already.</summary>
+    private static int RedAfter(LightView v, int from)
+    {
+        for (var i = 0; i < v.Lights.Length; i++)
+            if (v.Lights[i].Kind == LightKind.Stop && (i + 1 == v.Lights.Length || v.Lights[i + 1].At > from)) return v.Lights[i].At;
+        return int.MaxValue;
+    }
+
     private sealed class Runner
     {
-        private readonly List<(int From, int To)> spans = [];
+        private readonly List<(int From, int To, double StepMs)> spans = [];
         private readonly LightView view;
-        private readonly double stepMs;
         private readonly bool holding;
         private double at;
         private int clock;
@@ -104,21 +123,23 @@ public static class LightRace
         public Runner(LightRun run, LightView view, int now)
         {
             (Run, this.view, at) = (run, view, run.Start);
-            stepMs = StepMs * (run.Slow ? Slower : 1);
+            var stepMs = StepMs * (run.Slow ? Slower : 1);
             for (var i = 0; i < run.Log.Length && run.Log[i] < now; i += 2)
             {
                 var to = i + 1 < run.Log.Length ? Math.Min(run.Log[i + 1], now) : now;
                 // Caught, they stand until they let go and press again.
                 var caught = CaughtIn(view, run.Log[i], to);
                 if (caught is { } c) Caught.Add(c);
-                spans.Add((run.Log[i], caught ?? to));
-                holding = caught is null && to == now;
+                var red = RedAfter(view, run.Log[i]);
+                spans.Add((run.Log[i], Math.Min(to, red), stepMs));
+                spans.Add((Math.Max(run.Log[i], red), caught ?? to, stepMs * Braking));
+                holding = caught is null && to == now && now <= red;
             }
         }
 
         public void RunTo(int until)
         {
-            foreach (var (from, to) in spans)
+            foreach (var (from, to, stepMs) in spans)
             {
                 if (FinishedAt is not null) break;
                 var (a, b) = (Math.Max(from, clock), Math.Min(to, until));

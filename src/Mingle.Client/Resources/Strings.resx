@@ -1995,6 +1995,7 @@
   <data name="Light_Rule3" xml:space="preserve"><value>The sooner you reach the finish, the more points you get.</value></data>
   <data name="Light_Rule4" xml:space="preserve"><value>The winner decides what changes in the next round. Talk them into it 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>The winner asks one of the others a question. Answer out loud.</value></data>
+  <data name="Light_Rule6" xml:space="preserve"><value>The winner starts the next round a little behind.</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>The winner of a round asks one of the others</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>You won 🎉 Pick a question</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Get ready…</value></data>

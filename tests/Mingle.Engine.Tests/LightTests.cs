@@ -29,16 +29,28 @@ public class LightTests
     [Fact]
     public void Half_a_second_to_let_go_and_then_a_few_steps_back()
     {
-        Assert.Equal((5, (int?)null), Place(At(6000, null, 1400, 5400)));
-        Assert.Equal((2.125, (int?)5500), Place(At(6000, null, 1400))); // 5.125 steps, and 3 back
+        Assert.Equal((4.667, (int?)null), Place(At(6000, null, 1400, 5400))); // on red they only brake: 0.4 seconds are a sixth of a step
+        Assert.False(At(5100, null, 1400).Running);
+        Assert.Equal((1.708, (int?)5500), Place(At(6000, null, 1400))); // 4.708 steps, and 3 back
         // Caught, they stand until they press again, though the light is green.
-        Assert.Equal(2.125, At(9000, null, 1400).At);
-        Assert.Equal(3.125, At(9000, null, 1400, 8100, 8200).At);
+        Assert.Equal(1.708, At(9000, null, 1400).At, 3);
+        Assert.Equal(2.708, At(9000, null, 1400, 8100, 8200).At, 3);
         Assert.Equal((0, (int?)6000), Place(At(6500, null, 6000))); // pressed on red
         Assert.Equal(0, At(1800, null, 500).At); // before the first green
         Assert.Equal(1, At(8000, null, 7200).At); // yellow stops nobody
 
         static (double, int?) Place(LightSpot s) => (Math.Round(s.At, 3), s.CaughtAt);
+    }
+
+    [Fact]
+    public void Others_stop_on_red_and_look_caught_only_when_no_press_came_for_a_while()
+    {
+        LightSpot Shown(int ms, params int[] log) => LightRace.At(LightRace.Shown(Race(null, Runner("a", log)), ms, 700), ms)[0];
+
+        Assert.Equal(2, Shown(2600, 1000).At); // no delay on green
+        Assert.Equal((4.708, null, false), (Math.Round(Shown(6100, 1400).At, 3), Shown(6100, 1400).CaughtAt, Shown(6100, 1400).Running));
+        Assert.Equal(5500, Shown(6300, 1400).CaughtAt);
+        Assert.Equal(4.667, Shown(6300, 1400, 5400).At, 3);
     }
 
     [Fact]
@@ -56,7 +68,7 @@ public class LightTests
         Assert.Equal(0, At(6000, LightTwist.Heavy, 1400).At);
 
         var race = Race(LightTwist.Chain, Runner("a", 1000) with { TiedTo = "b" }, Runner("b", 1000, 5000) with { TiedTo = "a" }, Runner("c", 1000, 5000));
-        Assert.Equal([2.625, 2, 5], LightRace.At(race, 6000).Select(s => Math.Round(s.At, 3)));
+        Assert.Equal([2.208, 2, 5], LightRace.At(race, 6000).Select(s => Math.Round(s.At, 3)));
         Assert.Equal([5500, 5500, null], LightRace.At(race, 6000).Select(s => s.CaughtAt));
 
         Assert.Equal(2, LightRace.At(Race(LightTwist.Weight, Runner("a", 1000) with { Slow = true }), 2920)[0].At, 3);
@@ -72,14 +84,14 @@ public class LightTests
 
     private static LightView See(LightGame g, DateTimeOffset? at = null) => g.ForPlayer("p0", Lang.En, at ?? Now);
 
-    /// <summary>Runs on every green until the finish, letting go this long after it turns red.</summary>
-    private static ImmutableArray<int> Perfect(LightView v, int letGo = 0)
+    /// <summary>Runs on every green until the finish, starting this long after it turns green.</summary>
+    private static ImmutableArray<int> Perfect(LightView v, int startLate = 0)
     {
         var log = new List<int>();
         for (var i = 1; i < v.Lights.Length; i++)
         {
-            if (v.Lights[i].Kind == LightKind.Stop) log.Add(v.Lights[i].At + letGo);
-            else if (v.Lights[i - 1].Kind == LightKind.Stop) log.Add(v.Lights[i].At);
+            if (v.Lights[i].Kind == LightKind.Stop) log.Add(v.Lights[i].At);
+            else if (v.Lights[i - 1].Kind == LightKind.Stop) log.Add(v.Lights[i].At + startLate);
         }
         return [.. log];
     }
@@ -123,7 +135,7 @@ public class LightTests
     {
         var g = Started(2);
         var v = See(g);
-        var (quick, slow) = (Perfect(v, 200), Perfect(v, 100)); // p1 is behind by 100 ms on each red
+        var (quick, slow) = (Perfect(v), Perfect(v, 100)); // p1 is behind by 100 ms on each green
         var finish = FinishOf(v, quick);
         Assert.True(finish < FinishOf(v, slow));
 

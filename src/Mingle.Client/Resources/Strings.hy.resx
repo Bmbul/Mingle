@@ -1995,6 +1995,7 @@
   <data name="Light_Rule3" xml:space="preserve"><value>Ինչքան շուտ հասնես վերջնագծին, այնքան շատ միավոր կստանաս։</value></data>
   <data name="Light_Rule4" xml:space="preserve"><value>Հաղթողը որոշում է՝ ինչ փոխել հաջորդ ռաունդում։ Փորձեք համոզել նրան 😏</value></data>
   <data name="Light_Rule5" xml:space="preserve"><value>Հաղթողը հարց է տալիս մյուսներից մեկին։ Պատասխանում ենք բարձրաձայն։</value></data>
+  <data name="Light_Rule6" xml:space="preserve"><value>Հաղթողը հաջորդ ռաունդը սկսում է մի քիչ հետևից։</value></data>
   <data name="Light_WithDesc" xml:space="preserve"><value>Ռաունդի հաղթողը հարց է տալիս մյուսներից մեկին</value></data>
   <data name="Light_PickQuestion" xml:space="preserve"><value>Հաղթեցիր 🎉 Ընտրիր հարցը</value></data>
   <data name="Light_Ready" xml:space="preserve"><value>Պատրաստվիր…</value></data>

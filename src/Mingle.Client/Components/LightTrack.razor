@@ -11,7 +11,7 @@
     var light = Light(now);
     var spots = LightRace.At(Seen(now), now);
     var me = spots.FirstOrDefault(s => s.PlayerId == Room.YouId);
-    var justCaught = me?.CaughtAt is { } c && (now - c < 1200 || holding && me is { Running: false, FinishedAt: null });
+    var justCaught = me?.CaughtAt is { } c && (now - c < 1200 || holding && me.FinishedAt is null && LightRace.CaughtIn(Game, MyLog[^1], now) is not null);
 }
 <p class="floor-say" role="status">
     @if (me?.FinishedAt is not null)
@@ -62,8 +62,7 @@
     [Parameter, EditorRequired] public LightView Game { get; set; } = default!;
     [Parameter, EditorRequired] public StandingFrame Frame { get; set; } = default!;
 
-    /// <summary>The others are shown this much later: their presses take time to come, and without them it would look as if
-    /// they were caught on every red.</summary>
+    /// <summary>How long the others' presses may take to come: until then nobody looks caught on red.</summary>
     private const int OthersLate = 700;
 
     /// <summary>The server waits at least this long for the last presses before it ends a race.</summary>
@@ -106,16 +105,11 @@
 
     private ImmutableArray<int> MyLog => logs.GetValueOrDefault(Room.YouId, []);
 
-    /// <summary>The race as this phone can know it: the others only up to a moment ago.</summary>
-    private LightView Seen(int now) => Game with
+    /// <summary>The race as this phone knows it: my own presses as they are, the others' as far as they came.</summary>
+    private LightView Seen(int now)
     {
-        Runs = [.. Game.Runs.Select(r => r with { Log = r.PlayerId == Room.YouId ? MyLog : Until(logs.GetValueOrDefault(r.PlayerId, []), now - OthersLate) })]
-    };
-
-    private static ImmutableArray<int> Until(ImmutableArray<int> log, int when)
-    {
-        var known = log.TakeWhile(t => t < when).ToImmutableArray();
-        return known.Length % 2 == 1 ? known.Add(when) : known;
+        var known = Game with { Runs = [.. Game.Runs.Select(r => r with { Log = logs.GetValueOrDefault(r.PlayerId, []) })] };
+        return known with { Runs = [.. LightRace.Shown(known, now, OthersLate).Runs.Select(r => r.PlayerId == Room.YouId ? r with { Log = MyLog } : r)] };
     }
 
     /// <summary>The light as it looks: backwards, red and green change places.</summary>

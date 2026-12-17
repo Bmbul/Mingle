@@ -13,7 +13,8 @@ public static class LightBot
 {
     public static ImmutableArray<int> Presses(LightView v, Random random, BotLevel level = BotLevel.Medium)
     {
-        // In milliseconds: to start on green, and to stop on red. Caught when that takes longer than the time to let go.
+        // In milliseconds: to start on green, and to stop on red when there is half a second to let go; with less time they
+        // hurry as much, or they would be caught on every other red.
         var (go, stop) = level switch
         {
             BotLevel.Easy => ((500, 1000), (250, 560)),
@@ -25,7 +26,7 @@ public static class LightBot
         var log = ImmutableArray.CreateBuilder<int>();
         for (var i = 1; i < v.Lights.Length; i++)
         {
-            if (v.Lights[i].Kind == LightKind.Stop) log.Add(v.Lights[i].At + confused + random.Next(stop.Item1, stop.Item2));
+            if (v.Lights[i].Kind == LightKind.Stop) log.Add(v.Lights[i].At + confused + random.Next(stop.Item1, stop.Item2) * v.GraceMs / 500);
             else if (v.Lights[i - 1].Kind == LightKind.Stop) log.Add(v.Lights[i].At + confused + random.Next(go.Item1, go.Item2));
         }
         return log.ToImmutable();
