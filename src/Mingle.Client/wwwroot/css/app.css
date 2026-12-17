@@ -2591,6 +2591,30 @@ html:has(.doors.real), html:has(.doors.real) body { background: var(--real); tra
     .door-now { animation-timing-function: step-end; }
 }
 
+/* «Խաչիկ-նոլիկ» (Five in a row): the board is a .zoom-map */
+:root { --five-x: #4CC9F0; --five-o: #FF7A9C; }
+:root.light { --five-x: #0B7FB0; --five-o: #D1275B; }
+.zoom-map:has(> .five-board) { background: var(--surface); border: 1px solid var(--border-strong); }
+.five-board { display: block; }
+.five-grid { fill: none; stroke: var(--border-strong); stroke-width: .35; }
+.five-mark { fill: none; stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+.five-mark.x { stroke: var(--five-x); }
+.five-mark.o { stroke: var(--five-o); }
+.five-mark.maybe { opacity: .55; }
+.five-mark.new { animation: five-new .25s ease-out; }
+.five-last { fill: color-mix(in srgb, var(--text) 16%, transparent); }
+.five-won { fill: #3DDC9755; }
+.five-chosen { fill: none; stroke: var(--text); stroke-width: .7; }
+.five-free { fill: transparent; cursor: pointer; }
+.five-say { margin: 0; text-align: center; font-weight: 700; line-height: 1.3; }
+.five-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.five-player { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--surface-2); font-size: 14px; font-weight: 700; }
+.five-player.x.on { border-color: var(--five-x); }
+.five-player.o.on { border-color: var(--five-o); }
+.five-player svg { flex: none; width: 22px; height: 22px; }
+.five-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes five-new { from { opacity: 0; } }
+
 /* «Ապակե կամուրջ» (Glass Bridge); the faces, people and rules are the floor's */
 .bridge-board { --h: min(50px, (100dvh - 250px) / var(--rows)); position: relative; flex: none; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: var(--h); }
 .bridge-end { grid-column: 1 / -1; margin: 2px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; font-size: 20px; }

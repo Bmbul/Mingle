@@ -1,0 +1,76 @@
+@inject Text T
+
+@* «Խաչիկ-նոլիկ» in an online room: two players, a big board to zoom, five in a line. A square is tapped first and taken
+   with the button (or a second tap), as the squares are small. *@
+<StandingFrame Room="Room" Game="Game" GameId="five" WonText="Floor_PickAsk" ShowPeople="false" OnHome="OnHome">
+    <Rules>
+        <ol class="floor-rules tight">
+            @foreach (var (emoji, key) in Rules)
+            {
+                <li><span class="light-mini" aria-hidden="true">@emoji</span><span>@T[key]</span></li>
+            }
+            @if (Game.Talk)
+            {
+                <li><span class="light-mini" aria-hidden="true">💬</span><span>@T["Five_RuleTalk"]</span></li>
+            }
+        </ol>
+    </Rules>
+    <Board Context="f">
+        @{
+            var placed = MyTurn ? f.MyPick : null; // shown before the server has answered
+            var mine = Game.XId == Room.YouId ? FiveGame.X : FiveGame.O;
+        }
+        <div class="five-duo">
+            @foreach (var (id, mark) in new[] { (Game.XId, FiveGame.X), (Game.OId, FiveGame.O) })
+            {
+                <span class="five-player @(mark == FiveGame.X ? "x" : "o") @(Game.TurnId == id ? "on" : "")">
+                    <svg viewBox="0 0 10 10" aria-hidden="true"><path class="five-mark @(mark == FiveGame.X ? "x" : "o")" d="@(mark == FiveGame.X ? "M2 2l6 6M8 2l-6 6" : "M2 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0")" /></svg>
+                    <span class="five-name">@f.NameOf(id)</span>
+                    <b>@(Game.Scores.First(s => s.PlayerId == id).Points)</b>
+                </span>
+            }
+        </div>
+        <p class="five-say" role="status">@Say(f)</p>
+        <FiveBoard @key="Game.Round" Key="@($"{Room.Code}/five/{Game.Round}")" Size="Game.Size" Line="Game.Line" Chosen="chosen"
+                   Board="@(placed is { } p ? $"{Game.Board[..p]}{mine}{Game.Board[(p + 1)..]}" : Game.Board)" Last="@(placed ?? Game.Last)"
+                   Mine="@(MyTurn && placed is null ? mine : null)" OnTap="square => Tap(f, square)" />
+        @if (Game.Stage == StandingStage.Playing)
+        {
+            <button class="btn" disabled="@(!MyTurn || placed is not null || chosen is null)" @onclick="() => Tap(f, chosen!.Value)">@T["Five_Put"]</button>
+        }
+    </Board>
+</StandingFrame>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public FiveView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private static readonly (string Emoji, string Key)[] Rules =
+        [("👆", "Five_Rule1"), ("🖐️", "Five_Rule2"), ("🔍", "Five_Rule3"), ("⏱️", "Five_Rule4"), ("🔄", "Five_Rule5")];
+
+    private int? chosen;
+    private int turn;
+
+    private bool MyTurn => Game.TurnId == Room.YouId;
+
+    protected override void OnParametersSet()
+    {
+        if (turn != Game.Turn) (turn, chosen) = (Game.Turn, null);
+    }
+
+    private async Task Tap(StandingFrame f, int square)
+    {
+        if (chosen != square) { chosen = square; return; }
+        chosen = null;
+        await f.Tap(square);
+    }
+
+    private string Say(StandingFrame f)
+    {
+        if (Game.TurnId is { } id) return id == Room.YouId ? T[chosen is null ? "Five_Yours" : "Five_Sure"] : f.WithName("Five_Theirs", id);
+        if (Game.Line.IsEmpty) return T["Map_Draw"];
+        var winner = Game.Board[Game.Line[0]] == FiveGame.X ? Game.XId : Game.OId;
+        return winner == Room.YouId ? T["Five_YouWon"] : f.WithName("Five_TheyWon", winner);
+    }
+}

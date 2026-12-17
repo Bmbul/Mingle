@@ -538,7 +538,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                 Touch();
                 return;
             }
-            if (settings.Floor is not null || settings.Bridge is not null || settings.Light is not null || settings.Doors is not null)
+            if (settings.Floor is not null || settings.Bridge is not null || settings.Light is not null || settings.Doors is not null || settings.Five is not null)
             {
                 var ids = settings.DeckIds.IsDefault ? [] : settings.DeckIds;
                 // Only from decks somebody chose: none chosen, no questions.
@@ -549,6 +549,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
                     standing = settings.Floor is { } floor ? new FloorGame(players, floor, questions, seed, fresh)
                         : settings.Bridge is { } bridge ? new BridgeGame(players, bridge, questions, seed, fresh)
                         : settings.Doors is { } doors ? new DoorsGame(players, doors, questions, seed, fresh)
+                        : settings.Five is { } five ? new FiveGame(players, five, questions, seed, fresh)
                         : new LightGame(players, settings.Light!, questions, seed, fresh);
                 }
                 catch (StandingRuleException ex)
@@ -1217,6 +1218,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var bridgeView = (lastStanding as BridgeGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
         var lightView = (lastStanding as LightGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
         var doorsView = (lastStanding as DoorsGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
+        var fiveView = (lastStanding as FiveGame)?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow());
         var pieceView = Stage is RoomStage.Playing or RoomStage.Ended ? pieces?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var defuseView = Stage is RoomStage.Playing or RoomStage.Ended ? defuse?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         var haveView = Stage is RoomStage.Playing or RoomStage.Ended ? have?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
@@ -1224,7 +1226,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var spyView = Stage is RoomStage.Playing or RoomStage.Ended ? spy?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var mafiaView = Stage is RoomStage.Playing or RoomStage.Ended ? mafia?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView, lightView, doorsView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView, lightView, doorsView, fiveView);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

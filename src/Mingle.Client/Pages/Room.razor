@@ -231,7 +231,7 @@ else if (room.Stage == RoomStage.Lobby)
             var noTopics = room.Settings.Source == DeckSource.Topics && room.Players.All(p => !p.PickedTopics);
             var tooFew = room.Players.Length < MinPlayers(room);
             // The couple games are for exactly two.
-            var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null) && room.Players.Length > 2;
+            var tooMany = (room.Settings.MeYou is not null || room.Settings.Pick is not null || room.Settings.CodeGame is not null || room.Settings.Five is not null) && room.Players.Length > 2;
             var overMost = room.Settings.Defuse is { } defuse && room.Players.Length > defuse.TeamMax * 2 ? defuse.TeamMax * 2 : 0;
             <p class="muted center" role="status">@(tooFew ? (MinPlayers(room) > 4 ? T["Lobby_NeedSix"] : MinPlayers(room) > 3 ? T["Lobby_NeedFour"] : MinPlayers(room) > 2 ? T["Lobby_NeedThree"] : T["Lobby_NeedTwo"]) : tooMany ? T["Lobby_OnlyTwo"] : overMost > 0 ? T["Lobby_AtMost", overMost] : noDecks ? T["Lobby_PickDecks"] : noTopics ? T["Lobby_PickTopics"] : "")</p>
             <button class="btn" disabled="@(tooFew || tooMany || overMost > 0 || noDecks || noTopics)" @onclick="Rooms.StartGame">@T["Setup_Start"]</button>
@@ -280,6 +280,10 @@ else if (room.Light is { } lightView)
 else if (room.Doors is { } doorsView)
 {
     <DoorsRoom Room="room" Game="doorsView" OnHome="LeaveRoom" />
+}
+else if (room.Five is { } fiveView)
+{
+    <FiveRoom Room="room" Game="fiveView" OnHome="LeaveRoom" />
 }
 else if (room.Conquest is { } conquestView)
 {
@@ -550,7 +554,7 @@ else if (room.Summary is { } summary)
         : room.Settings.Sabotage is not null ? SabotageGame.MinPlayers
         : room.Settings.Tunnels is not null ? TunnelGame.MinPlayers
         : room.Settings.Conquest is not null ? ConquestGame.MinPlayers
-        : room.Settings.Floor is not null || room.Settings.Bridge is not null || room.Settings.Light is not null || room.Settings.Doors is not null ? LastStandingGame.MinPlayers
+        : room.Settings.Floor is not null || room.Settings.Bridge is not null || room.Settings.Light is not null || room.Settings.Doors is not null || room.Settings.Five is not null ? LastStandingGame.MinPlayers
         : room.Settings.Pieces is not null ? PieceGame.MinPlayers
         : room.Settings.Spy is not null ? SpyGame.MinPlayers
         : room.Settings.Mafia is not null ? MafiaGame.MinPlayers

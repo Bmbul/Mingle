@@ -1,0 +1,67 @@
+@using System.Globalization
+
+@* The board of «Խաչիկ-նոլիկ»: one svg, ten units to a square, zoomed like a map. It is drawn again only when something on it
+   has changed, as it has hundreds of squares and the clock beside it ticks twice a second. *@
+<ZoomMap Key="@Key" Ratio="1" Start="Size / 11.0" Look="@(Last is { } at ? (at % Size * 10 + 5, at / Size * 10 + 5) : null)">
+    <svg class="five-board" viewBox="0 0 @(Size * 10) @(Size * 10)">
+        <path class="five-grid" d="@grid" />
+        @if (Last is { } last && Line.IsEmpty)
+        {
+            <rect class="five-last" x="@(last % Size * 10)" y="@(last / Size * 10)" width="10" height="10" />
+        }
+        @foreach (var i in Line)
+        {
+            <rect class="five-won" x="@(i % Size * 10)" y="@(i / Size * 10)" width="10" height="10" />
+        }
+        @for (var i = 0; i < Board.Length; i++)
+        {
+            var square = i;
+            var (x, y) = (i % Size * 10, i / Size * 10);
+            if (Board[i] != FiveGame.Empty)
+            {
+                <path @key="square" class="five-mark @(Board[i] == FiveGame.X ? "x" : "o") @(i == Last ? "new" : "")" d="@Mark(Board[i], x, y)" />
+            }
+            else if (Mine is { } mine)
+            {
+                if (Chosen == i)
+                {
+                    <rect class="five-chosen" x="@x" y="@y" width="10" height="10" />
+                    <path class="five-mark maybe @(mine == FiveGame.X ? "x" : "o")" d="@Mark(mine, x, y)" />
+                }
+                <rect class="five-free" x="@x" y="@y" width="10" height="10" role="button" aria-label="@($"{y / 10 + 1}, {x / 10 + 1}")" @onclick="() => OnTap.InvokeAsync(square)" />
+            }
+        }
+    </svg>
+</ZoomMap>
+
+@code {
+    /// <summary>The zoom and the place stay while this does.</summary>
+    [Parameter, EditorRequired] public string Key { get; set; } = "";
+    [Parameter, EditorRequired] public int Size { get; set; }
+    [Parameter, EditorRequired] public string Board { get; set; } = "";
+    [Parameter] public int? Last { get; set; }
+    [Parameter] public ImmutableArray<int> Line { get; set; } = [];
+    /// <summary>My mark while it is my move; null when there is nothing to tap.</summary>
+    [Parameter] public char? Mine { get; set; }
+    /// <summary>The square I am about to take.</summary>
+    [Parameter] public int? Chosen { get; set; }
+    [Parameter] public EventCallback<int> OnTap { get; set; }
+
+    private (string, int?, int, char?, int?) drawn;
+    private bool changed;
+    private string grid = "";
+
+    protected override void OnParametersSet()
+    {
+        var now = (Board, Last, Line.Length, Mine, Chosen);
+        changed = now != drawn;
+        drawn = now;
+        if (grid == "") grid = string.Concat(Enumerable.Range(0, Size + 1).Select(i => $"M{i * 10} 0V{Size * 10}M0 {i * 10}H{Size * 10}"));
+    }
+
+    protected override bool ShouldRender() => changed;
+
+    private static string Mark(char mark, int x, int y) => mark == FiveGame.X
+        ? $"M{x + 2} {y + 2}l6 6M{x + 8} {y + 2}l-6 6"
+        : $"M{x + 2} {y + 5}a3 3 0 1 0 6 0a3 3 0 1 0 -6 0";
+}

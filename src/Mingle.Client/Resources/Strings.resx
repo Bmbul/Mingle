@@ -2071,4 +2071,20 @@
   <data name="Doors_Green" xml:space="preserve"><value>Green</value></data>
   <data name="Doors_Star" xml:space="preserve"><value>Star</value></data>
   <data name="Doors_Kept" xml:space="preserve"><value>Kept their word</value></data>
+  <data name="Five_Game" xml:space="preserve"><value>Five in a row</value></data>
+  <data name="Tile_five" xml:space="preserve"><value>Be first to line up five</value></data>
+  <data name="Five_Line" xml:space="preserve"><value>For 2 players, each on their own phone. Take turns on a big board: whoever first gets five in a row, straight or diagonally, wins the round</value></data>
+  <data name="Five_Rule1" xml:space="preserve"><value>Take turns. Tap a square, then “Place”.</value></data>
+  <data name="Five_Rule2" xml:space="preserve"><value>First with five in a row wins: across, down or diagonally.</value></data>
+  <data name="Five_Rule3" xml:space="preserve"><value>The board is big: move it with one finger, zoom with two.</value></data>
+  <data name="Five_Rule4" xml:space="preserve"><value>Out of time? You lose that turn.</value></data>
+  <data name="Five_Rule5" xml:space="preserve"><value>Whoever lost starts the next round.</value></data>
+  <data name="Five_RuleTalk" xml:space="preserve"><value>The winner of a round asks the other a question, answered out loud.</value></data>
+  <data name="Five_WithDesc" xml:space="preserve"><value>The winner of a round asks the other a question</value></data>
+  <data name="Five_Put" xml:space="preserve"><value>Place</value></data>
+  <data name="Five_Yours" xml:space="preserve"><value>Your turn</value></data>
+  <data name="Five_Sure" xml:space="preserve"><value>Here?</value></data>
+  <data name="Five_Theirs" xml:space="preserve"><value>{@} is thinking…</value></data>
+  <data name="Five_YouWon" xml:space="preserve"><value>You got five in a row 🎉</value></data>
+  <data name="Five_TheyWon" xml:space="preserve"><value>{@} got five in a row</value></data>
 </root>

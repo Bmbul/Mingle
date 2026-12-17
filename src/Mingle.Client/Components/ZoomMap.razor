@@ -11,17 +11,27 @@
     [Parameter, EditorRequired] public string Ratio { get; set; } = "";
     /// <summary>A map wider than tall starts zoomed in.</summary>
     [Parameter] public bool Wide { get; set; }
+    /// <summary>How far it is zoomed in at first; 1 is all of it.</summary>
+    [Parameter] public double? Start { get; set; }
+    /// <summary>A point of the svg that must be seen: when it changes to one out of sight, the map slides there.</summary>
+    [Parameter] public (int X, int Y)? Look { get; set; }
     [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
 
     private ElementReference element;
     private IJSObjectReference? handle;
+    private (int X, int Y)? looked;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender) return;
         // An old cached page without js/zoommap.js still shows the whole map; it just can't zoom until it reloads.
-        try { handle = await JS.InvokeAsync<IJSObjectReference>("mingleMap.attach", element, Key, Wide); }
-        catch (JSException) { handle = null; }
+        try
+        {
+            if (firstRender) handle = await JS.InvokeAsync<IJSObjectReference>("mingleMap.attach", element, Key, Wide, Start);
+            if (handle is null || Look == looked) return;
+            looked = Look;
+            if (Look is { } point) await handle.InvokeVoidAsync("look", point.X, point.Y);
+        }
+        catch (JSException) { }
     }
 
     public async ValueTask DisposeAsync()

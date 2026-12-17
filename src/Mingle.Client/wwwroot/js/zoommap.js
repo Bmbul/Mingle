@@ -7,7 +7,7 @@
     const most = 4;
     let kept = null;
 
-    function attach(el, key, fill) {
+    function attach(el, key, fill, start) {
         const svg = el.querySelector('svg');
         const box = svg.viewBox.baseVal;
         let pinch = null, drag = null, glide = 0, dragged = false;
@@ -114,7 +114,7 @@
 
         if (kept?.key !== key) {
             // A wide map starts as tall as its holder, so its castles are big enough to tap.
-            kept = { key, z: fill ? el.offsetHeight / box.height / fit() : 1, x: box.width / 2, y: box.height / 2 };
+            kept = { key, z: start ?? (fill ? el.offsetHeight / box.height / fit() : 1), x: box.width / 2, y: box.height / 2 };
         }
         el.addEventListener('touchstart', fingers, { passive: true });
         el.addEventListener('touchmove', move, { passive: false });
@@ -126,7 +126,17 @@
         const size = new ResizeObserver(() => show(kept.z, kept.x, kept.y)); // also draws it the first time
         size.observe(el);
 
-        return { detach: () => { size.disconnect(); cancelAnimationFrame(glide); } };
+        // Slides to a point that is out of sight, unless a finger is on the map.
+        function look(x, y) {
+            if (pinch || drag || !el.offsetWidth) return;
+            show(kept.z, kept.x, kept.y); // on a new page it may not be drawn yet
+            const s = fit() * kept.z, [gx, gy] = gap(s), near = 24;
+            const px = x * s + gx - el.scrollLeft, py = y * s + gy - el.scrollTop;
+            if (px > near && py > near && px < el.offsetWidth - near && py < el.offsetHeight - near) return;
+            el.scrollTo({ left: x * s + gx - el.offsetWidth / 2, top: y * s + gy - el.offsetHeight / 2, behavior: 'smooth' });
+        }
+
+        return { look, detach: () => { size.disconnect(); cancelAnimationFrame(glide); } };
     }
 
     window.mingleMap = { attach };

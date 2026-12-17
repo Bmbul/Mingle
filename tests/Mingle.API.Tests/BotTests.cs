@@ -37,6 +37,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
         "bridge" => Base with { Bridge = new(), DeckIds = Questions },
         "light" => Base with { Light = new(), DeckIds = Questions },
         "doors" => Base with { Doors = new(), DeckIds = Questions },
+        "five" => Base with { Five = new(), DeckIds = Questions },
         "pieces" => Base with { Pieces = new() },
         "have" => Base with { Have = new() },
         "top" => Base with { Top = new() },
@@ -126,6 +127,7 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     [InlineData("light", 10)]
     [InlineData("doors", 2)]
     [InlineData("doors", 10)]
+    [InlineData("five", 2)]
     [InlineData("pieces", 6)]
     [InlineData("top", 2)]
     [InlineData("top", 3)]

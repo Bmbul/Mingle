@@ -128,6 +128,8 @@ public sealed record GameConfig
     public CountChoice LightRounds { get; set; } = new([3, 5], 3);
     /// <summary>«Երեք դուռ»: rounds in a game.</summary>
     public CountChoice DoorsRounds { get; set; } = new([1, 3, 5], 3);
+    /// <summary>«Խաչիկ-նոլիկ»: rounds in a game.</summary>
+    public CountChoice FiveRounds { get; set; } = new([1, 3, 5], 3);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -155,6 +157,7 @@ public sealed record GameConfig
     public BridgeSettings Bridge { get; set; } = new();
     public LightSettings Light { get; set; } = new();
     public DoorsSettings Doors { get; set; } = new();
+    public FiveSettings Five { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -172,6 +175,7 @@ public sealed record GameConfig
         Bridge = room.Bridge is { } bridge ? Bridge with { Rounds = bridge.Rounds } : null,
         Light = room.Light is { } light ? Light with { Rounds = light.Rounds } : null,
         Doors = room.Doors is { } doors ? Doors with { Rounds = doors.Rounds } : null,
+        Five = room.Five is { } five ? Five with { Rounds = five.Rounds } : null,
         Conquest = room.Conquest is { } conquest ? Conquest with
         {
             Rounds = conquest.Rounds,
@@ -271,6 +275,9 @@ public sealed record GameConfig
             .. Choice("Three doors rounds", DoorsRounds, 1, 10),
             .. Range("Three doors: seconds to talk", Doors.TalkSeconds, 3, 60),
             .. Range("Three doors: seconds to choose", Doors.ChooseSeconds, 3, 30),
+            .. Choice("Five in a row rounds", FiveRounds, 1, 10),
+            .. Range("Five in a row: seconds for a move", Five.Seconds, 5, 180),
+            .. Range("Five in a row: size of the board", Five.Size, 10, 30),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),

@@ -139,6 +139,10 @@ public static class BotMoves
                 || Slowly() && (v.WalkerId != me || v.SecondsLeft <= 5 || v.Pieces.Any(p => p.Said is not null)) =>
                 () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Door(v, me, level, random), room.Now)),
 
+            // A moment after yours, as if it were thinking.
+            { Five: { Stage: StandingStage.Playing } v } when v.TurnId == me && random.Next(2) == 0 =>
+                () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, FiveBot.Pick(v, me, random, level), room.Now)),
+
             { Light: { Stage: StandingStage.Playing } v } when v.Runs.Any(r => r.PlayerId == me && r.Log.IsEmpty) =>
                 () => room.ActOnStanding(me, g => ((LightGame)g).Run(me, v.Turn, LightBot.Presses(v, random, level), room.Now)),
             { Light: { Stage: StandingStage.Result, Choosing: true } v } when v.ChooserId == me && Slowly() => () =>
