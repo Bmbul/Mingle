@@ -3,8 +3,8 @@
 @inject NavigationManager Nav
 @inject XpService Xp
 
-@* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game,
-   under a heading for each type, so a new player knows what they are about to play. *@
+@* Choose a game: home asked a couple or a group; here one phone or online (their games and flows differ), then a tile per game
+   in its type's colour. All of them are mixed, in two lines that slide sideways; a button on top shows one type alone. *@
 
 <PageTitle>@T[Couple ? "Home_Couple" : "Home_Group"] · Mingle</PageTitle>
 
@@ -27,12 +27,27 @@
     </div>
     }
 
-    @foreach (var type in GameCatalog.For(Online, Couple).Where(g => can is not null && can.Config.Game(g.Id).State != Access.Hidden).GroupBy(g => g.Type))
+    @{
+        var games = GameCatalog.For(Online, Couple).Where(g => can is not null && can.Config.Game(g.Id).State != Access.Hidden).ToList();
+        var types = games.Select(g => g.Type).Distinct().ToList();
+        // The other kind of list may not have the chosen type.
+        GameType? only = Enum.TryParse<GameType>(TypeParam, true, out var type) && types.Contains(type) ? type : null;
+    }
+    @if (types.Count > 1)
     {
-    <section class="stack-tight game-type">
-    <h2 class="h2">@T[$"GameType_{type.Key}"]</h2>
-    <div class="game-grid">
-        @foreach (var game in type)
+    <div class="chips chips-row game-types" role="group" aria-label="@T["Games_Title"]">
+        <button type="button" class="chip @(only is null ? "on" : "")" aria-pressed="@(only is null ? "true" : "false")" @onclick="() => Show(Online)">@T["Shared_All"]</button>
+        @foreach (var t in types)
+        {
+            <button type="button" class="chip @(only == t ? "on" : "")" style="--tile:@GameCatalog.ColorOf(t)" aria-pressed="@(only == t ? "true" : "false")" @onclick="() => Show(Online, t)">
+                <Icon Name="@GameCatalog.IconOf(t)" Size="18" />@T[$"GameType_{t}"]
+            </button>
+        }
+    </div>
+    }
+    @* A new list starts from its beginning. *@
+    <div class="recent-row game-lines" @key="(Online, only)">
+        @foreach (var game in only is null ? games.Mixed() : games.Where(g => g.Type == only))
         {
             if (!can!.Game(game.Id))
             {
@@ -43,6 +58,7 @@
                     </span>
                     <span class="game-tile-name">@T[game.NameKey]</span>
                     <span class="game-tile-line">@(can.Config.Game(game.Id).Level is > 0 and var level ? T["Level", level] : T["Locked"])</span>
+                    <span class="game-tile-type"><Icon Name="@GameCatalog.IconOf(game.Type)" Size="15" />@T[$"GameType_{game.Type}"]</span>
                 </button>
                 continue;
             }
@@ -55,11 +71,10 @@
                 </span>
                 <span class="game-tile-name">@T[game.NameKey]</span>
                 <span class="game-tile-line">@T[game.LineFor(Couple)]</span>
+                <span class="game-tile-type"><Icon Name="@GameCatalog.IconOf(game.Type)" Size="15" />@T[$"GameType_{game.Type}"]</span>
             </a>
         }
     </div>
-    </section>
-    }
 </main>
 
 @if (asked is { } locked && can is not null)
@@ -89,8 +104,12 @@
     private bool Couple => GameCatalog.IsCouple(WhoParam);
     private string Who => Couple ? "couple" : "group";
 
+    /// <summary>The only type of game shown; without it, all of them.</summary>
+    [SupplyParameterFromQuery(Name = "type")] public string? TypeParam { get; set; }
+
     /// <summary>Switching keeps the choice in the address, so Back returns to the same list.</summary>
-    private void Show(bool online) => Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}{RoomPart}", replace: true);
+    private void Show(bool online, GameType? type = null) =>
+        Nav.NavigateTo($"games?who={Who}{(online ? "&online=true" : "")}{(type is null ? "" : $"&type={type}")}{RoomPart}", replace: true);
 
     /// <summary>A room's host picking its next game: the choice goes back to that room.</summary>
     [SupplyParameterFromQuery(Name = "room")] public string? RoomCode { get; set; }

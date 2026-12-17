@@ -635,12 +635,12 @@
   <data name="Games_Title" xml:space="preserve"><value>Choose a game</value></data>
   <data name="Games_Phone" xml:space="preserve"><value>One phone</value></data>
   <data name="Games_Online" xml:space="preserve"><value>Online</value></data>
-  <data name="GameType_Know" xml:space="preserve"><value>Get to know each other</value></data>
+  <data name="GameType_Know" xml:space="preserve"><value>Talk</value></data>
   <data name="GameType_Quiz" xml:space="preserve"><value>Quiz</value></data>
-  <data name="GameType_Who" xml:space="preserve"><value>Find out who</value></data>
-  <data name="GameType_Think" xml:space="preserve"><value>Think and win</value></data>
-  <data name="GameType_Quick" xml:space="preserve"><value>Quick games</value></data>
-  <data name="GameType_Words" xml:space="preserve"><value>Word games</value></data>
+  <data name="GameType_Who" xml:space="preserve"><value>Find who</value></data>
+  <data name="GameType_Think" xml:space="preserve"><value>Think</value></data>
+  <data name="GameType_Quick" xml:space="preserve"><value>Quick</value></data>
+  <data name="GameType_Words" xml:space="preserve"><value>Words</value></data>
   <data name="Home_HaveCode" xml:space="preserve"><value>Have a code?</value></data>
   <data name="Home_Couple" xml:space="preserve"><value>As a couple</value></data>
   <data name="Home_CoupleSub" xml:space="preserve"><value>Just the two of you</value></data>

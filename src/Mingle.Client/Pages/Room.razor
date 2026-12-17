@@ -174,7 +174,7 @@ else if (room.Stage == RoomStage.Lobby)
                         <button class="icon" aria-label="@T["End_Close"]" @onclick="() => suggesting = false"><Icon Name="close" /></button>
                     </div>
                     <div class="game-grid">
-                        @foreach (var choice in GameCatalog.For(online: true, couple: room.Settings.Couple).Where(g => can.Game(g.Id)))
+                        @foreach (var choice in GameCatalog.For(online: true, couple: room.Settings.Couple).Where(g => can.Game(g.Id)).Mixed())
                         {
                             var id = choice.Id;
                             <button type="button" class="game-tile suggest-tile @(mine == id ? "picked" : "")" style="--tile:@choice.Color"

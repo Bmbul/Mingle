@@ -2,8 +2,8 @@ namespace Mingle.Client.Services;
 
 /// <summary>
 /// What kind of evening a game is, so a new player knows what they are about to play. Know: talking and getting to know
-/// each other. Who: someone hides something. Words: one phone only. The games screen has a heading for each
-/// (<c>GameType_Know</c>…).
+/// each other. Who: someone hides something. Words: one phone only. Its card says it (<c>GameType_Know</c>…), and the
+/// games screen can show one type alone.
 /// </summary>
 public enum GameType { Quick, Quiz, Know, Think, Who, Words }
 
@@ -15,7 +15,7 @@ public enum GameType { Quick, Quiz, Know, Think, Who, Words }
 public sealed record GameInfo(string Id, string NameKey, string Icon, GameType Type, string Players, bool Phone, bool Online)
 {
     /// <summary>The tile's colour, the same for every game of its type; tile text is dark on every one of them.</summary>
-    public string Color => GameCatalog.Palette[(int)Type];
+    public string Color => GameCatalog.ColorOf(Type);
 
     /// <summary>Text key of the one-line description on the tile.</summary>
     public string LineKey => $"Tile_{Id}";
@@ -35,6 +35,20 @@ public static class GameCatalog
 
     /// <summary>The tile colours in turn, one for each <see cref="GameType"/>, and for lists whose items have no colour of their own (decks in setup).</summary>
     public static readonly IReadOnlyList<string> Palette = [Green, Yellow, Pink, Sky, Violet, Coral];
+
+    /// <summary>The tile colour of a type of game.</summary>
+    public static string ColorOf(GameType type) => Palette[(int)type];
+
+    /// <summary>The icon that stands for a type of game.</summary>
+    public static string IconOf(GameType type) => type switch
+    {
+        GameType.Quick => "bolt",
+        GameType.Quiz => "quiz",
+        GameType.Know => "heart",
+        GameType.Think => "idea",
+        GameType.Who => "search",
+        _ => "speaker",
+    };
 
     /// <summary>Every game, in the order the games screen lists them.</summary>
     public static readonly IReadOnlyList<GameInfo> All =
@@ -107,8 +121,7 @@ public static class GameCatalog
     internal static readonly HashSet<string> CoupleLines = ["defuse", "questions", "guess", "mirror", "auction", "alias"];
 
     // Who is playing comes first: a couple sees no 3+ games and the best games for two on top; a group sees the party
-    // games on top. Each list is in the order its screen shows it, with the games of
-    // one type put together.
+    // games on top. Each list has the best first; Mixed puts them on the screen.
     private static readonly string[] CouplePhone = ["questions", "guess", "alias", "never", "closest", "blitz", "onetruth", "trueorfalse", "stories"];
     private static readonly string[] CoupleOnline = ["top", "have", "defuse", "code", "meyou", "pick", "conquest", "light", "floor", "bridge", "pieces", "map", "sabotage", "questions", "guess", "higher", "mirror", "never", "closest", "auction", "onetruth", "trueorfalse"];
     private static readonly string[] GroupPhone =
@@ -116,10 +129,31 @@ public static class GameCatalog
     private static readonly string[] GroupOnline =
         ["top", "spy", "mafia", "have", "defuse", "tunnels", "conquest", "light", "floor", "bridge", "pieces", "map", "sabotage", "match", "odd", "whosefact", "higher", "never", "closest", "mirror", "auction", "questions", "guess", "onetruth", "trueorfalse"];
 
-    /// <summary>The games for a couple or a group, on one phone or online, type by type, best first.</summary>
+    /// <summary>The games for a couple or a group, on one phone or online, best first.</summary>
     public static IEnumerable<GameInfo> For(bool online, bool couple) =>
-        (couple ? online ? CoupleOnline : CouplePhone : online ? GroupOnline : GroupPhone).Select(id => Find(id)!).Where(g => g.Plays(online))
-            .GroupBy(g => g.Type).SelectMany(g => g);
+        (couple ? online ? CoupleOnline : CouplePhone : online ? GroupOnline : GroupPhone).Select(id => Find(id)!).Where(g => g.Plays(online));
+
+    /// <summary>
+    /// The games spread so the types, and with them the colours, change all the way: the best of each type comes first,
+    /// and in two lines (or two columns) no tile has its own colour next to it while that can be helped. The order is
+    /// always the same, so a game stays where a player found it.
+    /// </summary>
+    public static IReadOnlyList<GameInfo> Mixed(this IEnumerable<GameInfo> games)
+    {
+        var left = games.GroupBy(g => g.Type).SelectMany(type => type.Select((g, i) => (Game: g, At: (double)i / type.Count())))
+            .OrderBy(x => x.At).Select(x => x.Game).ToList();
+        List<GameInfo> mixed = [];
+        while (left.Count > 0)
+        {
+            var n = mixed.Count;
+            var free = left.Where(g => (n % 2 == 0 || mixed[n - 1].Type != g.Type) && (n < 2 || mixed[n - 2].Type != g.Type)).ToList();
+            // A type that is half of what is left has to go now, or it would fill the end of the list.
+            var next = free.Find(g => left.Count(o => o.Type == g.Type) * 2 >= left.Count) ?? free.FirstOrDefault() ?? left[0];
+            mixed.Add(next);
+            left.Remove(next);
+        }
+        return mixed;
+    }
 
     /// <summary>The <c>who</c> query value: "couple" or "group".</summary>
     public static bool IsCouple(string? who) => who == "couple";
