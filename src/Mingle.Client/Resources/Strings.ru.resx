@@ -2070,6 +2070,7 @@
   <data name="Doors_Blue" xml:space="preserve"><value>Синяя</value></data>
   <data name="Doors_Yellow" xml:space="preserve"><value>Жёлтая</value></data>
   <data name="Doors_Say" xml:space="preserve"><value>Скажи, в какую дверь пойдёшь. Можно и соврать 😏</value></data>
+  <data name="Doors_Now" xml:space="preserve"><value>Теперь по-настоящему</value></data>
   <data name="Doors_Choose" xml:space="preserve"><value>Теперь выбирай по-настоящему. Никто не видит 🤫</value></data>
   <data name="Doors_YouTrap" xml:space="preserve"><value>За какой дверью ставишь ловушку? 😈</value></data>
   <data name="Doors_TheyTrap" xml:space="preserve"><value>{@} ставит ловушку…</value></data>

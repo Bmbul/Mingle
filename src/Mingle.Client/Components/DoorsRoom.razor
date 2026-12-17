@@ -17,7 +17,12 @@
     </Rules>
     <Board Context="f">
         <p class="floor-say" role="status">@(Game.Stage != StandingStage.Playing ? f.Left : Say(f))</p>
-        <div class="doors">
+        <div class="doors @(ForReal ? "real" : "")">
+            @if (ForReal && Game.Phase == DoorsPhase.Choosing)
+            {
+                @* Saying a door and taking one are the same tap, so the change is shown big. *@
+                <span @key="Game.Turn" class="door-now" aria-hidden="true">@T["Doors_Now"]</span>
+            }
             @for (var i = 0; i < Game.Doors; i++)
             {
                 var door = i;
@@ -68,6 +73,9 @@
     private static readonly string[] Names = ["Doors_Red", "Doors_Blue", "Doors_Yellow"];
     private static readonly (string, string)[] Group = [("🗣️", "Doors_Rule1"), ("🤫", "Doors_Rule2"), ("💥", "Doors_Rule3"), ("🕳️", "Doors_Rule4")];
     private static readonly (string, string)[] Duel = [("🕳️", "Doors_Duel1"), ("🚪", "Doors_Duel2"), ("🔄", "Doors_Duel3")];
+
+    /// <summary>My tap now counts: it is not only what I say.</summary>
+    private bool ForReal => !Game.Options.IsEmpty && Game.Phase != DoorsPhase.Talking && !(Game.Phase == DoorsPhase.Walking && Game.TrapperId == Room.YouId);
 
     private bool Open => Game.Phase == DoorsPhase.Open;
 

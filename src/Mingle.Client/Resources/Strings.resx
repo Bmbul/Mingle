@@ -2054,6 +2054,7 @@
   <data name="Doors_Blue" xml:space="preserve"><value>Blue</value></data>
   <data name="Doors_Yellow" xml:space="preserve"><value>Yellow</value></data>
   <data name="Doors_Say" xml:space="preserve"><value>Which door do you say you’ll take? You can lie 😏</value></data>
+  <data name="Doors_Now" xml:space="preserve"><value>For real now!</value></data>
   <data name="Doors_Choose" xml:space="preserve"><value>Now choose for real. Nobody sees it 🤫</value></data>
   <data name="Doors_YouTrap" xml:space="preserve"><value>Behind which door do you set the trap? 😈</value></data>
   <data name="Doors_TheyTrap" xml:space="preserve"><value>{@} is setting a trap…</value></data>

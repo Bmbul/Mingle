@@ -2054,6 +2054,7 @@
   <data name="Doors_Blue" xml:space="preserve"><value>Կապույտ</value></data>
   <data name="Doors_Yellow" xml:space="preserve"><value>Դեղին</value></data>
   <data name="Doors_Say" xml:space="preserve"><value>Ասա՝ որ դռնով ես գնալու։ Կարող ես խաբել 😏</value></data>
+  <data name="Doors_Now" xml:space="preserve"><value>Հիմա՝ իսկականը</value></data>
   <data name="Doors_Choose" xml:space="preserve"><value>Հիմա ընտրիր իսկականը։ Ոչ ոք չի տեսնում 🤫</value></data>
   <data name="Doors_YouTrap" xml:space="preserve"><value>Ո՞ր դռան հետևում ես թակարդ դնում 😈</value></data>
   <data name="Doors_TheyTrap" xml:space="preserve"><value>{@ը} թակարդ է դնում…</value></data>
