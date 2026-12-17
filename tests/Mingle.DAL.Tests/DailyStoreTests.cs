@@ -25,28 +25,35 @@ public class DailyStoreTests(PostgresFixture postgres)
     {
         await using var db = await postgres.NewDatabaseAsync();
         var store = new DailyStore(db);
-        var all = await store.AllAsync();
-        Assert.Equal(30, all.Count);
-        Assert.All(all, q =>
+        var every = await store.AllAsync();
+        var all = every.Where(q => q.Question.Approved).ToList();
+        Assert.Equal((30, 41), (all.Count, every.Count));
+        Assert.All(every, q =>
         {
-            Assert.True(q.Question.Approved);
             Assert.All(new[] { q.Question.Text.Hy, q.Question.Text.Ru, q.Question.Text.En }, Assert.NotNull);
             Assert.InRange(q.Question.OptionsHy.Length, 2, 4);
             Assert.Equal((q.Question.OptionsHy.Length, q.Question.OptionsHy.Length), (q.Question.OptionsRu.Length, q.Question.OptionsEn.Length));
         });
 
-        Assert.Null(await store.QuestionAsync(Day, choose: false)); // nobody asked for it yet
+        // The New Year ones have their days already, and come up on no other.
+        var newYear = new List<Guid>();
+        for (var day = new DateOnly(2026, 12, 21); day.Year == 2026; day = day.AddDays(1)) newYear.Add((await store.QuestionAsync(day, choose: false))!.Id);
+        Assert.Equal(every.Where(q => !q.Question.Approved).Select(q => q.Question.Id), newYear);
+
+        var start = new DateOnly(2027, 1, 1);
+        Assert.Null(await store.QuestionAsync(start, choose: false)); // nobody asked for it yet
         var asked = new List<Guid>();
-        for (var i = 0; i < 31; i++) asked.Add((await store.QuestionAsync(Day.AddDays(i), choose: true))!.Id);
+        for (var i = 0; i < 31; i++) asked.Add((await store.QuestionAsync(start.AddDays(i), choose: true))!.Id);
         Assert.Equal(all.Select(q => q.Question.Id), asked.Take(30));
         Assert.Equal(asked[0], asked[30]); // all used: the longest unused one again
-        Assert.Equal(asked[0], (await store.QuestionAsync(Day, choose: true))!.Id); // a day keeps its question
+        Assert.Equal(asked[0], (await store.QuestionAsync(start, choose: true))!.Id); // a day keeps its question
     }
 
     [Fact]
     public async Task Only_approved_questions_come_up_and_an_asked_one_stays()
     {
         await using var db = await postgres.NewDatabaseAsync();
+        await db.DailyDays.ExecuteDeleteAsync();
         await db.DailyQuestions.ExecuteDeleteAsync();
         var store = new DailyStore(db);
         DailyQuestion Question() => new() { Text = new() { Hy = "Հ", Ru = "Р", En = "E" }, OptionsHy = ["ա", "բ"], OptionsRu = ["а", "б"], OptionsEn = ["a", "b"] };

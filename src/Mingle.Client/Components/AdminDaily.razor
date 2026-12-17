@@ -3,7 +3,7 @@
 
 @* The daily questions: what the AI wrote waits here for a yes; approved ones come up one a day, in this order. English only, like the panel. *@
 
-<p class="muted">Everyone gets one approved question a day, in this order. When all have been asked, the oldest comes up again.</p>
+<p class="muted">Everyone gets one approved question a day, in this order. When all have been asked, the oldest comes up again. A question set to a day comes only on that day.</p>
 <div class="chips">
     <button class="btn2 small-btn" disabled="@busy" @onclick="() => Run(Api.WriteDailyAsync)">@(busy ? "Working…" : "Write 10 with AI")</button>
     <button class="btn2 small-btn" disabled="@busy" @onclick="() => Edit(null)">New question</button>
@@ -22,7 +22,7 @@
 }
 else
 {
-    <p class="muted" role="status">@questions.Count(q => !q.Approved) to approve · @questions.Count(q => q.Approved && q.Used is null) ready for the next days</p>
+    <p class="muted" role="status">@questions.Count(q => !q.Approved && q.Used is null) to approve · @questions.Count(q => q.Approved && q.Used is null) ready for the next days</p>
     <div class="stack">
         @foreach (var question in questions)
         {
@@ -40,10 +40,13 @@ else
                     <span class="muted small">@q.Text.GetValueOrDefault("ru") @string.Join(" / ", q.Options.GetValueOrDefault("ru") ?? [])</span>
                     @if (q.Used is { } day)
                     {
-                        <span class="muted small">Asked on @day.ToString("yyyy-MM-dd"), @q.Answers answered</span>
+                        <span class="muted small">@(Coming(q) ? "Set to" : "Asked on") @day.ToString("yyyy-MM-dd")@(Coming(q) ? "" : $", {q.Answers} answered")</span>
                     }
                 </span>
-                <button class="text-btn" disabled="@busy" @onclick="() => Run(() => Api.SaveDailyAsync(q with { Approved = !q.Approved }))">@(q.Approved ? "Take out" : "Approve")</button>
+                @if (!Coming(q))
+                {
+                    <button class="text-btn" disabled="@busy" @onclick="() => Run(() => Api.SaveDailyAsync(q with { Approved = !q.Approved }))">@(q.Approved ? "Take out" : "Approve")</button>
+                }
                 <button class="text-btn" disabled="@busy" @onclick="() => Edit(q)">Edit</button>
                 @if (q.Used is null)
                 {
@@ -75,10 +78,16 @@ else
             <textarea class="field" rows="4" aria-label="@($"Answers in {name}, one a line")" placeholder="Answers, one a line" value="@lines[lang]" @onchange="e => lines[lang] = (string?)e.Value ?? string.Empty"></textarea>
         }
         <div class="chips">
-            <button class="btn small-btn" type="submit" disabled="@busy">Save and approve</button>
+            <button class="btn small-btn" type="submit" disabled="@busy">@(KeepsOut ? "Save" : "Save and approve")</button>
             <button class="btn2 small-btn" type="button" @onclick="() => editing = null">Cancel</button>
         </div>
     </form>;
+
+    /// <summary>Its day is still ahead.</summary>
+    private static bool Coming(AdminDailyQuestion q) => q.Used > DailyRules.Today(DateTimeOffset.UtcNow);
+
+    /// <summary>Editing one that only has its own day: saving it must not let it come up on others.</summary>
+    private bool KeepsOut => editing is { Used: not null, Approved: false };
 
     private void Edit(AdminDailyQuestion? question)
     {
@@ -93,7 +102,7 @@ else
     private Task Save() => Run(async () =>
     {
         await Api.SaveDailyAsync(new(editing!.Id, new(text),
-            lines.ToDictionary(l => l.Key, l => l.Value.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList()), Approved: true));
+            lines.ToDictionary(l => l.Key, l => l.Value.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList()), Approved: !KeepsOut));
         editing = null;
     });
 
