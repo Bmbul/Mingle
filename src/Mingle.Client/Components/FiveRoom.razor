@@ -1,7 +1,8 @@
 @inject Text T
+@inject IJSRuntime JS
 
-@* «Խաչիկ-նոլիկ» in an online room: two players, a big board to zoom, five in a line. The first tap on a square
-   shows my mark there and the second takes it, as the squares are small. *@
+@* «Խաչիկ-նոլիկ» in an online room: two players, a big board to zoom, five in a line. One tap on a square
+   takes it; who turns the switch on sees their mark there first, and takes it with a second tap. *@
 <StandingFrame Room="Room" Game="Game" GameId="five" WonText="Floor_PickAsk" ShowPeople="false" Closing="Closing" OnHome="OnHome">
     <Rules>
         <ol class="floor-rules tight">
@@ -34,6 +35,12 @@
         <FiveBoard @key="Game.Round" Key="@($"{Room.Code}/five/{Game.Round}")" Size="Game.Size" Line="Game.Line" Chosen="chosen"
                    Board="@(placed is { } p ? $"{Game.Board[..p]}{mine}{Game.Board[(p + 1)..]}" : Game.Board)" Last="@(placed ?? Game.Last)"
                    Mine="@(MyTurn && placed is null ? mine : null)" OnTap="square => Tap(f, square)" />
+        @if (Game.Stage == StandingStage.Playing)
+        {
+            <button type="button" role="switch" class="five-twice" aria-checked="@(twice ? "true" : "false")" @onclick="Switch">
+                <span class="five-knob" aria-hidden="true"></span>@T["Five_Twice"]
+            </button>
+        }
     </Board>
 </StandingFrame>
 
@@ -45,6 +52,8 @@
     private static readonly (string Emoji, string Key)[] Rules =
         [("👆", "Five_Rule1"), ("🖐️", "Five_Rule2"), ("🔍", "Five_Rule3"), ("⏱️", "Five_Rule4"), ("🔄", "Five_Rule5")];
 
+    private const string TwiceKey = "mingle.five.twice";
+    private bool twice;
     private int? chosen;
     private int turn;
 
@@ -55,9 +64,17 @@
         if (turn != Game.Turn) (turn, chosen) = (Game.Turn, null);
     }
 
+    protected override async Task OnInitializedAsync() => twice = await JS.InvokeAsync<string?>("localStorage.getItem", TwiceKey) == "1";
+
+    private async Task Switch()
+    {
+        (twice, chosen) = (!twice, null);
+        await JS.InvokeVoidAsync("localStorage.setItem", TwiceKey, twice ? "1" : "0");
+    }
+
     private async Task Tap(StandingFrame f, int square)
     {
-        if (chosen != square) { chosen = square; return; }
+        if (twice && chosen != square) { chosen = square; return; }
         chosen = null;
         await f.Tap(square);
     }

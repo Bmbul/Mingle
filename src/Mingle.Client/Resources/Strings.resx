@@ -2074,7 +2074,7 @@
   <data name="Five_Game" xml:space="preserve"><value>Five in a row</value></data>
   <data name="Tile_five" xml:space="preserve"><value>Be first to line up five</value></data>
   <data name="Five_Line" xml:space="preserve"><value>For 2 players, each on their own phone. Take turns on a big board: whoever first gets five in a row, straight or diagonally, wins the round</value></data>
-  <data name="Five_Rule1" xml:space="preserve"><value>Take turns. Tap a square, then tap it again to place your mark.</value></data>
+  <data name="Five_Rule1" xml:space="preserve"><value>Take turns. Tap a square to place your mark.</value></data>
   <data name="Five_Rule2" xml:space="preserve"><value>First with five in a row wins: across, down or diagonally.</value></data>
   <data name="Five_Rule3" xml:space="preserve"><value>The board is big: move it with one finger, zoom with two.</value></data>
   <data name="Five_Rule4" xml:space="preserve"><value>Out of time? You lose that turn.</value></data>
@@ -2088,4 +2088,5 @@
   <data name="Five_TheyWon" xml:space="preserve"><value>{@} got five in a row</value></data>
   <data name="Five_YouLate" xml:space="preserve"><value>You ran out of time, so {@} goes again</value></data>
   <data name="Five_TheyLate" xml:space="preserve"><value>{@} ran out of time, your turn again</value></data>
+  <data name="Five_Twice" xml:space="preserve"><value>Place with two taps</value></data>
 </root>
