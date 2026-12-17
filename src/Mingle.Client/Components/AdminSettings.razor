@@ -2,7 +2,7 @@
 @inject AdminApi Api
 
 @* The admin's game settings: numbers that change how big games are and how much the AI writes, without a release.
-   Global ones first, then one block per game. A count list ("10, 20, 30") is what the setup screen offers as chips. *@
+   In closed panels, one for a topic or a game. A count list ("10, 20, 30") is what the setup screen offers as chips. *@
 <section class="admin-deck admin-settings">
     <h2 class="h2">Game settings</h2>
     @if (config is null)
@@ -11,66 +11,72 @@
     }
     else
     {
-        @foreach (var (group, fields) in Groups)
+        @foreach (var (section, panels) in Sections)
         {
-            <section class="admin-settings-group">
-                <h3 class="h2">@group</h3>
-                @foreach (var f in fields)
+            <h3 class="h2 admin-section">@section</h3>
+            <div class="admin-panels">
+                @foreach (var panel in panels)
                 {
-                    @if (f is Choice c)
+                    <AdminPanel @key="panel.Title" Title="@panel.Title" Side="@(Edited(panel) is > 0 and var n ? $"{n} not saved" : "")" Marked="@(Edited(panel) > 0)">
+                        @if (panel.Note != "") { <p class="muted small">@panel.Note</p> }
+                    @foreach (var f in panel.Fields)
                     {
-                        <div class="admin-setting">
-                            <label class="admin-setting-text" for="@($"opt-{c.Key}")">
-                                <span>@c.Label: choices on the setup screen</span>
-                                <span class="muted small">Comma separated, e.g. 10, 20, 30. Players tap one.</span>
-                            </label>
-                            <input id="@($"opt-{c.Key}")" class="field admin-setting-list" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9, ]/g,'')" @bind="text[OptionsKey(c)]" />
-                        </div>
-                        <div class="admin-setting">
-                            <label class="admin-setting-text" for="@($"def-{c.Key}")">
-                                <span>@c.Label: selected at first</span>
-                                <span class="muted small">One of the choices above.</span>
-                            </label>
-                            <input id="@($"def-{c.Key}")" class="field admin-setting-num" inputmode="numeric" maxlength="5" oninput="this.value=this.value.replace(/[^0-9]/g,'')" @bind="text[DefaultKey(c)]" />
-                        </div>
+                        @if (f is Choice c)
+                        {
+                            <div class="admin-setting">
+                                <label class="admin-setting-text" for="@($"opt-{c.Key}")">
+                                    <span>@c.Label: choices on the setup screen</span>
+                                    <span class="muted small">Comma separated, e.g. 10, 20, 30. Players tap one.</span>
+                                </label>
+                                <input id="@($"opt-{c.Key}")" class="field admin-setting-list" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9, ]/g,'')" @bind="text[OptionsKey(c)]" />
+                            </div>
+                            <div class="admin-setting">
+                                <label class="admin-setting-text" for="@($"def-{c.Key}")">
+                                    <span>@c.Label: selected at first</span>
+                                    <span class="muted small">One of the choices above.</span>
+                                </label>
+                                <input id="@($"def-{c.Key}")" class="field admin-setting-num" inputmode="numeric" maxlength="5" oninput="this.value=this.value.replace(/[^0-9]/g,'')" @bind="text[DefaultKey(c)]" />
+                            </div>
+                        }
+                        else if (f is Pick t)
+                        {
+                            <div class="admin-setting">
+                                <label class="admin-setting-text" for="@($"tog-{t.Key}")">
+                                    <span>@t.Label</span>
+                                    <span class="muted small">@t.Hint</span>
+                                </label>
+                                <select id="@($"tog-{t.Key}")" class="field admin-setting-pick" @bind="text[t.Key]">
+                                    @foreach (var (value, name) in t.Options)
+                                    {
+                                        <option value="@value">@name</option>
+                                    }
+                                </select>
+                            </div>
+                        }
+                        else if (f is Number n)
+                        {
+                            <div class="admin-setting">
+                                <label class="admin-setting-text" for="@($"num-{n.Key}")">
+                                    <span>@n.Label</span>
+                                    <span class="muted small">@n.Hint</span>
+                                </label>
+                                <input id="@($"num-{n.Key}")" class="field admin-setting-num" inputmode="numeric" maxlength="5" oninput="this.value=this.value.replace(/[^0-9]/g,'')" @bind="text[n.Key]" />
+                            </div>
+                        }
                     }
-                    else if (f is Pick t)
-                    {
-                        <div class="admin-setting">
-                            <label class="admin-setting-text" for="@($"tog-{t.Key}")">
-                                <span>@t.Label</span>
-                                <span class="muted small">@t.Hint</span>
-                            </label>
-                            <select id="@($"tog-{t.Key}")" class="field admin-setting-pick" @bind="text[t.Key]">
-                                @foreach (var (value, name) in t.Options)
-                                {
-                                    <option value="@value">@name</option>
-                                }
-                            </select>
-                        </div>
-                    }
-                    else if (f is Number n)
-                    {
-                        <div class="admin-setting">
-                            <label class="admin-setting-text" for="@($"num-{n.Key}")">
-                                <span>@n.Label</span>
-                                <span class="muted small">@n.Hint</span>
-                            </label>
-                            <input id="@($"num-{n.Key}")" class="field admin-setting-num" inputmode="numeric" maxlength="5" oninput="this.value=this.value.replace(/[^0-9]/g,'')" @bind="text[n.Key]" />
-                        </div>
-                    }
+                    </AdminPanel>
                 }
-            </section>
+            </div>
         }
-        @if (message is not null)
-        {
-            <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
-        }
-        <div class="admin-actions">
+        <p class="muted small">New rooms and new setups use saved settings at once; games already running keep theirs.</p>
+        <div class="admin-actions admin-save">
+            @if (message is not null)
+            {
+                <p class="@(failed ? "error-inline" : "muted small")" role="status">@message</p>
+            }
             <button class="btn" disabled="@busy" @onclick="Save">Save settings</button>
             <button class="btn2" disabled="@busy" @onclick="Defaults">Back to defaults</button>
         </div>
-        <p class="muted small">New rooms and new setups use saved settings at once; games already running keep theirs.</p>
     }
 </section>
 
@@ -100,308 +106,328 @@
     private static TopPoints Prices(GameConfig c) => c.Top.Points ?? new();
     private static GameConfig WithPrices(GameConfig c, TopPoints points) => c with { Top = c.Top with { Points = points } };
 
-    private static readonly (string Group, Field[] Fields)[] Groups =
+    private sealed record Panel(string Title, Field[] Fields, string Note = "");
+
+    /// <summary>What belongs to one topic is in one panel, its on/off switch too; the games go by name.</summary>
+    private static readonly (string Title, Panel[] Panels)[] Sections =
     [
-        ("Features: off hides it, on brings it back with everything players had", [
-            new Pick("featureLevels", "XP and levels", "Off: no level bar or XP on screen, and what a level would open is open to everyone. XP still counts in the background.", OnOff,
-                c => c.Features.Levels ? "on" : "off", (c, v) => c with { Features = c.Features with { Levels = v == "on" } }),
-            new Pick("featureDaily", "Question of the day", "The tile on the main page, its page and its XP gifts.", OnOff,
-                c => c.Features.Daily ? "on" : "off", (c, v) => c with { Features = c.Features with { Daily = v == "on" } }),
-            new Pick("featurePrize", "Weekly prize", "The gift on the main page and after the first game of a day. Prize decks not won yet stay hidden.", OnOff,
-                c => c.Features.Prize ? "on" : "off", (c, v) => c with { Features = c.Features with { Prize = v == "on" } }),
-            new Pick("featureBadges", "Badges", "On the profile and on friends' profiles.", OnOff,
-                c => c.Features.Badges ? "on" : "off", (c, v) => c with { Features = c.Features with { Badges = v == "on" } }),
-            new Pick("featureStreak", "Days in a row", "The flame on the profile, the daily question and friends' profiles.", OnOff,
-                c => c.Features.Streak ? "on" : "off", (c, v) => c with { Features = c.Features with { Streak = v == "on" } }),
-            new Pick("featureSharedDecks", "Players' decks", "The list of decks players share, on the main page, the game setup and the profile. Links to a deck still open.", OnOff,
-                c => c.Features.SharedDecks ? "on" : "off", (c, v) => c with { Features = c.Features with { SharedDecks = v == "on" } }),
-            new Pick("featureFriends", "Friends", "The friends on the profile, their pages, and inviting them to a room.", OnOff,
-                c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } }),
-            new Pick("featureLeaders", "Leaderboards", "The most XP and the most games this week, on the profile.", OnOff,
-                c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } }),
-            new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
-                c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } }),
-            new Pick("featureShopSoon", "Coming soon, in the shop", "Items marked «coming soon» on the Shop tab show as grey shapes nobody can buy yet. Off: they are hidden.", OnOff,
-                c => c.Features.ShopSoon ? "on" : "off", (c, v) => c with { Features = c.Features with { ShopSoon = v == "on" } }),
-            new Pick("featureUnheard", "Without hearing, in Alias", "A way to play Alias in teams: the guessers wear headphones with loud music, the word is said out loud and read off the lips. Off: only explaining.", OnOff,
-                c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } }),
-            new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
-                c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } }),
-            new Pick("featureFloorQuestions", "Questions, in Falling floor, Glass bridge and Red light", "The winner of a round asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
-                c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } }),
-            new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge and Red light. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
-                c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } })]),
-        ("Games with bots", [
-            new Number("botsEasy", "XP and coins with an easy bot, in percent", "For one person alone with bots, of what a game usually gives. With several bots, their average. With two or more people it is a normal game. Games alone with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
-                c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
-            new Number("botsMedium", "XP and coins with a medium bot, in percent", "20: a game that gives 50 XP gives 10.",
-                c => c.Bots.Medium, (c, v) => c with { Bots = c.Bots with { Medium = v } }),
-            new Number("botsHard", "XP and coins with a hard bot, in percent", "30: a game that gives 50 XP gives 15.",
-                c => c.Bots.Hard, (c, v) => c with { Bots = c.Bots with { Hard = v } })]),
-        ("Coins", [
-            new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
-                c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),
-            new Number("coinsGameTo", "Coins for a finished game, to", "Set it equal to the one above to give always that many.",
-                c => c.Coins.GameTo, (c, v) => c with { Coins = c.Coins with { GameTo = v } }),
-            new Number("coinsDaily", "Coins for the daily question, from", "Once a day; anything from this to the next number.",
-                c => c.Coins.Daily, (c, v) => c with { Coins = c.Coins with { Daily = v } }),
-            new Number("coinsDailyTo", "Coins for the daily question, to", "",
-                c => c.Coins.DailyTo, (c, v) => c with { Coins = c.Coins with { DailyTo = v } }),
-            .. Enumerable.Range(0, WeekPlaces).Select(i => new Number($"coinsWeek{i + 1}", $"Coins for place {i + 1} on last week's board",
-                i == 0 ? "Last week's board of games; paid on Monday, when the first player opens the shop or the main page. 0: nothing for that place." : "",
-                c => i < c.Coins.Week.Length ? c.Coins.Week[i] : 0, (c, v) => c with { Coins = c.Coins with { Week = WithPlace(c.Coins.Week, i, v) } })),
-            .. Enumerable.Range(0, 3).Select(i => new Number($"coinsBadge{i + 1}", $"Coins for a badge's level {i + 1}",
-                i == 0 ? "Once per badge level, when the player next opens the shop; levels reached before this was switched on are paid too. 0: nothing." : "",
-                c => i < c.Coins.Badge.Length ? c.Coins.Badge[i] : 0, (c, v) => c with { Coins = c.Coins with { Badge = WithPlace(c.Coins.Badge, i, v) } })),
-            new Number("coinsDeck", "Price of a prize deck in the shop", "The deck a player did not choose, and both decks of a past week.",
-                c => c.Coins.Deck, (c, v) => c with { Coins = c.Coins with { Deck = v } })]),
-        ("Online rooms", [
-            new Number("players", "Most players in one room", "Joining is refused once the room has this many.",
-                c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v })]),
-        ("Scoreboards", [
-            new Pick("scoreboard", "Score list style", "After each round and at the end, in every scored game.",
-                [("List", "Plain list"), ("Bars", "Score bars")],
-                c => c.Scoreboard.ToString(), (c, v) => c with { Scoreboard = Enum.Parse<ScoreStyle>(v) }),
-            new Pick("raceChart", "Race chart at the end", "Everyone's total round by round, shown instead of the final score list.",
-                [("yes", "Yes, instead of the list"), ("no", "No")],
-                c => c.RaceChart ? "yes" : "no", (c, v) => c with { RaceChart = v == "yes" })]),
-        ("XP and levels", [
-            new Number("xpFinish", "XP for finishing a game", "An average: every game gives a little more or less. Games stopped early give nothing.",
-                c => c.Xp.Finish, (c, v) => c with { Xp = c.Xp with { Finish = v } }),
-            new Number("xpWin", "Extra for winning", "Online games only.",
-                c => c.Xp.Win, (c, v) => c with { Xp = c.Xp with { Win = v } }),
-            new Number("xpFirst", "Extra for the first game of the day", "Days start at midnight in Armenia.",
-                c => c.Xp.FirstToday, (c, v) => c with { Xp = c.Xp with { FirstToday = v } }),
-            new Number("xpDaily", "XP for answering the daily question", "An average too: the first of seven days in a row.",
-                c => c.Xp.Daily, (c, v) => c with { Xp = c.Xp with { Daily = v } }),
-            new Number("xpDailyStep", "More for each next day of answering", "10: days 1 to 6 give 20, 30, 40, 50, 60 and 70.",
-                c => c.Xp.DailyStep, (c, v) => c with { Xp = c.Xp with { DailyStep = v } }),
-            new Number("xpDailyLast", "XP for the seventh day of answering", "The big one; after it the seven days start again.",
-                c => c.Xp.DailyLast, (c, v) => c with { Xp = c.Xp with { DailyLast = v } }),
-            new Number("prizeDays", "Days to play for the weekly prize", "On how many days of a week (Monday to Sunday) a player finishes a game to choose a deck.",
-                c => c.PrizeDays, (c, v) => c with { PrizeDays = v }),
-            new Number("xpVary", "How much XP varies, in percent", "25 means 50 XP can be anything from 38 to 62. 0 gives the same every time.",
-                c => c.Xp.Vary, (c, v) => c with { Xp = c.Xp with { Vary = v } }),
-            new Number("xpPhone", "One-phone games a day that give XP", "The server cannot check that these were really played.",
-                c => c.Xp.PhonePerDay, (c, v) => c with { Xp = c.Xp with { PhonePerDay = v } }),
-            new Number("xpTwo", "XP from level 1 to level 2", "Changing this or the next one moves players to other levels.",
-                c => c.Xp.LevelTwo, (c, v) => c with { Xp = c.Xp with { LevelTwo = v } }),
-            new Number("xpStep", "Extra XP for each next level", "50: level 3 takes 50 more than level 2 did, level 4 another 50 more.",
-                c => c.Xp.LevelStep, (c, v) => c with { Xp = c.Xp with { LevelStep = v } })]),
-        ("AI writing", [
-            new Number("aiDay", "Per day, whole site", "AI-written cards, decks and stories for everyone together; then library cards are used.",
-                c => c.AiPerDay, (c, v) => c with { AiPerDay = v }),
-            new Number("aiVisitor", "Per visitor, per day", "So one person cannot use up the whole day.",
-                c => c.AiPerVisitor, (c, v) => c with { AiPerVisitor = v })]),
-        ("Our topics (questions online)", [
-            new Number("topicCards", "Cards the AI writes for a game", "How long an \"Our topics\" game is.",
-                c => c.TopicCards, (c, v) => c with { TopicCards = v }),
-            new Number("topicOffer", "Topics shown to each player", "Each player sees this many to choose from.",
-                c => c.TopicOffer, (c, v) => c with { TopicOffer = v }),
-            new Number("topicPicks", "Topics each player may pick", "The most one player can choose.",
-                c => c.TopicPicks, (c, v) => c with { TopicPicks = v })]),
-        ("Everyone's decks (questions online)", [
-            new Number("eachDeck", "Cards taken from each player's deck", "Each player brings a deck; this many of its cards go into the game.",
-                c => c.CardsFromEachDeck, (c, v) => c with { CardsFromEachDeck = v })]),
-        ("Questions", [new Choice("questions", "Number of cards", c => c.QuestionsCards, (c, v) => c with { QuestionsCards = v })]),
-        ("Guess the answer", [new Choice("guess", "Number of cards", c => c.GuessCards, (c, v) => c with { GuessCards = v })]),
-        ("Never have I ever", [new Choice("never", "Number of cards", c => c.NeverCards, (c, v) => c with { NeverCards = v })]),
-        ("Give it to…", [new Choice("handoff", "Number of cards", c => c.HandoffCards, (c, v) => c with { HandoffCards = v })]),
-        ("Me or you?", [new Choice("meyou", "Number of cards", c => c.MeYouCards, (c, v) => c with { MeYouCards = v })]),
-        ("Who got a different question?", [new Choice("odd", "Number of rounds", c => c.OddRounds, (c, v) => c with { OddRounds = v })]),
-        ("Same wavelength", [new Choice("match", "Number of rounds", c => c.MatchRounds, (c, v) => c with { MatchRounds = v })]),
-        ("Higher or lower", [new Choice("higher", "Number of traits", c => c.HigherTraits, (c, v) => c with { HigherTraits = v })]),
-        ("How you see me", [new Choice("mirror", "Turns on the scale for each player", c => c.MirrorLaps, (c, v) => c with { MirrorLaps = v })]),
-        ("Life auction", [new Choice("auction", "Number of lots", c => c.AuctionLots, (c, v) => c with { AuctionLots = v })]),
-        ("Closest wins", [new Choice("closest", "Number of cards", c => c.ClosestCards, (c, v) => c with { ClosestCards = v })]),
-        ("Our pick", [
-            new Number("pickDeal", "Cards dealt at the start", "Both partners see the same cards.",
-                c => c.PickDeal, (c, v) => c with { PickDeal = v }),
-            new Number("pickKeep", "Cards each partner keeps", "The ones both keep go into the tournament. Must be fewer than the cards dealt.",
-                c => c.PickKeep, (c, v) => c with { PickKeep = v })]),
-        ("Map quiz", [
-            new Choice("map", "Turns for each team", c => c.MapTurns, (c, v) => c with { MapTurns = v }),
-            new Number("mapSec", "Seconds to answer", "For every question.",
-                c => c.Map.Seconds, (c, v) => c with { Map = c.Map with { Seconds = v } })]),
-        ("Sabotage quiz", [
-            new Choice("sabotage", "Number of rounds", c => c.SabotageRounds, (c, v) => c with { SabotageRounds = v }),
-            new Number("sabSec", "Seconds to answer", "The \"half the time\" sabotage gives half of this.",
-                c => c.Sabotage.Seconds, (c, v) => c with { Sabotage = c.Sabotage with { Seconds = v } }),
-            new Number("fog", "Fog: time per answer, in milliseconds", "How long each answer stays clear. 2000 is 2 seconds.",
-                c => c.Sabotage.FogMs, (c, v) => c with { Sabotage = c.Sabotage with { FogMs = v } }),
-            new Number("fogHalf", "Fog with half the time, in milliseconds", "Shorter, so every answer still comes round twice. 1250 is 1.25 seconds.",
-                c => c.Sabotage.FogHalfMs, (c, v) => c with { Sabotage = c.Sabotage with { FogHalfMs = v } }),
-            new Number("priceHalfTime", "Price: half the time", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).HalfTime, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { HalfTime = v } } }),
-            new Number("priceFlip", "Price: upside down", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).Flip, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Flip = v } } }),
-            new Number("priceShuffle", "Price: shuffled answers", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).Shuffle, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Shuffle = v } } }),
-            new Number("priceFog", "Price: fog", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).Fog, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Fog = v } } }),
-            new Number("priceSteal", "Price: steal the coins", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).Steal, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Steal = v } } }),
-            new Number("priceShield", "Price: shield", "Coins. A right answer earns 100.",
-                c => (c.Sabotage.Prices ?? new()).Shield, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Shield = v } } })]),
-        ("The tunnels", [
-            new Choice("tunnels", "Number of rooms", c => c.TunnelRooms, (c, v) => c with { TunnelRooms = v }),
-            new Number("collapse", "Seconds in a collapsing room", "For the leader to pick a door.",
-                c => c.Tunnels.CollapseSeconds, (c, v) => c with { Tunnels = c.Tunnels with { CollapseSeconds = v } })]),
-        ("Conquest", [
-            new Choice("conquest", "Number of rounds", c => c.ConquestRounds, (c, v) => c with { ConquestRounds = v }),
-            new Number("conqSec", "Seconds for orders", "Everyone puts armies and sends moves at once.",
-                c => c.Conquest.Seconds, (c, v) => c with { Conquest = c.Conquest with { Seconds = v } }),
-            new Number("conqStart", "Armies on a castle at the start", "",
-                c => c.Conquest.StartArmies, (c, v) => c with { Conquest = c.Conquest with { StartArmies = v } }),
-            new Number("conqMin", "New armies a round, at the least", "Otherwise castles ÷ 3, plus every whole region.",
-                c => c.Conquest.MinArmies, (c, v) => c with { Conquest = c.Conquest with { MinArmies = v } }),
-            new Number("conqStar1", "Castle bonus: 1 star", "Percent, for the defender.",
-                c => c.Conquest.Star1, (c, v) => c with { Conquest = c.Conquest with { Star1 = v } }),
-            new Number("conqStar2", "Castle bonus: 2 stars", "Percent, for the defender.",
-                c => c.Conquest.Star2, (c, v) => c with { Conquest = c.Conquest with { Star2 = v } }),
-            new Number("conqStar3", "Castle bonus: 3 stars", "Percent, for the defender.",
-                c => c.Conquest.Star3, (c, v) => c with { Conquest = c.Conquest with { Star3 = v } }),
-            new Number("conqGeneral", "General bonus", "Percent, for the side the general fights with.",
-                c => c.Conquest.General, (c, v) => c with { Conquest = c.Conquest with { General = v } }),
-            new Number("conqGenCost", "Price of a new general", "Armies, for a player who lost theirs.",
-                c => c.Conquest.GeneralCost, (c, v) => c with { Conquest = c.Conquest with { GeneralCost = v } })]),
-        ("Falling floor", [
-            new Choice("floor", "Number of rounds", c => c.FloorRounds, (c, v) => c with { FloorRounds = v }),
-            new Number("floorSec", "Seconds for a step", "Who does not tap a tile in time falls.",
-                c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } })]),
-        ("Glass bridge", [
-            new Choice("bridge", "Number of rounds", c => c.BridgeRounds, (c, v) => c with { BridgeRounds = v }),
-            new Number("bridgeRows", "Rows of the first bridge", "From 4 to 15. Each next bridge is one row longer.",
-                c => c.Bridge.FirstRows, (c, v) => c with { Bridge = c.Bridge with { FirstRows = v } }),
-            new Number("bridgeShow", "Seconds the path is lit", "The same for every bridge, though each one is longer than the one before.",
-                c => c.Bridge.ShowSeconds, (c, v) => c with { Bridge = c.Bridge with { ShowSeconds = v } }),
-            new Number("bridgeSec", "Seconds for a step", "Who does not tap a tile in time falls.",
-                c => c.Bridge.StepSeconds, (c, v) => c with { Bridge = c.Bridge with { StepSeconds = v } })]),
-        ("Red light", [
-            new Choice("light", "Number of rounds", c => c.LightRounds, (c, v) => c with { LightRounds = v }),
-            new Pick("lightTwists", "The winner decides", "After a round its winner picks a change for the next: yellow lights, backwards, back to the start, darkness, fast lights, a weight, a chain or a late start. Off: every round is the same.", OnOff,
-                c => c.Light.Twists ? "on" : "off", (c, v) => c with { Light = c.Light with { Twists = v == "on" } }),
-            new Pick("lightComeback", "Help those behind", "With three or more players, who was last in a round starts the next one ahead and gets no weight, chain or late start. The last round gives double points.", OnOff,
-                c => c.Light.Comeback ? "on" : "off", (c, v) => c with { Light = c.Light with { Comeback = v == "on" } }),
-            new Number("lightChoose", "Seconds to choose", "Then one is picked at random.",
-                c => c.Light.ChooseSeconds, (c, v) => c with { Light = c.Light with { ChooseSeconds = v } }),
-            new Number("lightStay", "Seconds to stand still", "When the winner makes somebody start late. Only with three or more players.",
-                c => c.Light.StaySeconds, (c, v) => c with { Light = c.Light with { StaySeconds = v } }),
-            new Number("lightLength", "Steps to the finish", "From 10 to 60. A step is 0.8 seconds of running, so 25 steps are 20 seconds without the stops.",
-                c => c.Light.Length, (c, v) => c with { Light = c.Light with { Length = v } }),
-            new Number("lightBack", "Steps back when caught", "",
-                c => c.Light.Back, (c, v) => c with { Light = c.Light with { Back = v } }),
-            new Number("lightGrace", "Time to let go, in milliseconds", "After the light turns red. 500 is half a second; less is harder.",
-                c => c.Light.GraceMs, (c, v) => c with { Light = c.Light with { GraceMs = v } }),
-            new Number("lightSec", "The longest race, in seconds", "Then those who have not finished are placed by how far they got.",
-                c => c.Light.Seconds, (c, v) => c with { Light = c.Light with { Seconds = v } })]),
-        ("Pieces", [
-            new Choice("pieces", "Number of rounds", c => c.PieceRounds, (c, v) => c with { PieceRounds = v }),
-            new Number("pieceSec", "Seconds per round", "To read the pieces and answer.",
-                c => c.Pieces.Seconds, (c, v) => c with { Pieces = c.Pieces with { Seconds = v } }),
-            new Number("pieceAny", "Last seconds when anyone can answer", "Before that only the captain answers.",
-                c => c.Pieces.AnyoneSeconds, (c, v) => c with { Pieces = c.Pieces with { AnyoneSeconds = v } })]),
-        ("What do I have?", [
-            new Choice("have", "Number of boards", c => c.HaveBoards, (c, v) => c with { HaveBoards = v }),
-            new Number("haveWords", "Things on a board", "They come from Spy's decks. More when there are more players than things.",
-                c => c.Have.Words, (c, v) => c with { Have = c.Have with { Words = v } }),
-            new Number("haveTurn", "Seconds per turn", "To ask and get the answer, or to say what somebody has.",
-                c => c.Have.TurnSeconds, (c, v) => c with { Have = c.Have with { TurnSeconds = v } }),
-            new Number("haveChoose", "Seconds to choose a thing", "After that the game chooses for you.",
-                c => c.Have.ChooseSeconds, (c, v) => c with { Have = c.Have with { ChooseSeconds = v } })]),
-        ("Name something…", [
-            new Choice("top", "Number of questions", c => c.TopRounds, (c, v) => c with { TopRounds = v }),
-            new Number("topRead", "Seconds to read the question", "The button opens after that.",
-                c => c.Top.ReadSeconds, (c, v) => c with { Top = c.Top with { ReadSeconds = v } }),
-            new Number("topRace", "Seconds to press the button", "When nobody presses it, the answers open and nobody gets points.",
-                c => c.Top.RaceSeconds, (c, v) => c with { Top = c.Top with { RaceSeconds = v } }),
-            new Number("topAnswer", "Seconds per answer", "Saying nothing in time is a mistake.",
-                c => c.Top.AnswerSeconds, (c, v) => c with { Top = c.Top with { AnswerSeconds = v } }),
-            new Number("topSteal", "Seconds to steal", "The other side talks it over and gives one answer.",
-                c => c.Top.StealSeconds, (c, v) => c with { Top = c.Top with { StealSeconds = v } }),
-            new Number("topStealTimes", "Points times, for a steal", "2: one right answer wins double the points of the answers not found.",
-                c => c.Top.StealTimes, (c, v) => c with { Top = c.Top with { StealTimes = v } }),
-            new Number("topMistakes", "Mistakes before the steal", "With two players there is no guess: the other one just gets those points.",
-                c => c.Top.Mistakes, (c, v) => c with { Top = c.Top with { Mistakes = v } }),
-            new Number("topLater", "Points times, in the second half", "2: the questions of the second half give double.",
-                c => c.Top.LaterTimes, (c, v) => c with { Top = c.Top with { LaterTimes = v } }),
-            new Number("topLast", "Points times, in the last question", "3: the last question gives triple.",
-                c => c.Top.LastTimes, (c, v) => c with { Top = c.Top with { LastTimes = v } }),
-            new Number("topP1", "Points for the most popular answer", "The first answer of a card; each next one is less popular.",
-                c => Prices(c).First, (c, v) => WithPrices(c, Prices(c) with { First = v })),
-            new Number("topP2", "Points for the second answer", "",
-                c => Prices(c).Second, (c, v) => WithPrices(c, Prices(c) with { Second = v })),
-            new Number("topP3", "Points for the third answer", "",
-                c => Prices(c).Third, (c, v) => WithPrices(c, Prices(c) with { Third = v })),
-            new Number("topP4", "Points for the fourth answer", "",
-                c => Prices(c).Fourth, (c, v) => WithPrices(c, Prices(c) with { Fourth = v })),
-            new Number("topP5", "Points for the fifth answer", "",
-                c => Prices(c).Fifth, (c, v) => WithPrices(c, Prices(c) with { Fifth = v })),
-            new Number("topP6", "Points for the sixth answer", "",
-                c => Prices(c).Sixth, (c, v) => WithPrices(c, Prices(c) with { Sixth = v }))]),
-        ("Defuse the bomb", [
-            new Choice("defuse", "Number of bombs", c => c.DefuseBombs, (c, v) => c with { DefuseBombs = v }),
-            new Number("defuseSec", "Two players: seconds for the first bomb", "It has 3 puzzles. The second bomb has 4, the next ones 5.",
-                c => c.Defuse.Seconds, (c, v) => c with { Defuse = c.Defuse with { Seconds = v } }),
-            new Number("defuseMore", "Extra seconds for every further puzzle", "On top of the first bomb's time.",
-                c => c.Defuse.MoreSeconds, (c, v) => c with { Defuse = c.Defuse with { MoreSeconds = v } }),
-            new Number("defuseMiss", "The mistake that blows it up", "3 means two mistakes are forgiven. Every mistake also makes the clock faster.",
-                c => c.Defuse.Mistakes, (c, v) => c with { Defuse = c.Defuse with { Mistakes = v } }),
-            new Number("defuseGroup", "3 or more players: seconds for the first bomb", "It has a puzzle for each player on a team, at least 3. The next two bombs get one more each.",
-                c => c.Defuse.GroupSeconds, (c, v) => c with { Defuse = c.Defuse with { GroupSeconds = v } }),
-            new Number("defuseTeam", "Most players on one bomb", "With more, the room has to split into two teams.",
-                c => c.Defuse.TeamMax, (c, v) => c with { Defuse = c.Defuse with { TeamMax = v } })]),
-        ("Alias", [
-            new Choice("alias", "Points to win", c => c.AliasTargets, (c, v) => c with { AliasTargets = v }),
-            new Choice("aliasTurns", "On your forehead: turns each", c => c.AliasTurns, (c, v) => c with { AliasTurns = v }),
-            new Number("aliasSec", "Seconds per turn", "To explain as many words as possible.",
-                c => c.Alias.Seconds, (c, v) => c with { Alias = c.Alias with { Seconds = v } }),
-            new Number("aliasSkip", "Points a skipped word costs", "0 makes skipping free.",
-                c => c.Alias.SkipCost, (c, v) => c with { Alias = c.Alias with { SkipCost = v } })]),
-        ("Mafia", [
-            new Choice("mafiaSpeech", "Seconds for a speech", c => c.MafiaSpeech, (c, v) => c with { MafiaSpeech = v }),
-            new Number("mafiaTie", "Seconds for a tied player", "The extra speech before the vote is repeated.",
-                c => c.Mafia.TieSeconds, (c, v) => c with { Mafia = c.Mafia with { TieSeconds = v } }),
-            new Number("mafiaVote", "Seconds to vote", "Online only; the judge has no clock for the vote.",
-                c => c.Mafia.VoteSeconds, (c, v) => c with { Mafia = c.Mafia with { VoteSeconds = v } }),
-            new Number("mafiaMeet", "Seconds of the first night", "The mafia meet and the don sets the order of the shots.",
-                c => c.Mafia.MeetSeconds, (c, v) => c with { Mafia = c.Mafia with { MeetSeconds = v } }),
-            new Number("mafiaNight", "Seconds of a night", "Online only. It ends sooner when everyone has picked.",
-                c => c.Mafia.NightSeconds, (c, v) => c with { Mafia = c.Mafia with { NightSeconds = v } }),
-            new Number("mafiaTwo", "Players for two mafia", "The don is one of them. With fewer players there is only the don.",
-                c => c.Mafia.TwoFrom, (c, v) => c with { Mafia = c.Mafia with { TwoFrom = v } }),
-            new Number("mafiaThree", "Players for three mafia", "The clubs play 10 players with three.",
-                c => c.Mafia.ThreeFrom, (c, v) => c with { Mafia = c.Mafia with { ThreeFrom = v } }),
-            new Number("mafiaFour", "Players for four mafia", "Only if rooms take that many players.",
-                c => c.Mafia.FourFrom, (c, v) => c with { Mafia = c.Mafia with { FourFrom = v } })]),
-        ("Spy", [
-            new Number("spyRounds", "Rounds with one spy", "In smaller groups.",
-                c => c.Spy.Rounds, (c, v) => c with { Spy = c.Spy with { Rounds = v } }),
-            new Number("spyBig", "Players for two spies", "From this many players there are two spies.",
-                c => c.Spy.BigGroup, (c, v) => c with { Spy = c.Spy with { BigGroup = v } }),
-            new Number("spyBigRounds", "Rounds with two spies", "In bigger groups.",
-                c => c.Spy.BigRounds, (c, v) => c with { Spy = c.Spy with { BigRounds = v } }),
-            new Number("spyAsk", "Seconds per question", "Players can move on sooner.",
-                c => c.Spy.QuestionSeconds, (c, v) => c with { Spy = c.Spy with { QuestionSeconds = v } }),
-            new Number("spyVote", "Seconds to vote", "Online only; on one phone the vote has no clock.",
-                c => c.Spy.VoteSeconds, (c, v) => c with { Spy = c.Spy with { VoteSeconds = v } }),
-            new Number("spyLast", "Seconds to say the word", "For a spy to say it out loud and the others to tap right or wrong.",
-                c => c.Spy.LastGuessSeconds, (c, v) => c with { Spy = c.Spy with { LastGuessSeconds = v } }),
-            new Number("spyTwistFrom", "First round with a twist", "Before it, rounds have no extra rule. Players can turn twists off in setup.",
-                c => c.Spy.TwistFrom, (c, v) => c with { Spy = c.Spy with { TwistFrom = v } }),
-            new Pick("spyOneWord", "Twist: answer in one word", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).OneWord ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { OneWord = v == "yes" } } }),
-            new Pick("spyYesNo", "Twist: answer only yes or no", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).YesNo ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { YesNo = v == "yes" } } }),
-            new Pick("spyQuestionBack", "Twist: answer with a question", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).QuestionBack ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { QuestionBack = v == "yes" } } }),
-            new Pick("spyQuick", "Twist: answer within 5 seconds", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).Quick ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { Quick = v == "yes" } } }),
-            new Pick("spySameTarget", "Twist: everyone asks the same player", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).SameTarget ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { SameTarget = v == "yes" } } }),
-            new Pick("spyAnswerFirst", "Twist: answer your own question first", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
-                c => (c.Spy.Twists ?? new()).AnswerFirst ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { AnswerFirst = v == "yes" } } })]),
+        ("App", [
+            new("Parts of the app", [
+                new Pick("featureLevels", "XP and levels", "Off: no level bar or XP on screen, and what a level would open is open to everyone. XP still counts in the background.", OnOff,
+                    c => c.Features.Levels ? "on" : "off", (c, v) => c with { Features = c.Features with { Levels = v == "on" } }),
+                new Pick("featureDaily", "Question of the day", "The tile on the main page, its page and its XP gifts.", OnOff,
+                    c => c.Features.Daily ? "on" : "off", (c, v) => c with { Features = c.Features with { Daily = v == "on" } }),
+                new Pick("featurePrize", "Weekly prize", "The gift on the main page and after the first game of a day. Prize decks not won yet stay hidden.", OnOff,
+                    c => c.Features.Prize ? "on" : "off", (c, v) => c with { Features = c.Features with { Prize = v == "on" } }),
+                new Pick("featureBadges", "Badges", "On the profile and on friends' profiles.", OnOff,
+                    c => c.Features.Badges ? "on" : "off", (c, v) => c with { Features = c.Features with { Badges = v == "on" } }),
+                new Pick("featureStreak", "Days in a row", "The flame on the profile, the daily question and friends' profiles.", OnOff,
+                    c => c.Features.Streak ? "on" : "off", (c, v) => c with { Features = c.Features with { Streak = v == "on" } }),
+                new Pick("featureSharedDecks", "Players' decks", "The list of decks players share, on the main page, the game setup and the profile. Links to a deck still open.", OnOff,
+                    c => c.Features.SharedDecks ? "on" : "off", (c, v) => c with { Features = c.Features with { SharedDecks = v == "on" } }),
+                new Pick("featureFriends", "Friends", "The friends on the profile, their pages, and inviting them to a room.", OnOff,
+                    c => c.Features.Friends ? "on" : "off", (c, v) => c with { Features = c.Features with { Friends = v == "on" } }),
+                new Pick("featureLeaders", "Leaderboards", "The most XP and the most games this week, on the profile.", OnOff,
+                    c => c.Features.Leaders ? "on" : "off", (c, v) => c with { Features = c.Features with { Leaders = v == "on" } }),
+                new Pick("featureCoins", "Coins and the shop", "Coins for games, the daily question and last week's board, and the shop. Off: no coins are given; looks players put on stay.", OnOff,
+                    c => c.Features.Coins ? "on" : "off", (c, v) => c with { Features = c.Features with { Coins = v == "on" } })], "Off hides a part; on brings it back with everything players had."),
+            new("Rooms and score lists", [
+                new Number("players", "Most players in one room", "Joining is refused once the room has this many.",
+                    c => c.MaxPlayers, (c, v) => c with { MaxPlayers = v }),
+                new Pick("scoreboard", "Score list style", "After each round and at the end, in every scored game.",
+                    [("List", "Plain list"), ("Bars", "Score bars")],
+                    c => c.Scoreboard.ToString(), (c, v) => c with { Scoreboard = Enum.Parse<ScoreStyle>(v) }),
+                new Pick("raceChart", "Race chart at the end", "Everyone's total round by round, shown instead of the final score list.",
+                    [("yes", "Yes, instead of the list"), ("no", "No")],
+                    c => c.RaceChart ? "yes" : "no", (c, v) => c with { RaceChart = v == "yes" })]),
+            new("AI writing", [
+                new Number("aiDay", "AI writing a day, whole site", "AI-written cards, decks and stories for everyone together; then library cards are used.",
+                    c => c.AiPerDay, (c, v) => c with { AiPerDay = v }),
+                new Number("aiVisitor", "AI writing a day, for one visitor", "So one person cannot use up the whole day.",
+                    c => c.AiPerVisitor, (c, v) => c with { AiPerVisitor = v })])]),
+        ("Rewards", [
+            new("Finished games", [
+                new Number("xpFinish", "XP for finishing a game", "An average: every game gives a little more or less. Games stopped early give nothing.",
+                    c => c.Xp.Finish, (c, v) => c with { Xp = c.Xp with { Finish = v } }),
+                new Number("xpWin", "Extra for winning", "Online games only.",
+                    c => c.Xp.Win, (c, v) => c with { Xp = c.Xp with { Win = v } }),
+                new Number("xpFirst", "Extra for the first game of the day", "Days start at midnight in Armenia.",
+                    c => c.Xp.FirstToday, (c, v) => c with { Xp = c.Xp with { FirstToday = v } }),
+                new Number("xpVary", "How much XP varies, in percent", "25 means 50 XP can be anything from 38 to 62. 0 gives the same every time.",
+                    c => c.Xp.Vary, (c, v) => c with { Xp = c.Xp with { Vary = v } }),
+                new Number("xpPhone", "One-phone games a day that give XP", "The server cannot check that these were really played.",
+                    c => c.Xp.PhonePerDay, (c, v) => c with { Xp = c.Xp with { PhonePerDay = v } }),
+                new Number("coinsGame", "Coins for a finished game, from", "Each game gives anything from this to the next number. Only games that gave XP; one-phone games after the daily limit give none.",
+                    c => c.Coins.Game, (c, v) => c with { Coins = c.Coins with { Game = v } }),
+                new Number("coinsGameTo", "Coins for a finished game, to", "Set it equal to the one above to give always that many.",
+                    c => c.Coins.GameTo, (c, v) => c with { Coins = c.Coins with { GameTo = v } })]),
+            new("Games with bots", [
+                new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge and Red light. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
+                    c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } }),
+                new Number("botsEasy", "XP and coins with an easy bot, in percent", "For one person alone with bots, of what a game usually gives. With several bots, their average. With two or more people it is a normal game. Games alone with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
+                    c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
+                new Number("botsMedium", "XP and coins with a medium bot, in percent", "20: a game that gives 50 XP gives 10.",
+                    c => c.Bots.Medium, (c, v) => c with { Bots = c.Bots with { Medium = v } }),
+                new Number("botsHard", "XP and coins with a hard bot, in percent", "30: a game that gives 50 XP gives 15.",
+                    c => c.Bots.Hard, (c, v) => c with { Bots = c.Bots with { Hard = v } })]),
+            new("Levels", [
+                new Number("xpTwo", "XP from level 1 to level 2", "Changing this or the next one moves players to other levels.",
+                    c => c.Xp.LevelTwo, (c, v) => c with { Xp = c.Xp with { LevelTwo = v } }),
+                new Number("xpStep", "Extra XP for each next level", "50: level 3 takes 50 more than level 2 did, level 4 another 50 more.",
+                    c => c.Xp.LevelStep, (c, v) => c with { Xp = c.Xp with { LevelStep = v } })]),
+            new("Daily question", [
+                new Number("xpDaily", "XP for answering the daily question", "An average too: the first of seven days in a row.",
+                    c => c.Xp.Daily, (c, v) => c with { Xp = c.Xp with { Daily = v } }),
+                new Number("xpDailyStep", "More for each next day of answering", "10: days 1 to 6 give 20, 30, 40, 50, 60 and 70.",
+                    c => c.Xp.DailyStep, (c, v) => c with { Xp = c.Xp with { DailyStep = v } }),
+                new Number("xpDailyLast", "XP for the seventh day of answering", "The big one; after it the seven days start again.",
+                    c => c.Xp.DailyLast, (c, v) => c with { Xp = c.Xp with { DailyLast = v } }),
+                new Number("coinsDaily", "Coins for the daily question, from", "Once a day; anything from this to the next number.",
+                    c => c.Coins.Daily, (c, v) => c with { Coins = c.Coins with { Daily = v } }),
+                new Number("coinsDailyTo", "Coins for the daily question, to", "",
+                    c => c.Coins.DailyTo, (c, v) => c with { Coins = c.Coins with { DailyTo = v } })]),
+            new("Weekly prize and shop", [
+                new Number("prizeDays", "Days to play for the weekly prize", "On how many days of a week (Monday to Sunday) a player finishes a game to choose a deck.",
+                    c => c.PrizeDays, (c, v) => c with { PrizeDays = v }),
+                new Number("coinsDeck", "Price of a prize deck in the shop", "The deck a player did not choose, and both decks of a past week.",
+                    c => c.Coins.Deck, (c, v) => c with { Coins = c.Coins with { Deck = v } }),
+                new Pick("featureShopSoon", "Coming soon, in the shop", "Items marked «coming soon» on the Shop tab show as grey shapes nobody can buy yet. Off: they are hidden.", OnOff,
+                    c => c.Features.ShopSoon ? "on" : "off", (c, v) => c with { Features = c.Features with { ShopSoon = v == "on" } })]),
+            new("Weekly board", [
+                .. Enumerable.Range(0, WeekPlaces).Select(i => new Number($"coinsWeek{i + 1}", $"Coins for place {i + 1} on last week's board",
+                    i == 0 ? "Last week's board of games; paid on Monday, when the first player opens the shop or the main page. 0: nothing for that place." : "",
+                    c => i < c.Coins.Week.Length ? c.Coins.Week[i] : 0, (c, v) => c with { Coins = c.Coins with { Week = WithPlace(c.Coins.Week, i, v) } }))]),
+            new("Badges", [
+                .. Enumerable.Range(0, 3).Select(i => new Number($"coinsBadge{i + 1}", $"Coins for a badge's level {i + 1}",
+                    i == 0 ? "Once per badge level, when the player next opens the shop; levels reached before this was switched on are paid too. 0: nothing." : "",
+                    c => i < c.Coins.Badge.Length ? c.Coins.Badge[i] : 0, (c, v) => c with { Coins = c.Coins with { Badge = WithPlace(c.Coins.Badge, i, v) } }))])]),
+        ("Games", [
+            new("Alias", [
+                new Choice("alias", "Points to win", c => c.AliasTargets, (c, v) => c with { AliasTargets = v }),
+                new Choice("aliasTurns", "On your forehead: turns each", c => c.AliasTurns, (c, v) => c with { AliasTurns = v }),
+                new Number("aliasSec", "Seconds per turn", "To explain as many words as possible.",
+                    c => c.Alias.Seconds, (c, v) => c with { Alias = c.Alias with { Seconds = v } }),
+                new Number("aliasSkip", "Points a skipped word costs", "0 makes skipping free.",
+                    c => c.Alias.SkipCost, (c, v) => c with { Alias = c.Alias with { SkipCost = v } }),
+                new Pick("featureUnheard", "Without hearing, in Alias", "A way to play Alias in teams: the guessers wear headphones with loud music, the word is said out loud and read off the lips. Off: only explaining.", OnOff,
+                    c => c.Features.Unheard ? "on" : "off", (c, v) => c with { Features = c.Features with { Unheard = v == "on" } })]),
+            new("Closest wins", [
+                new Choice("closest", "Number of cards", c => c.ClosestCards, (c, v) => c with { ClosestCards = v })]),
+            new("Conquest", [
+                new Choice("conquest", "Number of rounds", c => c.ConquestRounds, (c, v) => c with { ConquestRounds = v }),
+                new Number("conqSec", "Seconds for orders", "Everyone puts armies and sends moves at once.",
+                    c => c.Conquest.Seconds, (c, v) => c with { Conquest = c.Conquest with { Seconds = v } }),
+                new Number("conqStart", "Armies on a castle at the start", "",
+                    c => c.Conquest.StartArmies, (c, v) => c with { Conquest = c.Conquest with { StartArmies = v } }),
+                new Number("conqMin", "New armies a round, at the least", "Otherwise castles ÷ 3, plus every whole region.",
+                    c => c.Conquest.MinArmies, (c, v) => c with { Conquest = c.Conquest with { MinArmies = v } }),
+                new Number("conqStar1", "Castle bonus: 1 star", "Percent, for the defender.",
+                    c => c.Conquest.Star1, (c, v) => c with { Conquest = c.Conquest with { Star1 = v } }),
+                new Number("conqStar2", "Castle bonus: 2 stars", "Percent, for the defender.",
+                    c => c.Conquest.Star2, (c, v) => c with { Conquest = c.Conquest with { Star2 = v } }),
+                new Number("conqStar3", "Castle bonus: 3 stars", "Percent, for the defender.",
+                    c => c.Conquest.Star3, (c, v) => c with { Conquest = c.Conquest with { Star3 = v } }),
+                new Number("conqGeneral", "General bonus", "Percent, for the side the general fights with.",
+                    c => c.Conquest.General, (c, v) => c with { Conquest = c.Conquest with { General = v } }),
+                new Number("conqGenCost", "Price of a new general", "Armies, for a player who lost theirs.",
+                    c => c.Conquest.GeneralCost, (c, v) => c with { Conquest = c.Conquest with { GeneralCost = v } }),
+                new Pick("featureConquestMaps", "History maps, in Conquest", "Greater Armenia, Tigran the Great and the Peloponnesian War to choose from in the setup. Off: only the invented world.", OnOff,
+                    c => c.Features.ConquestMaps ? "on" : "off", (c, v) => c with { Features = c.Features with { ConquestMaps = v == "on" } })]),
+            new("Defuse the bomb", [
+                new Choice("defuse", "Number of bombs", c => c.DefuseBombs, (c, v) => c with { DefuseBombs = v }),
+                new Number("defuseSec", "Two players: seconds for the first bomb", "It has 3 puzzles. The second bomb has 4, the next ones 5.",
+                    c => c.Defuse.Seconds, (c, v) => c with { Defuse = c.Defuse with { Seconds = v } }),
+                new Number("defuseMore", "Extra seconds for every further puzzle", "On top of the first bomb's time.",
+                    c => c.Defuse.MoreSeconds, (c, v) => c with { Defuse = c.Defuse with { MoreSeconds = v } }),
+                new Number("defuseMiss", "The mistake that blows it up", "3 means two mistakes are forgiven. Every mistake also makes the clock faster.",
+                    c => c.Defuse.Mistakes, (c, v) => c with { Defuse = c.Defuse with { Mistakes = v } }),
+                new Number("defuseGroup", "3 or more players: seconds for the first bomb", "It has a puzzle for each player on a team, at least 3. The next two bombs get one more each.",
+                    c => c.Defuse.GroupSeconds, (c, v) => c with { Defuse = c.Defuse with { GroupSeconds = v } }),
+                new Number("defuseTeam", "Most players on one bomb", "With more, the room has to split into two teams.",
+                    c => c.Defuse.TeamMax, (c, v) => c with { Defuse = c.Defuse with { TeamMax = v } })]),
+            new("Falling floor", [
+                new Choice("floor", "Number of rounds", c => c.FloorRounds, (c, v) => c with { FloorRounds = v }),
+                new Number("floorSec", "Seconds for a step", "Who does not tap a tile in time falls.",
+                    c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } }),
+                new Pick("featureFloorQuestions", "Questions, in Falling floor, Glass bridge and Red light", "The winner of a round asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
+                    c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } })]),
+            new("Give it to…", [
+                new Choice("handoff", "Number of cards", c => c.HandoffCards, (c, v) => c with { HandoffCards = v })]),
+            new("Glass bridge", [
+                new Choice("bridge", "Number of rounds", c => c.BridgeRounds, (c, v) => c with { BridgeRounds = v }),
+                new Number("bridgeRows", "Rows of the first bridge", "From 4 to 15. Each next bridge is one row longer.",
+                    c => c.Bridge.FirstRows, (c, v) => c with { Bridge = c.Bridge with { FirstRows = v } }),
+                new Number("bridgeShow", "Seconds the path is lit", "The same for every bridge, though each one is longer than the one before.",
+                    c => c.Bridge.ShowSeconds, (c, v) => c with { Bridge = c.Bridge with { ShowSeconds = v } }),
+                new Number("bridgeSec", "Seconds for a step", "Who does not tap a tile in time falls.",
+                    c => c.Bridge.StepSeconds, (c, v) => c with { Bridge = c.Bridge with { StepSeconds = v } })]),
+            new("Guess the answer", [
+                new Choice("guess", "Number of cards", c => c.GuessCards, (c, v) => c with { GuessCards = v })]),
+            new("Higher or lower", [
+                new Choice("higher", "Number of traits", c => c.HigherTraits, (c, v) => c with { HigherTraits = v })]),
+            new("How you see me", [
+                new Choice("mirror", "Turns on the scale for each player", c => c.MirrorLaps, (c, v) => c with { MirrorLaps = v })]),
+            new("Life auction", [
+                new Choice("auction", "Number of lots", c => c.AuctionLots, (c, v) => c with { AuctionLots = v })]),
+            new("Mafia", [
+                new Choice("mafiaSpeech", "Seconds for a speech", c => c.MafiaSpeech, (c, v) => c with { MafiaSpeech = v }),
+                new Number("mafiaTie", "Seconds for a tied player", "The extra speech before the vote is repeated.",
+                    c => c.Mafia.TieSeconds, (c, v) => c with { Mafia = c.Mafia with { TieSeconds = v } }),
+                new Number("mafiaVote", "Seconds to vote", "Online only; the judge has no clock for the vote.",
+                    c => c.Mafia.VoteSeconds, (c, v) => c with { Mafia = c.Mafia with { VoteSeconds = v } }),
+                new Number("mafiaMeet", "Seconds of the first night", "The mafia meet and the don sets the order of the shots.",
+                    c => c.Mafia.MeetSeconds, (c, v) => c with { Mafia = c.Mafia with { MeetSeconds = v } }),
+                new Number("mafiaNight", "Seconds of a night", "Online only. It ends sooner when everyone has picked.",
+                    c => c.Mafia.NightSeconds, (c, v) => c with { Mafia = c.Mafia with { NightSeconds = v } }),
+                new Number("mafiaTwo", "Players for two mafia", "The don is one of them. With fewer players there is only the don.",
+                    c => c.Mafia.TwoFrom, (c, v) => c with { Mafia = c.Mafia with { TwoFrom = v } }),
+                new Number("mafiaThree", "Players for three mafia", "The clubs play 10 players with three.",
+                    c => c.Mafia.ThreeFrom, (c, v) => c with { Mafia = c.Mafia with { ThreeFrom = v } }),
+                new Number("mafiaFour", "Players for four mafia", "Only if rooms take that many players.",
+                    c => c.Mafia.FourFrom, (c, v) => c with { Mafia = c.Mafia with { FourFrom = v } })]),
+            new("Map quiz", [
+                new Choice("map", "Turns for each team", c => c.MapTurns, (c, v) => c with { MapTurns = v }),
+                new Number("mapSec", "Seconds to answer", "For every question.",
+                    c => c.Map.Seconds, (c, v) => c with { Map = c.Map with { Seconds = v } })]),
+            new("Me or you?", [
+                new Choice("meyou", "Number of cards", c => c.MeYouCards, (c, v) => c with { MeYouCards = v })]),
+            new("Name something…", [
+                new Choice("top", "Number of questions", c => c.TopRounds, (c, v) => c with { TopRounds = v }),
+                new Number("topRead", "Seconds to read the question", "The button opens after that.",
+                    c => c.Top.ReadSeconds, (c, v) => c with { Top = c.Top with { ReadSeconds = v } }),
+                new Number("topRace", "Seconds to press the button", "When nobody presses it, the answers open and nobody gets points.",
+                    c => c.Top.RaceSeconds, (c, v) => c with { Top = c.Top with { RaceSeconds = v } }),
+                new Number("topAnswer", "Seconds per answer", "Saying nothing in time is a mistake.",
+                    c => c.Top.AnswerSeconds, (c, v) => c with { Top = c.Top with { AnswerSeconds = v } }),
+                new Number("topSteal", "Seconds to steal", "The other side talks it over and gives one answer.",
+                    c => c.Top.StealSeconds, (c, v) => c with { Top = c.Top with { StealSeconds = v } }),
+                new Number("topStealTimes", "Points times, for a steal", "2: one right answer wins double the points of the answers not found.",
+                    c => c.Top.StealTimes, (c, v) => c with { Top = c.Top with { StealTimes = v } }),
+                new Number("topMistakes", "Mistakes before the steal", "With two players there is no guess: the other one just gets those points.",
+                    c => c.Top.Mistakes, (c, v) => c with { Top = c.Top with { Mistakes = v } }),
+                new Number("topLater", "Points times, in the second half", "2: the questions of the second half give double.",
+                    c => c.Top.LaterTimes, (c, v) => c with { Top = c.Top with { LaterTimes = v } }),
+                new Number("topLast", "Points times, in the last question", "3: the last question gives triple.",
+                    c => c.Top.LastTimes, (c, v) => c with { Top = c.Top with { LastTimes = v } }),
+                new Number("topP1", "Points for the most popular answer", "The first answer of a card; each next one is less popular.",
+                    c => Prices(c).First, (c, v) => WithPrices(c, Prices(c) with { First = v })),
+                new Number("topP2", "Points for the second answer", "",
+                    c => Prices(c).Second, (c, v) => WithPrices(c, Prices(c) with { Second = v })),
+                new Number("topP3", "Points for the third answer", "",
+                    c => Prices(c).Third, (c, v) => WithPrices(c, Prices(c) with { Third = v })),
+                new Number("topP4", "Points for the fourth answer", "",
+                    c => Prices(c).Fourth, (c, v) => WithPrices(c, Prices(c) with { Fourth = v })),
+                new Number("topP5", "Points for the fifth answer", "",
+                    c => Prices(c).Fifth, (c, v) => WithPrices(c, Prices(c) with { Fifth = v })),
+                new Number("topP6", "Points for the sixth answer", "",
+                    c => Prices(c).Sixth, (c, v) => WithPrices(c, Prices(c) with { Sixth = v }))]),
+            new("Never have I ever", [
+                new Choice("never", "Number of cards", c => c.NeverCards, (c, v) => c with { NeverCards = v })]),
+            new("Our pick", [
+                new Number("pickDeal", "Cards dealt at the start", "Both partners see the same cards.",
+                    c => c.PickDeal, (c, v) => c with { PickDeal = v }),
+                new Number("pickKeep", "Cards each partner keeps", "The ones both keep go into the tournament. Must be fewer than the cards dealt.",
+                    c => c.PickKeep, (c, v) => c with { PickKeep = v })]),
+            new("Pieces", [
+                new Choice("pieces", "Number of rounds", c => c.PieceRounds, (c, v) => c with { PieceRounds = v }),
+                new Number("pieceSec", "Seconds per round", "To read the pieces and answer.",
+                    c => c.Pieces.Seconds, (c, v) => c with { Pieces = c.Pieces with { Seconds = v } }),
+                new Number("pieceAny", "Last seconds when anyone can answer", "Before that only the captain answers.",
+                    c => c.Pieces.AnyoneSeconds, (c, v) => c with { Pieces = c.Pieces with { AnyoneSeconds = v } })]),
+            new("Questions", [
+                new Choice("questions", "Number of cards", c => c.QuestionsCards, (c, v) => c with { QuestionsCards = v }),
+                new Number("topicCards", "Our topics: cards the AI writes for a game", "Online: how long a game on your own topics is.",
+                    c => c.TopicCards, (c, v) => c with { TopicCards = v }),
+                new Number("topicOffer", "Our topics: topics shown to each player", "Each player sees this many to choose from.",
+                    c => c.TopicOffer, (c, v) => c with { TopicOffer = v }),
+                new Number("topicPicks", "Our topics: topics each player may pick", "The most one player can choose.",
+                    c => c.TopicPicks, (c, v) => c with { TopicPicks = v }),
+                new Number("eachDeck", "Everyone's decks: cards from each player", "Each player brings a deck; this many of its cards go into the game.",
+                    c => c.CardsFromEachDeck, (c, v) => c with { CardsFromEachDeck = v })]),
+            new("Red light", [
+                new Choice("light", "Number of rounds", c => c.LightRounds, (c, v) => c with { LightRounds = v }),
+                new Pick("lightTwists", "The winner decides", "After a round its winner picks a change for the next: yellow lights, backwards, back to the start, darkness, fast lights, a weight, a chain or a late start. Off: every round is the same.", OnOff,
+                    c => c.Light.Twists ? "on" : "off", (c, v) => c with { Light = c.Light with { Twists = v == "on" } }),
+                new Pick("lightComeback", "Help those behind", "With three or more players, who was last in a round starts the next one ahead and gets no weight, chain or late start. The last round gives double points.", OnOff,
+                    c => c.Light.Comeback ? "on" : "off", (c, v) => c with { Light = c.Light with { Comeback = v == "on" } }),
+                new Number("lightChoose", "Seconds to choose", "Then one is picked at random.",
+                    c => c.Light.ChooseSeconds, (c, v) => c with { Light = c.Light with { ChooseSeconds = v } }),
+                new Number("lightStay", "Seconds to stand still", "When the winner makes somebody start late. Only with three or more players.",
+                    c => c.Light.StaySeconds, (c, v) => c with { Light = c.Light with { StaySeconds = v } }),
+                new Number("lightLength", "Steps to the finish", "From 10 to 60. A step is 0.8 seconds of running, so 25 steps are 20 seconds without the stops.",
+                    c => c.Light.Length, (c, v) => c with { Light = c.Light with { Length = v } }),
+                new Number("lightBack", "Steps back when caught", "",
+                    c => c.Light.Back, (c, v) => c with { Light = c.Light with { Back = v } }),
+                new Number("lightGrace", "Time to let go, in milliseconds", "After the light turns red. 500 is half a second; less is harder.",
+                    c => c.Light.GraceMs, (c, v) => c with { Light = c.Light with { GraceMs = v } }),
+                new Number("lightSec", "The longest race, in seconds", "Then those who have not finished are placed by how far they got.",
+                    c => c.Light.Seconds, (c, v) => c with { Light = c.Light with { Seconds = v } })]),
+            new("Sabotage quiz", [
+                new Choice("sabotage", "Number of rounds", c => c.SabotageRounds, (c, v) => c with { SabotageRounds = v }),
+                new Number("sabSec", "Seconds to answer", "The \"half the time\" sabotage gives half of this.",
+                    c => c.Sabotage.Seconds, (c, v) => c with { Sabotage = c.Sabotage with { Seconds = v } }),
+                new Number("fog", "Fog: time per answer, in milliseconds", "How long each answer stays clear. 2000 is 2 seconds.",
+                    c => c.Sabotage.FogMs, (c, v) => c with { Sabotage = c.Sabotage with { FogMs = v } }),
+                new Number("fogHalf", "Fog with half the time, in milliseconds", "Shorter, so every answer still comes round twice. 1250 is 1.25 seconds.",
+                    c => c.Sabotage.FogHalfMs, (c, v) => c with { Sabotage = c.Sabotage with { FogHalfMs = v } }),
+                new Number("priceHalfTime", "Price: half the time", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).HalfTime, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { HalfTime = v } } }),
+                new Number("priceFlip", "Price: upside down", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).Flip, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Flip = v } } }),
+                new Number("priceShuffle", "Price: shuffled answers", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).Shuffle, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Shuffle = v } } }),
+                new Number("priceFog", "Price: fog", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).Fog, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Fog = v } } }),
+                new Number("priceSteal", "Price: steal the coins", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).Steal, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Steal = v } } }),
+                new Number("priceShield", "Price: shield", "Coins. A right answer earns 100.",
+                    c => (c.Sabotage.Prices ?? new()).Shield, (c, v) => c with { Sabotage = c.Sabotage with { Prices = (c.Sabotage.Prices ?? new()) with { Shield = v } } })]),
+            new("Same wavelength", [
+                new Choice("match", "Number of rounds", c => c.MatchRounds, (c, v) => c with { MatchRounds = v })]),
+            new("Spy", [
+                new Number("spyRounds", "Rounds with one spy", "In smaller groups.",
+                    c => c.Spy.Rounds, (c, v) => c with { Spy = c.Spy with { Rounds = v } }),
+                new Number("spyBig", "Players for two spies", "From this many players there are two spies.",
+                    c => c.Spy.BigGroup, (c, v) => c with { Spy = c.Spy with { BigGroup = v } }),
+                new Number("spyBigRounds", "Rounds with two spies", "In bigger groups.",
+                    c => c.Spy.BigRounds, (c, v) => c with { Spy = c.Spy with { BigRounds = v } }),
+                new Number("spyAsk", "Seconds per question", "Players can move on sooner.",
+                    c => c.Spy.QuestionSeconds, (c, v) => c with { Spy = c.Spy with { QuestionSeconds = v } }),
+                new Number("spyVote", "Seconds to vote", "Online only; on one phone the vote has no clock.",
+                    c => c.Spy.VoteSeconds, (c, v) => c with { Spy = c.Spy with { VoteSeconds = v } }),
+                new Number("spyLast", "Seconds to say the word", "For a spy to say it out loud and the others to tap right or wrong.",
+                    c => c.Spy.LastGuessSeconds, (c, v) => c with { Spy = c.Spy with { LastGuessSeconds = v } }),
+                new Number("spyTwistFrom", "First round with a twist", "Before it, rounds have no extra rule. Players can turn twists off in setup.",
+                    c => c.Spy.TwistFrom, (c, v) => c with { Spy = c.Spy with { TwistFrom = v } }),
+                new Pick("spyOneWord", "Twist: answer in one word", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).OneWord ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { OneWord = v == "yes" } } }),
+                new Pick("spyYesNo", "Twist: answer only yes or no", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).YesNo ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { YesNo = v == "yes" } } }),
+                new Pick("spyQuestionBack", "Twist: answer with a question", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).QuestionBack ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { QuestionBack = v == "yes" } } }),
+                new Pick("spyQuick", "Twist: answer within 5 seconds", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).Quick ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { Quick = v == "yes" } } }),
+                new Pick("spySameTarget", "Twist: everyone asks the same player", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).SameTarget ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { SameTarget = v == "yes" } } }),
+                new Pick("spyAnswerFirst", "Twist: answer your own question first", "Whether this one can come up.", [("yes", "Yes"), ("no", "No")],
+                    c => (c.Spy.Twists ?? new()).AnswerFirst ? "yes" : "no", (c, v) => c with { Spy = c.Spy with { Twists = (c.Spy.Twists ?? new()) with { AnswerFirst = v == "yes" } } })]),
+            new("The tunnels", [
+                new Choice("tunnels", "Number of rooms", c => c.TunnelRooms, (c, v) => c with { TunnelRooms = v }),
+                new Number("collapse", "Seconds in a collapsing room", "For the leader to pick a door.",
+                    c => c.Tunnels.CollapseSeconds, (c, v) => c with { Tunnels = c.Tunnels with { CollapseSeconds = v } })]),
+            new("What do I have?", [
+                new Choice("have", "Number of boards", c => c.HaveBoards, (c, v) => c with { HaveBoards = v }),
+                new Number("haveWords", "Things on a board", "They come from Spy's decks. More when there are more players than things.",
+                    c => c.Have.Words, (c, v) => c with { Have = c.Have with { Words = v } }),
+                new Number("haveTurn", "Seconds per turn", "To ask and get the answer, or to say what somebody has.",
+                    c => c.Have.TurnSeconds, (c, v) => c with { Have = c.Have with { TurnSeconds = v } }),
+                new Number("haveChoose", "Seconds to choose a thing", "After that the game chooses for you.",
+                    c => c.Have.ChooseSeconds, (c, v) => c with { Have = c.Have with { ChooseSeconds = v } })]),
+            new("Who got a different question?", [
+                new Choice("odd", "Number of rounds", c => c.OddRounds, (c, v) => c with { OddRounds = v })])]),
     ];
+
+    private static IEnumerable<Panel> Panels => Sections.SelectMany(s => s.Panels);
 
     private static string OptionsKey(Choice c) => c.Key + ".options";
     private static string DefaultKey(Choice c) => c.Key + ".default";
@@ -409,6 +435,8 @@
     private GameConfig? config;
     // What is typed in each box, by field key; parsed only on Save.
     private readonly Dictionary<string, string> text = [];
+    /// <summary>The same boxes as they were saved, to show which panels have something not saved yet.</summary>
+    private Dictionary<string, string> saved = [];
     private bool busy;
     private bool failed;
     private string? message;
@@ -417,12 +445,15 @@
     {
         try { Fill(await Api.GetConfigAsync()); }
         catch (AdminApiException ex) { (message, failed) = (ex.Message, true); config = new(); Fill(config); }
+        saved = new(text);
     }
+
+    private int Edited(Panel panel) => panel.Fields.Count(f => (f is Choice c ? new[] { OptionsKey(c), DefaultKey(c) } : [f.Key]).Any(k => text[k] != saved.GetValueOrDefault(k)));
 
     private void Fill(GameConfig c)
     {
         config = c;
-        foreach (var f in Groups.SelectMany(g => g.Fields))
+        foreach (var f in Panels.SelectMany(p => p.Fields))
         {
             if (f is Number n) text[n.Key] = n.Get(c).ToString();
             if (f is Pick t) text[t.Key] = t.Get(c);
@@ -451,7 +482,7 @@
             problems.Add($"{label}: type a whole number.");
             return null;
         }
-        foreach (var (game, fields) in Groups)
+        foreach (var (game, fields, _) in Panels)
             foreach (var f in fields)
             {
                 if (f is Number n && Read(n.Key, $"{game}, {n.Label}") is { } v) next = n.Set(next, v);
@@ -472,6 +503,7 @@
         try
         {
             Fill(await Api.SaveConfigAsync(next));
+            saved = new(text);
             (message, failed) = ("Saved.", false);
         }
         catch (AdminApiException ex)

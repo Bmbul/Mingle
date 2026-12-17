@@ -1,0 +1,18 @@
+@* One topic of the admin panel, closed until it is opened. *@
+<details class="admin-panel">
+    <summary>
+        <span class="grow">@Title</span>
+        <span class="small @(Marked ? "admin-c-improve" : "muted")">@Side</span>
+        <Icon Name="forward" Size="18" Stroke="2.5" />
+    </summary>
+    <div class="admin-panel-body">@ChildContent</div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>A few words that show on the closed panel.</summary>
+    [Parameter] public string Side { get; set; } = "";
+    /// <summary>Those words need a look.</summary>
+    [Parameter] public bool Marked { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

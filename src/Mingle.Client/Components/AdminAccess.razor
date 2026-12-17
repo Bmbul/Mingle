@@ -10,10 +10,11 @@
     }
     else
     {
+        <div class="admin-panels">
         @foreach (var (title, access, rows) in Sections())
         {
-            <section class="admin-settings-group" @key="title">
-                <h3 class="h2">@title <span class="muted small">· @rows.Count(r => !access.ContainsKey(r.Id)) of @rows.Count open</span></h3>
+            var closed = rows.Count(r => access.ContainsKey(r.Id));
+            <AdminPanel @key="title" Title="@title" Side="@(closed == 0 ? $"all {rows.Count} open" : $"{rows.Count - closed} of {rows.Count} open")" Marked="@(closed > 0)">
                 @foreach (var row in rows)
                 {
                     var now = access.GetValueOrDefault(row.Id) ?? ItemAccess.Open;
@@ -35,13 +36,14 @@
                         </div>
                     </div>
                 }
-            </section>
+            </AdminPanel>
         }
-        @if (message is not null)
-        {
-            <p class="@(failed ? "error-inline" : "muted")" role="status">@message</p>
-        }
-        <div class="admin-actions">
+        </div>
+        <div class="admin-actions admin-save">
+            @if (message is not null)
+            {
+                <p class="@(failed ? "error-inline" : "muted small")" role="status">@message</p>
+            }
             <button class="btn" disabled="@(busy || !changed)" @onclick="Save">@(busy ? "Saving…" : "Save")</button>
         </div>
     }

@@ -1328,8 +1328,18 @@ a.lobby-suggestion { text-decoration: underline; }
 .admin-access-pick { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 .admin-access.set { border-color: var(--accent); color: var(--accent-text); }
 /* One box per group; each number sits right beside its label, with what it means underneath. */
-.admin-settings-group { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; max-width: 680px; }
-.admin-settings-group .h2 { margin: 0 0 4px; font-size: 17px; }
+.admin-section { margin: 8px 0 0; font-size: 17px; }
+.admin-panels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+.admin-panel { min-width: 0; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+.admin-panel[open] { grid-column: 1 / -1; max-width: 680px; width: 100%; border-color: var(--border-strong); }
+.admin-panel summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; cursor: pointer; font-weight: 700; list-style: none; }
+.admin-panel summary::-webkit-details-marker { display: none; }
+.admin-panel summary > svg { flex: none; color: var(--muted); transition: transform .15s; }
+.admin-panel[open] summary > svg { transform: rotate(90deg); }
+.admin-panel-body { padding: 0 14px 8px; border-top: 1px solid var(--border); }
+/* Always in reach, however long an open panel is. */
+.admin-save { position: sticky; bottom: 0; z-index: 2; margin: 0 -16px -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); border-radius: 0 0 20px 20px; background: var(--surface); }
+.admin-save p { flex: 1 1 100%; margin: 0; max-height: 30vh; overflow: auto; }
 .admin-setting { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; }
 .admin-setting + .admin-setting { border-top: 1px solid var(--border); }
 .admin-setting-text { display: flex; flex-direction: column; gap: 2px; }
