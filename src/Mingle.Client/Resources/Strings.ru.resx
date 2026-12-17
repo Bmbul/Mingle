@@ -2090,17 +2090,18 @@
   <data name="Five_Game" xml:space="preserve"><value>Крестики-нолики</value></data>
   <data name="Tile_five" xml:space="preserve"><value>Собери пять в ряд первым</value></data>
   <data name="Five_Line" xml:space="preserve"><value>Для двоих, каждый со своего телефона. Ходите по очереди на большом поле: кто первым соберёт пять в ряд, прямо или по диагонали, выигрывает раунд</value></data>
-  <data name="Five_Rule1" xml:space="preserve"><value>Ходите по очереди. Нажми на клетку, потом «Поставить».</value></data>
+  <data name="Five_Rule1" xml:space="preserve"><value>Ходите по очереди. Нажми на клетку, потом ещё раз, чтобы поставить.</value></data>
   <data name="Five_Rule2" xml:space="preserve"><value>Побеждает тот, кто первым соберёт пять в ряд: по горизонтали, вертикали или диагонали.</value></data>
   <data name="Five_Rule3" xml:space="preserve"><value>Поле большое: двигай одним пальцем, приближай двумя.</value></data>
   <data name="Five_Rule4" xml:space="preserve"><value>Не успел(а)? Ход пропал.</value></data>
   <data name="Five_Rule5" xml:space="preserve"><value>Следующий раунд начинает тот, кто проиграл.</value></data>
   <data name="Five_RuleTalk" xml:space="preserve"><value>Победитель раунда задаёт другому вопрос. Отвечаем вслух.</value></data>
   <data name="Five_WithDesc" xml:space="preserve"><value>Победитель раунда задаёт другому вопрос</value></data>
-  <data name="Five_Put" xml:space="preserve"><value>Поставить</value></data>
   <data name="Five_Yours" xml:space="preserve"><value>Твой ход</value></data>
-  <data name="Five_Sure" xml:space="preserve"><value>Сюда?</value></data>
+  <data name="Five_Sure" xml:space="preserve"><value>Нажми ещё раз, чтобы поставить</value></data>
   <data name="Five_Theirs" xml:space="preserve"><value>{@} думает…</value></data>
   <data name="Five_YouWon" xml:space="preserve"><value>Пять в ряд, ты выиграл(а) 🎉</value></data>
   <data name="Five_TheyWon" xml:space="preserve"><value>Пять в ряд: {@}</value></data>
+  <data name="Five_YouLate" xml:space="preserve"><value>Время вышло, снова ходит {@}</value></data>
+  <data name="Five_TheyLate" xml:space="preserve"><value>{@}: время вышло, снова твой ход</value></data>
 </root>

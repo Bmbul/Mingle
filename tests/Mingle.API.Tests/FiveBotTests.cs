@@ -25,12 +25,12 @@ public class FiveBotTests
     }
 
     [Theory]
-    [InlineData(BotLevel.Hard, BotLevel.Medium, 22), InlineData(BotLevel.Medium, BotLevel.Easy, 26)]
+    [InlineData(BotLevel.Hard, BotLevel.Medium, 54), InlineData(BotLevel.Medium, BotLevel.Easy, 75)]
     public void A_better_bot_wins_more(BotLevel one, BotLevel other, int atLeast)
     {
         var random = new Random(3);
         var wins = 0;
-        for (var n = 0; n < 40; n++)
+        for (var n = 0; n < 100; n++)
         {
             var game = new FiveGame([new("p0", "p0", Lang.Hy), new("p1", "p1", Lang.Hy)], new FiveSettings(1), seed: n);
             game.Begin(default);
@@ -42,6 +42,6 @@ public class FiveBotTests
             game.Next(default);
             if (game.Winners is ["p0"]) wins++;
         }
-        Assert.True(wins >= atLeast, $"{wins} of 40");
+        Assert.True(wins >= atLeast, $"{wins} of 100");
     }
 }

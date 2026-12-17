@@ -169,6 +169,8 @@ else
     [Parameter] public bool Clock { get; set; } = true;
     /// <summary>Off when the board itself shows who plays.</summary>
     [Parameter] public bool ShowPeople { get; set; } = true;
+    /// <summary>Called in the last two seconds of a turn, while what is chosen here still gets to the server in time.</summary>
+    [Parameter] public Func<StandingFrame, Task>? Closing { get; set; }
     /// <summary>In a long race, only the last seconds are counted.</summary>
     [Parameter] public int ClockFrom { get; set; } = int.MaxValue;
     /// <summary>The winner has something to do before the game goes on.</summary>
@@ -216,6 +218,7 @@ else
         if (Game.Stage == StandingStage.Asking) StateHasChanged(); // the last fall has been seen
         if (Game.Stage != StandingStage.Playing) return;
         StateHasChanged();
+        if (SecondsLeft is 1 or 2 && Closing is not null) await Closing(this);
         // Time is up here: ask the server to check its own clock, again every second in case it was early.
         if (SecondsLeft > 0 || DateTime.UtcNow - lastTimeUp < TimeSpan.FromSeconds(1)) return;
         lastTimeUp = DateTime.UtcNow;

@@ -2074,17 +2074,18 @@
   <data name="Five_Game" xml:space="preserve"><value>Խաչիկ-նոլիկ</value></data>
   <data name="Tile_five" xml:space="preserve"><value>Առաջինը 5-ը մի շարքով դիր</value></data>
   <data name="Five_Line" xml:space="preserve"><value>Երկու հոգու համար, ամեն մեկն իր հեռախոսով։ Հերթով նշաններ եք դնում մեծ դաշտի վրա. ով առաջինը 5-ը մի շարքով դնի՝ ուղիղ կամ անկյունագծով, նա է հաղթում</value></data>
-  <data name="Five_Rule1" xml:space="preserve"><value>Խաղում եք հերթով։ Սեղմիր վանդակը, հետո՝ «Դնել»։</value></data>
+  <data name="Five_Rule1" xml:space="preserve"><value>Խաղում եք հերթով։ Սեղմիր վանդակը, հետո մի անգամ էլ՝ որ դնես։</value></data>
   <data name="Five_Rule2" xml:space="preserve"><value>Ով առաջինը 5-ը մի շարքով դնի, հաղթում է՝ ուղիղ, վերևից ներքև կամ անկյունագծով։</value></data>
   <data name="Five_Rule3" xml:space="preserve"><value>Դաշտը մեծ է. մի մատով շարժիր, երկու մատով մոտեցրու կամ հեռացրու։</value></data>
   <data name="Five_Rule4" xml:space="preserve"><value>Չհասցրի՞ր՝ հերթդ կորավ։</value></data>
   <data name="Five_Rule5" xml:space="preserve"><value>Հաջորդ ռաունդը սկսում է նա, ով պարտվեց։</value></data>
   <data name="Five_RuleTalk" xml:space="preserve"><value>Ռաունդի հաղթողը հարց է տալիս մյուսին։ Պատասխանում ենք բարձրաձայն։</value></data>
   <data name="Five_WithDesc" xml:space="preserve"><value>Ռաունդի հաղթողը հարց է տալիս մյուսին</value></data>
-  <data name="Five_Put" xml:space="preserve"><value>Դնել</value></data>
   <data name="Five_Yours" xml:space="preserve"><value>Քո հերթն է</value></data>
-  <data name="Five_Sure" xml:space="preserve"><value>Այստե՞ղ</value></data>
+  <data name="Five_Sure" xml:space="preserve"><value>Մի անգամ էլ սեղմիր՝ որ դնես</value></data>
   <data name="Five_Theirs" xml:space="preserve"><value>{@ը} մտածում է…</value></data>
   <data name="Five_YouWon" xml:space="preserve"><value>Հինգը շարեցիր 🎉</value></data>
   <data name="Five_TheyWon" xml:space="preserve"><value>{@ը} շարեց հինգը</value></data>
+  <data name="Five_YouLate" xml:space="preserve"><value>Չհասցրիր, էլի {@ի} հերթն է</value></data>
+  <data name="Five_TheyLate" xml:space="preserve"><value>{@ը} չհասցրեց, էլի քո հերթն է</value></data>
 </root>

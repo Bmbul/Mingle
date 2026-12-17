@@ -26,15 +26,18 @@ public static class FiveBot
             .Select(m => (m.Square, Score: m.Score * (eye + (1 - eye) * random.NextDouble()), Sure: m.Score >= Win)).OrderByDescending(m => m.Score).ToList();
         if (level != BotLevel.Hard || moves[0].Sure) return moves[0].Square;
         if (Forced(board, v.Size, mine) is { } chain) return chain;
-        // The best square after which the other has no such chain.
+        // A square after which the other has no such chain, best of all one that starts a chain of mine for the next move.
+        int? safe = null;
         foreach (var (square, _, _) in moves.Take(12))
         {
             board[square] = mine;
-            var safe = Forced(board, v.Size, Other(mine)) is null;
+            var holds = Forced(board, v.Size, Other(mine)) is null;
+            var threatens = holds && Forced(board, v.Size, mine) is not null;
             board[square] = FiveGame.Empty;
-            if (safe) return square;
+            if (threatens) return square;
+            if (holds) safe ??= square;
         }
-        return moves[0].Square;
+        return safe ?? moves[0].Square;
     }
 
     /// <summary>

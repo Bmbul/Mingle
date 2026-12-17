@@ -1,8 +1,8 @@
 @inject Text T
 
-@* «Խաչիկ-նոլիկ» in an online room: two players, a big board to zoom, five in a line. A square is tapped first and taken
-   with the button (or a second tap), as the squares are small. *@
-<StandingFrame Room="Room" Game="Game" GameId="five" WonText="Floor_PickAsk" ShowPeople="false" OnHome="OnHome">
+@* «Խաչիկ-նոլիկ» in an online room: two players, a big board to zoom, five in a line. The first tap on a square
+   shows my mark there and the second takes it, as the squares are small. *@
+<StandingFrame Room="Room" Game="Game" GameId="five" WonText="Floor_PickAsk" ShowPeople="false" Closing="Closing" OnHome="OnHome">
     <Rules>
         <ol class="floor-rules tight">
             @foreach (var (emoji, key) in Rules)
@@ -34,10 +34,6 @@
         <FiveBoard @key="Game.Round" Key="@($"{Room.Code}/five/{Game.Round}")" Size="Game.Size" Line="Game.Line" Chosen="chosen"
                    Board="@(placed is { } p ? $"{Game.Board[..p]}{mine}{Game.Board[(p + 1)..]}" : Game.Board)" Last="@(placed ?? Game.Last)"
                    Mine="@(MyTurn && placed is null ? mine : null)" OnTap="square => Tap(f, square)" />
-        @if (Game.Stage == StandingStage.Playing)
-        {
-            <button class="btn" disabled="@(!MyTurn || placed is not null || chosen is null)" @onclick="() => Tap(f, chosen!.Value)">@T["Five_Put"]</button>
-        }
     </Board>
 </StandingFrame>
 
@@ -66,9 +62,20 @@
         await f.Tap(square);
     }
 
+    /// <summary>Time is running out: the square I chose is better than a lost turn.</summary>
+    private Task Closing(StandingFrame f) => chosen is { } square ? Tap(f, square) : Task.CompletedTask;
+
+    /// <summary>The last mark is of the one whose move it is again: the other ran out of time.</summary>
+    private bool Skipped => Game.Last is { } last && Game.TurnId == (Game.Board[last] == FiveGame.X ? Game.XId : Game.OId);
+
     private string Say(StandingFrame f)
     {
-        if (Game.TurnId is { } id) return id == Room.YouId ? T[chosen is null ? "Five_Yours" : "Five_Sure"] : f.WithName("Five_Theirs", id);
+        if (Game.TurnId is { } id)
+        {
+            if (chosen is not null) return T["Five_Sure"];
+            if (Skipped && f.MyPick is null) return f.WithName(id == Room.YouId ? "Five_TheyLate" : "Five_YouLate", Game.XId == Room.YouId ? Game.OId : Game.XId);
+            return id == Room.YouId ? T["Five_Yours"] : f.WithName("Five_Theirs", id);
+        }
         if (Game.Line.IsEmpty) return T["Map_Draw"];
         var winner = Game.Board[Game.Line[0]] == FiveGame.X ? Game.XId : Game.OId;
         return winner == Room.YouId ? T["Five_YouWon"] : f.WithName("Five_TheyWon", winner);

@@ -4,7 +4,7 @@ namespace Mingle.Engine;
 
 /// <param name="Seconds">For one move; late, and the turn is lost.</param>
 /// <param name="Size">Squares along each side of the board.</param>
-public sealed record FiveSettings(int Rounds = 3, int Seconds = 30, int Size = 25);
+public sealed record FiveSettings(int Rounds = 3, int Seconds = 30, int Size = 17);
 
 /// <param name="Board">A letter for each square, row after row: X, O, or a dot for an empty one.</param>
 /// <param name="Last">The square of the last move.</param>
