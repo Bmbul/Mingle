@@ -64,6 +64,18 @@ public sealed class DailyTests(GoogleSignInTests.App app) : IClassFixture<Google
         Assert.Equal((1, 1), (hers.Counts[0], hers.Counts[1]));
         Assert.Equal((friend.Id, 1), (Assert.Single(hers.Friends).Id, hers.Friends[0].Option));
 
+        // Her answer two days ago is on the page of the question, a day she missed is not, and a guest has none.
+        using (var scope = app.Services.CreateScope())
+        {
+            var store = scope.ServiceProvider.GetRequiredService<DailyStore>();
+            var me = Guid.Parse((await ani.GetFromJsonAsync<AccountInfo>("/api/account/me"))!.Id);
+            foreach (var ago in new[] { 1, 2, DailyRules.PastDays + 1 }) await store.QuestionAsync(question.Today.Day.AddDays(-ago), choose: true);
+            foreach (var ago in new[] { 2, DailyRules.PastDays + 1 }) await store.AnswerAsync(question.Today.Day.AddDays(-ago), me, 1, 0, 0, DateTimeOffset.UtcNow);
+        }
+        var past = Assert.Single((await ani.GetFromJsonAsync<List<Contracts.DailyDay>>("/api/daily/past"))!);
+        Assert.Equal((question.Today.Day.AddDays(-2), 1, 1), (past.Day, past.Mine, past.Counts[1]));
+        Assert.Empty((await guest.GetFromJsonAsync<List<Contracts.DailyDay>>("/api/daily/past"))!);
+
         var profile = (await ani.GetFromJsonAsync<FriendProfile>($"/api/friends/{friend.Id}?lang=hy"))!;
         Assert.Equal(("DailyArman", his.Gain.Total, 0, 1, 0), (profile.Username, profile.Xp, profile.Games, profile.Streak.Current, profile.Together));
         Assert.Equal(9, profile.Badges.Count); // the missing ones too

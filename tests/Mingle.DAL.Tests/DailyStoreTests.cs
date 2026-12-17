@@ -78,15 +78,26 @@ public class DailyStoreTests(PostgresFixture postgres)
         await store.QuestionAsync(Day, choose: true);
         Assert.True(await store.AnswerAsync(Day, arman, 1, 18, 0, Now));
         Assert.True(await store.AnswerAsync(Day, stranger, 1, 22, 0, Now));
-        Assert.Null(await store.ResultsAsync(Day, ani));
+        Assert.Empty(await store.ResultsAsync([Day], ani));
 
         Assert.True(await store.AnswerAsync(Day, ani, 0, 20, 0, Now));
         Assert.False(await store.AnswerAsync(Day, ani, 2, 20, 0, Now)); // the first answer stays
 
-        var hers = (await store.ResultsAsync(Day, ani))!;
+        // Another day she answered, and one she did not: each day has its own numbers, the second stays hidden.
+        await store.QuestionAsync(Day.AddDays(1), choose: true);
+        await store.AnswerAsync(Day.AddDays(1), ani, 1, 0, 0, Now);
+        await store.QuestionAsync(Day.AddDays(2), choose: true);
+        await store.AnswerAsync(Day.AddDays(2), arman, 1, 0, 0, Now);
+        var days = await store.ResultsAsync([Day, Day.AddDays(1), Day.AddDays(2)], ani);
+        Assert.Equal([Day, Day.AddDays(1)], days.Keys.Order());
+        Assert.Equal((1, 1), (days[Day.AddDays(1)].Mine, days[Day.AddDays(1)].Counts.Values.Sum()));
+        Assert.Empty(days[Day.AddDays(1)].Friends);
+        Assert.Equal([Day, Day.AddDays(1)], (await store.QuestionsAsync([Day, Day.AddDays(1), Day.AddDays(3)])).Keys.Order());
+
+        var hers = days[Day];
         Assert.Equal((0, 1, 2), (hers.Mine, hers.Counts[0], hers.Counts[1]));
         Assert.Equal(new(arman, "Arman", "Arman!", 1), Assert.Single(hers.Friends));
-        Assert.Empty((await store.ResultsAsync(Day, stranger))!.Friends);
+        Assert.Empty((await store.ResultsAsync([Day], stranger))[Day].Friends);
 
         Assert.Equal(new XpRow(20, 0, 0), (await new XpStore(db).GetAsync([ani], Now))[ani]); // XP without a finished game
     }

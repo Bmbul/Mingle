@@ -41,18 +41,17 @@ public sealed record DailyDay(DateOnly Day, Dictionary<string, string> Text, Dic
 public sealed record RewardWeek(int Day, List<int> Xp);
 
 /// <param name="Today">Null when the admin has no questions ready.</param>
-/// <param name="Yesterday">Only when I answered it.</param>
 /// <param name="Streak">Null for a guest.</param>
 /// <param name="Gain">What answering just now gave.</param>
 /// <param name="Week">Null for a guest.</param>
-public sealed record DailyState(DailyDay? Today, DailyDay? Yesterday = null, StreakInfo? Streak = null, XpGain? Gain = null, RewardWeek? Week = null);
+public sealed record DailyState(DailyDay? Today, StreakInfo? Streak = null, XpGain? Gain = null, RewardWeek? Week = null);
 
 /// <param name="Day">The day of the question on the screen, so an answer sent after midnight does not go to the next one.</param>
 public sealed record DailyAnswerBody(DateOnly Day, int Option);
 
 public static class DailyRules
 {
-    public const int MinOptions = 2, MaxOptions = 4, RewardDays = 7;
+    public const int MinOptions = 2, MaxOptions = 4, RewardDays = 7, PastDays = 7;
 
     /// <summary>The day in Armenia, the same as the server's MingleDay: the app checks that a question it saved is still today's.</summary>
     public static DateOnly Today(DateTimeOffset now) => DateOnly.FromDateTime(now.ToOffset(TimeSpan.FromHours(4)).Date);
@@ -61,6 +60,7 @@ public static class DailyRules
 /// <summary>Compile-time JSON for the daily question and profiles; the published browser app is trimmed.</summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(DailyState))]
+[JsonSerializable(typeof(List<DailyDay>))]
 [JsonSerializable(typeof(DailyAnswerBody))]
 [JsonSerializable(typeof(Progress))]
 [JsonSerializable(typeof(FriendProfile))]

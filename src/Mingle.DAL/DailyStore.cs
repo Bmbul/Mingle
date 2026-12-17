@@ -43,22 +43,29 @@ public sealed class DailyStore(MingleDbContext db)
     public Task<List<DateOnly>> DaysAsync(Guid me, CancellationToken ct = default) =>
         db.DailyAnswers.Where(a => a.AccountId == me).Select(a => a.Day).ToListAsync(ct);
 
-    /// <summary>Null until this account has answered that day.</summary>
-    public async Task<DailyResults?> ResultsAsync(DateOnly day, Guid me, CancellationToken ct = default)
+    /// <summary>The questions these days had.</summary>
+    public Task<Dictionary<DateOnly, DailyQuestion>> QuestionsAsync(IReadOnlyCollection<DateOnly> days, CancellationToken ct = default) =>
+        db.DailyDays.AsNoTracking().Where(d => days.Contains(d.Day))
+            .Join(db.DailyQuestions.AsNoTracking(), d => d.QuestionId, q => q.Id, (d, q) => new { d.Day, Question = q })
+            .ToDictionaryAsync(d => d.Day, d => d.Question, ct);
+
+    /// <summary>The results of these days, read together; a day this account has not answered is left out.</summary>
+    public async Task<Dictionary<DateOnly, DailyResults>> ResultsAsync(IReadOnlyCollection<DateOnly> days, Guid me, CancellationToken ct = default)
     {
-        var mine = await db.DailyAnswers.Where(a => a.Day == day && a.AccountId == me).Select(a => (int?)a.Option).FirstOrDefaultAsync(ct);
-        if (mine is null) return null;
-        var counts = await db.DailyAnswers.Where(a => a.Day == day).GroupBy(a => a.Option)
-            .Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
+        var mine = await db.DailyAnswers.Where(a => days.Contains(a.Day) && a.AccountId == me).ToDictionaryAsync(a => a.Day, a => a.Option, ct);
+        if (mine.Count == 0) return [];
+        var answered = mine.Keys.ToList();
+        var counts = (await db.DailyAnswers.Where(a => answered.Contains(a.Day)).GroupBy(a => new { a.Day, a.Option })
+            .Select(g => new { g.Key.Day, g.Key.Option, Count = g.Count() }).ToListAsync(ct)).ToLookup(c => c.Day);
         var friends = Friends(me);
-        var answers = await db.DailyAnswers.AsNoTracking().Where(a => a.Day == day && friends.Contains(a.AccountId))
+        var answers = (await db.DailyAnswers.AsNoTracking().Where(a => answered.Contains(a.Day) && friends.Contains(a.AccountId))
             .OrderByDescending(a => a.At)
-            .Join(db.Users, a => a.AccountId, u => u.Id, (a, u) => new FriendAnswerRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "",
+            .Join(db.Users, a => a.AccountId, u => u.Id, (a, u) => new { a.Day, Answer = new FriendAnswerRow(u.Id, u.UserName ?? "", u.DisplayName != "" ? u.DisplayName : u.UserName ?? "",
                 a.Option,
                 u.LookIcon == null && u.LookColor == null && u.LookFrame == null && u.LookBackground == null ? null
-                    : new LookRow(u.Id, u.LookIcon, u.LookColor, u.LookFrame, u.LookBackground)))
-            .ToListAsync(ct);
-        return new(mine.Value, counts, answers);
+                    : new LookRow(u.Id, u.LookIcon, u.LookColor, u.LookFrame, u.LookBackground)) })
+            .ToListAsync(ct)).ToLookup(a => a.Day, a => a.Answer);
+        return mine.ToDictionary(m => m.Key, m => new DailyResults(m.Value, counts[m.Key].ToDictionary(c => c.Option, c => c.Count), [.. answers[m.Key]]));
     }
 
     private IQueryable<Guid> Friends(Guid me) =>

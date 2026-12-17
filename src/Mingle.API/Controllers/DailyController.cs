@@ -42,25 +42,34 @@ public sealed class DailyController(DailyStore daily, PlayerProgress progress, I
         return state with { Gain = new(gives, total, Coins: coins, Badges: badges) };
     }
 
+    /// <summary>The last days I answered, the newest first. Apart from the state, which the main page asks for too and needs only today.</summary>
+    [HttpGet("past")]
+    [AllowAnonymous]
+    public async Task<List<DailyDay>> Past(CancellationToken ct)
+    {
+        if (Me is not { } me) return [];
+        List<DateOnly> days = [.. Enumerable.Range(1, DailyRules.PastDays).Select(d => Today.AddDays(-d))];
+        var results = await daily.ResultsAsync(days, me, ct);
+        if (results.Count == 0) return [];
+        var questions = await daily.QuestionsAsync(results.Keys, ct);
+        return [.. days.Where(results.ContainsKey).Select(d => Day(d, questions[d], results[d]))];
+    }
+
     private async Task<DailyState> StateAsync(CancellationToken ct)
     {
-        var today = await DayAsync(Today, choose: true, ct);
-        if (Me is not { } me) return new(today);
-        var yesterday = await DayAsync(Today.AddDays(-1), choose: false, ct);
-        return new(today, yesterday is { Mine: not null } ? yesterday : null, await progress.StreakAsync(me, ct), Week: await WeekAsync(me, ct));
+        var question = await daily.QuestionAsync(Today, choose: true, ct);
+        if (Me is not { } me) return new(question is null ? null : Day(Today, question, null));
+        var today = question is null ? null : Day(Today, question, (await daily.ResultsAsync([Today], me, ct)).GetValueOrDefault(Today));
+        return new(today, await progress.StreakAsync(me, ct), Week: await WeekAsync(me, ct));
     }
 
     private async Task<RewardWeek> WeekAsync(Guid me, CancellationToken ct) =>
         PlayerProgress.Week(await daily.DaysAsync(me, ct), Today, me, config.Current.Xp);
 
-    private async Task<DailyDay?> DayAsync(DateOnly day, bool choose, CancellationToken ct)
-    {
-        if (await daily.QuestionAsync(day, choose, ct) is not { } q) return null;
-        var results = Me is { } me ? await daily.ResultsAsync(day, me, ct) : null;
-        return new(day, SharedDecksController.Names(q.Text), Options(q), results?.Mine,
+    private static DailyDay Day(DateOnly day, DAL.Entities.DailyQuestion q, DailyResults? results) =>
+        new(day, SharedDecksController.Names(q.Text), Options(q), results?.Mine,
             results is null ? [] : [.. q.OptionsEn.Select((_, i) => results.Counts.GetValueOrDefault(i))],
             results is null ? [] : [.. results.Friends.Select(f => new FriendAnswer(f.Id.ToString(), f.Username, f.Name, f.Option, ShopController.ToLook(f.Look)))]);
-    }
 
     public static Dictionary<string, List<string>> Options(DAL.Entities.DailyQuestion q) =>
         new() { ["hy"] = [.. q.OptionsHy], ["ru"] = [.. q.OptionsRu], ["en"] = [.. q.OptionsEn] };

@@ -72,6 +72,13 @@ public sealed class DailyService
         catch (Exception ex) when (ex is HttpRequestException or JsonException) { return null; }
     }
 
+    /// <summary>The last days I answered, for the question's own page; empty with no connection.</summary>
+    public async Task<List<DailyDay>> PastAsync()
+    {
+        try { return await http.GetFromJsonAsync("api/daily/past", Json.ListDailyDay) ?? []; }
+        catch (Exception ex) when (ex is HttpRequestException or JsonException) { return []; }
+    }
+
     public async Task<Progress?> ProgressAsync()
     {
         try { return await http.GetFromJsonAsync("api/xp/progress", Json.Progress); }

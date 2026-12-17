@@ -1616,6 +1616,9 @@
   <data name="Daily_Before" xml:space="preserve"><value>Ответь и увидишь, что выбрали друзья.</value></data>
   <data name="Daily_FriendsLater" xml:space="preserve"><value>Друзья пока не ответили.</value></data>
   <data name="Daily_Yesterday" xml:space="preserve"><value>Вчера</value></data>
+  <data name="Daily_Ago_One" xml:space="preserve"><value>{0} день назад</value></data>
+  <data name="Daily_Ago_Few" xml:space="preserve"><value>{0} дня назад</value></data>
+  <data name="Daily_Ago_Many" xml:space="preserve"><value>{0} дней назад</value></data>
   <data name="Streak_None" xml:space="preserve"><value>Серии дней пока нет</value></data>
   <data name="Streak_Best" xml:space="preserve"><value>рекорд: {0}</value></data>
   <data name="Badges_Title" xml:space="preserve"><value>Значки</value></data>

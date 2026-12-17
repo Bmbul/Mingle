@@ -8,7 +8,7 @@
 @inject ShopService Shop
 @inject NavigationManager Nav
 
-@* The question of the day, the streak it keeps, and what friends answered today and yesterday. *@
+@* The question of the day, the streak it keeps, and what friends answered today and in the last days. *@
 
 <On If="f => f.Daily" Away="true" />
 <PageTitle>@T["Daily_Title"] · Mingle</PageTitle>
@@ -66,10 +66,10 @@
                 <p class="muted small center">@T["Daily_FriendsLater"]</p>
             }
         }
-        @if (state.Yesterday is { } yesterday)
+        @foreach (var day in past)
         {
-            <h2 class="label">@T["Daily_Yesterday"]</h2>
-            <DailyCard Day="yesterday" Past="true" />
+            <h2 class="label" @key="(day.Day, 0)">@When(day.Day)</h2>
+            <DailyCard @key="day.Day" Day="day" Past="true" />
         }
     }
 </main>
@@ -85,6 +85,7 @@
     private XpGain? gain;
     private int? newLevel;
     private bool hasFriends;
+    private List<DailyDay> past = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -96,8 +97,12 @@
     {
         loading = true;
         await Days.ShowSavedAsync();
+        // Asked at the same time as today's, not after it.
+        var asking = Days.PastAsync();
         var state = await Days.LoadAsync();
         loading = false;
+        StateHasChanged();
+        past = await asking;
         StateHasChanged();
         if (state is { Streak: not null, Today.Friends.Count: 0 }) hasFriends = (await FriendApi.ListAsync())?.Friends.Count > 0;
     }
@@ -120,6 +125,10 @@
         var rules = (await Configs.GetAsync()).Xp;
         newLevel = rules.LevelAt(g.Total) is var level && level > rules.LevelAt(g.Total - g.Xp) ? level : null;
     }
+
+    /// <summary>Counted, not a date: the app's .NET has no Armenian names of days and months.</summary>
+    private string When(DateOnly day) =>
+        DailyRules.Today(DateTimeOffset.UtcNow).DayNumber - day.DayNumber is > 1 and var days ? T.Plural("Daily_Ago", days) : T["Daily_Yesterday"];
 
     private void Refresh() => InvokeAsync(StateHasChanged);
 

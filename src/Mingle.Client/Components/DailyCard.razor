@@ -41,7 +41,7 @@
     [Parameter, EditorRequired] public DailyDay Day { get; set; } = null!;
     [Parameter] public EventCallback<int> OnAnswer { get; set; }
     [Parameter] public bool Busy { get; set; }
-    /// <summary>Yesterday's: quieter than today's.</summary>
+    /// <summary>An earlier day: quieter than today's.</summary>
     [Parameter] public bool Past { get; set; }
 
     private List<string> options = [];
