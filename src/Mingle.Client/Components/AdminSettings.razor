@@ -162,7 +162,7 @@
                 new Number("coinsGameTo", "Coins for a finished game, to", "Set it equal to the one above to give always that many.",
                     c => c.Coins.GameTo, (c, v) => c with { Coins = c.Coins with { GameTo = v } })]),
             new("Games with bots", [
-                new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge and Red light. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
+                new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge, Red light and Three doors. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
                     c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } }),
                 new Number("botsEasy", "XP and coins with an easy bot, in percent", "For one person alone with bots, of what a game usually gives. With several bots, their average. With two or more people it is a normal game. Games alone with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
                     c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
@@ -249,7 +249,7 @@
                 new Choice("floor", "Number of rounds", c => c.FloorRounds, (c, v) => c with { FloorRounds = v }),
                 new Number("floorSec", "Seconds for a step", "Who does not tap a tile in time falls.",
                     c => c.Floor.Seconds, (c, v) => c with { Floor = c.Floor with { Seconds = v } }),
-                new Pick("featureFloorQuestions", "Questions, in Falling floor, Glass bridge and Red light", "The winner of a round asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
+                new Pick("featureFloorQuestions", "Questions, in Falling floor, Glass bridge, Red light and Three doors", "The winner of a round asks someone a question from the chosen decks, answered out loud. Off: only the game, and no decks to choose.", OnOff,
                     c => c.Features.FloorQuestions ? "on" : "off", (c, v) => c with { Features = c.Features with { FloorQuestions = v == "on" } })]),
             new("Give it to…", [
                 new Choice("handoff", "Number of cards", c => c.HandoffCards, (c, v) => c with { HandoffCards = v })]),
@@ -417,6 +417,12 @@
                 new Choice("tunnels", "Number of rooms", c => c.TunnelRooms, (c, v) => c with { TunnelRooms = v }),
                 new Number("collapse", "Seconds in a collapsing room", "For the leader to pick a door.",
                     c => c.Tunnels.CollapseSeconds, (c, v) => c with { Tunnels = c.Tunnels with { CollapseSeconds = v } })]),
+            new("Three doors", [
+                new Choice("doors", "Number of rounds", c => c.DoorsRounds, (c, v) => c with { DoorsRounds = v }),
+                new Number("doorsTalk", "Seconds to talk", "Everyone says which door they take, true or not. It ends earlier when all have said one.",
+                    c => c.Doors.TalkSeconds, (c, v) => c with { Doors = c.Doors with { TalkSeconds = v } }),
+                new Number("doorsChoose", "Seconds to choose", "Who does not choose a door in time falls. The last two get both times together to walk through one.",
+                    c => c.Doors.ChooseSeconds, (c, v) => c with { Doors = c.Doors with { ChooseSeconds = v } })]),
             new("What do I have?", [
                 new Choice("have", "Number of boards", c => c.HaveBoards, (c, v) => c with { HaveBoards = v }),
                 new Number("haveWords", "Things on a board", "They come from Spy's decks. More when there are more players than things.",

@@ -1,0 +1,85 @@
+@inject Text T
+
+@* «Երեք դուռ» in an online room: everyone says a door, then takes one in secret; the last two set traps for each other.
+   What each one said stands over the doors, so when they open everyone sees who lied. *@
+<StandingFrame Room="Room" Game="Game" GameId="doors" Clock="@(Game.Phase != DoorsPhase.Open)" OnHome="OnHome">
+    <Rules>
+        <ol class="floor-rules">
+            @foreach (var (emoji, key) in Game.Pieces.Length == 2 ? Duel : Group)
+            {
+                <li><span class="light-mini" aria-hidden="true">@emoji</span><span>@T[key]</span></li>
+            }
+            @if (Game.Talk)
+            {
+                <li><span class="light-mini" aria-hidden="true">💬</span><span>@T["Floor_Rule5"]</span></li>
+            }
+        </ol>
+    </Rules>
+    <Board Context="f">
+        <p class="floor-say" role="status">@(Game.Stage != StandingStage.Playing ? f.Left : Say(f))</p>
+        <div class="doors">
+            @for (var i = 0; i < Game.Doors; i++)
+            {
+                var door = i;
+                var can = Game.Options.Contains(door);
+                var broken = Game.Broken.Contains(door);
+                <button class="door-way d@(door) @(can ? "can" : "") @(can && f.MyPick == door ? "on" : "") @(Open ? "open" : "") @(Open && broken ? "broken" : "")"
+                        disabled="@(!can)" aria-pressed="@(f.MyPick == door ? "true" : "false")" @onclick="() => f.Tap(door)">
+                    <span class="door-said">
+                        @foreach (var p in Game.Pieces.Where(p => p.Said == door))
+                        {
+                            <span @key="p.PlayerId" class="door-face @(p.PlayerId == Room.YouId ? "me" : "")">
+                                <Face Name="@f.NameOf(p.PlayerId)" Look="@f.LookOf(p.PlayerId)" Class="floor-face" Style="@f.Color(p.PlayerId)" />
+                                @if (Open && Lied(p))
+                                {
+                                    <i role="img" aria-label="@T["Doors_Lied"]">😈</i>
+                                }
+                            </span>
+                        }
+                    </span>
+                    <span class="door-frame">
+                        <span class="door-in">
+                            @foreach (var p in Game.Pieces.Where(p => p.Door == door))
+                            {
+                                <span @key="p.PlayerId" class="door-face @(p.Fell ? "fell" : "") @(p.PlayerId == Room.YouId ? "me" : "")">
+                                    <Face Name="@f.NameOf(p.PlayerId)" Look="@f.LookOf(p.PlayerId)" Class="floor-face" Style="@f.Color(p.PlayerId)" />
+                                </span>
+                            }
+                        </span>
+                        <span class="door-leaf">
+                            @if (broken && !Open)
+                            {
+                                <span role="img" aria-label="@T["Doors_Trap"]">🕳️</span>
+                            }
+                        </span>
+                    </span>
+                    <span class="door-name">@T[Names[door]]</span>
+                </button>
+            }
+        </div>
+    </Board>
+</StandingFrame>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter, EditorRequired] public DoorsView Game { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+
+    private static readonly string[] Names = ["Doors_Red", "Doors_Blue", "Doors_Yellow"];
+    private static readonly (string, string)[] Group = [("🗣️", "Doors_Rule1"), ("🤫", "Doors_Rule2"), ("💥", "Doors_Rule3"), ("🕳️", "Doors_Rule4")];
+    private static readonly (string, string)[] Duel = [("🕳️", "Doors_Duel1"), ("🚪", "Doors_Duel2"), ("🔄", "Doors_Duel3")];
+
+    private bool Open => Game.Phase == DoorsPhase.Open;
+
+    /// <summary>Took another door than they said; or, after the duel, called the trap safe.</summary>
+    private bool Lied(DoorsPiece p) => p.Door is { } door ? door != p.Said : !p.Fell && Game.Broken.Contains(p.Said!.Value);
+
+    private string Say(StandingFrame f) => Game.Phase switch
+    {
+        DoorsPhase.Open => T[Game.Pieces.Any(p => p.Fell) ? "Doors_Fell" : "Doors_Safe"],
+        DoorsPhase.Trapping => Game.TrapperId == Room.YouId ? T["Doors_YouTrap"] : f.WithName("Doors_TheyTrap", Game.TrapperId!),
+        DoorsPhase.Walking => Game.WalkerId == Room.YouId ? T["Doors_YouGo"]
+            : Game.TrapperId == Room.YouId ? f.WithName("Doors_YouSay", Game.WalkerId!) : f.WithName("Doors_TheyGo", Game.WalkerId!),
+        _ => T[f.ImOut ? "Doors_Out" : Game.Phase == DoorsPhase.Talking ? "Doors_Say" : f.MyPick is null ? "Doors_Choose" : "Floor_Wait"],
+    };
+}

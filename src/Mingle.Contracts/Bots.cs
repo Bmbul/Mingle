@@ -15,6 +15,7 @@ public static class BotRules
         ["floor"] = LastStandingGame.MaxPlayers,
         ["bridge"] = LastStandingGame.MaxPlayers,
         ["light"] = LastStandingGame.MaxPlayers,
+        ["doors"] = LastStandingGame.MaxPlayers,
     }.ToImmutableDictionary();
 
     /// <summary>The seats a host's bots may fill up to; 0 in the other games.</summary>

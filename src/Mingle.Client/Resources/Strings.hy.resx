@@ -2040,4 +2040,29 @@
   <data name="Bot_Part" xml:space="preserve"><value>Բոտերի հետ կստանաս XP-ի ու մետաղադրամների միայն {0}%-ը</value></data>
   <data name="Bot_NoXp" xml:space="preserve"><value>Այս բոտերի հետ խաղը XP ու մետաղադրամ չի տալիս</value></data>
   <data name="Floor_PickAsk" xml:space="preserve"><value>Հարցը դու ես տալիս 😏 Ընտրիր</value></data>
+  <data name="Doors_Game" xml:space="preserve"><value>Երեք դուռ</value></data>
+  <data name="Tile_doors" xml:space="preserve"><value>Մի՛ գնա, ուր բոլորն են գնում</value></data>
+  <data name="Doors_Line" xml:space="preserve"><value>2–10 հոգու համար, ամեն մեկն իր հեռախոսով։ Ասում եք, թե որ դռնով եք գնալու, ճիշտ կամ սուտ, հետո գաղտնի ընտրում եք։ Որտեղ ամենաշատն եք, այնտեղ հատակը փլվում է։ Հաղթում է նա, ով վերջինն է մնում կանգնած</value></data>
+  <data name="Doors_Rule1" xml:space="preserve"><value>Սկզբում խոսում եք։ Սեղմիր դուռը, որով իբր գնալու ես։ Բոլորը կտեսնեն, բայց կարող ես խաբել 😏</value></data>
+  <data name="Doors_Rule2" xml:space="preserve"><value>Հետո ամեն մեկը գաղտնի ընտրում է իր իսկական դուռը։</value></data>
+  <data name="Doors_Rule3" xml:space="preserve"><value>Որ դռան հետևում ամենաշատն եք, այնտեղ հատակը փլվում է, ու բոլորն ընկնում են։ Իսկ եթե դա բոլորդ եք, ոչ ոք չի ընկնում։</value></data>
+  <data name="Doors_Rule4" xml:space="preserve"><value>Երկուսո՞վ մնացիք։ Մեկը գաղտնի թակարդ է դնում մի դռան հետևում, մյուսը պիտի դռներից մեկով անցնի։ Հետո փոխվում եք։</value></data>
+  <data name="Doors_Duel1" xml:space="preserve"><value>Մեկդ գաղտնի թակարդ է դնում մի դռան հետևում։</value></data>
+  <data name="Doors_Duel2" xml:space="preserve"><value>Հետո ասում է, թե որ դուռն է ապահով… կամ խաբում է 😈 Մյուսը պիտի դռներից մեկով անցնի։</value></data>
+  <data name="Doors_Duel3" xml:space="preserve"><value>Չընկա՞վ՝ փոխվում եք, մինչև մեկդ ընկնի։</value></data>
+  <data name="Doors_Red" xml:space="preserve"><value>Կարմիր</value></data>
+  <data name="Doors_Blue" xml:space="preserve"><value>Կապույտ</value></data>
+  <data name="Doors_Yellow" xml:space="preserve"><value>Դեղին</value></data>
+  <data name="Doors_Say" xml:space="preserve"><value>Ասա՝ որ դռնով ես գնալու։ Կարող ես խաբել 😏</value></data>
+  <data name="Doors_Choose" xml:space="preserve"><value>Հիմա ընտրիր իսկականը։ Ոչ ոք չի տեսնում 🤫</value></data>
+  <data name="Doors_YouTrap" xml:space="preserve"><value>Ո՞ր դռան հետևում ես թակարդ դնում 😈</value></data>
+  <data name="Doors_TheyTrap" xml:space="preserve"><value>{@ը} թակարդ է դնում…</value></data>
+  <data name="Doors_YouSay" xml:space="preserve"><value>Ասա {@ին}, թե որ դուռն է ապահով 😇 Կարող ես խաբել</value></data>
+  <data name="Doors_YouGo" xml:space="preserve"><value>Մի դռան հետևում թակարդ է։ Ո՞ր դռնով ես գնում</value></data>
+  <data name="Doors_TheyGo" xml:space="preserve"><value>{@ը} դուռ է ընտրում…</value></data>
+  <data name="Doors_Fell" xml:space="preserve"><value>Փլվեց 💥</value></data>
+  <data name="Doors_Safe" xml:space="preserve"><value>Ոչ ոք չընկավ 😮</value></data>
+  <data name="Doors_Out" xml:space="preserve"><value>Ընկար 😅 Հիմա տես՝ ով է խաբում</value></data>
+  <data name="Doors_Lied" xml:space="preserve"><value>Խաբեց</value></data>
+  <data name="Doors_Trap" xml:space="preserve"><value>Թակարդ</value></data>
 </root>

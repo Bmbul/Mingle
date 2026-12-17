@@ -134,6 +134,11 @@ public static class BotMoves
             { Bridge: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } =>
                 () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Remembers(level, random) ? ((BridgeGame)g).SafeTile : Pick(v.Options), room.Now)),
 
+            // They say a door now and then, so a person can speak first, and walk only once told which door is safe.
+            { Doors: { Stage: StandingStage.Playing, MyPick: null, Options.IsEmpty: false } v } when v.Phase is DoorsPhase.Choosing or DoorsPhase.Trapping
+                || Slowly() && (v.WalkerId != me || v.SecondsLeft <= 5 || v.Pieces.Any(p => p.Said is not null)) =>
+                () => room.ActOnStanding(me, g => g.Pick(me, v.Turn, Door(v, me, level, random), room.Now)),
+
             { Light: { Stage: StandingStage.Playing } v } when v.Runs.Any(r => r.PlayerId == me && r.Log.IsEmpty) =>
                 () => room.ActOnStanding(me, g => ((LightGame)g).Run(me, v.Turn, LightBot.Presses(v, random, level), room.Now)),
             { Light: { Stage: StandingStage.Result, Choosing: true } v } when v.ChooserId == me && Slowly() => () =>
@@ -202,6 +207,23 @@ public static class BotMoves
     }
 
     private static int[] Order(int count, Random random) => [.. Enumerable.Range(0, count).OrderBy(_ => random.Next())];
+
+    /// <summary>
+    /// In Three Doors: an easy bot mostly keeps its word and believes yours, so it can be read; a hard one takes any door
+    /// and says any door, which gives nothing away.
+    /// </summary>
+    private static int Door(DoorsView v, string me, BotLevel level, Random random)
+    {
+        var any = random.Next(v.Doors);
+        if (random.NextDouble() >= level switch { BotLevel.Easy => .8, BotLevel.Hard => 0, _ => .4 }) return any;
+        return v.Phase switch
+        {
+            DoorsPhase.Choosing => v.Pieces.First(p => p.PlayerId == me).Said ?? any,
+            DoorsPhase.Walking when v.TrapperId == me => Enumerable.Range(0, v.Doors).First(d => !v.Broken.Contains(d)),
+            DoorsPhase.Walking => v.Pieces.First(p => p.PlayerId == v.TrapperId).Said ?? any,
+            _ => any,
+        };
+    }
 
     /// <summary>On the Glass Bridge: whether a bot still knows this row, out of 10 or more.</summary>
     private static bool Remembers(BotLevel level, Random random) => random.NextDouble() < level switch { BotLevel.Easy => .85, BotLevel.Hard => .97, _ => .93 };

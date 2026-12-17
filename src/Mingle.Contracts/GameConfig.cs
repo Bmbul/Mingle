@@ -126,6 +126,8 @@ public sealed record GameConfig
     public CountChoice BridgeRounds { get; set; } = new([1, 3, 5], 3);
     /// <summary>«Կարմիր լույս, կանաչ լույս»: races in a game.</summary>
     public CountChoice LightRounds { get; set; } = new([3, 5], 3);
+    /// <summary>«Երեք դուռ»: rounds in a game.</summary>
+    public CountChoice DoorsRounds { get; set; } = new([1, 3, 5], 3);
     public CountChoice PieceRounds { get; set; } = new([4, 6, 8], 6);
     public CountChoice DefuseBombs { get; set; } = new([1, 3, 5], 3);
     public CountChoice HaveBoards { get; set; } = new([1, 3, 5], 3);
@@ -152,6 +154,7 @@ public sealed record GameConfig
     public FloorSettings Floor { get; set; } = new();
     public BridgeSettings Bridge { get; set; } = new();
     public LightSettings Light { get; set; } = new();
+    public DoorsSettings Doors { get; set; } = new();
 
     /// <summary>A room's settings with the admin's numbers in them: the players choose only what setup offers.</summary>
     public RoomSettings Apply(RoomSettings room) => room with
@@ -168,6 +171,7 @@ public sealed record GameConfig
         Floor = room.Floor is { } floor ? Floor with { Floors = floor.Floors } : null,
         Bridge = room.Bridge is { } bridge ? Bridge with { Rounds = bridge.Rounds } : null,
         Light = room.Light is { } light ? Light with { Rounds = light.Rounds } : null,
+        Doors = room.Doors is { } doors ? Doors with { Rounds = doors.Rounds } : null,
         Conquest = room.Conquest is { } conquest ? Conquest with
         {
             Rounds = conquest.Rounds,
@@ -264,6 +268,9 @@ public sealed record GameConfig
             .. Range("Red light: the longest race", Light.Seconds, 20, 180),
             .. Range("Red light: seconds to choose", Light.ChooseSeconds, 5, 60),
             .. Range("Red light: seconds to stand still", Light.StaySeconds, 1, 15),
+            .. Choice("Three doors rounds", DoorsRounds, 1, 10),
+            .. Range("Three doors: seconds to talk", Doors.TalkSeconds, 3, 60),
+            .. Range("Three doors: seconds to choose", Doors.ChooseSeconds, 3, 30),
             .. Choice("Pieces rounds", PieceRounds, 1, 20),
             .. Range("Pieces: seconds per round", Pieces.Seconds, 20, 300),
             .. Range("Pieces: seconds when anyone can answer", Pieces.AnyoneSeconds, 0, Pieces.Seconds),

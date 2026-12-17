@@ -360,7 +360,7 @@
     <section class="stack">
         <h2 class="label">@T["Conquest_Rounds"]</h2>
         <div class="chips">
-            @foreach (var count in (floorGame ? cfg.FloorRounds : bridgeGame ? cfg.BridgeRounds : cfg.LightRounds).Options)
+            @foreach (var count in (floorGame ? cfg.FloorRounds : bridgeGame ? cfg.BridgeRounds : doorsGame ? cfg.DoorsRounds : cfg.LightRounds).Options)
             {
                 var c = count;
                 <button class="chip @(StandingRounds == c ? "on" : "")" aria-pressed="@(StandingRounds == c ? "true" : "false")" @onclick="() => StandingRounds = c">@c</button>
@@ -856,16 +856,17 @@
     private bool floorGame => game == "floor";
     private bool bridgeGame => game == "bridge";
     private bool lightGame => game == "light";
+    private bool doorsGame => game == "doors";
     /// <summary>Games of the last one standing, who may ask a question.</summary>
-    private bool standingGame => floorGame || bridgeGame || lightGame;
+    private bool standingGame => floorGame || bridgeGame || lightGame || doorsGame;
     private bool floorTalk;
     /// <summary>Without questions, chosen here or turned off by the admin, it plays without decks.</summary>
     private bool floorOnly => standingGame && !(floorTalk && cfg.Features.FloorQuestions);
-    private int floorRounds = 3, bridgeRounds = 3, lightRounds = 3;
+    private int floorRounds = 3, bridgeRounds = 3, lightRounds = 3, doorsRounds = 3;
     private int StandingRounds
     {
-        get => floorGame ? floorRounds : bridgeGame ? bridgeRounds : lightRounds;
-        set { if (floorGame) floorRounds = value; else if (bridgeGame) bridgeRounds = value; else lightRounds = value; }
+        get => floorGame ? floorRounds : bridgeGame ? bridgeRounds : doorsGame ? doorsRounds : lightRounds;
+        set { if (floorGame) floorRounds = value; else if (bridgeGame) bridgeRounds = value; else if (doorsGame) doorsRounds = value; else lightRounds = value; }
     }
     private bool conquestGame => game == "conquest";
     private bool conquestHowTo;
@@ -933,7 +934,7 @@
         ? [("questions", "chat", "Setup_Questions"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
            ("match", "layers", "Match_Game"), ("never", "flame", "Never_Game"), ("mirror", "scale", "Mirror_Game"), ("auction", "coin", "Auction_Game"), ("closest", "hash", "Closest_Game"), ("higher", "updown", "Higher_Game"),
-           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("conquest", "castle", "Conquest_Game"), ("floor", "grid", "Floor_Game"), ("bridge", "bridge", "Bridge_Game"), ("light", "light", "Light_Game"), ("pieces", "puzzle", "Pieces_Game"), ("defuse", "timer", "Defuse_Game"), ("have", "qcard", "Have_Game"), ("top", "ranked", "Top_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
+           ("meyou", "heart", "MeYou_Game"), ("pick", "trophy", "Pick_Game"), ("code", "lock", "Code_Game"), ("map", "flag", "Map_Game"), ("sabotage", "bomb", "Sabotage_Game"), ("tunnels", "door", "Tunnels_Game"), ("conquest", "castle", "Conquest_Game"), ("floor", "grid", "Floor_Game"), ("bridge", "bridge", "Bridge_Game"), ("light", "light", "Light_Game"), ("doors", "doors", "Doors_Game"), ("pieces", "puzzle", "Pieces_Game"), ("defuse", "timer", "Defuse_Game"), ("have", "qcard", "Have_Game"), ("top", "ranked", "Top_Game"), ("spy", "spy", "Spy_Game"), ("mafia", "moon", "Mafia_Game")]
         : [("questions", "chat", "Setup_Questions"), ("blitz", "bolt", "Setup_Blitz"), ("stories", "book", "Setup_Stories"),
            ("handoff", "secret", "Setup_Handoff"), ("onetruth", "idea", "Facts_OneTruth"), ("whosefact", "people", "Facts_WhoseFact"),
            ("trueorfalse", "check", "Facts_TrueOrFalse"), ("guess", "target", "Guess_Game"), ("odd", "eye", "Odd_Game"),
@@ -1005,7 +1006,7 @@
         (cardCount, oddRounds, matchRounds, higherTraits) = (cfg.QuestionsCards.Default, cfg.OddRounds.Default, cfg.MatchRounds.Default, cfg.HigherTraits.Default);
         (mirrorLaps, auctionLots, closestCards) = (cfg.MirrorLaps.Default, cfg.AuctionLots.Default, cfg.ClosestCards.Default);
         conquestRounds = cfg.ConquestRounds.Default;
-        (floorRounds, bridgeRounds, lightRounds) = (cfg.FloorRounds.Default, cfg.BridgeRounds.Default, cfg.LightRounds.Default);
+        (floorRounds, bridgeRounds, lightRounds, doorsRounds) = (cfg.FloorRounds.Default, cfg.BridgeRounds.Default, cfg.LightRounds.Default, cfg.DoorsRounds.Default);
         (mapTurns, sabotageRounds, tunnelRooms, pieceRounds, defuseBombs, haveBoards, topRounds) = (cfg.MapTurns.Default, cfg.SabotageRounds.Default, cfg.TunnelRooms.Default, cfg.PieceRounds.Default, cfg.DefuseBombs.Default, cfg.HaveBoards.Default, cfg.TopRounds.Default);
         (aliasTarget, aliasTurns, mafiaSpeech) = (cfg.AliasTargets.Default, cfg.AliasTurns.Default, cfg.MafiaSpeech.Default);
 
@@ -1083,7 +1084,7 @@
             else if (mapGame) parts.Add(T[mapAdvanced ? "Map_LineAdvanced" : "Map_Line"]);
             else if (sabotageGame) parts.Add(T["Sabotage_Line"]);
             else if (tunnelsGame) parts.Add(T["Tunnels_Line"]);
-            else if (standingGame) parts.Add(T[floorGame ? "Floor_Line" : bridgeGame ? "Bridge_Line" : "Light_Line"]);
+            else if (standingGame) parts.Add(T[floorGame ? "Floor_Line" : bridgeGame ? "Bridge_Line" : doorsGame ? "Doors_Line" : "Light_Line"]);
             else if (conquestGame) parts.Add(T["Conquest_Line"]);
             else if (piecesGame) parts.Add(T["Pieces_Line"]);
             else if (defuseGame) parts.Add(T[Couple ? "Defuse_Line" : "Defuse_GroupLine", cfg.Defuse.Mistakes]);
@@ -1264,7 +1265,7 @@
                 mafiaGame ? new MafiaSettings(mafiaSpeech) : null, defuseGame ? new DefuseSettings(defuseBombs) : null, haveGame ? new HaveSettings(haveBoards) : null, topGame ? new TopSettings(topRounds) : null,
                 conquestGame ? cfg.Conquest with { Rounds = conquestRounds, Map = conquestMap } : null,
                 floorGame ? cfg.Floor with { Floors = floorRounds } : null, bridgeGame ? cfg.Bridge with { Rounds = bridgeRounds } : null,
-                lightGame ? cfg.Light with { Rounds = lightRounds } : null);
+                lightGame ? cfg.Light with { Rounds = lightRounds } : null, doorsGame ? cfg.Doors with { Rounds = doorsRounds } : null);
             if (ForRoom)
             {
                 await Rooms.RejoinSaved(RoomCode!); // the phone may have reloaded this page
