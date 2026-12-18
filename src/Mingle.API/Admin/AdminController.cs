@@ -211,23 +211,6 @@ public sealed class AdminController(StarterDeckStore store, IDeckReviewer review
         }
     }
 
-    /// <summary>Puts bots into a room that waits for players, to test games without gathering people.</summary>
-    [HttpPost("rooms/{code}/bots")]
-    public async Task<IActionResult> AddBots(string code, [FromQuery] int count, [FromServices] Rooms.RoomRegistry rooms, [FromServices] Rooms.RoomBroadcaster broadcaster, [FromQuery] BotLevel level = BotLevel.Medium)
-    {
-        if (rooms.Find(code) is not { } room) return NotFound(new { error = "No open room has this code." });
-        try
-        {
-            room.AddBots(count, level);
-        }
-        catch (Rooms.RoomException ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-        await broadcaster.SendAsync(room);
-        return NoContent();
-    }
-
     [HttpGet("template")]
     public async Task<IActionResult> Template(CancellationToken ct) =>
         File(DeckExcel.Template(await store.GetTopicCodesAsync(ct)), DeckExcel.ContentType, "mingle-deck-template.xlsx");

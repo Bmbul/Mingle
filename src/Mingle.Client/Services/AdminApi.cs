@@ -140,10 +140,6 @@ public sealed class AdminApi(HttpClient http, IJSRuntime js)
 
     public async Task DeletePrizeAsync(string id) => await SendAsync(new(HttpMethod.Delete, $"api/admin/prizes/{id}"));
 
-    /// <summary>Puts bots into a room that has not started yet.</summary>
-    public async Task AddBotsAsync(string code, int count, string level) =>
-        await SendAsync(new(HttpMethod.Post, $"api/admin/rooms/{Uri.EscapeDataString(code)}/bots?count={count}&level={level}"));
-
     public async Task<GameConfig> GetConfigAsync() =>
         await ReadAsync(await SendAsync(new(HttpMethod.Get, "api/admin/config")), Json.GameConfig);
 

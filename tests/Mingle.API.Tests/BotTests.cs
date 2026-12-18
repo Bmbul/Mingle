@@ -1,7 +1,5 @@
-using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
-using Mingle.API.Admin;
 using Mingle.API.Rooms;
 using Mingle.Contracts;
 using Mingle.DAL.Content;
@@ -276,19 +274,12 @@ public class BotTests(GameHubTests.App app) : IClassFixture<GameHubTests.App>
     }
 
     [Fact]
-    public async Task The_admin_adds_bots_by_room_code_and_they_play_by_themselves()
+    public async Task Bots_play_by_themselves_on_the_server()
     {
-        await using var withPassword = app.WithWebHostBuilder(b => b.UseSetting("Admin:Password", "correct horse battery"));
-        var http = withPassword.CreateClient();
-        var room = withPassword.Services.GetRequiredService<RoomRegistry>().Create();
+        var room = app.Services.GetRequiredService<RoomRegistry>().Create();
         var ani = room.Join("Ani", Lang.En, "c");
         room.UpdateSettings(ani.Id, SettingsFor("closest"));
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await http.PostAsync($"api/admin/rooms/{room.Code}/bots?count=2", null)).StatusCode);
-        http.DefaultRequestHeaders.Add(AdminController.KeyHeader, "correct horse battery");
-        Assert.Equal(HttpStatusCode.NotFound, (await http.PostAsync("api/admin/rooms/0000/bots?count=2", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await http.PostAsync($"api/admin/rooms/{room.Code}/bots?count=50", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.NoContent, (await http.PostAsync($"api/admin/rooms/{room.Code.ToLowerInvariant()}/bots?count=2", null)).StatusCode);
+        room.AddBots(2);
 
         room.Start(ani.Id, TestDecks.All, 1);
         for (var i = 0; i < 300 && room.ViewFor(ani.Id).Closest!.GuessedIds.Length < 2; i++) await Task.Delay(100);

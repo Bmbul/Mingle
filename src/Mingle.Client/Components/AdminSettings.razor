@@ -162,7 +162,7 @@
                 new Number("coinsGameTo", "Coins for a finished game, to", "Set it equal to the one above to give always that many.",
                     c => c.Coins.GameTo, (c, v) => c with { Coins = c.Coins with { GameTo = v } })]),
             new("Games with bots", [
-                new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge, Red light, Three doors and Five in a row. Off: only the Bots tab here adds them. Rooms already open keep what they had.", OnOff,
+                new Pick("featureBots", "Bots for players", "A host can add bots in Conquest, Falling floor, Glass bridge, Red light, Three doors and Five in a row. Off: nobody can. Rooms already open keep what they had.", OnOff,
                     c => c.Features.Bots ? "on" : "off", (c, v) => c with { Features = c.Features with { Bots = v == "on" } }),
                 new Number("botsEasy", "XP and coins with an easy bot, in percent", "For one person alone with bots, of what a game usually gives. With several bots, their average. With two or more people it is a normal game. Games alone with bots are not counted anywhere else: games played, days in a row, the weekly board, the weekly prize, badges, the games tab here.",
                     c => c.Bots.Easy, (c, v) => c with { Bots = c.Bots with { Easy = v } }),
