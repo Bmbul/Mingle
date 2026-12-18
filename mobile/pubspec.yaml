@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.3.0
   http: ^1.7.0
   signalr_netcore: ^1.4.4
 

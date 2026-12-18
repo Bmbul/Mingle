@@ -4,7 +4,7 @@ using Mingle.Contracts;
 
 namespace Mingle.API.Tests;
 
-/// <summary>The phone apps' sign-in with tokens instead of the cookie (needs Docker).</summary>
+/// <summary>What the phone apps need: sign-in with tokens instead of the cookie, and the shop's drawings (needs Docker).</summary>
 public sealed class TokenSignInTests(PasswordResetTests.App app) : IClassFixture<PasswordResetTests.App>
 {
     private HttpClient Phone() => app.CreateClient(new() { AllowAutoRedirect = false, BaseAddress = new("https://localhost") });
@@ -35,5 +35,13 @@ public sealed class TokenSignInTests(PasswordResetTests.App app) : IClassFixture
         (await WithToken(second.AccessToken).PostAsync("/api/account/logout-all", null)).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.Unauthorized, (await Post(Phone(), "refresh", new RefreshRequest(second.RefreshToken))).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await Post(Phone(), "refresh", new RefreshRequest("made up"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_phone_app_gets_every_shop_icon_drawing_without_signing_in()
+    {
+        var art = (await Phone().GetFromJsonAsync<Dictionary<string, string>>("/api/shop/art"))!;
+        Assert.Equal(ShopArt.Icons.Keys.Order(), art.Keys.Order());
+        Assert.All(art.Values, svg => Assert.StartsWith("<svg", svg));
     }
 }

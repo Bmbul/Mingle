@@ -44,8 +44,14 @@ ThemeData mingleTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: C.surface,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.border)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.border)),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: C.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: C.border),
+      ),
     ),
   );
 }
@@ -59,11 +65,15 @@ class Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: padding,
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(16), border: Border.all(color: C.border)),
-        child: child,
-      );
+    width: double.infinity,
+    padding: padding,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: C.border),
+    ),
+    child: child,
+  );
 }
 
 /// A screen: a top row, a scrolling body and buttons fixed at the bottom.
@@ -75,21 +85,25 @@ class Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Column(children: [
-            if (top != null) Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: top),
-            Expanded(
-              child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: body),
-            ),
-            if (foot != null)
-              Container(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.border))),
-                child: foot,
+    body: SafeArea(
+      child: Column(
+        children: [
+          if (top != null) Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: top),
+          Expanded(
+            child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: body),
+          ),
+          if (foot != null)
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: C.border)),
               ),
-          ]),
-        ),
-      );
+              child: foot,
+            ),
+        ],
+      ),
+    ),
+  );
 }
 
 const h1 = TextStyle(fontSize: 26, fontWeight: FontWeight.w800, height: 1.2);
@@ -100,3 +114,6 @@ Widget gap([double h = 12]) => SizedBox(height: h);
 
 void showError(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text), backgroundColor: C.surface));
+
+/// For a button inside a row: the theme's buttons fill the width, which a row cannot give.
+final inRow = ButtonStyle(minimumSize: WidgetStateProperty.all(const Size(0, 44)));

@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
-import '../api.dart';
+import '../profile.dart';
 import '../room.dart';
 import '../strings.dart';
 import '../ui.dart';
+import '../widgets/tabs.dart';
 import 'decks.dart';
 
+/// The games half, as the website's home: who is playing first (a couple or a group), then a room code to join.
+// shortcut: the daily question and the players' decks are left out for now, as agreed; add their tiles here later.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.room, required this.onSignedOut, required this.onLang});
+  const HomeScreen({super.key, required this.room, required this.profile, required this.onLang});
   final Room room;
-  final VoidCallback onSignedOut;
+  final Profile profile;
   final VoidCallback onLang;
 
   @override
@@ -18,21 +21,10 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final code = TextEditingController();
-  String name = '';
-
-  Api get api => widget.room.api;
-
-  @override
-  void initState() {
-    super.initState();
-    api.get('/api/account/me').then((me) {
-      if (mounted && me is Map) setState(() => name = (me['name'] as String?) ?? (me['username'] as String? ?? ''));
-    }).catchError((_) {});
-  }
 
   Future<void> join() async {
-    if (code.text.trim().isEmpty) return;
-    await widget.room.join(code.text, name);
+    if (code.text.trim().length < 4) return;
+    await widget.room.join(code.text, widget.profile.name);
     final error = widget.room.error;
     if (mounted && error != null) {
       widget.room.clearError();
@@ -40,57 +32,128 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Only the questions game is in the app so far, so either tile goes straight to its decks.
+  void play({required bool couple}) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => DecksScreen(room: widget.room, name: widget.profile.name, couple: couple),
+    ),
+  );
+
+  Widget _tile({required bool couple}) => Expanded(
+    child: Material(
+      color: couple ? const Color(0xFFFF6FB5) : C.accent,
+      borderRadius: BorderRadius.circular(28),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () => play(couple: couple),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 196),
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                couple ? Icons.favorite_border : Icons.people_outline,
+                size: 40,
+                color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
+              ),
+              const SizedBox(height: 28),
+              Text(
+                (couple ? t('Home_Couple') : t('Home_Group')),
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  height: 1.15,
+                  color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                (couple ? t('Home_CoupleSub') : t('Home_GroupSub')),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Screen(
-        top: Row(children: [
-          for (final (lang, label) in const [('hy', 'Հայ'), ('en', 'Eng'), ('ru', 'Рус')])
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: ChoiceChip(
-                label: Text(label),
-                selected: Strings.lang == lang,
-                onSelected: (_) {
-                  Strings.lang = lang;
-                  widget.onLang();
-                },
+    top: Row(
+      children: [
+        Text.rich(
+          const TextSpan(
+            children: [
+              TextSpan(text: 'Mingle'),
+              TextSpan(
+                text: '.',
+                style: TextStyle(color: C.accent),
               ),
+            ],
+          ),
+          style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, letterSpacing: -.3),
+        ),
+        const Spacer(),
+        LangMenu(onPicked: widget.onLang),
+      ],
+    ),
+    body: [
+      gap(8),
+      Row(children: [_tile(couple: true), const SizedBox(width: 12), _tile(couple: false)]),
+      gap(14),
+      // The join card: the code on one line, Join once there are four letters.
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: C.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: C.border),
+        ),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Text(t('Home_HaveCode'), style: mutedStyle.copyWith(fontSize: 14)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    controller: code,
+                    maxLength: 4,
+                    autocorrect: false,
+                    textCapitalization: TextCapitalization.characters,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => join(),
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: 4),
+                    decoration: const InputDecoration(
+                      hintText: 'ABCD',
+                      counterText: '',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          const Spacer(),
-          IconButton(
-            tooltip: t('Account_SignOut'),
-            icon: const Icon(Icons.logout, color: C.muted),
-            onPressed: () async {
-              await api.signOut();
-              widget.onSignedOut();
-            },
-          ),
-        ]),
-        body: [
-          gap(20),
-          Text(name, style: mutedStyle),
-          gap(4),
-          Text(t('Home_PlayOnline'), style: h1),
-          gap(6),
-          Text(t('Home_PlayOnlineDesc'), style: mutedStyle),
-          gap(28),
-          FilledButton(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => DecksScreen(room: widget.room, name: name))),
-            child: Text(t('Home_CreateRoom')),
-          ),
-          gap(32),
-          Text(t('Home_HaveCode'), style: h2),
-          gap(10),
-          TextField(
-            controller: code,
-            textCapitalization: TextCapitalization.characters,
-            autocorrect: false,
-            maxLength: 8,
-            onSubmitted: (_) => join(),
-            decoration: InputDecoration(labelText: t('Join_Code'), counterText: ''),
-          ),
-          gap(10),
-          OutlinedButton(onPressed: join, child: Text(t('Join_Button'))),
-        ],
-      );
+            if (code.text.trim().length == 4) ...[
+              gap(8),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF4CC9F0), foregroundColor: const Color(0xFF06212C)),
+                onPressed: join,
+                child: Text(t('Join_Button'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+              ),
+              gap(8),
+            ],
+          ],
+        ),
+      ),
+    ],
+  );
 }

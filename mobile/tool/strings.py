@@ -4,7 +4,7 @@ import html, json, pathlib, re
 app = pathlib.Path(__file__).resolve().parent.parent
 resources = app.parent / 'src/Mingle.Client/Resources'
 code = ''.join(p.read_text(encoding='utf-8') for p in (app / 'lib').rglob('*.dart'))
-used = set(re.findall(r"\btp?\('([A-Za-z0-9_-]+)'", code)) | set(re.findall(r"'((?:Kind|Depth|Account_Error|Rules)_[A-Za-z0-9_-]*)", code))
+used = set(re.findall(r"\btp?\('([A-Za-z0-9_-]+)'", code)) | set(re.findall(r"'((?:Kind|Depth|Account_Error|Rules|Shop|Rarity|Friends_Result|Profile|Editor_Game|Badge)_[A-Za-z0-9_-]*)", code))
 prefixes = tuple(k for k in used if k.endswith('_'))  # built at run time: 'Kind_' + id
 
 out = {}

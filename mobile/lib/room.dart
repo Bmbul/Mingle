@@ -62,7 +62,7 @@ class Room extends ChangeNotifier {
   }
 
   /// The server needs every game setting: one left out counts as zero, not as the default.
-  Future<void> create(String name, List<String> deckIds) async {
+  Future<void> create(String name, List<String> deckIds, {bool couple = false}) async {
     final config = await api.get('/api/config') as Map<String, dynamic>;
     final game = {
       'kindIds': const ['open', 'finish', 'wyr', 'likely', 'rate', 'cringe'],
@@ -73,7 +73,11 @@ class Room extends ChangeNotifier {
       'cardCount': (config['questionsCards'] as Map<String, dynamic>)['default'] as int,
       'order': 0, // light cards first, deeper later
     };
-    await call('CreateRoom', [name, Strings.langIndex, {'game': game, 'deckIds': deckIds}]);
+    await call('CreateRoom', [
+      name,
+      Strings.langIndex,
+      {'game': game, 'deckIds': deckIds, 'couple': couple},
+    ]);
   }
 
   Future<void> join(String code, String name) => call('JoinRoom', [code.trim().toUpperCase(), name, Strings.langIndex]);

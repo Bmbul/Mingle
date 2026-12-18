@@ -44,6 +44,11 @@ public sealed class ShopController(CoinStore coins, PrizeStore prizes, StarterDe
         return await StateAsync(ct);
     }
 
+    /// <summary>The drawings of the shop's icons by name, for the phone apps; the website has them built in.</summary>
+    [HttpGet("art")]
+    [AllowAnonymous]
+    public Dictionary<string, string> Art() => ShopArt.Icons.Keys.ToDictionary(k => k, k => ShopArt.Svg(k)!);
+
     /// <summary>Puts on an item the player owns, or takes a kind off; works also while coins are off.</summary>
     [HttpPut("wear")]
     [EnableRateLimiting(DecksController.WritePolicy)]

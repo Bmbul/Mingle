@@ -46,24 +46,34 @@ class Api {
     return _access!;
   }
 
+  /// GET that must succeed: the JSON, or [ApiError].
   Future<dynamic> get(String path) async {
+    final (status, json) = await send('GET', path);
+    if (status != 200 && status != 204) throw ApiError('failed');
+    return json;
+  }
+
+  /// Any call as the signed-in player: the status and the JSON body (null when empty), for the caller to judge.
+  Future<(int, dynamic)> send(String method, String path, [Object? body]) async {
     final http.Response r;
     try {
-      r = await http.get(Uri.parse('$server$path'), headers: {'Authorization': 'Bearer ${await token()}'});
+      final request = http.Request(method, Uri.parse('$server$path'))..headers['Authorization'] = 'Bearer ${await token()}';
+      if (body != null) {
+        request.headers['Content-Type'] = 'application/json';
+        request.body = jsonEncode(body);
+      }
+      r = await http.Response.fromStream(await request.send());
     } on ApiError {
       rethrow;
     } catch (_) {
       throw ApiError('offline');
     }
-    if (r.statusCode == 204) return null;
-    if (r.statusCode != 200) throw ApiError('failed');
-    return jsonDecode(utf8.decode(r.bodyBytes));
+    return (r.statusCode, r.bodyBytes.isEmpty ? null : jsonDecode(utf8.decode(r.bodyBytes)));
   }
 
   Future<http.Response> _post(String path, Object body) async {
     try {
-      return await http.post(Uri.parse('$server$path'),
-          headers: {'Content-Type': 'application/json'}, body: jsonEncode(body));
+      return await http.post(Uri.parse('$server$path'), headers: {'Content-Type': 'application/json'}, body: jsonEncode(body));
     } catch (_) {
       throw ApiError('offline');
     }
