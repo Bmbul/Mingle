@@ -1,0 +1,19 @@
+@inject Text T
+@inject RoomClient Rooms
+
+@* After the host's start: everyone reads the game's rules and taps that they have; the last one starts it. *@
+<header class="top spread">
+    <span class="muted">@T["Online_Room"]</span>
+    <button class="text-btn" @onclick="OnHome">@T["Online_Leave"]</button>
+</header>
+<main class="main">
+    <h1 class="h1 center">@T[GameCatalog.Find(Room.Settings.GameId())!.NameKey]</h1>
+    <GameRules Room="Room" />
+</main>
+@{ var people = Room.Players.Where(p => p.Bot is null).ToList(); }
+<ReadRules Read="@people.Count(p => Room.ReadIds.Contains(p.Id))" Of="@people.Count" Done="@Room.ReadIds.Contains(Room.YouId)" OnRead="Rooms.ReadRules" />
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+    [Parameter] public EventCallback OnHome { get; set; }
+}

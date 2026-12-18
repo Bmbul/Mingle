@@ -119,14 +119,14 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), seat.RoomCode, "Arman", Lang.En);
         Assert.Equal(1, (await ani.WaitFor(v => v.Players.Length == 2)).Players[1].Level);
 
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await ani.WaitFor(v => v.Stage == RoomStage.Playing);
         await ani.Hub.InvokeAsync(nameof(IGameHub.EndGame));
         await Task.Delay(200);
         Assert.Null((await ani.WaitFor(v => v.Stage == RoomStage.Ended)).Xp);
 
         await ani.Hub.InvokeAsync(nameof(IGameHub.BackToLobby));
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await ani.WaitFor(v => v.Stage == RoomStage.Playing);
         await ani.Hub.InvokeAsync(nameof(IGameHub.Pass)); // the only card: the game is over
         var gain = (await arman.WaitFor(v => v.Xp is not null)).Xp!;
@@ -134,7 +134,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
 
         await ani.Hub.InvokeAsync(nameof(IGameHub.BackToLobby));
         Assert.Null((await ani.WaitFor(v => v.Stage == RoomStage.Lobby)).Xp);
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await ani.Hub.InvokeAsync(nameof(IGameHub.Pass));
         var second = (await ani.WaitFor(v => v.Xp is not null)).Xp!;
         Assert.Equal(0, second.FirstToday);
@@ -241,6 +241,33 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         Assert.Contains(Mingle.API.Hubs.GameHub.SignInFirst, ex.Message);
     }
 
+    /// <summary>The host starts, and everyone reads the rules; the last to read starts the game.</summary>
+    private static async Task Start(Player host, params Player[] others)
+    {
+        await host.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        foreach (var p in (Player[])[host, .. others]) await p.Hub.InvokeAsync(nameof(IGameHub.ReadRules));
+    }
+
+    [Fact]
+    public async Task The_game_starts_when_everyone_has_read_the_rules_not_before()
+    {
+        await using var ani = new Player(app);
+        await using var arman = new Player(app);
+        await using var lilit = new Player(app);
+        foreach (var p in new[] { ani, arman, lilit }) await p.Hub.StartAsync();
+        var seat = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, Settings);
+        await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), seat.RoomCode, "Arman", Lang.En);
+        await lilit.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), seat.RoomCode, "Lilit", Lang.En);
+
+        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await ani.Hub.InvokeAsync(nameof(IGameHub.ReadRules));
+        await ani.WaitFor(v => v is { Stage: RoomStage.Rules, ReadIds.Length: 1 });
+        await Assert.ThrowsAsync<HubException>(() => ani.Hub.InvokeAsync(nameof(IGameHub.StartGame))); // the host can't skip it
+        await arman.Hub.InvokeAsync(nameof(IGameHub.ReadRules));
+        await lilit.Hub.InvokeAsync(nameof(IGameHub.Leave)); // the last one goes: the others need not wait
+        await ani.WaitFor(v => v.Stage == RoomStage.Playing);
+    }
+
     private static readonly RoomSettings Settings = new(new GameSettings { KindIds = ["finish"], CardCount = 3 }, ["test"]);
 
     [Fact]
@@ -255,7 +282,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode.ToLowerInvariant(), "Arman", Lang.En);
         await ani.WaitFor(v => v.Players.Length == 2);
 
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         var armanCard = await arman.WaitFor(v => v.Stage == RoomStage.Playing);
         Assert.EndsWith("in en", armanCard.Game!.Prompt);
 
@@ -302,7 +329,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.En, settings);
         await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
         await ani.WaitFor(v => v.Players.Length == 2);
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await arman.WaitFor(v => v.Closest?.Round == 1);
 
         await ani.Hub.InvokeAsync(nameof(IGameHub.GuessClosest), 1.0);
@@ -332,7 +359,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         var created = await ani.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.CreateRoom), "Ani", Lang.Hy, Settings);
         await arman.Hub.InvokeAsync<JoinResult>(nameof(IGameHub.JoinRoom), created.RoomCode, "Arman", Lang.En);
         await ani.WaitFor(v => v.Players.Length == 2);
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await arman.WaitFor(v => v.Stage == RoomStage.Playing);
         await ani.Hub.InvokeAsync(nameof(IGameHub.EndGame));
         await arman.WaitFor(v => v.Stage == RoomStage.Ended);
@@ -342,7 +369,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
 
         var lobby = await arman.WaitFor(v => v.Stage == RoomStage.Lobby);
         Assert.Equal(2, lobby.Players.Length);
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         await arman.WaitFor(v => v.Stage == RoomStage.Playing);
     }
 
@@ -426,7 +453,7 @@ public class GameHubTests(GameHubTests.App app) : IClassFixture<GameHubTests.App
         var aniLobby = await ani.WaitFor(v => v.Players.Any(p => p.PickedTopics));
         Assert.Empty(aniLobby.Topics!.Picked); // Arman's picks are never shown to Ani
 
-        await ani.Hub.InvokeAsync(nameof(IGameHub.StartGame));
+        await Start(ani, arman);
         var playing = await arman.WaitFor(v => v.Stage == RoomStage.Playing);
         Assert.True(playing.LibraryCards);
         Assert.Equal(TestDecks.Deck.Cards.Length, playing.Game!.CardCount);

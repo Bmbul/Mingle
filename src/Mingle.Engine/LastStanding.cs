@@ -29,6 +29,8 @@ public abstract record StandingView
     /// <summary>Who is still in the room, and who of them is out of this round.</summary>
     public ImmutableArray<string> PlayerIds { get; init; } = [];
     public ImmutableArray<string> OutIds { get; init; } = [];
+    /// <summary>Who has read the rules, before the first turn.</summary>
+    public ImmutableArray<string> ReadIds { get; init; } = [];
     /// <summary>Whether the last one standing asks a question after each round.</summary>
     public bool Talk { get; init; }
     /// <summary>Who asks, from the end of a round until the next one; when everyone fell, one of those who fell last.</summary>
@@ -78,6 +80,7 @@ public abstract class LastStandingGame : IPlaysCards
 
     /// <summary>Seat → tile, of those still in.</summary>
     protected Dictionary<int, int> Picks { get; } = [];
+    private readonly HashSet<int> read = [];
     protected int Seats => players.Length;
 
     public StandingStage Stage { get; private set; } = StandingStage.Ready;
@@ -130,6 +133,19 @@ public abstract class LastStandingGame : IPlaysCards
     {
         if (Stage != StandingStage.Ready) throw new StandingRuleException("It has already started.");
         FirstTurn(now);
+    }
+
+    /// <summary>I have read the rules; the game begins once every person has (bots need not).</summary>
+    public void Read(string playerId, DateTimeOffset now)
+    {
+        if (Stage != StandingStage.Ready) return;
+        read.Add(Seat(playerId));
+        BeginWhenRead(now);
+    }
+
+    private void BeginWhenRead(DateTimeOffset now)
+    {
+        if (People.All(read.Contains)) Begin(now);
     }
 
     /// <summary>The tile I tap. Can be changed until the turn ends.</summary>
@@ -216,7 +232,7 @@ public abstract class LastStandingGame : IPlaysCards
         Picks.Remove(seat);
         if (Seats - gone.Count < MinPlayers) Stage = StandingStage.Ended;
         else if (Stage == StandingStage.Playing) SettleWhenPicked(now);
-        else if (Stage == StandingStage.Ready) outAt[seat] = 0;
+        else if (Stage == StandingStage.Ready) { outAt[seat] = 0; BeginWhenRead(now); }
         else if (seat == asker || seat == target || People.Count() < 2) DropQuestion(now);
     }
 
@@ -295,6 +311,7 @@ public abstract class LastStandingGame : IPlaysCards
             MyPick = seat < 0 ? null : Picks.TryGetValue(seat, out var mine) ? mine : OutPick(seat),
             PlayerIds = ForEachHere((p, _) => p),
             OutIds = [.. players.Where((_, i) => !gone.Contains(i) && !IsIn(i))],
+            ReadIds = [.. read.Select(i => players[i])],
             Talk = talk,
             AskerId = asker is { } a ? players[a] : null,
             Offer = Stage == StandingStage.Asking && question is null && seat == asker ? [.. Offer.Select(Read)] : [],

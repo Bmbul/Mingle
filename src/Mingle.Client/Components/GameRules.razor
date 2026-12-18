@@ -1,0 +1,57 @@
+@inject Text T
+
+@* A game's rules, read by everyone before it starts: a few short lines, each with a picture. Some lines follow the
+   settings or whether two play. *@
+<ol class="floor-rules tight">
+    @foreach (var (emoji, text) in Lines())
+    {
+        <li><span class="light-mini" aria-hidden="true">@emoji</span><span>@text</span></li>
+    }
+</ol>
+
+@code {
+    [Parameter, EditorRequired] public RoomView Room { get; set; } = default!;
+
+    private IEnumerable<(string, string)> Lines()
+    {
+        var s = Room.Settings;
+        var two = Room.Players.Length == 2;
+        var game = s.Game;
+        (string, string) R(string emoji, string key, params object[] args) => (emoji, T[$"Rules_{key}", args]);
+        return s.GameId() switch
+        {
+            "questions" => [R("🃏", "questions_1"),
+                game.AnswerMode == AnswerMode.Talk ? R("💬", "questions_talk") : R("✍️", "questions_write"),
+                .. game.TurnStyle == TurnStyle.Everyone ? Array.Empty<(string, string)>() : [R("👤", "questions_turns")],
+                R("⏭️", "questions_skip")],
+            "closest" => [R("🔢", "closest_1"), R("🤫", "closest_2"), R("🎯", "closest_3")],
+            "never" => two ? [R("🤫", "never_1"), R("🤔", "never_pair2"), R("🎯", "never_pair3")]
+                : [R("🤫", "never_1"), R("👀", "never_2"), R("🕵️", "never_3")],
+            "guess" => [R("👤", "guess_1"), R("✍️", "guess_2"), R("✅", "guess_3")],
+            "odd" => [R("🤫", "odd_1"), R("💬", "odd_2"), R("🗳️", "odd_3")],
+            "onetruth" => [R("✍️", "onetruth_1"), R("🗳️", "onetruth_2")],
+            "trueorfalse" => [R("✍️", "trueorfalse_1"), R("🗳️", "trueorfalse_2")],
+            "whosefact" => [R("✍️", "whosefact_1"), R("🕵️", "whosefact_2")],
+            "match" => [R("✍️", "match_1"), R("🤝", "match_2"), R("💡", "match_3")],
+            "mirror" => [R("👤", "mirror_1"), R("🤫", "mirror_2"), R("👀", "mirror_3")],
+            "auction" => [R("💰", "auction_1", s.Auction?.Coins ?? 100), R("🤫", "auction_2"), R("🏆", "auction_3")],
+            "higher" => [R("🤫", "higher_1"), R("⚖️", "higher_2")],
+            "meyou" => [R("👆", "meyou_1"), R("➕", "meyou_2"), R("🔥", "meyou_3")],
+            "pick" => [R("🃏", "pick_1"), R("⚔️", "pick_2"), R("🏆", "pick_3")],
+            "code" => [R("🔒", "code_1"), R("💬", "code_2"), R("🔍", "code_3"), R("🏆", "code_4")],
+            "map" => [R("👥", "map_1"), R("✅", "map_2"), R("⚔️", "map_3"), R("🏆", "map_4"), .. s.Map?.Advanced == true ? [R("♛", "map_advanced")] : Array.Empty<(string, string)>()],
+            "sabotage" => [R("👥", "sabotage_1"), R("💰", "sabotage_2"), R("😈", "sabotage_3"), R("🏆", "sabotage_4")],
+            "tunnels" => [R("🔦", "tunnels_1"), R("🤫", "tunnels_2"), R("🐍", "tunnels_3"), R("🗳️", "tunnels_4")],
+            "conquest" => [R("🏰", "conquest_1"), R("🤫", "conquest_2"), R("⚔️", "conquest_3"), R("🏆", "conquest_4")],
+            "pieces" => [R("🧩", "pieces_1"), R("🗣️", "pieces_2"), R("✅", "pieces_3"), R("👥", "pieces_4")],
+            "defuse" => two ? [R("💣", "defuse_pair1"), R("🗣️", "defuse_pair2"), R("⏱️", "defuse_3", s.Defuse?.Mistakes ?? 3), R("🔄", "defuse_pair4")]
+                : [R("💣", "defuse_1"), R("🗣️", "defuse_2"), R("⏱️", "defuse_3", s.Defuse?.Mistakes ?? 3)],
+            "have" => [R("🤫", "have_1"), R("❓", "have_2"), two ? R("🏆", "have_pair3") : R("🎯", "have_3")],
+            "top" => two ? [R("🔟", "top_1"), R("⚡", "top_pair2"), R("❌", "top_pair3", s.Top?.Mistakes ?? 3, s.Top?.StealTimes ?? 2)]
+                : [R("🔟", "top_1"), R("⚡", "top_2"), R("❌", "top_3", s.Top?.Mistakes ?? 3, s.Top?.StealTimes ?? 2), R("👥", "top_4")],
+            "spy" => [R("🕵️", "spy_1"), R("❓", "spy_2"), R("🗳️", "spy_3"), R("🤐", "spy_4")],
+            "mafia" => [R("🎭", "mafia_1"), R("☀️", "mafia_2"), R("🌙", "mafia_3"), R("📱", "mafia_4")],
+            _ => [],
+        };
+    }
+}

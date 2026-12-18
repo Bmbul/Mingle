@@ -13,7 +13,8 @@ public static class HubRoutes
 public sealed record JoinResult(string RoomCode, string PlayerId, string Token);
 
 /// <summary>Writing: the "Our topics" cards are being written; it comes between the lobby and play.</summary>
-public enum RoomStage { Lobby, Playing, Ended, Writing }
+/// <summary>Rules: the host has started and everyone reads the rules; the game begins once all have.</summary>
+public enum RoomStage { Lobby, Playing, Ended, Writing, Rules }
 
 /// <param name="DeckId">The deck this player brings to an "Everyone's decks" game, if chosen yet.</param>
 /// <param name="PickedTopics">Whether this player has picked topics; never which ones.</param>
@@ -147,7 +148,8 @@ public sealed record RoomView(
     BridgeView? Bridge = null,
     LightView? Light = null,
     DoorsView? Doors = null,
-    FiveView? Five = null)
+    FiveView? Five = null,
+    ImmutableArray<string> ReadIds = default)
 {
     /// <summary>The game of the last one standing, whichever it is.</summary>
     [JsonIgnore] public StandingView? Standing => (StandingView?)Floor ?? (StandingView?)Bridge ?? (StandingView?)Light ?? (StandingView?)Doors ?? Five;
@@ -329,7 +331,9 @@ public interface IGameHub
     // Games of the last one standing: «Փլվող հատակ» (Falling Floor), «Ապակե կամուրջ» (Glass Bridge) and «Երեք դուռ» (Three Doors); and the race
     // «Կարմիր լույս, կանաչ լույս» (Red Light, Green Light).
     /// <summary>Host: everyone has read the rules, start.</summary>
-    Task BeginStanding();
+    Task ReadStanding();
+    /// <summary>I have read the rules; the last one to do so starts the game.</summary>
+    Task ReadRules();
     /// <summary>The tile I step on, or break once I am out, in the turn my screen shows.</summary>
     Task PickStanding(int turn, int tile);
     /// <summary>The turn's time ran out on this phone; the server checks its own clock.</summary>

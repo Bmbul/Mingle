@@ -2105,4 +2105,97 @@
   <data name="Five_YouLate" xml:space="preserve"><value>Время вышло, снова ходит {@}</value></data>
   <data name="Five_TheyLate" xml:space="preserve"><value>{@}: время вышло, снова твой ход</value></data>
   <data name="Five_Twice" xml:space="preserve"><value>Ставить двумя нажатиями</value></data>
+  <data name="Rules_Got" xml:space="preserve"><value>Понятно</value></data>
+  <data name="Rules_Waiting" xml:space="preserve"><value>Ждём остальных…</value></data>
+  <data name="Rules_questions_1" xml:space="preserve"><value>На экране появляется вопрос.</value></data>
+  <data name="Rules_questions_talk" xml:space="preserve"><value>Отвечайте вслух.</value></data>
+  <data name="Rules_questions_write" xml:space="preserve"><value>Каждый отвечает тайно, ответы открываются вместе.</value></data>
+  <data name="Rules_questions_turns" xml:space="preserve"><value>Каждая карточка — для одного из вас, по очереди.</value></data>
+  <data name="Rules_questions_skip" xml:space="preserve"><value>Не нравится вопрос? Пропустите.</value></data>
+  <data name="Rules_closest_1" xml:space="preserve"><value>Вопрос, ответ на который — число: о вас или о мире.</value></data>
+  <data name="Rules_closest_2" xml:space="preserve"><value>Каждый тайно вводит своё число.</value></data>
+  <data name="Rules_closest_3" xml:space="preserve"><value>Очко получает тот, кто ближе всех.</value></data>
+  <data name="Rules_never_1" xml:space="preserve"><value>Делал(а) такое? Ответь тайно.</value></data>
+  <data name="Rules_never_2" xml:space="preserve"><value>Видно, сколько человек делали, но не кто.</value></data>
+  <data name="Rules_never_3" xml:space="preserve"><value>Угадайте, кто. Очко за признание и по очку за каждое верное имя.</value></data>
+  <data name="Rules_never_pair2" xml:space="preserve"><value>Потом угадай: делал(а) ли другой?</value></data>
+  <data name="Rules_never_pair3" xml:space="preserve"><value>Очко за каждую верную догадку.</value></data>
+  <data name="Rules_guess_1" xml:space="preserve"><value>Каждый вопрос — про одного из вас.</value></data>
+  <data name="Rules_guess_2" xml:space="preserve"><value>Остальные пишут, что он(а) ответит.</value></data>
+  <data name="Rules_guess_3" xml:space="preserve"><value>Потом он(а) отвечает и отмечает, кто угадал.</value></data>
+  <data name="Rules_odd_1" xml:space="preserve"><value>Все тайно получают вопрос, но у одного он другой.</value></data>
+  <data name="Rules_odd_2" xml:space="preserve"><value>Ответьте на свой вопрос.</value></data>
+  <data name="Rules_odd_3" xml:space="preserve"><value>Голосуйте: у кого был другой вопрос?</value></data>
+  <data name="Rules_onetruth_1" xml:space="preserve"><value>Напиши 3 факта о себе: один правдивый, два выдуманных.</value></data>
+  <data name="Rules_onetruth_2" xml:space="preserve"><value>Угадай, какой из фактов других — правда.</value></data>
+  <data name="Rules_trueorfalse_1" xml:space="preserve"><value>Напиши факты о себе: правдивые или выдуманные.</value></data>
+  <data name="Rules_trueorfalse_2" xml:space="preserve"><value>Остальные голосуют: правда или ложь?</value></data>
+  <data name="Rules_whosefact_1" xml:space="preserve"><value>Напиши факт о себе.</value></data>
+  <data name="Rules_whosefact_2" xml:space="preserve"><value>Факты открываются по одному: угадайте, чей.</value></data>
+  <data name="Rules_match_1" xml:space="preserve"><value>Все отвечают на один и тот же вопрос.</value></data>
+  <data name="Rules_match_2" xml:space="preserve"><value>Очко за каждого, кто написал то же, что и ты.</value></data>
+  <data name="Rules_match_3" xml:space="preserve"><value>Думай, как остальные.</value></data>
+  <data name="Rules_mirror_1" xml:space="preserve"><value>Каждый раунд один из вас — на шкале.</value></data>
+  <data name="Rules_mirror_2" xml:space="preserve"><value>Он(а) тайно ставит себя, а остальные — его (её).</value></data>
+  <data name="Rules_mirror_3" xml:space="preserve"><value>Потом смотрите, насколько совпали.</value></data>
+  <data name="Rules_auction_1" xml:space="preserve"><value>У каждого {0} монет на всю игру.</value></data>
+  <data name="Rules_auction_2" xml:space="preserve"><value>Тайно делайте ставки на важные вещи в жизни.</value></data>
+  <data name="Rules_auction_3" xml:space="preserve"><value>Побеждает самая высокая ставка.</value></data>
+  <data name="Rules_higher_1" xml:space="preserve"><value>Тайно оцени себя от 1 до 10.</value></data>
+  <data name="Rules_higher_2" xml:space="preserve"><value>Потом по двое: угадайте, кто оценил себя выше.</value></data>
+  <data name="Rules_meyou_1" xml:space="preserve"><value>Каждый тайно жмёт «Я» или «Ты».</value></data>
+  <data name="Rules_meyou_2" xml:space="preserve"><value>Совпали: +1. Нет: −1.</value></data>
+  <data name="Rules_meyou_3" xml:space="preserve"><value>Чем больше совпадаете, тем сложнее карточки.</value></data>
+  <data name="Rules_pick_1" xml:space="preserve"><value>Каждый оставляет 10 карточек из 20.</value></data>
+  <data name="Rules_pick_2" xml:space="preserve"><value>Те, что вы оба оставили, сражаются по две.</value></data>
+  <data name="Rules_pick_3" xml:space="preserve"><value>Пока не останется одна — это ваш выбор.</value></data>
+  <data name="Rules_code_1" xml:space="preserve"><value>Каждый выбирает секретный код из 4 цифр.</value></data>
+  <data name="Rules_code_2" xml:space="preserve"><value>Каждый ход отвечайте на вопрос друг о друге.</value></data>
+  <data name="Rules_code_3" xml:space="preserve"><value>Потом угадайте код или проверьте одну цифру.</value></data>
+  <data name="Rules_code_4" xml:space="preserve"><value>Побеждает тот, кто первым взломает код другого.</value></data>
+  <data name="Rules_map_1" xml:space="preserve"><value>Играете командами, по очереди.</value></data>
+  <data name="Rules_map_2" xml:space="preserve"><value>Верный ответ захватывает свободный район.</value></data>
+  <data name="Rules_map_3" xml:space="preserve"><value>Чтобы забрать чужой район, ответьте верно, когда они ошибутся.</value></data>
+  <data name="Rules_map_4" xml:space="preserve"><value>Целый регион 🏆 даёт бонус. Побеждает тот, у кого больше очков.</value></data>
+  <data name="Rules_map_advanced" xml:space="preserve"><value>Сложный вариант: каждая команда начинает со столицы, она стоит вдвое. Потеряете — начнёте заново.</value></data>
+  <data name="Rules_sabotage_1" xml:space="preserve"><value>Играете командами. Каждый раунд команда отвечает на свой вопрос.</value></data>
+  <data name="Rules_sabotage_2" xml:space="preserve"><value>Верный ответ приносит 100 монет.</value></data>
+  <data name="Rules_sabotage_3" xml:space="preserve"><value>Между раундами тратьте монеты на пакости другим или на щит.</value></data>
+  <data name="Rules_sabotage_4" xml:space="preserve"><value>Побеждает тот, у кого больше монет.</value></data>
+  <data name="Rules_tunnels_1" xml:space="preserve"><value>Пройдите туннели до выхода, пока не погас фонарь.</value></data>
+  <data name="Rules_tunnels_2" xml:space="preserve"><value>Некоторые получают тайную подсказку о дверях, лидер выбирает дверь.</value></data>
+  <data name="Rules_tunnels_3" xml:space="preserve"><value>Тайные предатели видят всю карту и врут.</value></data>
+  <data name="Rules_tunnels_4" xml:space="preserve"><value>У выхода голосуйте, кто предатель.</value></data>
+  <data name="Rules_conquest_1" xml:space="preserve"><value>Каждый раунд ставь новые армии в свои замки.</value></data>
+  <data name="Rules_conquest_2" xml:space="preserve"><value>Тайно отправляй походы: все ходят одновременно.</value></data>
+  <data name="Rules_conquest_3" xml:space="preserve"><value>Побеждает сильнейший. Звёзды замка ⭐ помогают защитнику, полководец — своей стороне.</value></data>
+  <data name="Rules_conquest_4" xml:space="preserve"><value>Побеждает тот, у кого в конце больше замков.</value></data>
+  <data name="Rules_pieces_1" xml:space="preserve"><value>Каждый телефон показывает только часть кусочков.</value></data>
+  <data name="Rules_pieces_2" xml:space="preserve"><value>Читай свои вслух, но не показывай экран.</value></data>
+  <data name="Rules_pieces_3" xml:space="preserve"><value>Сложите их вместе, капитан даёт ответ команды.</value></data>
+  <data name="Rules_pieces_4" xml:space="preserve"><value>С 4 игроков соревнуются две команды.</value></data>
+  <data name="Rules_defuse_pair1" xml:space="preserve"><value>Один телефон — бомба, у другого инструкция.</value></data>
+  <data name="Rules_defuse_pair2" xml:space="preserve"><value>Говорите друг с другом и обезвредьте бомбу вовремя.</value></data>
+  <data name="Rules_defuse_pair4" xml:space="preserve"><value>Со следующей бомбой меняетесь ролями.</value></data>
+  <data name="Rules_defuse_1" xml:space="preserve"><value>У каждого часть бомбы и инструкция к чужой.</value></data>
+  <data name="Rules_defuse_2" xml:space="preserve"><value>Спрашивайте вслух, у кого что, и обезвредьте её вместе.</value></data>
+  <data name="Rules_defuse_3" xml:space="preserve"><value>Каждая ошибка ускоряет часы, после {0} ошибок бомба взрывается.</value></data>
+  <data name="Rules_have_1" xml:space="preserve"><value>Каждый тайно выбирает одну вещь из списка.</value></data>
+  <data name="Rules_have_2" xml:space="preserve"><value>По очереди спрашивайте вслух что угодно. Отвечайте честно: да, нет или немного.</value></data>
+  <data name="Rules_have_3" xml:space="preserve"><value>Угадал(а), что у кого, — очко. Последний неразгаданный получает 2.</value></data>
+  <data name="Rules_have_pair3" xml:space="preserve"><value>Побеждает тот, кто первым угадает вещь другого.</value></data>
+  <data name="Rules_top_1" xml:space="preserve"><value>У каждого вопроса шесть популярных ответов.</value></data>
+  <data name="Rules_top_2" xml:space="preserve"><value>Нажмите первыми и отвечайте вслух командой, кто-то из других проверяет.</value></data>
+  <data name="Rules_top_3" xml:space="preserve"><value>После {0} ошибок у других одна попытка: верный ответ даёт им очки ненайденного, ×{1}.</value></data>
+  <data name="Rules_top_4" xml:space="preserve"><value>Втроём каждый за себя, с четырёх — две команды.</value></data>
+  <data name="Rules_top_pair2" xml:space="preserve"><value>Нажми первым и ответь вслух, другой проверяет.</value></data>
+  <data name="Rules_top_pair3" xml:space="preserve"><value>После {0} ошибок другой получает очки всех ненайденных ответов, ×{1}.</value></data>
+  <data name="Rules_spy_1" xml:space="preserve"><value>Все знают секретное слово, кроме шпиона.</value></data>
+  <data name="Rules_spy_2" xml:space="preserve"><value>По очереди задайте друг другу по вопросу.</value></data>
+  <data name="Rules_spy_3" xml:space="preserve"><value>Потом голосуйте: кто шпион?</value></data>
+  <data name="Rules_spy_4" xml:space="preserve"><value>Шпион может в любой момент назвать слово — если угадал, он побеждает.</value></data>
+  <data name="Rules_mafia_1" xml:space="preserve"><value>Каждый получает тайную роль.</value></data>
+  <data name="Rules_mafia_2" xml:space="preserve"><value>Днём говорите по очереди и голосуете.</value></data>
+  <data name="Rules_mafia_3" xml:space="preserve"><value>Ночью мафия стреляет, а шериф ищет мафию.</value></data>
+  <data name="Rules_mafia_4" xml:space="preserve"><value>Игру ведёт приложение, ведущий не нужен.</value></data>
 </root>

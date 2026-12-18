@@ -163,7 +163,8 @@ public sealed class RoomClient : IAsyncDisposable
     public Task NextSabotage() => Send(nameof(IGameHub.NextSabotage));
     public Task BuySabotage(Sabotage? kind, int? target) => Send(nameof(IGameHub.BuySabotage), kind, target);
     public Task CloseSabotageShop() => Send(nameof(IGameHub.CloseSabotageShop));
-    public Task BeginStanding() => Send(nameof(IGameHub.BeginStanding));
+    public Task ReadStanding() => Send(nameof(IGameHub.ReadStanding));
+    public Task ReadRules() => Send(nameof(IGameHub.ReadRules));
     public Task PickStanding(int turn, int tile) => Send(nameof(IGameHub.PickStanding), turn, tile);
     public Task TimeUpStanding() => Send(nameof(IGameHub.TimeUpStanding));
     public Task AskStanding(int offered, string targetId) => Send(nameof(IGameHub.AskStanding), offered, targetId);

@@ -137,16 +137,17 @@ else
             </footer>
         }
     }
+    else if (view.Stage == StandingStage.Ready)
+    {
+        var people = view.PlayerIds.Where(id => Room.Players.Any(p => p.Id == id && p.Bot is null)).ToList();
+        <ReadRules Read="@people.Count(view.ReadIds.Contains)" Of="@people.Count" Done="@view.ReadIds.Contains(Room.YouId)" OnRead="Rooms.ReadStanding" />
+    }
     else if (view.Stage != StandingStage.Playing && !Hold)
     {
         <footer class="foot">
             @if (!Room.YouAreHost)
             {
                 <p class="muted center" role="status">@T["Map_WaitingHost"]</p>
-            }
-            else if (view.Stage == StandingStage.Ready)
-            {
-                <button class="btn" @onclick="Rooms.BeginStanding">@T["Floor_Start"]</button>
             }
             else
             {

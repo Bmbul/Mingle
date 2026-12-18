@@ -18,6 +18,10 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
     private readonly Lock gate = new();
     private readonly List<RoomMember> members = [];
     private string? hostId;
+    /// <summary>Who has read the rules, while they are open.</summary>
+    private readonly HashSet<string> read = [];
+    /// <summary>Someone was told to start the game, so nobody else is.</summary>
+    private bool starting;
     private RoomSettings settings = new(new GameSettings(), []);
     private GameState? game;
     /// <summary>A fact game, when the settings ask for one; then <see cref="game"/> stays null.</summary>
@@ -271,7 +275,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
             var member = Member(playerId);
             member.Connections.Clear();
             member.Left = true;
-            if (Stage == RoomStage.Lobby) members.Remove(member);
+            if (Stage is RoomStage.Lobby or RoomStage.Rules) members.Remove(member);
             if (Stage == RoomStage.Playing && mafia is not null)
             {
                 mafia.Leave(playerId, clock.GetUtcNow());
@@ -370,7 +374,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         lock (gate)
         {
             RequireHost(playerId);
-            if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
+            if (Stage is not (RoomStage.Lobby or RoomStage.Rules)) throw new RoomException("The game has already started.");
             if (settings.Source != DeckSource.Topics) throw new RoomException("This room does not play topics.");
             if (members.Count < Game.MinPlayers) throw new RoomException($"At least {Game.MinPlayers} players are needed.");
 
@@ -468,12 +472,74 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         }
     }
 
-    public void Start(string playerId, IEnumerable<Deck> decks, int seed, CardFreshness? fresh = null)
+    /// <summary>
+    /// The host's start: first everyone reads the rules, then <see cref="Start"/> runs. False when the game shows its own
+    /// rules (the games of the last one standing), and it starts at once.
+    /// </summary>
+    public bool OpenRules(string playerId)
     {
         lock (gate)
         {
             RequireHost(playerId);
             if (Stage != RoomStage.Lobby) throw new RoomException("The game has already started.");
+            if (members.Count(m => !m.Left) < 2) throw new RoomException("At least 2 players are needed.");
+            if (settings.Floor is not null || settings.Bridge is not null || settings.Light is not null || settings.Doors is not null || settings.Five is not null) return false;
+            read.Clear();
+            starting = false;
+            Stage = RoomStage.Rules;
+            Touch();
+            return true;
+        }
+    }
+
+    /// <summary>I have read them. True when everyone here has, and the game should start.</summary>
+    public bool ReadRules(string playerId)
+    {
+        lock (gate)
+        {
+            if (Stage != RoomStage.Rules) throw new RoomException("The rules are not open.");
+            read.Add(Member(playerId).Id);
+            Touch();
+            return TakeStart();
+        }
+    }
+
+    /// <summary>
+    /// True once, for whoever should start the game: every person still connected has read the rules. Bots need not, and
+    /// one who dropped out does not hold the others up.
+    /// </summary>
+    public bool TakeStart()
+    {
+        lock (gate)
+        {
+            if (starting || Stage != RoomStage.Rules || read.Count == 0
+                || !members.Where(m => !m.Bot && !m.Left && m.Connections.Count > 0).All(m => read.Contains(m.Id))) return false;
+            return starting = true;
+        }
+    }
+
+    /// <summary>The game could not start after all: back to the waiting room.</summary>
+    public void CloseRules()
+    {
+        lock (gate)
+        {
+            if (Stage == RoomStage.Rules) Stage = RoomStage.Lobby;
+            starting = false;
+            Touch();
+        }
+    }
+
+    public string HostId
+    {
+        get { lock (gate) return hostId ?? throw new RoomException("The room has nobody in it."); }
+    }
+
+    public void Start(string playerId, IEnumerable<Deck> decks, int seed, CardFreshness? fresh = null)
+    {
+        lock (gate)
+        {
+            RequireHost(playerId);
+            if (Stage is not (RoomStage.Lobby or RoomStage.Rules)) throw new RoomException("The game has already started.");
             // Suggestions were for this choice; the next lobby starts fresh.
             foreach (var m in members) m.Suggestion = null;
             if (shown.Count > 0) fresh = (fresh ?? CardFreshness.None).With(shown, members.Count(m => !m.Left && !m.Bot && m.AccountId is null));
@@ -1226,7 +1292,7 @@ public sealed class Room(string code, TimeProvider clock, GameConfig? config = n
         var spyView = Stage is RoomStage.Playing or RoomStage.Ended ? spy?.ForPlayer(viewer.Id, viewer.Lang, clock.GetUtcNow()) : null;
         var mafiaView = Stage is RoomStage.Playing or RoomStage.Ended ? mafia?.ForPlayer(viewer.Id, clock.GetUtcNow()) : null;
         return new RoomView(Code, Stage, viewer.Id, players, settings, gameView, summary, topics, libraryCards, factView, guessView, oddView, matchView, neverView,
-            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView, lightView, doorsView, fiveView);
+            mirrorView, auctionView, closestView, higherView, meYouView, pickView, codeView, mapView, sabotageView, tunnelView, pieceView, spyView, mafiaView, viewer.Gain, defuseView, haveView, topView, conquestView, floorView, bridgeView, lightView, doorsView, fiveView, Stage == RoomStage.Rules ? [.. read] : []);
     }
 
     private static GameSummary Summarize(GameState state, Lang lang, ImmutableArray<TopicInfo> topics)

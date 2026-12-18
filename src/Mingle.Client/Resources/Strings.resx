@@ -2089,4 +2089,97 @@
   <data name="Five_YouLate" xml:space="preserve"><value>You ran out of time, so {@} goes again</value></data>
   <data name="Five_TheyLate" xml:space="preserve"><value>{@} ran out of time, your turn again</value></data>
   <data name="Five_Twice" xml:space="preserve"><value>Place with two taps</value></data>
+  <data name="Rules_Got" xml:space="preserve"><value>Got it</value></data>
+  <data name="Rules_Waiting" xml:space="preserve"><value>Waiting for the others…</value></data>
+  <data name="Rules_questions_1" xml:space="preserve"><value>A question comes up on the screen.</value></data>
+  <data name="Rules_questions_talk" xml:space="preserve"><value>Answer it out loud.</value></data>
+  <data name="Rules_questions_write" xml:space="preserve"><value>Everyone answers in secret, and the answers open together.</value></data>
+  <data name="Rules_questions_turns" xml:space="preserve"><value>Each card is for one of you, in turn.</value></data>
+  <data name="Rules_questions_skip" xml:space="preserve"><value>Don't like a question? Skip it.</value></data>
+  <data name="Rules_closest_1" xml:space="preserve"><value>A question with a number for an answer: about you or the world.</value></data>
+  <data name="Rules_closest_2" xml:space="preserve"><value>Everyone puts in a number, in secret.</value></data>
+  <data name="Rules_closest_3" xml:space="preserve"><value>The closest one gets the point.</value></data>
+  <data name="Rules_never_1" xml:space="preserve"><value>Have you done it? Answer in secret.</value></data>
+  <data name="Rules_never_2" xml:space="preserve"><value>You see how many have, but not who.</value></data>
+  <data name="Rules_never_3" xml:space="preserve"><value>Guess who. A point for owning up, and one for each right name.</value></data>
+  <data name="Rules_never_pair2" xml:space="preserve"><value>Then guess: has the other done it?</value></data>
+  <data name="Rules_never_pair3" xml:space="preserve"><value>A point for each right guess.</value></data>
+  <data name="Rules_guess_1" xml:space="preserve"><value>Each question is about one of you.</value></data>
+  <data name="Rules_guess_2" xml:space="preserve"><value>The others write what they think the answer is.</value></data>
+  <data name="Rules_guess_3" xml:space="preserve"><value>Then they answer and tap who got it right.</value></data>
+  <data name="Rules_odd_1" xml:space="preserve"><value>Everyone gets a question in secret, but one of you gets a different one.</value></data>
+  <data name="Rules_odd_2" xml:space="preserve"><value>Answer your question.</value></data>
+  <data name="Rules_odd_3" xml:space="preserve"><value>Vote: whose question was different?</value></data>
+  <data name="Rules_onetruth_1" xml:space="preserve"><value>Write 3 facts about yourself: one true, two made up.</value></data>
+  <data name="Rules_onetruth_2" xml:space="preserve"><value>Guess which of the others' facts is the true one.</value></data>
+  <data name="Rules_trueorfalse_1" xml:space="preserve"><value>Write facts about yourself, true or made up.</value></data>
+  <data name="Rules_trueorfalse_2" xml:space="preserve"><value>The others vote: true or false?</value></data>
+  <data name="Rules_whosefact_1" xml:space="preserve"><value>Write a fact about yourself.</value></data>
+  <data name="Rules_whosefact_2" xml:space="preserve"><value>The facts open one by one: guess whose each one is.</value></data>
+  <data name="Rules_match_1" xml:space="preserve"><value>Everyone answers the same question.</value></data>
+  <data name="Rules_match_2" xml:space="preserve"><value>A point for everyone who wrote the same as you.</value></data>
+  <data name="Rules_match_3" xml:space="preserve"><value>Think like the others do.</value></data>
+  <data name="Rules_mirror_1" xml:space="preserve"><value>Each round one of you is on the scale.</value></data>
+  <data name="Rules_mirror_2" xml:space="preserve"><value>They place themselves in secret, and the others place them too.</value></data>
+  <data name="Rules_mirror_3" xml:space="preserve"><value>Then see how close you are.</value></data>
+  <data name="Rules_auction_1" xml:space="preserve"><value>Everyone has {0} coins for the whole game.</value></data>
+  <data name="Rules_auction_2" xml:space="preserve"><value>Bid in secret on life's big things.</value></data>
+  <data name="Rules_auction_3" xml:space="preserve"><value>The highest bid wins it.</value></data>
+  <data name="Rules_higher_1" xml:space="preserve"><value>Rate yourself from 1 to 10, in secret.</value></data>
+  <data name="Rules_higher_2" xml:space="preserve"><value>Then, two by two: guess who rated themselves higher.</value></data>
+  <data name="Rules_meyou_1" xml:space="preserve"><value>Each of you taps Me or You, in secret.</value></data>
+  <data name="Rules_meyou_2" xml:space="preserve"><value>Agree: +1. Disagree: −1.</value></data>
+  <data name="Rules_meyou_3" xml:space="preserve"><value>The more you agree, the trickier the cards.</value></data>
+  <data name="Rules_pick_1" xml:space="preserve"><value>Each of you keeps 10 cards out of 20.</value></data>
+  <data name="Rules_pick_2" xml:space="preserve"><value>The ones you both kept face off, two at a time.</value></data>
+  <data name="Rules_pick_3" xml:space="preserve"><value>Until one is left: that’s your pick.</value></data>
+  <data name="Rules_code_1" xml:space="preserve"><value>Each of you picks a secret 4-digit code.</value></data>
+  <data name="Rules_code_2" xml:space="preserve"><value>Each turn, answer a question about each other.</value></data>
+  <data name="Rules_code_3" xml:space="preserve"><value>Then guess the code, or check one digit.</value></data>
+  <data name="Rules_code_4" xml:space="preserve"><value>Whoever cracks the other's code first wins.</value></data>
+  <data name="Rules_map_1" xml:space="preserve"><value>Play in teams, taking turns.</value></data>
+  <data name="Rules_map_2" xml:space="preserve"><value>A right answer takes an empty district.</value></data>
+  <data name="Rules_map_3" xml:space="preserve"><value>To take another team's, answer right while they get theirs wrong.</value></data>
+  <data name="Rules_map_4" xml:space="preserve"><value>A whole region 🏆 adds a bonus. Most points wins.</value></data>
+  <data name="Rules_map_advanced" xml:space="preserve"><value>Advanced: each team starts in its capital, worth double. Lose it and you start over.</value></data>
+  <data name="Rules_sabotage_1" xml:space="preserve"><value>Play in teams. Each round every team answers its own question.</value></data>
+  <data name="Rules_sabotage_2" xml:space="preserve"><value>A right answer earns 100 coins.</value></data>
+  <data name="Rules_sabotage_3" xml:space="preserve"><value>Between rounds, spend coins to mess with the others, or on a shield.</value></data>
+  <data name="Rules_sabotage_4" xml:space="preserve"><value>Most coins wins.</value></data>
+  <data name="Rules_tunnels_1" xml:space="preserve"><value>Get through the tunnels to the exit before the lantern goes out.</value></data>
+  <data name="Rules_tunnels_2" xml:space="preserve"><value>A few of you get a secret clue about the doors; the leader picks one.</value></data>
+  <data name="Rules_tunnels_3" xml:space="preserve"><value>Secret traitors see the whole map, and lie.</value></data>
+  <data name="Rules_tunnels_4" xml:space="preserve"><value>At the exit, vote out the traitor.</value></data>
+  <data name="Rules_conquest_1" xml:space="preserve"><value>Each round, put new armies in your castles.</value></data>
+  <data name="Rules_conquest_2" xml:space="preserve"><value>Send marches in secret: everyone moves at the same time.</value></data>
+  <data name="Rules_conquest_3" xml:space="preserve"><value>The stronger side wins. Castle stars ⭐ help the defender, a general helps its side.</value></data>
+  <data name="Rules_conquest_4" xml:space="preserve"><value>Most castles at the end wins.</value></data>
+  <data name="Rules_pieces_1" xml:space="preserve"><value>Each phone shows only some pieces.</value></data>
+  <data name="Rules_pieces_2" xml:space="preserve"><value>Read yours out loud, but don't show your screen.</value></data>
+  <data name="Rules_pieces_3" xml:space="preserve"><value>Put them together; the captain gives the team's answer.</value></data>
+  <data name="Rules_pieces_4" xml:space="preserve"><value>From 4 players, two teams compete.</value></data>
+  <data name="Rules_defuse_pair1" xml:space="preserve"><value>One phone is the bomb, the other has the instructions.</value></data>
+  <data name="Rules_defuse_pair2" xml:space="preserve"><value>Talk and defuse it before time runs out.</value></data>
+  <data name="Rules_defuse_pair4" xml:space="preserve"><value>You swap roles for the next bomb.</value></data>
+  <data name="Rules_defuse_1" xml:space="preserve"><value>Everyone has a piece of the bomb, and the instructions for someone else's.</value></data>
+  <data name="Rules_defuse_2" xml:space="preserve"><value>Ask out loud who has what, and defuse it together.</value></data>
+  <data name="Rules_defuse_3" xml:space="preserve"><value>Every mistake speeds up the clock; {0} mistakes and it blows up.</value></data>
+  <data name="Rules_have_1" xml:space="preserve"><value>Everyone secretly picks one thing from the list.</value></data>
+  <data name="Rules_have_2" xml:space="preserve"><value>Take turns asking anything out loud. Answer honestly: yes, no or sort of.</value></data>
+  <data name="Rules_have_3" xml:space="preserve"><value>Say what someone has: 1 point. The last one still hidden gets 2.</value></data>
+  <data name="Rules_have_pair3" xml:space="preserve"><value>Whoever finds the other's thing first wins.</value></data>
+  <data name="Rules_top_1" xml:space="preserve"><value>Every question has six popular answers.</value></data>
+  <data name="Rules_top_2" xml:space="preserve"><value>Press first and answer out loud with your team; one of the others checks.</value></data>
+  <data name="Rules_top_3" xml:space="preserve"><value>After {0} mistakes the others get one try: a right answer wins them what you missed, ×{1}.</value></data>
+  <data name="Rules_top_4" xml:space="preserve"><value>Three play for themselves, four or more in two teams.</value></data>
+  <data name="Rules_top_pair2" xml:space="preserve"><value>Press first and answer out loud; the other one checks.</value></data>
+  <data name="Rules_top_pair3" xml:space="preserve"><value>After {0} mistakes the other one gets the points of everything you missed, ×{1}.</value></data>
+  <data name="Rules_spy_1" xml:space="preserve"><value>Everyone knows the secret word except the spy.</value></data>
+  <data name="Rules_spy_2" xml:space="preserve"><value>Take turns asking each other one question.</value></data>
+  <data name="Rules_spy_3" xml:space="preserve"><value>Then vote: who is the spy?</value></data>
+  <data name="Rules_spy_4" xml:space="preserve"><value>The spy can say the word out loud at any moment, and wins if it's right.</value></data>
+  <data name="Rules_mafia_1" xml:space="preserve"><value>Everyone gets a secret role.</value></data>
+  <data name="Rules_mafia_2" xml:space="preserve"><value>By day, speak in turn and vote someone out.</value></data>
+  <data name="Rules_mafia_3" xml:space="preserve"><value>At night the mafia shoot, and the sheriff looks for them.</value></data>
+  <data name="Rules_mafia_4" xml:space="preserve"><value>The app runs the game: no judge needed.</value></data>
 </root>

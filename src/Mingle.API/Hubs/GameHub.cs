@@ -71,8 +71,9 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (!config.Current.CanPlay(settings.GameId(), await LevelAsync(Account is { } me ? [me] : []))) throw new HubException(GameConfig.GameOff);
     }
 
-    private async Task<int> LevelAsync(IReadOnlyCollection<Guid> accounts) =>
-        accounts.Count > 0 && config.Current.AnyLocked() ? await xp.LevelAsync(accounts, Context.ConnectionAborted) : 1;
+    /// <param name="ct">The caller's connection by default; a start after someone left must not stop when they go.</param>
+    private async Task<int> LevelAsync(IReadOnlyCollection<Guid> accounts, CancellationToken? ct = null) =>
+        accounts.Count > 0 && config.Current.AnyLocked() ? await xp.LevelAsync(accounts, ct ?? Context.ConnectionAborted) : 1;
 
     /// <summary>The players' levels and looks, next to their names; the room works without them.</summary>
     private async Task ShowLevels(Room room)
@@ -119,36 +120,65 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
 
     public Task SuggestGame(string? gameId) => Change((room, me) => room.SuggestGame(me, gameId));
 
+    /// <summary>The host's start: everyone reads the rules first, and the last one to read starts the game.</summary>
     public async Task StartGame()
     {
         var (room, me) = Seat();
         await RequireAvailable(room.Settings); // it may have been locked while the room was waiting
+        if (Guard(() => room.OpenRules(me))) await Broadcast(room);
+        else await StartNow(room, me, Context.ConnectionAborted);
+    }
+
+    public async Task ReadRules()
+    {
+        var (room, me) = Seat();
+        if (Guard(() => room.ReadRules(me))) await StartRead(room, Context.ConnectionAborted);
+        else await Broadcast(room);
+    }
+
+    /// <summary>Everyone has read the rules: the game starts as the host's; if it can't, the room goes back to waiting.</summary>
+    private async Task StartRead(Room room, CancellationToken ct)
+    {
+        try
+        {
+            await StartNow(room, room.HostId, ct);
+        }
+        catch
+        {
+            room.CloseRules();
+            await Broadcast(room);
+            throw;
+        }
+    }
+
+    private async Task StartNow(Room room, string me, CancellationToken ct)
+    {
         if (room.Source == DeckSource.Topics)
         {
-            await StartTopicsGame(room, me);
+            await StartTopicsGame(room, me, ct);
             return;
         }
-        var available = await decks.GetDecksAsync(room.AccountIds(), Context.ConnectionAborted);
+        var available = await decks.GetDecksAsync(room.AccountIds(), ct);
         // Decks made in the editor are not in the starter list; load the ones this room uses by id.
         var userDeckIds = room.WantedDeckIds()
             .Where(id => available.All(d => d.Id != id))
             .Select(id => Guid.TryParse(id, out var g) ? g : Guid.Empty)
             .Where(g => g != Guid.Empty)
             .ToList();
-        if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.OpenAsync(userDeckIds, room.AccountIds(), ct: Context.ConnectionAborted));
-        var level = await LevelAsync(room.AccountIds()); // everyone may bring a deck, so the highest level counts
+        if (userDeckIds.Count > 0) available = available.AddRange(await userDecks.OpenAsync(userDeckIds, room.AccountIds(), ct: ct));
+        var level = await LevelAsync(room.AccountIds(), ct); // everyone may bring a deck, so the highest level counts
         available = [.. available.Where(d => config.Current.CanPlayDeck(d.Id, level))];
-        var fresh = await FreshnessAsync(room);
+        var fresh = await FreshnessAsync(room, ct);
         Guard(() => room.Start(me, available, Random.Shared.Next(), fresh));
         await Broadcast(room);
     }
 
     /// <summary>What the players at the table have played before, so the game deals them new cards.</summary>
-    private async Task<CardFreshness?> FreshnessAsync(Room room)
+    private async Task<CardFreshness?> FreshnessAsync(Room room, CancellationToken? ct = null)
     {
         try
         {
-            var seen = await cardPlays.SeenAsync(room.AccountIds(), Context.ConnectionAborted);
+            var seen = await cardPlays.SeenAsync(room.AccountIds(), ct ?? Context.ConnectionAborted);
             return seen.Count == 0 ? null : new CardFreshness(seen.ToDictionary(s => s.CardId, s => new CardSeen(s.By, s.Last)));
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -159,11 +189,11 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     }
 
     /// <summary>What the signed-in players told about themselves, for personal AI cards; nothing if it can't be read.</summary>
-    private async Task<ImmutableArray<string>> AboutPlayersAsync(Room room)
+    private async Task<ImmutableArray<string>> AboutPlayersAsync(Room room, CancellationToken? ct = null)
     {
         try
         {
-            return [.. await profiles.DescribeAsync(room.AccountIds(), Context.ConnectionAborted)];
+            return [.. await profiles.DescribeAsync(room.AccountIds(), ct ?? Context.ConnectionAborted)];
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -176,7 +206,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     /// Everyone sees "writing your cards" while the AI works. If it cannot (no key, error, daily
     /// limit), library cards on the picked topics are used, so the game always starts.
     /// </summary>
-    private async Task StartTopicsGame(Room room, string me)
+    private async Task StartTopicsGame(Room room, string me, CancellationToken ct)
     {
         var (picked, languages, playerCount, depths) = Guard(() => room.BeginWriting(me));
         await Broadcast(room);
@@ -192,7 +222,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
                 if (writer.IsAvailable && !limit.TryTakeFor(visitor, config.Current.AiPerVisitor))
                     throw new CardWriterException("This visitor's AI share for today is used up.");
                 // Not tied to the host's connection: if the host drops, the room still gets its cards.
-                var about = await AboutPlayersAsync(room);
+                var about = await AboutPlayersAsync(room, ct);
                 var written = await writer.WriteAsync(new CardRequest(picked, languages, playerCount, Count: config.Current.TopicCards, Depths: depths,
                     Players: about), CancellationToken.None);
                 cards = new Deck("topics", ImmutableDictionary<Lang, string>.Empty, written);
@@ -304,7 +334,7 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
     public Task VoteTunnel(string targetId) => Change((room, me) => room.ActOnTunnels(me, g => g.Vote(me, targetId ?? "")));
     public Task CloseTunnelVote() => Change((room, me) => room.ActOnTunnels(me, g => { if (g.Stage == TunnelStage.Vote) g.CloseVote(); }, hostOnly: true));
 
-    public Task BeginStanding() => Change((room, me) => room.ActOnStanding(me, g => { if (g.Stage == StandingStage.Ready) g.Begin(room.Now); }, hostOnly: true));
+    public Task ReadStanding() => Change((room, me) => room.ActOnStanding(me, g => g.Read(me, room.Now)));
     public Task PickStanding(int turn, int tile) => Change((room, me) => room.ActOnStanding(me, g => g.Pick(me, turn, tile, room.Now)));
     public Task TimeUpStanding() => Change((room, me) => room.ActOnStanding(me, g => g.TimeUp(room.Now)));
     public Task AskStanding(int offered, string targetId) => Change((room, me) => room.ActOnStanding(me, g => g.Ask(me, offered, targetId)));
@@ -409,7 +439,8 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         room.Leave(me);
         Context.Items.Remove(RoomKey);
         Context.Items.Remove(PlayerKey);
-        await Broadcast(room);
+        if (room.TakeStart()) await StartRead(room, CancellationToken.None); // the one the others waited for has gone
+        else await Broadcast(room);
     }
 
     public override async Task OnDisconnectedAsync(Exception? exception)
@@ -417,7 +448,12 @@ public sealed class GameHub(RoomRegistry rooms, IDeckSource decks, UserDeckStore
         if (Context.Items.TryGetValue(RoomKey, out var value) && value is Room room)
         {
             room.Disconnect(Context.ConnectionId);
-            await Broadcast(room);
+            if (room.TakeStart())
+            {
+                try { await StartRead(room, CancellationToken.None); }
+                catch (HubException) { } // nobody to tell: the room is back to waiting
+            }
+            else await Broadcast(room);
         }
         await base.OnDisconnectedAsync(exception);
     }

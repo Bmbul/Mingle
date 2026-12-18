@@ -132,4 +132,20 @@ public class FiveTests
         g.Leave("p1", Now);
         Assert.Equal(StandingStage.Ended, See(g).Stage);
     }
+
+    [Fact]
+    public void It_begins_when_every_person_has_read_the_rules()
+    {
+        var g = new FiveGame([new("p0", "P0", Lang.En), new("p1", "P1", Lang.En)], new FiveSettings());
+        g.Read("p0", Now);
+        g.Read("p0", Now);
+        Assert.Equal(StandingStage.Ready, g.Stage);
+        Assert.Equal(["p0"], See(g).ReadIds.ToArray());
+        g.Read("p1", Now);
+        Assert.Equal(StandingStage.Playing, g.Stage);
+
+        var withBot = new FiveGame([new("p0", "P0", Lang.En), new("b", "Bot", Lang.En) { Bot = true }], new FiveSettings());
+        withBot.Read("p0", Now);
+        Assert.Equal(StandingStage.Playing, withBot.Stage); // a bot needs not read
+    }
 }

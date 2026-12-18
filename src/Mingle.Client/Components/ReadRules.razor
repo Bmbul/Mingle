@@ -1,0 +1,16 @@
+@inject Text T
+
+@* Under the rules: everyone taps that they have read them, and the game begins once all have; the host cannot skip it. *@
+<footer class="foot">
+    <p class="muted center" role="status">@T["Tunnels_ReadyCount", Read, Of]</p>
+    <button class="btn" disabled="@Done" @onclick="OnRead">@T[Done ? "Rules_Waiting" : "Rules_Got"]</button>
+</footer>
+
+@code {
+    /// <summary>How many people have read them, of how many.</summary>
+    [Parameter] public int Read { get; set; }
+    [Parameter] public int Of { get; set; }
+    /// <summary>I have.</summary>
+    [Parameter] public bool Done { get; set; }
+    [Parameter] public EventCallback OnRead { get; set; }
+}

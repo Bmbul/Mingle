@@ -2089,4 +2089,97 @@
   <data name="Five_YouLate" xml:space="preserve"><value>Չհասցրիր, էլի {@ի} հերթն է</value></data>
   <data name="Five_TheyLate" xml:space="preserve"><value>{@ը} չհասցրեց, էլի քո հերթն է</value></data>
   <data name="Five_Twice" xml:space="preserve"><value>Դնել երկու սեղմումով</value></data>
+  <data name="Rules_Got" xml:space="preserve"><value>Պարզ է</value></data>
+  <data name="Rules_Waiting" xml:space="preserve"><value>Սպասում ենք մյուսներին…</value></data>
+  <data name="Rules_questions_1" xml:space="preserve"><value>Էկրանին հարց է հայտնվում։</value></data>
+  <data name="Rules_questions_talk" xml:space="preserve"><value>Պատասխանեք բարձրաձայն։</value></data>
+  <data name="Rules_questions_write" xml:space="preserve"><value>Ամեն մեկը գաղտնի է պատասխանում, պատասխանները բացվում են միասին։</value></data>
+  <data name="Rules_questions_turns" xml:space="preserve"><value>Ամեն քարտ ձեզնից մեկի համար է, հերթով։</value></data>
+  <data name="Rules_questions_skip" xml:space="preserve"><value>Հարցը դուր չի՞ գալիս՝ բաց թողեք։</value></data>
+  <data name="Rules_closest_1" xml:space="preserve"><value>Հարց, որի պատասխանը թիվ է՝ ձեր կամ աշխարհի մասին։</value></data>
+  <data name="Rules_closest_2" xml:space="preserve"><value>Ամեն մեկը գաղտնի իր թիվն է գրում։</value></data>
+  <data name="Rules_closest_3" xml:space="preserve"><value>Ով ամենամոտն է, միավորը նրանն է։</value></data>
+  <data name="Rules_never_1" xml:space="preserve"><value>Արե՞լ ես։ Պատասխանիր գաղտնի։</value></data>
+  <data name="Rules_never_2" xml:space="preserve"><value>Կտեսնեք՝ քանիսն են արել, բայց ոչ թե ովքեր։</value></data>
+  <data name="Rules_never_3" xml:space="preserve"><value>Գուշակեք՝ ովքեր։ Մեկ միավոր՝ խոստովանելու համար, ու մեկական՝ ամեն ճիշտ անվան։</value></data>
+  <data name="Rules_never_pair2" xml:space="preserve"><value>Հետո գուշակիր՝ մյո՞ւսն արել է։</value></data>
+  <data name="Rules_never_pair3" xml:space="preserve"><value>Ամեն ճիշտ գուշակություն՝ մեկ միավոր։</value></data>
+  <data name="Rules_guess_1" xml:space="preserve"><value>Ամեն հարց ձեզնից մեկի մասին է։</value></data>
+  <data name="Rules_guess_2" xml:space="preserve"><value>Մյուսները գրում են, թե նա ինչ կպատասխանի։</value></data>
+  <data name="Rules_guess_3" xml:space="preserve"><value>Հետո նա պատասխանում է ու նշում, թե ով գուշակեց։</value></data>
+  <data name="Rules_odd_1" xml:space="preserve"><value>Բոլորը գաղտնի հարց են ստանում, բայց ձեզնից մեկինը տարբեր է։</value></data>
+  <data name="Rules_odd_2" xml:space="preserve"><value>Պատասխանեք ձեր հարցին։</value></data>
+  <data name="Rules_odd_3" xml:space="preserve"><value>Քվեարկեք՝ ո՞ւմ հարցն էր տարբեր։</value></data>
+  <data name="Rules_onetruth_1" xml:space="preserve"><value>Գրիր 3 փաստ քո մասին՝ մեկը ճիշտ, երկուսը հորինված։</value></data>
+  <data name="Rules_onetruth_2" xml:space="preserve"><value>Մյուսների փաստերից գուշակիր՝ որն է ճիշտը։</value></data>
+  <data name="Rules_trueorfalse_1" xml:space="preserve"><value>Գրիր փաստեր քո մասին՝ ճիշտ կամ հորինված։</value></data>
+  <data name="Rules_trueorfalse_2" xml:space="preserve"><value>Մյուսները քվեարկում են՝ ճի՞շտ է, թե՞ սուտ։</value></data>
+  <data name="Rules_whosefact_1" xml:space="preserve"><value>Գրիր մի փաստ քո մասին։</value></data>
+  <data name="Rules_whosefact_2" xml:space="preserve"><value>Փաստերը բացվում են մեկ-մեկ. գուշակեք՝ ումն է։</value></data>
+  <data name="Rules_match_1" xml:space="preserve"><value>Բոլորը պատասխանում են նույն հարցին։</value></data>
+  <data name="Rules_match_2" xml:space="preserve"><value>Ով քեզ նման գրեց, ամեն մեկի համար՝ մեկ միավոր։</value></data>
+  <data name="Rules_match_3" xml:space="preserve"><value>Մտածիր այնպես, ինչպես մյուսները։</value></data>
+  <data name="Rules_mirror_1" xml:space="preserve"><value>Ամեն ռաունդ ձեզնից մեկը սանդղակի վրա է։</value></data>
+  <data name="Rules_mirror_2" xml:space="preserve"><value>Նա գաղտնի նշում է ինքն իրեն, մյուսներն էլ՝ նրան։</value></data>
+  <data name="Rules_mirror_3" xml:space="preserve"><value>Հետո տեսեք՝ ինչքան եք համընկել։</value></data>
+  <data name="Rules_auction_1" xml:space="preserve"><value>Ամեն մեկն ունի {0} մետաղադրամ ամբողջ խաղի համար։</value></data>
+  <data name="Rules_auction_2" xml:space="preserve"><value>Գաղտնի խաղադրույք արեք կյանքի մեծ բաների վրա։</value></data>
+  <data name="Rules_auction_3" xml:space="preserve"><value>Ամենաբարձր խաղադրույքն է հաղթում։</value></data>
+  <data name="Rules_higher_1" xml:space="preserve"><value>Գաղտնի գնահատիր քեզ 1-ից 10։</value></data>
+  <data name="Rules_higher_2" xml:space="preserve"><value>Հետո զույգ առ զույգ գուշակեք՝ ով է իրեն ավելի բարձր գնահատել։</value></data>
+  <data name="Rules_meyou_1" xml:space="preserve"><value>Ամեն մեկդ գաղտնի սեղմում է «Ես» կամ «Դու»։</value></data>
+  <data name="Rules_meyou_2" xml:space="preserve"><value>Համընկաք՝ +1, չհամընկաք՝ −1։</value></data>
+  <data name="Rules_meyou_3" xml:space="preserve"><value>Որքան շատ համընկնեք, այնքան բարդ կլինեն հարցերը։</value></data>
+  <data name="Rules_pick_1" xml:space="preserve"><value>Ամեն մեկդ 20 քարտից պահում է 10-ը։</value></data>
+  <data name="Rules_pick_2" xml:space="preserve"><value>Երկուսիդ պահածները մրցում են իրար հետ՝ երկու-երկու։</value></data>
+  <data name="Rules_pick_3" xml:space="preserve"><value>Մինչև մեկը մնա՝ դա ձեր ընտրությունն է։</value></data>
+  <data name="Rules_code_1" xml:space="preserve"><value>Ամեն մեկդ գաղտնի 4 թվանշանով կոդ է ընտրում։</value></data>
+  <data name="Rules_code_2" xml:space="preserve"><value>Ամեն քայլին պատասխանեք իրար մասին հարցի։</value></data>
+  <data name="Rules_code_3" xml:space="preserve"><value>Հետո գուշակեք կոդը կամ ստուգեք մեկ թվանշան։</value></data>
+  <data name="Rules_code_4" xml:space="preserve"><value>Ով առաջինը բացի մյուսի կոդը, նա է հաղթում։</value></data>
+  <data name="Rules_map_1" xml:space="preserve"><value>Խաղում եք թիմերով, հերթով։</value></data>
+  <data name="Rules_map_2" xml:space="preserve"><value>Ճիշտ պատասխանը գրավում է ազատ թաղամաս։</value></data>
+  <data name="Rules_map_3" xml:space="preserve"><value>Ուրիշ թիմինը վերցնելու համար դուք պետք է ճիշտ պատասխանեք, իսկ նրանք՝ սխալ։</value></data>
+  <data name="Rules_map_4" xml:space="preserve"><value>Ամբողջ շրջանը 🏆 հավելյալ միավոր է տալիս։ Հաղթում է ամենաշատ միավոր ունեցողը։</value></data>
+  <data name="Rules_map_advanced" xml:space="preserve"><value>Բարդ տարբերակ․ ամեն թիմ սկսում է իր մայրաքաղաքից, որը կրկնակի արժե։ Կորցնե՞ք՝ սկսում եք նորից։</value></data>
+  <data name="Rules_sabotage_1" xml:space="preserve"><value>Խաղում եք թիմերով։ Ամեն ռաունդ ամեն թիմ պատասխանում է իր հարցին։</value></data>
+  <data name="Rules_sabotage_2" xml:space="preserve"><value>Ճիշտ պատասխանը բերում է 100 մետաղադրամ։</value></data>
+  <data name="Rules_sabotage_3" xml:space="preserve"><value>Ռաունդների միջև ծախսեք դրանք՝ մյուսներին խանգարելու կամ վահանի վրա։</value></data>
+  <data name="Rules_sabotage_4" xml:space="preserve"><value>Հաղթում է ամենաշատ մետաղադրամ ունեցողը։</value></data>
+  <data name="Rules_tunnels_1" xml:space="preserve"><value>Թունելներով հասեք ելքին, քանի դեռ լապտերը չի մարել։</value></data>
+  <data name="Rules_tunnels_2" xml:space="preserve"><value>Ձեզնից մի քանիսը գաղտնի հուշում են ստանում դռների մասին, առաջնորդն է ընտրում դուռը։</value></data>
+  <data name="Rules_tunnels_3" xml:space="preserve"><value>Գաղտնի դավաճանները տեսնում են ամբողջ քարտեզը ու ստում են։</value></data>
+  <data name="Rules_tunnels_4" xml:space="preserve"><value>Ելքի մոտ քվեարկեք՝ ով է դավաճանը։</value></data>
+  <data name="Rules_conquest_1" xml:space="preserve"><value>Ամեն ռաունդ նոր բանակներ դիր քո ամրոցներում։</value></data>
+  <data name="Rules_conquest_2" xml:space="preserve"><value>Գաղտնի արշավներ ուղարկիր. բոլորը քայլում են միաժամանակ։</value></data>
+  <data name="Rules_conquest_3" xml:space="preserve"><value>Ուժեղն է հաղթում։ Ամրոցի աստղերն ⭐ օգնում են պաշտպանին, զորավարը՝ իր կողմին։</value></data>
+  <data name="Rules_conquest_4" xml:space="preserve"><value>Վերջում հաղթում է ամենաշատ ամրոց ունեցողը։</value></data>
+  <data name="Rules_pieces_1" xml:space="preserve"><value>Ամեն հեռախոս ցույց է տալիս միայն մի քանի կտոր։</value></data>
+  <data name="Rules_pieces_2" xml:space="preserve"><value>Կարդա քոնը բարձրաձայն, բայց էկրանդ ցույց մի՛ տուր։</value></data>
+  <data name="Rules_pieces_3" xml:space="preserve"><value>Միասին գտեք պատասխանը, ավագն է այն նշում թիմի համար։</value></data>
+  <data name="Rules_pieces_4" xml:space="preserve"><value>4 հոգուց սկսած մրցում են երկու թիմ։</value></data>
+  <data name="Rules_defuse_pair1" xml:space="preserve"><value>Մեկի հեռախոսը ռումբն է, մյուսինը՝ հրահանգը։</value></data>
+  <data name="Rules_defuse_pair2" xml:space="preserve"><value>Խոսեք իրար հետ ու անջատեք ռումբը, քանի ժամանակ կա։</value></data>
+  <data name="Rules_defuse_pair4" xml:space="preserve"><value>Հաջորդ ռումբի ժամանակ փոխվում եք դերերով։</value></data>
+  <data name="Rules_defuse_1" xml:space="preserve"><value>Ամեն մեկի մոտ ռումբի մի կտորն է ու մեկ ուրիշի կտորի հրահանգը։</value></data>
+  <data name="Rules_defuse_2" xml:space="preserve"><value>Բարձրաձայն հարցրեք, թե ինչն ում մոտ է, ու միասին անջատեք այն։</value></data>
+  <data name="Rules_defuse_3" xml:space="preserve"><value>Ամեն սխալից ժամացույցն արագանում է, {0} սխալից ռումբը պայթում է։</value></data>
+  <data name="Rules_have_1" xml:space="preserve"><value>Ամեն մեկը ցուցակից թաքուն մի բան է ընտրում։</value></data>
+  <data name="Rules_have_2" xml:space="preserve"><value>Հերթով բարձրաձայն հարցրեք ինչ ուզեք։ Պատասխանեք անկեղծ՝ այո, ոչ կամ մի քիչ։</value></data>
+  <data name="Rules_have_3" xml:space="preserve"><value>Գտա՞ր, թե ով ինչ ունի՝ 1 միավոր։ Ում գաղտնիքը վերջում մնա, կստանա 2։</value></data>
+  <data name="Rules_have_pair3" xml:space="preserve"><value>Ով առաջինը գտնի, թե մյուսն ինչ ունի, նա է հաղթում։</value></data>
+  <data name="Rules_top_1" xml:space="preserve"><value>Ամեն հարց վեց տարածված պատասխան ունի։</value></data>
+  <data name="Rules_top_2" xml:space="preserve"><value>Առաջինը սեղմեք ու թիմով բարձրաձայն պատասխանեք, մյուսներից մեկն է ստուգում։</value></data>
+  <data name="Rules_top_3" xml:space="preserve"><value>{0} սխալից հետո մյուսները մեկ փորձ ունեն. ճիշտ ասեն՝ կստանան չգտնվածների միավորները՝ ×{1}։</value></data>
+  <data name="Rules_top_4" xml:space="preserve"><value>Երեքով ամեն մեկն իր համար է, չորս հոգուց՝ երկու թիմով։</value></data>
+  <data name="Rules_top_pair2" xml:space="preserve"><value>Առաջինը սեղմիր ու բարձրաձայն պատասխանիր, մյուսն է ստուգում։</value></data>
+  <data name="Rules_top_pair3" xml:space="preserve"><value>{0} սխալից հետո մյուսը ստանում է բոլոր չգտնված պատասխանների միավորները՝ ×{1}։</value></data>
+  <data name="Rules_spy_1" xml:space="preserve"><value>Բոլորը գիտեն գաղտնի բառը, բացի լրտեսից։</value></data>
+  <data name="Rules_spy_2" xml:space="preserve"><value>Հերթով մեկական հարց տվեք իրար։</value></data>
+  <data name="Rules_spy_3" xml:space="preserve"><value>Հետո քվեարկեք՝ ո՞վ է լրտեսը։</value></data>
+  <data name="Rules_spy_4" xml:space="preserve"><value>Լրտեսը ցանկացած պահի կարող է ասել բառը. ճիշտ է՝ հաղթում է։</value></data>
+  <data name="Rules_mafia_1" xml:space="preserve"><value>Ամեն մեկը գաղտնի դեր է ստանում։</value></data>
+  <data name="Rules_mafia_2" xml:space="preserve"><value>Ցերեկը հերթով խոսում եք ու քվեարկում։</value></data>
+  <data name="Rules_mafia_3" xml:space="preserve"><value>Գիշերը մաֆիան կրակում է, իսկ շերիֆը փնտրում է մաֆիային։</value></data>
+  <data name="Rules_mafia_4" xml:space="preserve"><value>Հավելվածն է վարում խաղը. դատավոր պետք չի։</value></data>
 </root>

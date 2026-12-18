@@ -249,6 +249,10 @@ else if (room.Stage == RoomStage.Writing)
         <p class="h2 center">@T["Writing_Title"]</p>
     </main>
 }
+else if (room.Stage == RoomStage.Rules)
+{
+    <RoomRules Room="room" OnHome="LeaveRoom" />
+}
 else if (room.Odd is { } oddView)
 {
     <OddRoom Room="room" Odd="oddView" OnHome="LeaveRoom" />
