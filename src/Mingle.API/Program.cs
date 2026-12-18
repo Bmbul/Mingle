@@ -38,8 +38,26 @@ builder.Services.AddRateLimiter(o =>
 // Accounts (.NET Identity): email, username and password; signed in with a cookie for months on that phone.
 // The cookie keys live in the database, so a deploy or a restart does not sign everyone out.
 builder.Services.AddDataProtection().PersistKeysToDbContext<MingleDbContext>().SetApplicationName("Mingle");
-var authentication = builder.Services.AddAuthentication(IdentityConstants.ApplicationScheme);
+// The website signs in with the cookie; the phone apps with a token (POST api/account/token), sent as
+// "Authorization: Bearer …", or for the game hub's live connection as ?access_token=….
+const string CookieOrToken = "CookieOrToken";
+var authentication = builder.Services.AddAuthentication(CookieOrToken);
+authentication.AddPolicyScheme(CookieOrToken, null, o => o.ForwardDefaultSelector = c =>
+    c.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.Ordinal)
+    || (c.Request.Path.StartsWithSegments(HubRoutes.Game) && c.Request.Query.ContainsKey("access_token"))
+        ? IdentityConstants.BearerScheme : IdentityConstants.ApplicationScheme);
 authentication.AddIdentityCookies();
+authentication.AddBearerToken(IdentityConstants.BearerScheme, o =>
+{
+    o.RefreshTokenExpiration = TimeSpan.FromDays(180); // like the cookie; the access token lasts an hour
+    o.Events.OnMessageReceived = c =>
+    {
+        // Web sockets cannot send a header, so the hub takes the token from the address.
+        if (c.Request.Path.StartsWithSegments(HubRoutes.Game) && c.Request.Query["access_token"].ToString() is { Length: > 0 } token)
+            c.Token = token;
+        return Task.CompletedTask;
+    };
+});
 // "Continue with Google". Without the keys the button does not show.
 if (builder.Configuration["Google:ClientId"] is { Length: > 0 } googleId && builder.Configuration["Google:ClientSecret"] is { Length: > 0 } googleSecret)
 {

@@ -21,6 +21,7 @@ public sealed record RegisterRequest(string Email, string Username, string Passw
 
 /// <param name="Login">The email or the username.</param>
 public sealed record LoginRequest(string Login, string Password);
+public sealed record RefreshRequest(string RefreshToken);
 
 /// <summary>Asks for an email with a link to choose a new password.</summary>
 /// <param name="Login">The email or the username.</param>

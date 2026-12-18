@@ -2,12 +2,14 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Options;
 using Mingle.API.Email;
 using Mingle.Contracts;
 using Mingle.DAL;
@@ -69,6 +71,30 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
         if (!result.Succeeded) return Refuse(AccountErrors.WrongLogin);
         await signIn.SignInAsync(account, isPersistent: true);
         return Ok(Info(account));
+    }
+
+    /// <summary>The phone apps' sign-in: answers with an access token (an hour) and a refresh token (180 days).</summary>
+    [HttpPost("token")]
+    [EnableRateLimiting(Policy)]
+    public async Task<IActionResult> Token(LoginRequest body)
+    {
+        var account = await FindAsync(body.Login);
+        if (account is null) return Refuse(AccountErrors.WrongLogin);
+        var result = await signIn.CheckPasswordSignInAsync(account, body.Password ?? "", lockoutOnFailure: true);
+        if (result.IsLockedOut) return Refuse(AccountErrors.Locked);
+        if (!result.Succeeded) return Refuse(AccountErrors.WrongLogin);
+        return SignIn(await signIn.CreateUserPrincipalAsync(account), IdentityConstants.BearerScheme);
+    }
+
+    /// <summary>New tokens for a refresh token; refused after "sign out everywhere" or a new password.</summary>
+    [HttpPost("refresh")] // no limit by address: many phones on one mobile network share it, and the token cannot be guessed
+    public async Task<IActionResult> Refresh(RefreshRequest body, [FromServices] IOptionsMonitor<BearerTokenOptions> bearer, [FromServices] TimeProvider time)
+    {
+        var ticket = bearer.Get(IdentityConstants.BearerScheme).RefreshTokenProtector.Unprotect(body.RefreshToken);
+        if (ticket?.Properties.ExpiresUtc is not { } ends || time.GetUtcNow() >= ends
+            || await signIn.ValidateSecurityStampAsync(ticket.Principal) is not { } account)
+            return Unauthorized();
+        return SignIn(await signIn.CreateUserPrincipalAsync(account), IdentityConstants.BearerScheme);
     }
 
     private async Task<Account?> FindAsync(string? login)
