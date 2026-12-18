@@ -24,6 +24,20 @@ class ShopScreen extends StatefulWidget {
 class _ShopScreenState extends State<ShopScreen> {
   Map<String, dynamic>? state;
   String kind = 'icon';
+  final pages = PageController();
+
+  /// The kinds that have something to sell, in order.
+  List<String> get _shown => [
+    for (final k in _kinds)
+      if (items.any((i) => i['kind'] == k)) k,
+  ];
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
+  }
+
   String? picked;
   bool busy = false, failed = false;
 
@@ -123,23 +137,45 @@ class _ShopScreenState extends State<ShopScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    for (final k in _kinds.where((k) => items.any((i) => i['kind'] == k)))
+                    for (final k in _shown)
                       Padding(
                         padding: const EdgeInsets.only(right: 6),
-                        child: ChoiceChip(label: Text(t('Shop_$k')), selected: kind == k, onSelected: (_) => setState(() => kind = k)),
+                        child: ChoiceChip(
+                          label: Text(t('Shop_$k')),
+                          selected: kind == k,
+                          onSelected: (_) =>
+                              pages.animateToPage(_shown.indexOf(k), duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+                        ),
                       ),
                   ],
                 ),
               ),
               gap(12),
-              GridView.count(
-                crossAxisCount: 3,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: .82,
-                children: [for (final i in items.where((i) => i['kind'] == kind)) _tile(i)],
+              // The kinds side by side, as on the website: they slide with the finger, and the chips follow.
+              LayoutBuilder(
+                builder: (context, box) {
+                  final tile = (box.maxWidth - 20) / 3 / .82;
+                  final rows = _shown.map((k) => (items.where((i) => i['kind'] == k).length + 2) ~/ 3).fold(1, (a, b) => b > a ? b : a);
+                  return SizedBox(
+                    height: rows * tile + (rows - 1) * 10,
+                    child: PageView(
+                      controller: pages,
+                      onPageChanged: (n) => setState(() => kind = _shown[n]),
+                      children: [
+                        for (final k in _shown)
+                          GridView.count(
+                            crossAxisCount: 3,
+                            physics: const NeverScrollableScrollPhysics(),
+                            padding: EdgeInsets.zero,
+                            mainAxisSpacing: 10,
+                            crossAxisSpacing: 10,
+                            childAspectRatio: .82,
+                            children: [for (final i in items.where((i) => i['kind'] == k)) _tile(i)],
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
       foot: item == null && !failed

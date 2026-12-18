@@ -11,12 +11,13 @@ import '../widgets/face.dart';
 import '../widgets/web.dart';
 import 'about_you.dart';
 import 'friends.dart';
+import 'leaders.dart';
 import 'my_decks.dart';
 import 'shop.dart';
 
 /// The profile half, as the website's profile page: you in your own colours, your level, your numbers, what you
 /// told about yourself, your friends and decks; then your badges and this week's leaders.
-// shortcut: the settings page and the whole leaders board are not in the app yet; the gear only signs out.
+// shortcut: the settings page is not in the app yet; the gear only signs out.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.profile, required this.room, required this.onSignedOut});
   final Profile profile;
@@ -74,7 +75,7 @@ class ProfileScreen extends StatelessWidget {
           : [
               _you(context),
               if (profile.on('badges') && profile.overview?['progress'] != null) ..._badges(),
-              if (profile.on('leaders')) ..._leaders(),
+              if (profile.on('leaders')) ..._leaders(context),
             ],
     ),
   );
@@ -409,7 +410,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   /// This week's top three on steps, second on the left and third on the right, and my own place above them.
-  List<Widget> _leaders() {
+  List<Widget> _leaders(BuildContext context) {
     final rows = (profile.overview?['leaders'] as List? ?? const []).cast<Map<String, dynamic>>();
     final my = rows.where((r) => r['me'] == true).firstOrNull;
     const steps = [(Color(0xFFF5C542), 86.0), (Color(0xFFC9CED6), 64.0), (Color(0xFFD9925E), 50.0)];
@@ -466,48 +467,52 @@ class ProfileScreen extends StatelessWidget {
       gap(24),
       Text('${t('Leaders_Title')} · ${t('Leaders_Week')}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
       gap(10),
-      Container(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: C.border),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: const Alignment(0, -.2),
-            colors: [Color.lerp(C.surface, const Color(0xFFF5C542), .14)!, C.surface],
+      // A tap opens the whole board, as on the website.
+      GestureDetector(
+        onTap: () => _open(context, LeadersScreen(profile: profile)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: C.border),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: const Alignment(0, -.2),
+              colors: [Color.lerp(C.surface, const Color(0xFFF5C542), .14)!, C.surface],
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (my != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(color: const Color(0xFF24191A), borderRadius: BorderRadius.circular(999)),
-                  child: Text(
-                    t('Leaders_Mine', [my['rank']]),
-                    style: const TextStyle(color: C.accentText, fontSize: 13, fontWeight: FontWeight.w800),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (my != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0xFF24191A), borderRadius: BorderRadius.circular(999)),
+                    child: Text(
+                      t('Leaders_Mine', [my['rank']]),
+                      style: const TextStyle(color: C.accentText, fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
                   ),
                 ),
-              ),
-            if (rows.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(t('Leaders_Nobody'), style: mutedStyle),
-              )
-            else
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final i in [1, 0, 2]) ...[
-                    if (i < rows.length) spot(i) else const Expanded(child: SizedBox()),
-                    if (i != 2) const SizedBox(width: 8),
+              if (rows.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Text(t('Leaders_Nobody'), style: mutedStyle),
+                )
+              else
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final i in [1, 0, 2]) ...[
+                      if (i < rows.length) spot(i) else const Expanded(child: SizedBox()),
+                      if (i != 2) const SizedBox(width: 8),
+                    ],
                   ],
-                ],
-              ),
-          ],
+                ),
+            ],
+          ),
         ),
       ),
     ];

@@ -20,6 +20,9 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static double _width(String text, TextStyle style) =>
+      (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout()).width;
+
   final code = TextEditingController();
 
   Future<void> join() async {
@@ -58,14 +61,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
               ),
               const SizedBox(height: 28),
-              Text(
-                (couple ? t('Home_Couple') : t('Home_Group')),
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  height: 1.15,
-                  color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
-                ),
+              Builder(
+                builder: (context) {
+                  // The tile's text width: half the screen less the page's sides (20), the gap (12) and the tile's sides (18).
+                  final room = (MediaQuery.sizeOf(context).width - 40 - 12) / 2 - 36;
+                  final style = TextStyle(
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                    color: couple ? const Color(0xFF2A0A1B) : const Color(0xFF1A0E09),
+                  );
+                  final title = couple ? t('Home_Couple') : t('Home_Group');
+                  // As big as the website's (24), but small enough that no word is cut in two («Компанией»).
+                  var size = 24.0;
+                  while (size > 16 && title.split(' ').any((w) => _width(w, style.copyWith(fontSize: size)) > room)) {
+                    size--;
+                  }
+                  return Text(title, style: style.copyWith(fontSize: size));
+                },
               ),
               const SizedBox(height: 4),
               Text(
@@ -105,7 +117,12 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
     body: [
       gap(8),
-      Row(children: [_tile(couple: true), const SizedBox(width: 12), _tile(couple: false)]),
+      IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_tile(couple: true), const SizedBox(width: 12), _tile(couple: false)],
+        ),
+      ),
       gap(14),
       // The join card: the code on one line, Join once there are four letters.
       Container(
