@@ -134,16 +134,16 @@ class _MingleAppState extends State<MingleApp> {
     ),
     home: ListenableBuilder(
       listenable: room,
-      builder: (context, _) => !widget.api.signedIn
-          ? SignInScreen(api: widget.api, onSignedIn: _signedIn)
-          : room.view != null
+      builder: (context, _) => room.view != null
           ? RoomScreen(room: room, profile: profile)
           : Scaffold(
               body: IndexedStack(
                 index: tab,
                 children: [
-                  HomeScreen(room: room, profile: profile, onLang: () => setState(() {})),
-                  ProfileScreen(profile: profile, room: room, onSignedOut: () => setState(() => tab = 0)),
+                  HomeScreen(room: room, profile: profile, onLang: () => setState(() {}), onSignedIn: _signedIn),
+                  widget.api.signedIn
+                      ? ProfileScreen(profile: profile, room: room, onSignedOut: () => setState(profile.clear))
+                      : SignInScreen(api: widget.api, onSignedIn: _signedIn),
                 ],
               ),
               bottomNavigationBar: TabBarBottom(

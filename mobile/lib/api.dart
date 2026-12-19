@@ -35,6 +35,15 @@ class Api {
     await _keep(r.body);
   }
 
+  /// A new account, as the website's sign-up; then signed in with its email and password.
+  Future<void> register(String email, String username, String password) async {
+    final r = await _post('/api/account/register', {'email': email, 'username': username, 'password': password});
+    if (r.statusCode == 400) throw ApiError((jsonDecode(r.body) as Map)['error'] as String? ?? 'failed');
+    if (r.statusCode == 429) throw ApiError('too-many');
+    if (r.statusCode != 200) throw ApiError('failed');
+    await signIn(email, password);
+  }
+
   Future<void> signOut() async {
     _access = _refresh = null;
     await _store.delete(key: 'refresh');

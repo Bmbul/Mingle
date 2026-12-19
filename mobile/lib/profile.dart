@@ -91,6 +91,15 @@ class Profile extends ChangeNotifier {
     }
   }
 
+  /// Signed out: nothing of the old account stays on screen.
+  void clear() {
+    me = overview = null;
+    coins = cards = null;
+    decks = null;
+    prizes = [];
+    notifyListeners();
+  }
+
   /// After the shop answered: the coins and the look as they are now.
   void setShop(Map<String, dynamic> shop) {
     coins = shop['coins'] as int?;

@@ -6,27 +6,45 @@ import '../strings.dart';
 import '../ui.dart';
 import '../widgets/tabs.dart';
 import 'decks.dart';
+import 'sign_in.dart';
 
 /// The games half, as the website's home: who is playing first (a couple or a group), then a room code to join.
 // shortcut: the daily question and the players' decks are left out for now, as agreed; add their tiles here later.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.room, required this.profile, required this.onLang});
+  const HomeScreen({super.key, required this.room, required this.profile, required this.onLang, required this.onSignedIn});
   final Room room;
   final Profile profile;
   final VoidCallback onLang;
+
+  /// Online games need an account, as on the website: without one, a tap asks to sign in first.
+  final VoidCallback onSignedIn;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  static double _width(String text, TextStyle style) =>
-      (TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr)..layout()).width;
+  static double _width(String text, TextStyle style) => (TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: TextDirection.ltr,
+  )..layout()).width;
 
   final code = TextEditingController();
 
+  /// Signed in, or asked to sign in first; false when they went back instead.
+  Future<bool> account() async {
+    if (widget.profile.api.signedIn) return true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SignInScreen(api: widget.profile.api, onSignedIn: widget.onSignedIn, over: true),
+      ),
+    );
+    if (widget.profile.api.signedIn) await widget.profile.load(); // the name the room shows
+    return widget.profile.api.signedIn;
+  }
+
   Future<void> join() async {
-    if (code.text.trim().length < 4) return;
+    if (code.text.trim().length < 4 || !await account() || !mounted) return;
     await widget.room.join(code.text, widget.profile.name);
     final error = widget.room.error;
     if (mounted && error != null) {
@@ -36,11 +54,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   /// Only the questions game is in the app so far, so either tile goes straight to its decks.
-  void play({required bool couple}) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => DecksScreen(room: widget.room, name: widget.profile.name, couple: couple),
-    ),
-  );
+  Future<void> play({required bool couple}) async {
+    if (!await account() || !mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DecksScreen(room: widget.room, name: widget.profile.name, couple: couple),
+      ),
+    );
+  }
 
   Widget _tile({required bool couple}) => Expanded(
     child: Material(
