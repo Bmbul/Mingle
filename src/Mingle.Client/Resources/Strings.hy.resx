@@ -798,11 +798,14 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>Պրոֆիլի կարգավորումներում ցանկացած պահի կարող եք ջնջել ձեր հաշիվը․ վերը նշված ամեն ինչ կջնջվի դրա հետ։</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Մուտք</value></data>
   <data name="Google_Continue" xml:space="preserve"><value>Շարունակել Google-ով</value></data>
+  <data name="Apple_Continue" xml:space="preserve"><value>Շարունակել Apple-ով</value></data>
   <data name="Google_NewTitle" xml:space="preserve"><value>Ընտրեք օգտանուն</value></data>
   <data name="Google_LinkTitle" xml:space="preserve"><value>Արդեն հաշիվ ունեք</value></data>
   <data name="Google_LinkText" xml:space="preserve"><value>Մուտքագրեք Mingle-ի գաղտնաբառը։ Հաջորդ անգամ այն պետք չի լինի․ կմտնեք Google-ով։</value></data>
+  <data name="Apple_LinkText" xml:space="preserve"><value>Մուտքագրեք Mingle-ի գաղտնաբառը։ Հաջորդ անգամ այն պետք չի լինի․ կմտնեք Apple-ով։</value></data>
   <data name="Account_DeletePassword" xml:space="preserve"><value>Հաստատելու համար մուտքագրեք գաղտնաբառը։</value></data>
   <data name="Account_Error_google" xml:space="preserve"><value>Google-ով մուտքը չստացվեց։ Նորից փորձեք։</value></data>
+  <data name="Account_Error_apple" xml:space="preserve"><value>Apple-ով մուտքը չստացվեց։ Նորից փորձեք։</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Ընկերներ</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Ընկերության հարցումներ</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Մերժել</value></data>

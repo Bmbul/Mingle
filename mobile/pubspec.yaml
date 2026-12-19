@@ -11,6 +11,7 @@ dependencies:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.3.0
+  flutter_web_auth_2: ^5.1.0
   http: ^1.7.0
   signalr_netcore: ^1.4.4
 
@@ -25,3 +26,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/strings.json
+
+# path_provider_foundation 2.6 has no Swift package, so iOS would need CocoaPods; 2.5.1 has one. Drop when it does again.
+dependency_overrides:
+  path_provider_foundation: 2.5.1

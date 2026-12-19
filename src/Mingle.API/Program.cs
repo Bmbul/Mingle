@@ -21,6 +21,7 @@ builder.Services.AddMingleDal(builder.Configuration.GetConnectionString("Mingle"
     ?? throw new InvalidOperationException("Missing connection string 'Mingle'."));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<RoomRegistry>();
+builder.Services.AddSingleton<Mingle.API.Controllers.IAppleTokens, Mingle.API.Controllers.AppleTokens>();
 builder.Services.AddSingleton<GameConfigStore>();
 builder.Services.AddSingleton<Mingle.API.StarterDeckFiles>();
 builder.Services.AddScoped<Mingle.API.XpAwards>();

@@ -24,7 +24,7 @@ namespace Mingle.API.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/account")]
-public sealed class AccountController(UserManager<Account> users, SignInManager<Account> signIn, UserDeckStore decks,
+public sealed partial class AccountController(UserManager<Account> users, SignInManager<Account> signIn, UserDeckStore decks,
     CardPlayStore cardPlays, ProfileStore profiles, TimeProvider clock, ILogger<AccountController> log) : ControllerBase
 {
     public const string Policy = "account";
@@ -157,7 +157,7 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
             return Ok(new GoogleState(true, CanReset: canReset));
         return await users.FindByEmailAsync(email) is not null
             ? Ok(new GoogleState(true, email, HasAccount: true, CanReset: canReset))
-            : Ok(new GoogleState(true, email, await SuggestUsernameAsync(google.Principal), CanReset: canReset));
+            : Ok(new GoogleState(true, email, await SuggestUsernameAsync(google.Principal.FindFirstValue(ClaimTypes.GivenName)), CanReset: canReset));
     }
 
     /// <summary>Off to Google's page. <paramref name="next"/> is the app's page to open afterwards.</summary>
@@ -227,9 +227,9 @@ public sealed class AccountController(UserManager<Account> users, SignInManager<
     }
 
     /// <summary>Their first name if it is free, else with a number; they can change it before the account is made.</summary>
-    private async Task<string> SuggestUsernameAsync(ClaimsPrincipal google)
+    private async Task<string> SuggestUsernameAsync(string? givenName)
     {
-        var name = new string([.. (google.FindFirstValue(ClaimTypes.GivenName) ?? "").Where(char.IsLetterOrDigit).Take(MaxUsername - 3)]);
+        var name = new string([.. (givenName ?? "").Where(char.IsLetterOrDigit).Take(MaxUsername - 3)]);
         if (name.Length == 0) return "";
         return AccountRules.IsUsername(name) && await users.FindByNameAsync(name) is null ? name : name + Random.Shared.Next(100, 1000);
     }

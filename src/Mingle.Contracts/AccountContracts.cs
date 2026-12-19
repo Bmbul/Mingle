@@ -17,6 +17,19 @@ public sealed record GoogleState(bool On, string? Email = null, string? Username
 /// <summary>The last step with Google: a username for a new account, or the password of the one to link.</summary>
 public sealed record GoogleFinish(string? Username, string? Password);
 
+/// <summary>The phone apps' Apple sign-in: the identity token Apple gave the app, and the first name it gave the first time.</summary>
+public sealed record AppleSignIn(string? IdentityToken, string? GivenName);
+
+/// <summary>
+/// The phone apps' sign-in with Google or Apple, when no account is linked yet: <paramref name="Ticket"/> carries who
+/// came back for a few minutes; <paramref name="HasAccount"/> says the email already has an account, whose password
+/// links it; otherwise <paramref name="Username"/> is a suggestion for the new account.
+/// </summary>
+public sealed record OutsideSignIn(string Ticket, string Email, string Username, bool HasAccount);
+
+/// <summary>Finishing it: the ticket, and the username for a new account or the password of the one the email has.</summary>
+public sealed record OutsideFinish(string? Ticket, string? Username, string? Password);
+
 public sealed record RegisterRequest(string Email, string Username, string Password);
 
 /// <param name="Login">The email or the username.</param>
@@ -56,6 +69,7 @@ public static class AccountErrors
     public const string WrongPassword = "wrong-password";
     public const string Locked = "locked";
     public const string GoogleExpired = "google";
+    public const string AppleExpired = "apple";
     public const string BadLink = "bad-link";
 }
 

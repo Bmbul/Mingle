@@ -44,6 +44,40 @@ class Api {
     await signIn(email, password);
   }
 
+  /// Whether the server has Google sign-in set up (it needs Google's keys).
+  Future<bool> googleOn() async {
+    try {
+      final r = await http.get(Uri.parse('$server/api/account/google/state'));
+      return r.statusCode == 200 && (jsonDecode(r.body) as Map)['on'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Apple's sign-in: signed in at once when the account is linked (null), else what finishing it needs (an
+  /// OutsideSignIn on the server: ticket, email, username, hasAccount).
+  Future<Map<String, dynamic>?> apple(String identityToken, String? givenName) async {
+    final r = await _post('/api/account/app/apple', {'identityToken': identityToken, 'givenName': givenName});
+    if (r.statusCode == 202) return jsonDecode(r.body) as Map<String, dynamic>;
+    if (r.statusCode != 200) _refuse(r);
+    await _keep(r.body);
+    return null;
+  }
+
+  /// Finishes Google's or Apple's sign-in with its ticket: the username for a new account, or the password of the one
+  /// the email already has.
+  Future<void> finishOutside(String ticket, {String? username, String? password}) async {
+    final r = await _post('/api/account/app/finish', {'ticket': ticket, 'username': username, 'password': password});
+    if (r.statusCode != 200) _refuse(r);
+    await _keep(r.body);
+  }
+
+  Never _refuse(http.Response r) => throw ApiError(switch (r.statusCode) {
+    400 => (jsonDecode(r.body) as Map)['error'] as String? ?? 'failed',
+    429 => 'too-many',
+    _ => 'failed',
+  });
+
   Future<void> signOut() async {
     _access = _refresh = null;
     await _store.delete(key: 'refresh');

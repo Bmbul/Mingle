@@ -807,11 +807,14 @@
   <data name="Privacy_Delete" xml:space="preserve"><value>В настройках профиля вы в любой момент можете удалить аккаунт; всё перечисленное выше удаляется вместе с ним.</value></data>
   <data name="Account_SignInOrCreate" xml:space="preserve"><value>Войти</value></data>
   <data name="Google_Continue" xml:space="preserve"><value>Продолжить с Google</value></data>
+  <data name="Apple_Continue" xml:space="preserve"><value>Продолжить с Apple</value></data>
   <data name="Google_NewTitle" xml:space="preserve"><value>Осталось выбрать имя пользователя</value></data>
   <data name="Google_LinkTitle" xml:space="preserve"><value>У вас уже есть аккаунт</value></data>
   <data name="Google_LinkText" xml:space="preserve"><value>Введите пароль от Mingle. В следующий раз он не понадобится: войдёте через Google.</value></data>
+  <data name="Apple_LinkText" xml:space="preserve"><value>Введите пароль от Mingle. В следующий раз он не понадобится: войдёте через Apple.</value></data>
   <data name="Account_DeletePassword" xml:space="preserve"><value>Введите пароль для подтверждения.</value></data>
   <data name="Account_Error_google" xml:space="preserve"><value>Войти через Google не получилось. Попробуйте ещё раз.</value></data>
+  <data name="Account_Error_apple" xml:space="preserve"><value>Войти через Apple не получилось. Попробуйте ещё раз.</value></data>
   <data name="Friends_Title" xml:space="preserve"><value>Друзья</value></data>
   <data name="Friends_Requests" xml:space="preserve"><value>Заявки в друзья</value></data>
   <data name="Friends_Decline" xml:space="preserve"><value>Отклонить</value></data>
