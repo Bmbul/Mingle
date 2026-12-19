@@ -67,11 +67,14 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
 
   /// The grid's width, for the heights of the kinds.
   double page = 1;
+
+  /// Tiles about as wide as on an upright phone (three in a row there), more of them on a wide screen.
+  int get cols => max(3, (page + 10) ~/ 122);
   final area = GlobalKey();
 
   double _height(String k) {
-    final rows = max(1, (items.where((i) => i['kind'] == k).length + 2) ~/ 3);
-    return rows * (page - 20) / 3 / .82 + (rows - 1) * 10;
+    final rows = max(1, (items.where((i) => i['kind'] == k).length + cols - 1) ~/ cols);
+    return rows * ((page - 10 * (cols - 1)) / cols) / .82 + (rows - 1) * 10;
   }
 
   /// Landing on a shorter kind while scrolled down: the page first glides up so the new kind's end shows, instead of
@@ -108,7 +111,7 @@ class _ShopScreenState extends State<ShopScreen> with SingleTickerProviderStateM
   }
 
   Widget _grid(String k) => GridView.count(
-    crossAxisCount: 3,
+    crossAxisCount: cols,
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     padding: EdgeInsets.zero,

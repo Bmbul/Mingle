@@ -76,31 +76,39 @@ class Panel extends StatelessWidget {
   );
 }
 
-/// A screen: a top row, a scrolling body and buttons fixed at the bottom.
+/// A screen: a top row, a scrolling body and buttons fixed at the bottom. On a wide screen (the phone turned sideways)
+/// the page keeps a phone's width in the middle, so cards and tiles do not stretch across it.
 class Screen extends StatelessWidget {
   const Screen({super.key, this.top, required this.body, this.foot});
   final Widget? top;
   final List<Widget> body;
   final Widget? foot;
 
+  static const maxWidth = 640.0;
+
+  /// Room on each side that keeps the page at most [maxWidth] wide, and never less than [least].
+  static double side(double width, double least) => width > maxWidth + 2 * least ? (width - maxWidth) / 2 : least;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
-      child: Column(
-        children: [
-          if (top != null) Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: top),
-          Expanded(
-            child: ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 20), children: body),
-          ),
-          if (foot != null)
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              decoration: const BoxDecoration(
-                border: Border(top: BorderSide(color: C.border)),
-              ),
-              child: foot,
+      child: LayoutBuilder(
+        builder: (context, box) => Column(
+          children: [
+            if (top != null) Padding(padding: EdgeInsets.fromLTRB(side(box.maxWidth, 16), 8, side(box.maxWidth, 16), 0), child: top),
+            Expanded(
+              child: ListView(padding: EdgeInsets.fromLTRB(side(box.maxWidth, 20), 16, side(box.maxWidth, 20), 20), children: body),
             ),
-        ],
+            if (foot != null)
+              Container(
+                padding: EdgeInsets.fromLTRB(side(box.maxWidth, 20), 12, side(box.maxWidth, 20), 12),
+                decoration: const BoxDecoration(
+                  border: Border(top: BorderSide(color: C.border)),
+                ),
+                child: foot,
+              ),
+          ],
+        ),
       ),
     ),
   );

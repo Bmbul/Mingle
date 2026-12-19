@@ -136,23 +136,41 @@ class _MingleAppState extends State<MingleApp> {
       listenable: room,
       builder: (context, _) => room.view != null
           ? RoomScreen(room: room, profile: profile)
-          : Scaffold(
-              body: IndexedStack(
-                index: tab,
-                children: [
-                  HomeScreen(room: room, profile: profile, onLang: () => setState(() {}), onSignedIn: _signedIn),
-                  widget.api.signedIn
-                      ? ProfileScreen(profile: profile, room: room, onSignedOut: () => setState(profile.clear))
-                      : SignInScreen(api: widget.api, onSignedIn: _signedIn),
-                ],
-              ),
-              bottomNavigationBar: TabBarBottom(
-                index: tab,
-                onTap: (i) {
-                  setState(() => tab = i);
-                  profile.load(); // a game may have given XP and coins
-                },
-              ),
+          : Builder(
+              builder: (context) {
+                // Turned sideways, the two tabs stand in a column on the left; upright they are along the bottom.
+                final side = MediaQuery.orientationOf(context) == Orientation.landscape;
+                final tabs = TabBarBottom(
+                  index: tab,
+                  side: side,
+                  onTap: (i) {
+                    setState(() => tab = i);
+                    profile.load(); // a game may have given XP and coins
+                  },
+                );
+                final pages = IndexedStack(
+                  index: tab,
+                  children: [
+                    HomeScreen(room: room, profile: profile, onLang: () => setState(() {}), onSignedIn: _signedIn),
+                    widget.api.signedIn
+                        ? ProfileScreen(profile: profile, room: room, onSignedOut: () => setState(profile.clear))
+                        : SignInScreen(api: widget.api, onSignedIn: _signedIn),
+                  ],
+                );
+                return side
+                    ? Scaffold(
+                        body: Row(
+                          children: [
+                            tabs,
+                            // The column already keeps clear of the notch; the pages need not again.
+                            Expanded(
+                              child: MediaQuery.removePadding(context: context, removeLeft: true, child: pages),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Scaffold(body: pages, bottomNavigationBar: tabs);
+              },
             ),
     ),
   );

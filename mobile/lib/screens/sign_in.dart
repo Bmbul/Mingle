@@ -223,7 +223,8 @@ class _SignInScreenState extends State<SignInScreen> {
                       style: const TextStyle(color: Color(0xFF14110F), fontSize: 15, fontWeight: FontWeight.w600),
                     ),
                     gap(16),
-                    Center(child: SvgPicture.string(_meet, width: 220, height: 160)),
+                    // Smaller on a short (sideways) screen, so the buttons below still show.
+                    Center(child: SvgPicture.string(_meet, height: MediaQuery.sizeOf(context).height < 500 ? 70 : 160)),
                   ],
                 ),
               ),

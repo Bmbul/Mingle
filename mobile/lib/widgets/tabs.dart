@@ -33,19 +33,23 @@ Widget medal({required int bumps, required double depth, required Color color, r
   );
 }
 
-/// The two halves of the app at the bottom, as on the website (TabBar): the games, and your profile.
+/// The two halves of the app, as on the website (TabBar): the games, and your profile. At the bottom, or with the
+/// phone turned sideways ([side]) in a slim column on the left, where a wide screen has room and a short one has none.
 class TabBarBottom extends StatelessWidget {
-  const TabBarBottom({super.key, required this.index, required this.onTap});
+  const TabBarBottom({super.key, required this.index, required this.onTap, this.side = false});
   final int index;
   final ValueChanged<int> onTap;
+  final bool side;
 
   @override
   Widget build(BuildContext context) {
-    Widget tab(int i, String label, Widget icon) => Expanded(
-      child: InkWell(
+    Widget tab(int i, String label, Widget icon) {
+      final button = InkWell(
         onTap: () => onTap(i),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(0, 4, 0, 8 + MediaQuery.of(context).padding.bottom),
+          padding: side
+              ? const EdgeInsets.symmetric(vertical: 22)
+              : EdgeInsets.fromLTRB(0, 4, 0, 8 + MediaQuery.of(context).padding.bottom),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -62,35 +66,47 @@ class TabBarBottom extends StatelessWidget {
             ],
           ),
         ),
+      );
+      return side ? button : Expanded(child: button);
+    }
+
+    final tabs = [
+      tab(
+        0,
+        t('Tab_Games'),
+        medal(
+          bumps: 8,
+          depth: 2.2,
+          color: C.accent,
+          on: index == 0,
+          ink: '<path d="M30 24v22l19-11z" fill="INK" stroke="INK" stroke-width="4" stroke-linejoin="round"/>',
+        ),
       ),
-    );
-    return Container(
-      color: C.bg,
-      child: Row(
-        children: [
-          tab(
-            0,
-            t('Tab_Games'),
-            medal(
-              bumps: 8,
-              depth: 2.2,
-              color: C.accent,
-              on: index == 0,
-              ink: '<path d="M30 24v22l19-11z" fill="INK" stroke="INK" stroke-width="4" stroke-linejoin="round"/>',
-            ),
-          ),
-          tab(
-            1,
-            t('Account_Title'),
-            medal(
-              bumps: 4,
-              depth: 2.4,
-              color: const Color(0xFFFFD23F),
-              on: index == 1,
-              ink: '<path d="M36 34a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 51c0-9 6-13 16-13s16 4 16 13z" fill="INK"/>',
-            ),
-          ),
-        ],
+      tab(
+        1,
+        t('Account_Title'),
+        medal(
+          bumps: 4,
+          depth: 2.4,
+          color: const Color(0xFFFFD23F),
+          on: index == 1,
+          ink: '<path d="M36 34a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM20 51c0-9 6-13 16-13s16 4 16 13z" fill="INK"/>',
+        ),
+      ),
+    ];
+    if (!side) {
+      return Container(
+        color: C.bg,
+        child: Row(children: tabs),
+      );
+    }
+    // Sideways: a narrow column in the page's own colour, no line beside it, the two buttons in the middle,
+    // clear of the camera cutout.
+    return Padding(
+      padding: EdgeInsets.only(left: MediaQuery.of(context).padding.left),
+      child: SizedBox(
+        width: 84,
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: tabs),
       ),
     );
   }
