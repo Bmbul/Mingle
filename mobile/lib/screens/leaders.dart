@@ -64,7 +64,8 @@ class _LeadersScreenState extends State<LeadersScreen> {
     return rank <= coins.length ? coins[rank - 1] : 0;
   }
 
-  Widget row(Map<String, dynamic> r) {
+  /// [first] and [last]: the list's top and bottom row, whose outline (mine) follows the list's round corners.
+  Widget row(Map<String, dynamic> r, {bool first = false, bool last = false}) {
     final rank = r['rank'] as int, me = r['me'] == true, value = r['value'] as int;
     final medal = rank <= 3 ? _medals[rank - 1] : null;
     final colour = medal ?? _tiers[_tier(rank)]!;
@@ -75,6 +76,7 @@ class _LeadersScreenState extends State<LeadersScreen> {
       decoration: BoxDecoration(
         color: Color.lerp(C.surface, colour, medal != null ? .14 : .09),
         border: me ? Border.all(color: Color.lerp(C.surface, colour, .55)!, width: 2) : null,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(first ? 19 : 0), bottom: Radius.circular(last ? 19 : 0)),
       ),
       child: Row(
         children: [
@@ -209,7 +211,7 @@ class _LeadersScreenState extends State<LeadersScreen> {
                       )
                     else if (i > 0)
                       Container(height: 1, color: C.border),
-                    row(r[i]),
+                    row(r[i], first: i == 0, last: i == r.length - 1),
                   ],
                 ],
               ),

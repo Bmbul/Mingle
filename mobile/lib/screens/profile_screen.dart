@@ -340,7 +340,7 @@ class ProfileScreen extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
               child: SizedBox(
-                height: 124,
+                height: 140, // three lines of a long name, then the game and the cards, as the website's tile grows to fit
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: decks.length.clamp(0, 15),
